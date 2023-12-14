@@ -8,7 +8,7 @@
                         <MailOutlined />
                     </template>
                     <template #title>账号管理</template>
-                    <a-menu-item key="1a">账号列表</a-menu-item>
+                    <a-menu-item key="1a" @click="goToPath('/user')">账号列表</a-menu-item>
                     <a-menu-item key="2a">加密管理</a-menu-item>
                 </a-sub-menu>
                 <a-sub-menu key="sub2" @titleClick="titleClick">
@@ -52,10 +52,11 @@
                 </div>
             </a-layout-header>
             <a-layout-header class="layout-header sub-header">
-                <a-breadcrumb>
+                <!-- <a-breadcrumb>
                     <a-breadcrumb-item>账号管理</a-breadcrumb-item>
                     <a-breadcrumb-item><span>账户列表</span></a-breadcrumb-item>
-                </a-breadcrumb>
+                </a-breadcrumb> -->
+                <Breadcrumb></Breadcrumb>
             </a-layout-header>
             <a-layout-content
                 :style="{
@@ -73,12 +74,20 @@
 
 <script setup>
     import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined } from '@ant-design/icons-vue';
+    import Breadcrumb from '@/components/breadcrumb/index.vue';
     import { reactive, ref } from 'vue';
+    import { useRouter } from 'vue-router';
     const selectedKeys = reactive(['1a']);
     const collapsed = ref(false);
     const titleClick = (val) => {
         console.log(val);
     };
+    const router = useRouter();
+    const goToPath =(val)=> {
+        router.push({
+            path: val
+        })
+    }
 </script>
 
 <style lang="scss" scoped>

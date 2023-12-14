@@ -21,6 +21,59 @@ export const routes = [
                     title: '首页',
                 },
             },
+            {
+                path: 'user',
+                name: 'user',
+                component: () => import('@/pages/userList/index.vue'),
+                redirect: '/user/list',
+                meta: {
+                    title: '用户管理',
+                    showBreadcrumb: false,
+                },
+                children: [
+                    {
+                        path: 'list',
+                        name: 'list',
+                        component: () => import('@/pages/userList/list/index.vue'),
+                        redirect: '/user/list/lists',
+                        meta: {
+                            title: '账号列表',
+                            showBreadcrumb: true,
+                        },
+                        children: [ 
+                            {
+                                path: 'lists',
+                                name: 'UserList',
+                                component: () => import('@/pages/userList/list/UserList.vue'),
+                                meta: {
+                                    title: '账号列表',
+                                    keepAlive: true,
+                                    showBreadcrumb: false,
+                                },
+                            },
+                            {
+                                path: 'addUser',
+                                name: 'addUser',
+                                component: () => import('@/pages/userList/list/AddUser.vue'),
+                                meta: {
+                                    title: '新增用户',
+                                    showBreadcrumb: true,
+                                },
+                            },
+                            {
+                                path: 'addPackage',
+                                name: 'addPackage',
+                                component: () => import('@/pages/userList/list/AddPackage.vue'),
+                                meta: {
+                                    title: '新增套餐',
+                                    showBreadcrumb: true,
+                                },
+                            }
+                        ]
+                    },
+                   
+                ]
+            },
         ]
     },
     {
@@ -29,3 +82,4 @@ export const routes = [
         component: () => import('@/pages/login/Login.vue'),
     }
 ];
+
