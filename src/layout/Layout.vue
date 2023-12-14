@@ -1,7 +1,7 @@
 <template>
     <a-layout>
         <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
-            <div class="logo" style="height: 40px"> </div>
+            <div class="logo" :style="{'width': collapsed ? '60px' : '200px'}"></div>
             <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
                 <a-sub-menu key="sub1" @titleClick="titleClick">
                     <template #icon>
@@ -32,23 +32,63 @@
                     <a-menu-item key="4c">Option 4</a-menu-item>
                 </a-sub-menu>
             </a-menu>
-            <menu-unfold-outlined
-                v-if="collapsed"
-                class="trigger"
-                @click="() => (collapsed = !collapsed)"
-            />
-            <menu-fold-outlined v-else class="trigger" @click="() => (collapsed = !collapsed)" />
+            <div class="menu-fold">
+                <iconpark-icon
+                    v-if="collapsed"
+                    @click="() => (collapsed = !collapsed)"
+                    name="bianzu5"
+                ></iconpark-icon>
+                <iconpark-icon
+                    v-else
+                    name="caidanshouqi"
+                    @click="() => (collapsed = !collapsed)"
+                ></iconpark-icon>
+            </div>
         </a-layout-sider>
         <a-layout>
             <a-layout-header class="layout-header top-header">
                 <div class="flex-content flex-horzontal">
                     <span class="header-title">智能运营平台</span>
                     <div class="flex-horzontal flex-menu">
-                        <span class="active">运营中心</span>
+                        <span
+                            v-for="(menu, menuIndex) in menuData"
+                            :key="menu.title"
+                            :class="menuDataIndex == menuIndex ? 'active' : ''"
+                            @click="menuDataIndex = menuIndex"
+                        >
+                            <iconpark-icon
+                                size="14"
+                                :name="
+                                    menuDataIndex == menuIndex ? menu.activeIcon : menu.normalIcon
+                                "
+                            ></iconpark-icon>
+                            {{ menu.title }}
+                        </span>
+                        <!-- <span class="active">
+                            <iconpark-icon size="14" name="yunyingzhongxinxuanzhong"></iconpark-icon>
+                            运营中心</span>
                         <span>数据服务</span>
-                        <span>系统设置</span>
+                        <span>系统设置</span> -->
                     </div>
-                    <div> 用户信息部分 </div>
+                    <div class="flex-horzontal top-header-user"> 
+                        <!-- <a-avatar style="background-color:transparent;" :size="60">
+                            <template #icon><iconpark-icon name="touxiang"></iconpark-icon></template>
+                        </a-avatar>     -->
+                        <iconpark-icon size="26" name="touxiang"></iconpark-icon>
+                        <a-dropdown placement="bottomRight">
+                            <div class="ant-dropdown-link" @click.prevent>
+                                <span class="name">大水牛...</span>
+                                <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
+                            </div>
+                            <template #overlay>
+                                <a-menu class="account-management system-wrap">
+                                    <a-menu-item>
+                                        <div class="item">退出系统</div>
+                                    </a-menu-item>
+                                </a-menu>
+                            </template>
+                        </a-dropdown>
+                    </div>
                 </div>
             </a-layout-header>
             <a-layout-header class="layout-header sub-header">
@@ -72,13 +112,36 @@
 </template>
 
 <script setup>
-    import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined } from '@ant-design/icons-vue';
-    import { reactive, ref } from 'vue';
+    import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined, UserOutlined } from '@ant-design/icons-vue';
+    import { reactive, ref, watch } from 'vue';
+    import { useRouter } from 'vue-router';
+    const router = useRouter();
     const selectedKeys = reactive(['1a']);
+    const menuDataIndex = ref(0);
+    const menuData = reactive([
+        {
+            title: '运营中心',
+            normalIcon: 'yunyingzhongxinmoren',
+            activeIcon: 'yunyingzhongxinxuanzhong',
+        },
+        {
+            title: '数据服务',
+            normalIcon: 'shujufuwumoren',
+            activeIcon: 'shujufuwuxuanzhong',
+        },
+        {
+            title: '系统设置',
+            normalIcon: 'xitongshezhimoren',
+            activeIcon: 'xitongshezhixuanzhong',
+        },
+    ]);
     const collapsed = ref(false);
     const titleClick = (val) => {
         console.log(val);
     };
+    watch(() => router.currentRoute.value.path, toPath => {
+        console.log(toPath);
+    }, {immediate: true, deep: true})
 </script>
 
 <style lang="scss" scoped>
@@ -112,17 +175,26 @@
         background-repeat: no-repeat;
         background-size: 200px 185px;
         background-position: bottom left;
+        position: relative;
+    }
+    .menu-fold {
+        position: absolute;
+        bottom: 22px;
+        left: 30px;
+        cursor: pointer;
     }
     .ant-layout-content {
         overflow: auto;
     }
     .logo {
         height: 36px;
-        margin: 24px auto;
+        margin: 24px 0;
         text-align: center;
         background: url(../assets/img/login/login-logo.png) no-repeat;
         background-size: 108px 36px;
-        background-position: 30px 0px;
+        background-position: 23px 0px;
+        overflow: hidden;
+        transition: width ease 0.2s;
     }
     .layout-header {
         display: flex;
@@ -151,9 +223,13 @@
             cursor: pointer;
             padding: 0 12px;
             border-radius: 8px;
-            margin: 0 15px;
+            margin: 0 10px;
             height: 36px;
-            line-height: 36px;
+            display: flex;
+            align-items: center;
+            iconpark-icon {
+                margin-right: 10px;
+            }
             &.active {
                 color: #ffffff;
                 background: #036b64;
@@ -162,6 +238,13 @@
     }
     .header-title {
         font-weight: bold;
+    }
+    .ant-dropdown-link{
+        margin-left: 8px;
+        display: flex;
+        align-items: center;
+        flex: none;
+        height: 30px;
     }
     :deep(.ant-menu-dark) {
         background: transparent;
@@ -178,11 +261,18 @@
         margin: 0 16px;
         padding-left: 35px !important;
     }
+    :deep(.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-submenu-title:active) {
+        background: transparent;
+    }
     :deep(.ant-breadcrumb li) {
         font-size: 12px;
     }
     :deep(.ant-breadcrumb li:last-child) {
         color: #036b64;
         font-weight: 500;
+    }
+    // 菜单收起子菜单样式重置
+    :deep(.ant-menu-dark.ant-menu-submenu > .ant-menu) {
+        background-color: #ffffff;
     }
 </style>

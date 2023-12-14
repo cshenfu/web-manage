@@ -21,6 +21,30 @@ export const routes = [
                     title: '首页',
                 },
             },
+            {
+                path: '/user',
+                name: 'user',
+                component: () => import('@/pages/user/user.vue'),
+                meta: {
+                    title: '账户管理',
+                },
+                redirect: '/userList',
+                children: [{
+                    path: '/userList',
+                    name: 'userList',
+                    component: () => import('@/pages/user/userList.vue'),
+                    meta: {
+                        title: '账户列表',
+                    },
+                },{
+                    path: '/userList/userAdd',
+                    name: 'userAdd',
+                    component: () => import('@/pages/user/userAdd.vue'),
+                    meta: {
+                        title: '账户新增',
+                    }
+                }]
+            },
         ]
     },
     {
