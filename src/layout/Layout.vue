@@ -10,7 +10,8 @@
                     <template #title>{{ item.title }}</template>
                     <a-menu-item :key="child.key" @click="goToPath(child)" v-for="(child,childIndex) in item['children']">{{ child.title }}</a-menu-item>
                 </a-sub-menu>
-            </a-menu>
+            </a-menu> -->
+            <menuCont></menuCont>
             <div class="menu-fold">
                 <iconpark-icon
                     v-if="collapsed"
@@ -78,7 +79,7 @@
 </template>
 
 <script setup>
-    import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined } from '@ant-design/icons-vue';
+    
     import Breadcrumb from '@/components/breadcrumb/index.vue';
     import { reactive, ref,watch ,onMounted} from 'vue';
     import { useRouter,useRoute } from 'vue-router';
