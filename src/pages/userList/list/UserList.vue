@@ -9,7 +9,6 @@
     </div>
     <div class="user-content">
         <all-user-list :activeKey="activeKey"></all-user-list>
-        <!-- <draft-user-list  v-if="activeKey ==2"></draft-user-list>   -->
     </div>
   </div>
 </template>

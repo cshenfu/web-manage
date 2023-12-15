@@ -1,6 +1,6 @@
 <template>
     <div class="user-list">
-      <user-list-search-bar @handleSearch="handleSearch" @resetSearch="resetSearch" />
+      <user-list-search-bar  ref="userListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
       <table-list
           class="user-table"
           :loading="loading"
@@ -98,6 +98,7 @@
     }
   })
     const router = useRouter();
+    const userListRef = ref()
     const data = [
         {
             value1:"FDL0767899",
@@ -146,7 +147,7 @@
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
         if(val){
-            getTableData()
+            getTableData(userListRef.value.searchKey)
         }
     })
     const loading = ref(false);
@@ -163,7 +164,7 @@
     }
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据',searchKey);
+        console.log('请求是数据',val);
         
     }
     // 编辑文件

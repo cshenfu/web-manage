@@ -86,6 +86,9 @@ const resetSearch = () => {
   }
   emit('resetSearch',searchKey)
 }
+defineExpose({
+    searchKey,
+})
 </script>
 <style lang="scss" scoped>
   .search-item {
