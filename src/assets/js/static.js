@@ -1,3 +1,5 @@
+import { key } from "localforage"
+
 const fileIconList = {
     'ppt':'ppt',
     'pdf':'pdf',
@@ -9,7 +11,195 @@ const fileIconList = {
     'zip':'txt',
     'rar':'txt'
   }
+const operationCenterData = [
+  {
+    title: '账号管理',
+    icon: 'zhanghaoguanli',
+    key: 'user',
+    children: [
+      {
+        title: '账号列表',
+        url: '/user/list/lists',
+        key: 'userList',
+        headerKey:'operationCenterData'
+      },
+      {
+        title: '加密管理',
+        url: '/user/encryptList',
+        key: 'encryptList',
+        headerKey:'operationCenterData'
+      },
+    ]
+  },
+  {
+    title: '项目管控',
+    icon: 'xiangmuguankong',
+    key: 'project',
+    children: [
+      {
+        title: '项目列表',
+        url: '',
+        key: 'projectList',
+        headerKey:'operationCenterData'
+      },
+    ],
+  },
+  // {
+  //   title: '数据报表',
+  //     icon: 'shujubaobiao',
+  //     children: [
+  //     {
+  //     title: '客户项目统计',
+  //     url: '',
+  //     headerKey:'operationCenterData'
+  //     },
+  //     ],
+  // },
+]
+const dataServiceData = [
+  {
+    title: '项目模版管理',
+    icon: 'xiangmumobanguanli',
+    key: 'projectTemplateManage',
+    children: [
+      {
+        title: '项目模板',
+        url: '/project',
+        key: 'projectTemplate',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '类型管理',
+        url: '/typeList',
+        key: 'typeManage',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '参数管理',
+        url: '',
+        key: 'parameterManage',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '标签管理',
+        url: '',
+        key: 'labelManage',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
+  {
+    title: '数据接入管理',
+    icon: 'shujujieruguanli',
+    key: 'dataAccessManage',
+    children: [
+      {
+        title: '数据接入列表',
+        url: '',
+        key: 'dataAccessList',
+        headerKey:'dataServiceData'
+      },
+    ],
+  },
+  {
+    title: '通用数据管理',
+      icon: 'tongyongshujuguanli',
+      key: 'commonDataManage',
+      children: [
+        {
+          title: '测风塔数据库',
+          url: '',
+          key: 'windTowerData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '中尺度数据库',
+          url: '',
+          key: 'mediumScaleData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '气候数据库',
+          url: '',
+          key: 'climateData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '地质数据库',
+          url: '',
+          key: 'geologicalData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '风电设备库',
+          url: '',
+          key: 'windTurbineData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '水保数据库',
+          url: '',
+          key: 'waterSafetyData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '环评数据库',
+          url: '',
+          key: 'environmentalEvaluationData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '电网污秽数据库',
+          url: '',
+          key: 'gridDirtyData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '电网现状数据库',
+          url: '',
+          key: 'gridCurrentData',
+          headerKey:'dataServiceData'
+        }
+      ],
+  },
+]
+const systemSettingsData = [
+
+]
+const headMenuData = [
+  {
+      key: 'operationCenterData',
+      name: '运营中心',
+      icon: 'yunyingzhongxinmoren',
+      path: operationCenterData[0]['children'][0]['url'],
+      activeIcoin: 'yunyingzhongxinxuanzhong',
+  },
+  {
+      key: 'dataServiceData',
+      name: '数据服务',
+      icon: 'shujufuwumoren',
+      path: dataServiceData[0]['children'][0]['url'],
+      activeIcoin: 'shujufuwuxuanzhong',
+
+  },
+  {
+      key: 'systemSettingsData',
+      name: '系统设置',
+      icon: 'xitongshezhimoren',
+      path: '',
+      activeIcoin: 'xitongshezhixuanzhong',
+  }
+];
+const menumData = {
+  operationCenterData,
+  dataServiceData,
+  systemSettingsData
+}
+
+
 export {
-    fileIconList
+    fileIconList,
+    menumData,
+    headMenuData
 
 }

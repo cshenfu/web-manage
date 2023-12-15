@@ -3,24 +3,8 @@ export const routes = [
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
-        redirect: '/index',
+        redirect: '/user',
         children:[
-            {
-                path: '/home',
-                name: 'home',
-                component: () => import('@/pages/home/Home.vue'),
-                meta: {
-                    title: '首页',
-                },
-            },
-            {
-                path: '/index',
-                name: 'index',
-                component: () => import('@/pages/home/Index.vue'),
-                meta: {
-                    title: '首页',
-                },
-            },
             {
                 path: 'user',
                 name: 'user',
@@ -33,7 +17,7 @@ export const routes = [
                 children: [
                     {
                         path: 'list',
-                        name: 'list',
+                        name: 'userListAll',
                         component: () => import('@/pages/userList/list/index.vue'),
                         redirect: '/user/list/lists',
                         meta: {
@@ -43,7 +27,7 @@ export const routes = [
                         children: [ 
                             {
                                 path: 'lists',
-                                name: 'UserList',
+                                name: 'userList',
                                 component: () => import('@/pages/userList/list/UserList.vue'),
                                 meta: {
                                     title: '账号列表',
@@ -80,9 +64,37 @@ export const routes = [
                             }
                         ]
                     },
+                    {
+                        path:'encryptList',
+                        name: 'encryptList',
+                        component: () => import('@/pages/encrypt/encryptList'),
+                        meta: {
+                            title: '加密管理',
+                            showBreadcrumb: true,
+                        },
+                    }
                    
                 ]
             },
+            {
+                path: 'project',
+                name: 'project',
+                component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
+                meta: {
+                    title: '模板管理',
+                    showBreadcrumb: false,
+                },
+            },
+            {
+                path: 'typeList',
+                name: 'typeList',
+                component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
+                meta: {
+                    title: '类型管理',
+                    showBreadcrumb: false,
+                },
+            }
+            
         ]
     },
     {

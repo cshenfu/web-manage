@@ -1,45 +1,28 @@
 <template>
-  <div class="user-list">
-    用户列表
-    <a-input v-model="test"></a-input>
-    <a-button @click="addUser">新增按钮</a-button>
+  <div class="user-list-content">
+    <div class="user-tabs">
+        <ul class="user-tabs-ul">
+            <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">全部({{ arr.length  }})</li>
+            <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">正常({{ arr.length  }})</li>
+            <li class="user-tabs-li" @click="chooseTabs(3)" :class="activeKey==3?'active':''">已冻结({{ arr.length  }})</li>
+        </ul>
+    </div>
+    <div class="user-content">
+        <all-user-list :activeKey="activeKey"></all-user-list>
+        <!-- <draft-user-list  v-if="activeKey ==2"></draft-user-list>   -->
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-import {useRouter,useRoute} from 'vue-router'
-
-
-const router = useRouter()
-const route =useRoute()
-console.log('数据',route);
-
-const test = ref('')
-const data = reactive({})
-onBeforeMount(() => {
-  //console.log('2.组件挂载页面之前执行----onBeforeMount')
-})
-onMounted(() => {
-  //console.log('3.-组件挂载到页面之后执行-------onMounted')
-})
-watchEffect(()=>{
-})
-const addUser = () => {
-    console.log('1.组件挂载页面之前执行----onBeforeMount');
-    router.push({
-        path: '/user/list/addUser',
-        query: {
-          id:1111
-        }
-    })
+import AllUserList from './components/AllUserList.vue';
+import { ref, reactive, onMounted, computed, watch, nextTick}  from 'vue';
+const activeKey  = ref(1);
+const arr = ref([1,2,3,4,5,6,7,8,9,10])
+const chooseTabs = (index) => {
+    activeKey.value = index
 }
-// 使用toRefs解构
-// let { } = { ...toRefs(data) } 
-defineExpose({
-  ...toRefs(data)
-})
-
 </script>
-<style scoped lang='less'>
+<style scoped lang='scss'>
+@import '../user.scss'
 </style>
