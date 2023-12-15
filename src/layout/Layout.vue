@@ -34,6 +34,26 @@
                             {{ item.name }}
                         </span>
                     </div>
+                    <div class="flex-horzontal top-header-user"> 
+                        <!-- <a-avatar style="background-color:transparent;" :size="60">
+                            <template #icon><iconpark-icon name="touxiang"></iconpark-icon></template>
+                        </a-avatar>     -->
+                        <iconpark-icon size="26" name="touxiang"></iconpark-icon>
+                        <a-dropdown placement="bottomRight">
+                            <div class="ant-dropdown-link" @click.prevent>
+                                <span class="name">大水牛...</span>
+                                <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
+                            </div>
+                            <template #overlay>
+                                <a-menu class="account-management system-wrap">
+                                    <a-menu-item>
+                                        <div class="item">退出系统</div>
+                                    </a-menu-item>
+                                </a-menu>
+                            </template>
+                        </a-dropdown>
+                    </div>
+
                 </div>
             </a-layout-header>
             <a-layout-header class="layout-header sub-header">
