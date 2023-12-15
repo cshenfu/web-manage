@@ -2,7 +2,7 @@
     <a-layout>
         <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
             <div class="logo" :style="{'width': collapsed ? '60px' : '200px'}"></div>
-            <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
+            <!-- <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
                 <a-sub-menu key="sub1" @titleClick="titleClick">
                     <template #icon>
                         <MailOutlined />
@@ -31,7 +31,8 @@
                     <a-menu-item key="3c">Option 3</a-menu-item>
                     <a-menu-item key="4c">Option 4</a-menu-item>
                 </a-sub-menu>
-            </a-menu>
+            </a-menu> -->
+            <menuCont></menuCont>
             <div class="menu-fold">
                 <iconpark-icon
                     v-if="collapsed"
@@ -113,11 +114,11 @@
 </template>
 
 <script setup>
-    import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined } from '@ant-design/icons-vue';
+    
     import Breadcrumb from '@/components/breadcrumb/index.vue';
     import { reactive, ref } from 'vue';
     import { useRouter } from 'vue-router';
-    const selectedKeys = reactive(['1a']);
+    import menuCont from '../components/menu/menu.vue';
     const menuDataIndex = ref(0);
     const menuData = reactive([
         {

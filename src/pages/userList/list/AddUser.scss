@@ -1,0 +1,46 @@
+$primary-color:#036B64;
+$white-color: #ffffff;
+.add-user-component{
+    overflow-x: hidden;
+    .flex-horizontal{
+        display: flex;
+        align-items: center;
+    }
+    .illustrate{
+        font-size: 12px;
+        color: #7C8294;
+    }
+    .right-group{
+        width: 60px;
+        position: absolute;
+        right: -70px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        iconpark-icon{
+            margin-right: 8px;
+            cursor: pointer;
+        }
+    }
+    .form-button{
+        width: 80px;
+        height: 32px;
+        background: $white-color;
+        border-radius: 4px;
+        border: 1px solid #D2D5E1;
+        outline: none;
+        margin-bottom: 24px;
+    }
+    .form-button-submit{
+        background: $primary-color;
+        color: $white-color;
+        margin: 0 16px;
+        border: none;
+    }
+    .contact-tel{
+        :deep(label){
+            visibility: hidden !important;
+        }
+    }
+}
+

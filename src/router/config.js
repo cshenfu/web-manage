@@ -68,6 +68,15 @@ export const routes = [
                                     title: '新增套餐',
                                     showBreadcrumb: true,
                                 },
+                            },
+                            {
+                                path: 'userDetail',
+                                name: 'userDetail',
+                                component: () => import('@/pages/userList/list/UserDetail.vue'),
+                                meta: {
+                                    title: '用户详情',
+                                    showBreadcrumb: true,
+                                },
                             }
                         ]
                     },

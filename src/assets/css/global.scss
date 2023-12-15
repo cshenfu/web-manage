@@ -171,3 +171,18 @@ $primary-color:#036B64;
 //   background: #ffffff;
 //   color: #036B64;
 // }
+.ant-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled){
+  background-color: #ffffff !important;
+  color: #036B64 !important;
+}
+.ant-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover{
+  background-color: #ffffff !important;
+  color: #036B64 !important;
+}
+.ant-input-number-focused {
+  border-color:#036B64;
+  box-shadow: initial;
+}
+.ant-select-focused:where(.css-dev-only-do-not-override-5u20k2).ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-pagination-size-changer) .ant-select-selector{
+  box-shadow: none;
+}
