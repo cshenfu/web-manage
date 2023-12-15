@@ -157,3 +157,17 @@ $primary-color:#036B64;
     }
   }
 }
+// 菜单样式重置
+.ant-menu-dark.ant-menu-submenu>.ant-menu{
+  background-color: #182445 !important;
+  // color: #363B4D;
+  // box-shadow: 0px 0px 8px 0px rgba(0,0,0,0.15);
+}
+// .ant-menu-dark .ant-menu-item-selected{
+//   background: #F2F7F7;
+//   color: #036B64;
+// }
+// .ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover{
+//   background: #ffffff;
+//   color: #036B64;
+// }

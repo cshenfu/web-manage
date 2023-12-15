@@ -11,12 +11,18 @@
                     <a-menu-item :key="child.key" @click="goToPath(child)" v-for="(child,childIndex) in item['children']">{{ child.title }}</a-menu-item>
                 </a-sub-menu>
             </a-menu>
-            <menu-unfold-outlined
-                v-if="collapsed"
-                class="trigger"
-                @click="() => (collapsed = !collapsed)"
-            />
-            <menu-fold-outlined v-else class="trigger" @click="() => (collapsed = !collapsed)" />
+            <div class="menu-fold">
+                <iconpark-icon
+                    v-if="collapsed"
+                    @click="() => (collapsed = !collapsed)"
+                    name="bianzu5"
+                ></iconpark-icon>
+                <iconpark-icon
+                    v-else
+                    name="caidanshouqi"
+                    @click="() => (collapsed = !collapsed)"
+                ></iconpark-icon>
+            </div>
         </a-layout-sider>
         <a-layout>
             <a-layout-header class="layout-header top-header">
@@ -28,7 +34,6 @@
                             {{ item.name }}
                         </span>
                     </div>
-                    <div> 用户信息部分 </div>
                 </div>
             </a-layout-header>
             <a-layout-header class="layout-header sub-header">
@@ -175,17 +180,26 @@
         background-repeat: no-repeat;
         background-size: 200px 185px;
         background-position: bottom left;
+        position: relative;
+    }
+    .menu-fold {
+        position: absolute;
+        bottom: 22px;
+        left: 30px;
+        cursor: pointer;
     }
     .ant-layout-content {
         overflow: auto;
     }
     .logo {
         height: 36px;
-        margin: 24px auto;
+        margin: 24px 0;
         text-align: center;
         background: url(../assets/img/login/login-logo.png) no-repeat;
         background-size: 108px 36px;
-        background-position: 30px 0px;
+        background-position: 23px 0px;
+        overflow: hidden;
+        transition: width ease 0.2s;
     }
     .layout-header {
         display: flex;
@@ -214,7 +228,7 @@
             cursor: pointer;
             padding: 0 12px;
             border-radius: 8px;
-            margin: 0 15px;
+            margin: 0 10px;
             height: 36px;
             line-height: 36px;
             display: flex;
@@ -231,6 +245,13 @@
     .header-title {
         font-weight: bold;
     }
+    .ant-dropdown-link{
+        margin-left: 8px;
+        display: flex;
+        align-items: center;
+        flex: none;
+        height: 30px;
+    }
     :deep(.ant-menu-dark) {
         background: transparent;
     }
@@ -246,11 +267,18 @@
         margin: 0 16px;
         padding-left: 35px !important;
     }
+    :deep(.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-submenu-title:active) {
+        background: transparent;
+    }
     :deep(.ant-breadcrumb li) {
         font-size: 12px;
     }
     :deep(.ant-breadcrumb li:last-child) {
         color: #036b64;
         font-weight: 500;
+    }
+    // 菜单收起子菜单样式重置
+    :deep(.ant-menu-dark.ant-menu-submenu > .ant-menu) {
+        background-color: #ffffff;
     }
 </style>
