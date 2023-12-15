@@ -8,6 +8,7 @@
       :columns="tableColumn"
       :pagination="false"
       v-bind="$attrs"
+      :customRow="rowClick"
     >
     <template #headerCell="{ column,text, record }">
       <template v-if="column.selfHeader">
@@ -62,11 +63,18 @@ const props = defineProps({
     default: () => ['10', '20', '50','100']
   }
 })
-const emit = defineEmits(['changePage'])
+const emit = defineEmits(['changePage','getRowData'])
 //改变页码
 const changePage = (page, pageSize) =>{
   emit('changePage',{ page, pageSize})
 }
+const rowClick = (record, index)=>{
+      return {
+          onclick: () => {
+            emit('getRowData',record)
+          }
+      }
+    }
 </script>
 <style scoped lang='scss'>
 .table-list {

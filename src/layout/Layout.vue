@@ -2,34 +2,13 @@
     <a-layout>
         <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
             <div class="logo" style="height: 40px"> </div>
-            <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
-                <a-sub-menu key="sub1" @titleClick="titleClick">
+            <a-menu v-model:selectedKeys="state.selectedKeys" @openChange="onOpenChange" theme="dark" mode="inline" :openKeys="state.openKeys">
+                <a-sub-menu :key="item.key"  v-for="(item,index) in navData">
                     <template #icon>
-                        <MailOutlined />
+                        <iconpark-icon :name="item.icon"></iconpark-icon>
                     </template>
-                    <template #title>账号管理</template>
-                    <a-menu-item key="1a" @click="goToPath('/user')">账号列表</a-menu-item>
-                    <a-menu-item key="2a">加密管理</a-menu-item>
-                </a-sub-menu>
-                <a-sub-menu key="sub2" @titleClick="titleClick">
-                    <template #icon>
-                        <MailOutlined />
-                    </template>
-                    <template #title>项目管控</template>
-                    <a-menu-item key="1b">项目列表</a-menu-item>
-                    <a-menu-item key="2b">项目</a-menu-item>
-                    <a-menu-item key="3b">Option 3</a-menu-item>
-                    <a-menu-item key="4b">Option 4</a-menu-item>
-                </a-sub-menu>
-                <a-sub-menu key="sub3" @titleClick="titleClick">
-                    <template #icon>
-                        <MailOutlined />
-                    </template>
-                    <template #title>数据报表</template>
-                    <a-menu-item key="1c">客户项目同级</a-menu-item>
-                    <a-menu-item key="2c">Option 2</a-menu-item>
-                    <a-menu-item key="3c">Option 3</a-menu-item>
-                    <a-menu-item key="4c">Option 4</a-menu-item>
+                    <template #title>{{ item.title }}</template>
+                    <a-menu-item :key="child.key" @click="goToPath(child)" v-for="(child,childIndex) in item['children']">{{ child.title }}</a-menu-item>
                 </a-sub-menu>
             </a-menu>
             <menu-unfold-outlined
@@ -44,9 +23,10 @@
                 <div class="flex-content flex-horzontal">
                     <span class="header-title">智能运营平台</span>
                     <div class="flex-horzontal flex-menu">
-                        <span class="active">运营中心</span>
-                        <span>数据服务</span>
-                        <span>系统设置</span>
+                        <span  v-for="(item,index) in headMenuData" :key="item.key" :class="headerIndex ==item.key?'active':''" @click="changeData(item)">
+                            <iconpark-icon class="header-icon" :name="headerIndex ==item.key?item.activeIcoin :item.icon"></iconpark-icon>
+                            {{ item.name }}
+                        </span>
                     </div>
                     <div> 用户信息部分 </div>
                 </div>
@@ -75,19 +55,93 @@
 <script setup>
     import { MenuUnfoldOutlined, MenuFoldOutlined, MailOutlined } from '@ant-design/icons-vue';
     import Breadcrumb from '@/components/breadcrumb/index.vue';
-    import { reactive, ref } from 'vue';
-    import { useRouter } from 'vue-router';
-    const selectedKeys = reactive(['1a']);
+    import { reactive, ref,watch ,onMounted} from 'vue';
+    import { useRouter,useRoute } from 'vue-router';
+    import { menumData,headMenuData} from '@/assets/js/static';
+    import useLoginStore from '@/pinia/modules/login';
+    import {storeToRefs} from 'pinia';
+    const headerIndex = ref(headMenuData[0]['key']);
+    const getRootSubmenuKeys = (data) => {
+        let keys = [];
+        data.forEach((item) => {
+            keys.push(item.key);
+            });
+        return keys;
+    }
+    const navData = ref(menumData[headerIndex.value]);
+    // 菜单默认展开参数
+    const state = reactive({
+        rootSubmenuKeys:getRootSubmenuKeys(navData.value),
+        openKeys: [navData.value[0]['key']],
+        selectedKeys:[navData.value[0]['children'][0]['key']],
+    })
     const collapsed = ref(false);
-    const titleClick = (val) => {
-        console.log(val);
-    };
     const router = useRouter();
-    const goToPath =(val)=> {
+    const route = useRoute();
+    // 菜单跳转
+    const goToPath = (val)=> {
         router.push({
-            path: val
+            path: val.url
+        })
+        state.selectedKeys[0] = [val.key];
+    }
+    const onOpenChange = openKeys => {
+        const latestOpenKey = openKeys.find(key => state.openKeys.indexOf(key) === -1);
+        if (state.rootSubmenuKeys.indexOf(latestOpenKey) === -1) {
+            state.openKeys = openKeys;
+        } else {
+            state.openKeys = latestOpenKey ? [latestOpenKey] : [];
+        }        
+    };
+    // 监听侧边栏收缩
+    watch(() => collapsed.value, () => {
+        state.openKeys = collapsed.value ? [] : state.rootSubmenuKeys;
+    });
+    // 监听路由
+    watch(() => route.path, (val) => {
+        changeDataRoute(val)
+        getRootSubmenuData()
+    });
+    // 切换header导航
+    const changeData = async(val)=> {
+        if(!val.path) return;
+        navData.value = menumData[val.key]
+        router.push({
+            path: val.path
         })
     }
+    // 初始化默认展开菜单
+    const getRootSubmenuData = () => {
+        navData.value.forEach((item)=>{
+            item.children.forEach((child)=>{
+                if(child.url === route.path){
+                    state.openKeys =[item.key]
+                    state.selectedKeys[0] = child.key;
+                }
+            })
+        })
+    }
+    // 路由变化改变数据
+    const changeDataRoute = async(val)=> {
+        let result =''
+        let { operationCenterData,dataServiceData,systemSettingsData} =menumData
+        let allData  = [...operationCenterData, ...dataServiceData, ...systemSettingsData]
+        allData.forEach((item)=>{
+            item.children.forEach((child)=>{
+                if(child.url === val){
+                    result = child.headerKey
+                }
+            })
+        })
+        navData.value = menumData[result]
+        headerIndex.value = result
+        state.rootSubmenuKeys = getRootSubmenuKeys(navData.value)
+        return result
+    }
+    onMounted( async () => {
+        await changeDataRoute(route.path)
+        getRootSubmenuData()
+    })
 </script>
 
 <style lang="scss" scoped>
@@ -163,10 +217,15 @@
             margin: 0 15px;
             height: 36px;
             line-height: 36px;
+            display: flex;
+            align-items: center;
             &.active {
                 color: #ffffff;
                 background: #036b64;
             }
+        }
+        .header-icon {
+            margin-right: 9px;
         }
     }
     .header-title {

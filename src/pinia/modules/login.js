@@ -2,14 +2,14 @@ import { defineStore } from 'pinia'
 import piniaPersistConfig from "@/utils/persist"
 const useUserStore = defineStore('user', {
     state: () => ({
-        firstName: 'Liu',
-        lastName: 'Dehua'
+        headerActicve:null,
     }),
     getters: {
-        fullName() {
-            return this.firstName + ' ' + this.lastName
-        }
+
     },
-    persist: piniaPersistConfig('user', ['lastName'])
+    actions: {
+
+    },
+    persist: piniaPersistConfig('user', ['headerActicve'])
 })
 export default useUserStore
