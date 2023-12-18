@@ -38,7 +38,7 @@ const operationCenterData = [
     children: [
       {
         title: '项目列表',
-        url: '',
+        url: '/projectContro/list',
         key: 'projectList',
         headerKey:'operationCenterData'
       },

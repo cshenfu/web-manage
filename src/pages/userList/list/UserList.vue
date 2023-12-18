@@ -23,5 +23,6 @@ const chooseTabs = (index) => {
 }
 </script>
 <style scoped lang='scss'>
-@import '../user.scss'
+@import '../user.scss';
+@import '../../../assets/css/tabs.scss'
 </style>

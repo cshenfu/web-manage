@@ -166,7 +166,7 @@
   </script>
   <style scoped lang='scss'>
   .upload-content {
-      margin-top: 20px;
+    //   margin-top: 20px;
   }
   .upload-item {
       display: flex;

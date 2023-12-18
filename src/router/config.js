@@ -77,6 +77,27 @@ export const routes = [
                 ]
             },
             {
+                path: 'projectContro',
+                name: 'projectControIndex',
+                component: () => import('@/pages/projectControl/Index.vue'),
+                redirect: '/projectContro/list',
+                meta: {
+                    title: '项目管控',
+                    showBreadcrumb: false,
+                },
+                children: [
+                    {
+                        path: 'list',
+                        name: 'projectControList',
+                        component: () => import('@/pages/projectControl/ProjectControlList.vue'),
+                        meta: {
+                            title: '项目列表',
+                            showBreadcrumb: true,
+                        },
+                    }
+                ]
+            },
+            {
                 path: 'project',
                 name: 'project',
                 component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),

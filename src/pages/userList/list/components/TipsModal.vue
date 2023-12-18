@@ -8,14 +8,53 @@
             :getContainer="getContainer">
                 <template #title>
                     <template v-if="$slots.customTitle">
-                    <slot name="customTitle"></slot>
+                        <slot name="customTitle"></slot>
                     </template>
                     <div class="modal-title-content" v-else>
                         <iconpark-icon name="jinggao" size="22" :class="tipTypes[tipType]"></iconpark-icon>
                         <span class="modal-title">{{ title }}</span>
                     </div>
                 </template>
-                <slot></slot>
+                <slot name="contentBody" v-if="$slots.contentBody"></slot>                    
+                    <a-form
+                        :colon="false"
+                        v-if="showForm"
+                        class="tuning-form"
+                        ref="tuningFormRef"
+                        :model="formState"
+                    >
+                        <a-form-item
+                            label="原因"
+                            name="adjustingEarning"
+                            :rules="[{ required: true, message: '请输入原因', trigger: 'blur'}]"
+                            >
+                                <a-textarea
+                                    v-model:value="formState.adjustingEarning"
+                                    placeholder="请输入原因"
+                                />
+                        </a-form-item>
+                        <a-form-item
+                            class="tip-form-item"
+                            label="附件"
+                            name="annex"
+                            >
+                            <Upload
+                                :defaultFiles="formState.annex"
+                                :fileTypes="fileTypes" 
+                                :fileSize="50"
+                                :maxCount="5"
+                                fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式"
+                                fileSizeMessage="文件最大50M"
+                                @upFileList="getUploadFile"
+                                >
+                                <template #tip>
+                                    <div class="tip">JPG、PNG、PDF、doc、docx格式<br/>
+                                        上限5个，单个文件最大50M
+                                    </div>
+                                </template>
+                            </Upload>
+                        </a-form-item>
+                    </a-form>
                 <template #footer>
                     <div class="footer-content">
                         <div class="footer-btn-cancel"  @click="handleOk(false)">{{ cancelText }}</div>
@@ -28,6 +67,7 @@
 
 <script setup>
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import Upload from '@/components/upload/Upload.vue'
 const props = defineProps({
     width:{
         type:String,
@@ -51,6 +91,10 @@ const props = defineProps({
     okText: {
         type: String,
         default: '确定'
+    },
+    showForm:{
+        type: Boolean,
+        default: false,
     }
 })
 const open = computed({
@@ -66,6 +110,17 @@ const  tipTypes = {
     'danger':'danger',
     'normal':'normal'
 }
+const fileTypes = "jpg,jpeg,png,pdf,doc,docx"
+const tuningFormRef = ref(null)
+const formState = ref({
+    adjustingEarning:'',
+    annex: []
+})
+const getUploadFile = (val)=> {
+    formState.value.annex = val
+    console.log('--或缺文件--',val);
+}
+
 const btnClassName = computed(()=>{
     let result = tipTypes[props.tipType] ==='success' ? 
     'footer-btn-success' : tipTypes[props.tipType] ==='danger'?
@@ -73,10 +128,41 @@ const btnClassName = computed(()=>{
     return result
 })
 const emit = defineEmits(['handleChangeFileModal'])
-
+// 校验数据
+const onFormSubmit =(val) => {
+    let falg = false;
+    tuningFormRef.value.validate().then((res) => {
+        falg = true;
+        let result = {
+                val:val,
+                formState:{...formState.value}
+            }
+            emit('handleChangeFileModal',result)
+            handleCancelRest()
+    }).catch(error => {
+        console.log('error',error);
+        falg = false;
+        
+    });
+    return falg;
+};
 // 关闭
-const handleOk = (val) => {
-    emit('handleChangeFileModal',val)
+const handleOk = (val) => {    
+    if(props.showForm) {
+        if(val){
+            onFormSubmit(val)
+        }else{
+            handleCancelRest()
+            console.log('--重置--',tuningFormRef.value);
+            emit('handleChangeFileModal',val)
+        }
+    }else {
+        emit('handleChangeFileModal',val)
+    }
+
+}
+const handleCancelRest = () => {
+    tuningFormRef.value.resetFields();
 }
 const  getContainer = ()=> {
     return document.querySelector(".tips-modal-content");
@@ -117,6 +203,12 @@ const  getContainer = ()=> {
         }
 
     }
+    .tuning-form {
+        margin-top: 20px;
+    }
+    .tip-form-item {
+        margin-left: 10px;
+    }
     .footer-content {
         display: flex;
         justify-content: flex-end;
@@ -128,7 +220,7 @@ const  getContainer = ()=> {
         width: 60px;
         height: 32px;
         background: #FFFFFF;
-        border-radius: 2px;
+        border-radius: 4px;
         border: 1px solid #D2D5E1;
         color: #363B4D;
         cursor: pointer;
@@ -137,7 +229,7 @@ const  getContainer = ()=> {
     .footer-btn-ok{
         width: 88px;
         height: 32px;
-        border-radius: 2px;
+        border-radius: 4px;
         font-size: 14px;
         margin-left: 16px;
         cursor: pointer;
@@ -147,11 +239,15 @@ const  getContainer = ()=> {
         color: #fff;
     }
     .footer-btn-danger {
-        background: #FF3E3E;
+        background: #FC5F55;
         color: #fff;
     }
     .footer-btn-normal {
         background: #FF8411;
+        color: #fff;
+    }
+    .footer-btn-red {
+        background: #FC5F55;
         color: #fff;
     }
     
