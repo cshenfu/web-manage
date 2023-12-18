@@ -34,13 +34,13 @@
             <span v-if="!record.value8">--</span>
         </template>
         <template #value9="record">
-            <div @click="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
+            <div @click.stop="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
         </template>
         <template #operation="record">
             <div class="operation-btn">
-                <span class="operation-btn-item" @click="editFile(record)">编辑</span>
-                <span class="operation-btn-item" @click="setPackage(record)">套餐设置</span>
-                <span class="operation-btn-item" @click="stopService(record)">停用服务</span>
+                <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
+                <span class="operation-btn-item" @click.stop="setPackage(record)">套餐设置</span>
+                <span class="operation-btn-item" @click.stop="stopService(record)">停用服务</span>
                 <DropDownList class="operation-btn-item">
                     <template #dropDownContent>
                         <ul class="operation-btn-more">
@@ -194,6 +194,9 @@
     // 表格
     const getRowData = (row) =>{
         console.log('点击行',row);
+        router.push({
+            path: 'userDetail'
+        })
     }
     // 获取页面分页
     const changePage =(val)=>{

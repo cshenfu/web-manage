@@ -26,7 +26,7 @@
           v-model:current="page.current"
           v-model:page-size="page.size"
           :total="page.totalNum"
-          :show-total="(total) => `共${total}条`"
+          :show-total="(total) => `共 ${total} 条`"
           @change="changePage"
         />
     </div>

@@ -10,8 +10,7 @@
                     <template #title>{{ item.title }}</template>
                     <a-menu-item :key="child.key" @click="goToPath(child)" v-for="(child,childIndex) in item['children']">{{ child.title }}</a-menu-item>
                 </a-sub-menu>
-            </a-menu> -->
-            <menuCont></menuCont>
+            </a-menu>
             <div class="menu-fold">
                 <iconpark-icon
                     v-if="collapsed"
@@ -67,8 +66,6 @@
             <a-layout-content
                 :style="{
                     marginLeft: '16px',
-                    padding: '24px 0 0 24px',
-                    background: '#fff',
                     minHeight: 'calc(100vh - 100px)',
                 }"
             >
@@ -89,7 +86,7 @@
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
         let keys = [];
-        data.forEach((item) => {
+        data && data.length && data.forEach((item) => {
             keys.push(item.key);
             });
         return keys;
@@ -138,8 +135,8 @@
     }
     // 初始化默认展开菜单
     const getRootSubmenuData = () => {
-        navData.value.forEach((item)=>{
-            item.children.forEach((child)=>{
+        navData.value && navData.value.length && navData.value.forEach((item)=>{
+            item.children && item.children.length && item.children.forEach((child)=>{
                 if(child.url === route.path){
                     state.openKeys =[item.key]
                     state.selectedKeys[0] = child.key;

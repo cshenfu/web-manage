@@ -133,6 +133,9 @@ img {
   border-style: none;
   font-size: 0;
 }
+i{
+  font-style: normal;
+}
  
 /*  解决chrome浏览器默认黄色背景问题 */
 input:-webkit-autofill,

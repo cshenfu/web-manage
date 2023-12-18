@@ -1,7 +1,10 @@
 $primary-color:#036B64;
 $white-color: #ffffff;
 .add-user-component{
+    padding: 24px;
+    background: #ffffff;
     overflow-x: hidden;
+    height: calc(100vh - 100px);
     .flex-horizontal{
         display: flex;
         align-items: center;
