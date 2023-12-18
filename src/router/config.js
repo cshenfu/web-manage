@@ -56,7 +56,7 @@ export const routes = [
                             {
                                 path: 'userDetail',
                                 name: 'userDetail',
-                                component: () => import('@/pages/userList/list/UserDetail.vue'),
+                                component: () => import('@/pages/userList/detail/UserDetail.vue'),
                                 meta: {
                                     title: '用户详情',
                                     showBreadcrumb: true,
