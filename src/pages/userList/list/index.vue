@@ -1,7 +1,7 @@
 <!--  -->
 <template>
  <div>
-   <router-view ></router-view>
+   <router-view :key="router.currentRoute.value.fullPath"></router-view>
    <!-- <router-view v-slot="{ Component }">
       <transition name="fade-transform" mode="out-in">
          <keep-alive :include="isCached">
@@ -13,8 +13,10 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router';
 const isCached = ["UserList"]
 
+const router = useRouter();
 </script>
 
 <style lang='scss' scoped>

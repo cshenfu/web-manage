@@ -35,7 +35,7 @@
             <span v-if="!record.value8">--</span>
         </template>
         <template #value9="record">
-            <div @click="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
+            <div @click.stop="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
         </template>
         <template #operation="record">
             <div class="operation-btn">

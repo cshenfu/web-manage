@@ -1,0 +1,116 @@
+$primary-color: #036B64;
+.add-package-header{
+    display: flex;
+    background-color: #ffffff;
+    >div{
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+        &:first-child{
+            border-right: 1px solid #F0F0F0;
+            box-sizing: border-box;
+        }
+        h2{
+            font-size: 18px;
+            font-weight: 500;
+            color: #363B4D;
+        }
+        h4{
+            display: flex;
+            align-items: center;
+            margin: 9px 0;
+            span{
+                color: #7C8294;
+                font-size: 12px;
+                i{
+                    color: #363B4D;
+                    margin-right: 12px;
+                }
+            }
+            .acount-tag{
+                flex: none;
+                width: 52px;
+                height: 22px;
+                border-radius: 2px;
+                background: #e8f7e3;
+                color: #50B72A;
+                line-height: 22px;
+                text-align: center;
+            }
+        }
+        h6{
+            display: flex;
+            align-items: center;
+            span{
+                flex: none;
+                font-size: 12px;
+                padding: 5px 8px;
+                font-weight: 500;
+                color: #ffffff;
+                margin-right: 12px;
+                border-radius: 2px;
+                &.classify{
+                    background: #1CAF6B;
+                }
+                &.type{
+                    background: #6E8EFC;
+                }
+            }
+        }
+        p{
+            &.package-state{
+                font-size: 16px;
+                color: $primary-color;
+                margin-bottom: 20px;
+                font-weight: 500;
+            }
+            display: flex;
+            span{
+                margin-right: 20px;
+                font-size: 14px;
+            }
+        }
+    }
+}
+.add-package-content{
+    margin-top: 10px;
+    padding: 24px;
+    background: #ffffff;
+    .content-title {
+        color: #3D435D;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+
+        img {
+            height: 14px;
+            margin-right: 8px;
+        }
+
+        button {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+
+            iconpark-icon {
+                margin-right: 5px;
+            }
+        }
+    }
+    .upload-element-cont{
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: #7C8294;
+        span{
+            padding-top: 20px;
+        }
+    }
+    .handle-button{
+        margin: 0 16px;
+        width: 80px;
+    }
+}
