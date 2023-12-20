@@ -6,75 +6,77 @@ export const routes = [
         redirect: '/user',
         children:[
             {
-                path: 'user',
-                name: 'user',
-                component: () => import('@/pages/userList/index.vue'),
+                path: '/user',
+                name: 'userListAll',
+                component: () => import('@/pages/userList/list/index.vue'),
                 redirect: '/user/list',
                 meta: {
-                    title: '用户管理',
-                    showBreadcrumb: false,
+                    title: '账号列表',
+                    showBreadcrumb: true,
                 },
-                children: [
+                children: [ 
                     {
-                        path: 'list',
-                        name: 'userListAll',
-                        component: () => import('@/pages/userList/list/index.vue'),
-                        redirect: '/user/list/lists',
+                        path: '/user/list',
+                        name: 'userList',
+                        component: () => import('@/pages/userList/list/UserList.vue'),
                         meta: {
                             title: '账号列表',
-                            showBreadcrumb: true,
+                            keepAlive: true,
+                            showBreadcrumb: false,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'user',
+                            activeKey: 'userList',
                         },
-                        children: [ 
-                            {
-                                path: 'lists',
-                                name: 'userList',
-                                component: () => import('@/pages/userList/list/UserList.vue'),
-                                meta: {
-                                    title: '账号列表',
-                                    keepAlive: true,
-                                    showBreadcrumb: false,
-                                },
-                            },
-                            {
-                                path: 'addUser',
-                                name: 'addUser',
-                                component: () => import('@/pages/userList/list/AddUser.vue'),
-                                meta: {
-                                    title: '新增用户',
-                                    showBreadcrumb: true,
-                                },
-                            },
-                            {
-                                path: 'addPackage',
-                                name: 'addPackage',
-                                component: () => import('@/pages/userList/list/AddPackage.vue'),
-                                meta: {
-                                    title: '新增套餐',
-                                    showBreadcrumb: true,
-                                },
-                            },
-                            {
-                                path: 'userDetail',
-                                name: 'userDetail',
-                                component: () => import('@/pages/userList/detail/UserDetail.vue'),
-                                meta: {
-                                    title: '用户详情',
-                                    showBreadcrumb: true,
-                                },
-                            }
-                        ]
                     },
                     {
-                        path:'encryptList',
-                        name: 'encryptList',
-                        component: () => import('@/pages/encrypt/encryptList'),
+                        path: '/user/addUser',
+                        name: 'addUser',
+                        component: () => import('@/pages/userList/list/AddUser.vue'),
                         meta: {
-                            title: '加密管理',
+                            title: '新增用户',
                             showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'user',
+                            activeKey: 'userList',
+                        },
+                    },
+                    {
+                        path: '/user/addPackage',
+                        name: 'addPackage',
+                        component: () => import('@/pages/userList/list/AddPackage.vue'),
+                        meta: {
+                            title: '新增套餐',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'user',
+                            activeKey: 'userList',
+                        },
+                    },
+                    {
+                        path: '/user/userDetail',
+                        name: 'userDetail',
+                        component: () => import('@/pages/userList/detail/UserDetail.vue'),
+                        meta: {
+                            title: '用户详情',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'user',
+                            activeKey: 'userList',
                         },
                     }
-                   
                 ]
+            },
+            {
+                path:'/user/encryptList',
+                name: 'encryptList',
+                component: () => import('@/pages/encrypt/encryptList'),
+                meta: {
+                    title: '加密管理',
+                    showBreadcrumb: true,
+                    headerKey: 'operationCenterData',
+                    menuKey: 'user',
+                    activeKey: 'encryptList',
+                },
             },
             {
                 path: 'projectContro',
@@ -82,17 +84,32 @@ export const routes = [
                 component: () => import('@/pages/projectControl/Index.vue'),
                 redirect: '/projectContro/list',
                 meta: {
-                    title: '项目管控',
-                    showBreadcrumb: false,
+                    title: '项目列表',
+                    showBreadcrumb: true,
                 },
                 children: [
                     {
-                        path: 'list',
+                        path: '/projectContro/list',
                         name: 'projectControList',
                         component: () => import('@/pages/projectControl/ProjectControlList.vue'),
                         meta: {
                             title: '项目列表',
+                            showBreadcrumb: false,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
+                        },
+                    },
+                    {
+                        path: '/projectContro/detail',
+                        name: 'projectControlDetail',
+                        component: () => import('@/pages/projectControl/ProjectControlDetail.vue'),
+                        meta: {
+                            title: '项目详情',
                             showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
                         },
                     },{
                         path: 'detail',
@@ -114,21 +131,40 @@ export const routes = [
                 ]
             },
             {
-                path: 'project',
+                path: '/project',
                 name: 'project',
                 component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
                 meta: {
                     title: '模板管理',
                     showBreadcrumb: false,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'projectTemplateManage',
+                    activeKey: 'projectTemplate',
+
                 },
             },
             {
-                path: 'typeList',
+                path: '/typeList',
                 name: 'typeList',
                 component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
                 meta: {
                     title: '类型管理',
                     showBreadcrumb: false,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'projectTemplateManage',
+                    activeKey: 'typeManage',
+                },
+            },
+            {
+                path: '/currentPower',
+                name: 'currentPower',
+                component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
+                meta: {
+                    title: '电网现状数据库',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'commonDataManage',
+                    activeKey: 'gridCurrentData',
                 },
             },
             {
