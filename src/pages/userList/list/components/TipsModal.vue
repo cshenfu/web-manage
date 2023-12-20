@@ -57,7 +57,7 @@
                     </a-form>
                 <template #footer>
                     <div class="footer-content">
-                        <div class="footer-btn-cancel"  @click="handleOk(false)">{{ cancelText }}</div>
+                        <div class="footer-btn-cancel" v-show="props.cancelKey"  @click="handleOk(false)">{{ cancelText }}</div>
                         <div class="footer-btn-ok" :class="btnClassName" @click="handleOk(true)">{{ okText }}</div>
                     </div>
             </template>
@@ -83,6 +83,10 @@ const props = defineProps({
     tipType:{
         type: String,
         default: 'danger'
+    },
+    cancelKey: {
+        type: Boolean,
+        default: true
     },
     cancelText: {
         type: String,

@@ -94,6 +94,22 @@ export const routes = [
                             title: '项目列表',
                             showBreadcrumb: true,
                         },
+                    },{
+                        path: 'detail',
+                        name: 'projectDetail',
+                        component: () => import('@/pages/projectControl/ProjectDetail.vue'),
+                        meta: {
+                            title: '项目详情',
+                            showBreadcrumb: true,
+                        },
+                    },{
+                        path: 'progress',
+                        name: 'projectProgress',
+                        component: () => import('@/pages/projectControl/ProjectProgress.vue'),
+                        meta: {
+                            title: '项目进度',
+                            showBreadcrumb: true,
+                        },
                     }
                 ]
             },

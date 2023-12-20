@@ -22,6 +22,7 @@
                 <span class="handle-span" v-else>置为停用</span>
             </template>
         </TableList>
+        <linkage></linkage>
     </div>
 </template>
 <script setup>
@@ -29,6 +30,7 @@ import { reactive } from 'vue';
 import TableList from '../../../components/tableList/TableList.vue';
 import SearchBar from '../../../components/searchBar/SearchBar.vue';
 import {ENCRYPY_TABLE_LIST_CLOUMN} from './AllencryptList';
+import linkage from '../../../components/linkage/linkage.vue'
 // 搜索常量
 let searchInfo = reactive({});
 // 搜索事件
