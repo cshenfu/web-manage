@@ -1,0 +1,73 @@
+const POWER_TABLE_LIST_CLOUMN= [
+    {
+        title: '数据编号', 
+        width:120,
+        dataIndex: 'value1',
+        selfHeader:'selfName'
+    },
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: '关联项目编号',
+        width: 130,
+        scopedSlots: 'value3',
+    },
+    {
+        title: '数据状态',
+        width: 100,
+        scopedSlots: 'value5',
+    },
+    {
+        title: '拐点坐标',
+        width: 100,
+        scopedSlots: 'value6',
+    },
+    {
+        title: '电网现状',
+        width: 100,
+        scopedSlots: 'value7',
+    },
+    {
+        title: '电源现状',
+        width:100,
+        scopedSlots: 'value8',
+    },
+    {
+        title: '用电量及负荷发展水平',
+        width: 200,
+        scopedSlots: 'value9',
+    },
+    {
+        title: '与周边电网联系',
+        width: 140,
+        scopedSlots: 'value10',
+    },
+    {
+        title: '500kV电网存在问题',
+        width: 160,
+        scopedSlots: 'value11',
+    },
+    {
+        title: '附件',
+        width: 120,
+        scopedSlots: 'value12',
+    },
+    {
+        title: '更新时间',
+        width: 160,
+        dataIndex: 'value13',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:160,
+        fixed: 'right',
+    },
+]
+
+export{
+    POWER_TABLE_LIST_CLOUMN
+}

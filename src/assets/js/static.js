@@ -19,15 +19,13 @@ const operationCenterData = [
     children: [
       {
         title: '账号列表',
-        url: '/user/list/lists',
+        url: '/user/list',
         key: 'userList',
-        headerKey:'operationCenterData'
       },
       {
         title: '加密管理',
         url: '/user/encryptList',
         key: 'encryptList',
-        headerKey:'operationCenterData'
       },
     ]
   },
@@ -40,7 +38,6 @@ const operationCenterData = [
         title: '项目列表',
         url: '/projectContro/list',
         key: 'projectList',
-        headerKey:'operationCenterData'
       },
     ],
   },
@@ -66,25 +63,21 @@ const dataServiceData = [
         title: '项目模板',
         url: '/project',
         key: 'projectTemplate',
-        headerKey:'dataServiceData'
       },
       {
         title: '类型管理',
         url: '/typeList',
         key: 'typeManage',
-        headerKey:'dataServiceData'
       },
       {
         title: '参数管理',
         url: '',
         key: 'parameterManage',
-        headerKey:'dataServiceData'
       },
       {
         title: '标签管理',
         url: '',
         key: 'labelManage',
-        headerKey:'dataServiceData'
       },
     ]
   },
@@ -97,7 +90,6 @@ const dataServiceData = [
         title: '数据接入列表',
         url: '',
         key: 'dataAccessList',
-        headerKey:'dataServiceData'
       },
     ],
   },
@@ -156,7 +148,7 @@ const dataServiceData = [
         },
         {
           title: '电网现状数据库',
-          url: '',
+          url: '/currentPower',
           key: 'gridCurrentData',
           headerKey:'dataServiceData'
         }

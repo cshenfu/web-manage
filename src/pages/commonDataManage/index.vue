@@ -1,13 +1,14 @@
 <!--  -->
 <template>
- <div>
-    <router-view ></router-view>
- </div>
+  <div>
+    <router-view></router-view>
+  </div>
 </template>
 
-<script setup>
+<script>
+export default {
 
-
+}
 </script>
 
 <style lang='scss' scoped>

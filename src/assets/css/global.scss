@@ -198,3 +198,32 @@ $primary-color:#036B64;
     color: #ffffff;
   }
 }
+// 新增按钮
+.add-btn{
+  width: 99px;
+  height: 32px;
+  background: #036B64;
+  border-radius: 4px;
+  position: absolute;
+  top: -43px;
+  right: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 32px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .add-icon {
+    margin-right: 5px;
+  }
+}
+.mode-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .mode-icon {
+    margin-right: 5px;
+  }
+}

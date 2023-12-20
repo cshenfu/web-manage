@@ -12,7 +12,7 @@
       >
   
         <template #value4="record">
-            <div v-if="record.value4 ==1" class="status-content" @click="goToResult">
+            <div v-if="record.value4 ==1" class="status-content">
                 <div class="status-tag pending-icon">正常</div>
             </div>
             <div class="status-tag finish-icon" v-if="record.value4 ==2">已冻结</div>
@@ -66,58 +66,65 @@
        </template>
     </tips-modal>
     <!-- 设备绑定 -->
-    <tips-modal tipType="success" class="tip-content-modal" :okText="'保存'"  :openTipsModal.sync="openTipsManageModal" @handleChangeFileModal="handleBindDeviceModal" :width="'490px'">
+    <tips-modal
+        :width="'490px'"
+        tipType="success" 
+        class="tip-content-modal" 
+        :okText="'保存'"  
+        :openTipsModal.sync="openTipsManageModal" 
+        @handleChangeFileModal="handleBindDeviceModal" >
        <template #customTitle>{{ tipOtherTitle }}</template>
        <template #contentBody>
             <a-form
+                :colon="false"
                 class="bind-form"
                 ref="bindDeviceFormRef"
                 :model="bindDeviceformState"
                 :labelCol="labelCol"
                 labelAlign="left"
             >
-            <a-form-item
-                label="选择客户"
-                name="customer"
-                >
-                <div class="name-detail">
-                    <p>{{ bindDeviceformState.customer }}</p>
-                    <p>账号：{{ bindDeviceformState.account }}</p>
-                </div>
-                <div class="name-tip">当前主体无绑定设备</div>
-                <div class="name-tip has-bind-clor">当前主体已绑定设备</div>
-            </a-form-item>
-            <a-form-item
-                label="操作类型"
-                name="operationType"
-                >
-                <div class="operation-type">
-                    <p>{{ bindDeviceformState.operationType=='1'?'初次绑定':'更换设备' }}</p>
-                </div>
-            </a-form-item>
-            <a-form-item
-                label="选择设备"
-                name="deviceName"
-                :rules="[{ required: true, message: '请选择设备', trigger: 'blur'}]"
-                >
-                <a-select
-                    v-model:value="bindDeviceformState.deviceName"
-                    style="width: 358px"
+                <a-form-item
+                    label="选择客户"
+                    name="customer"
                     >
-                    <a-select-option :value="item.value" v-for="(item, index ) in deviceList" :key="index">{{ item.label }}</a-select-option>
-                </a-select>
-            </a-form-item>
-            <a-form-item
-                label="原因"
-                name="reason"
-                >
-                    <a-textarea
+                    <div class="name-detail">
+                        <p>{{ bindDeviceformState.customer }}</p>
+                        <p>账号：{{ bindDeviceformState.account }}</p>
+                    </div>
+                    <div class="name-tip">当前主体无绑定设备</div>
+                    <div class="name-tip has-bind-clor">当前主体已绑定设备</div>
+                </a-form-item>
+                <a-form-item
+                    label="操作类型"
+                    name="operationType"
+                    >
+                    <div class="operation-type">
+                        <p>{{ bindDeviceformState.operationType=='1'?'初次绑定':'更换设备' }}</p>
+                    </div>
+                </a-form-item>
+                <a-form-item
+                    label="选择设备"
+                    name="deviceName"
+                    :rules="[{ required: true, message: '请选择设备', trigger: 'blur'}]"
+                    >
+                    <a-select
+                        v-model:value="bindDeviceformState.deviceName"
                         style="width: 358px"
-                        :auto-size="{ minRows: 2, maxRows: 5 }"
-                        v-model:value="bindDeviceformState.reason"
-                        placeholder="请输入原因"
-                    />
-            </a-form-item>
+                        >
+                        <a-select-option :value="item.value" v-for="(item, index ) in deviceList" :key="index">{{ item.label }}</a-select-option>
+                    </a-select>
+                </a-form-item>
+                <a-form-item
+                    label="原因"
+                    name="reason"
+                    >
+                        <a-textarea
+                            style="width: 358px"
+                            :auto-size="{ minRows: 2, maxRows: 5 }"
+                            v-model:value="bindDeviceformState.reason"
+                            placeholder="请输入原因"
+                        />
+                </a-form-item>
             </a-form>
         </template>
     </tips-modal>
@@ -338,6 +345,7 @@
     }
     // 提交设备绑定数据
     const submitBindDevice = () => {
+        openTipsManageModal.value = !openTipsManageModal.value;
         console.log('提交设备绑定数据',currentClickData.value);
     }
     const bindDeviceFormRef = ref(null)
@@ -377,11 +385,12 @@
                 console.log('检验成功',bindDeviceformState.value);
             }).catch((error)=> {
                 console.log('错误',error);
+                return
             })
         }else {
+            openTipsManageModal.value = !openTipsManageModal.value;
             bindDeviceFormRef.value.resetFields()
         }
-        openTipsManageModal.value = !openTipsManageModal.value;
         console.log('获取绑定设备的',val);
         
     }
@@ -447,13 +456,19 @@
            return Promise.reject('请输入正确的手机号');  
         }
         return Promise.resolve();  
-    };  
+    };
+    // 提交管理设置
+    const submitManageSet = () => {
+        openManageSetModal.value = !openManageSetModal.value;
+        manageFormRef.value.resetFields()
+        console.log('提交管理设置',manageformState.value);
+    }
     // 校验数据
     const handleManageModal = (val)=> {
         if(val) {
             manageFormRef.value.validateFields().then(()=> {
+                submitManageSet()
                 console.log('检验成功',manageformState.value);
-                manageFormRef.value.resetFields()
             }).catch((error)=> {
                 console.log('错误',error);
             })

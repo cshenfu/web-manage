@@ -56,19 +56,22 @@
 
                 </div>
             </a-layout-header>
-            <a-layout-header class="layout-header sub-header">
+            <!-- <a-layout-header class="layout-header sub-header"> -->
                 <!-- <a-breadcrumb>
                     <a-breadcrumb-item>账号管理</a-breadcrumb-item>
                     <a-breadcrumb-item><span>账户列表</span></a-breadcrumb-item>
                 </a-breadcrumb> -->
-                <Breadcrumb></Breadcrumb>
-            </a-layout-header>
+                <!-- <Breadcrumb></Breadcrumb> -->
+            <!-- </a-layout-header> -->
             <a-layout-content
                 :style="{
                     marginLeft: '16px',
                     minHeight: 'calc(100vh - 100px)',
                 }"
             >
+            <div class="second-header">
+                <Breadcrumb></Breadcrumb>
+            </div>
                 <router-view></router-view>
             </a-layout-content>
         </a-layout>
@@ -83,20 +86,21 @@
     import { menumData,headMenuData} from '@/assets/js/static';
     import useLoginStore from '@/pinia/modules/login';
     import {storeToRefs} from 'pinia';
+    import { routes } from '@/router/config';
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
         let keys = [];
         data && data.length && data.forEach((item) => {
             keys.push(item.key);
-            });
+        });
         return keys;
     }
     const navData = ref(menumData[headerIndex.value]);
     // 菜单默认展开参数
     const state = reactive({
         rootSubmenuKeys:getRootSubmenuKeys(navData.value),
-        openKeys: [navData.value[0]['key']],
-        selectedKeys:[navData.value[0]['children'][0]['key']],
+        openKeys: [],
+        selectedKeys:[],
     })
     const collapsed = ref(false);
     const router = useRouter();
@@ -106,7 +110,7 @@
         router.push({
             path: val.url
         })
-        state.selectedKeys[0] = [val.key];
+        // state.selectedKeys[0] = [val.url];
     }
     const onOpenChange = openKeys => {
         const latestOpenKey = openKeys.find(key => state.openKeys.indexOf(key) === -1);
@@ -123,7 +127,6 @@
     // 监听路由
     watch(() => route.path, (val) => {
         changeDataRoute(val)
-        getRootSubmenuData()
     });
     // 切换header导航
     const changeData = async(val)=> {
@@ -133,37 +136,33 @@
             path: val.path
         })
     }
-    // 初始化默认展开菜单
-    const getRootSubmenuData = () => {
-        navData.value && navData.value.length && navData.value.forEach((item)=>{
-            item.children && item.children.length && item.children.forEach((child)=>{
-                if(child.url === route.path){
-                    state.openKeys =[item.key]
-                    state.selectedKeys[0] = child.key;
-                }
-            })
-        })
-    }
     // 路由变化改变数据
     const changeDataRoute = async(val)=> {
-        let result =''
-        let { operationCenterData,dataServiceData,systemSettingsData} =menumData
-        let allData  = [...operationCenterData, ...dataServiceData, ...systemSettingsData]
-        allData.forEach((item)=>{
-            item.children.forEach((child)=>{
-                if(child.url === val){
-                    result = child.headerKey
-                }
-            })
-        })
-        navData.value = menumData[result]
-        headerIndex.value = result
+        let result = getRootRoutes(routes,val)
+        navData.value = result? menumData[result.meta.headerKey]:[]
+        headerIndex.value =result? result.meta.headerKey:''
         state.rootSubmenuKeys = getRootSubmenuKeys(navData.value)
+        state.openKeys = result?[result.meta.menuKey]:[]
+        state.selectedKeys[0] =result?result.meta.activeKey:[];
         return result
+    }
+    // 递归查找路由children路径
+    const getRootRoutes = (routes,path) => {
+        for (const route of routes) {  
+            if (route.path === path) {  
+                return route;  
+            }  
+            if (route.children) {  
+            const found = getRootRoutes(route.children,path);            
+                if (found) {  
+                    return found;  
+                }  
+            }  
+        }  
+        return null;
     }
     onMounted( async () => {
         await changeDataRoute(route.path)
-        getRootSubmenuData()
     })
 </script>
 
@@ -178,7 +177,11 @@
             z-index: 99;
         }
     }
-
+    .second-header{
+        height: 52px;
+        display: flex;
+        align-items: center;
+    }
     .ant-layout-content {
         background-color: transparent;
     }
