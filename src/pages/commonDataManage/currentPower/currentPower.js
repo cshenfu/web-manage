@@ -7,12 +7,12 @@ const POWER_TABLE_LIST_CLOUMN= [
     },
     {
         title: '所属区域',
-        width: 120,
+        width: 180,
         dataIndex: 'value2',
     },
     {
         title: '关联项目编号',
-        width: 130,
+        width: 140,
         scopedSlots: 'value3',
     },
     {

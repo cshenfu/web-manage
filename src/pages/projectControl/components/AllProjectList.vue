@@ -251,7 +251,7 @@
     const changePage =(val)=>{
         page.value.current = val.page;
         page.value.size = val.pageSize;
-        getTableData(userListRef.value.searchKey)
+        getTableData(projectListRef.value.searchKey)
     }
     const openTipsProjectModal = ref(false)
     const changeSortFormRef = ref(null)

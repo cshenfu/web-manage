@@ -102,8 +102,8 @@ export const routes = [
                     },
                     {
                         path: '/projectContro/detail',
-                        name: 'projectControlDetail',
-                        component: () => import('@/pages/projectControl/ProjectControlDetail.vue'),
+                        name: 'projectDetail',
+                        component: () => import('@/pages/projectControl/ProjectDetail.vue'),
                         meta: {
                             title: '项目详情',
                             showBreadcrumb: true,
@@ -112,20 +112,15 @@ export const routes = [
                             activeKey: 'projectList',
                         },
                     },{
-                        path: 'detail',
-                        name: 'projectDetail',
-                        component: () => import('@/pages/projectControl/ProjectDetail.vue'),
-                        meta: {
-                            title: '项目详情',
-                            showBreadcrumb: true,
-                        },
-                    },{
-                        path: 'progress',
+                        path: '/projectContro/progress',
                         name: 'projectProgress',
                         component: () => import('@/pages/projectControl/ProjectProgress.vue'),
                         meta: {
                             title: '项目进度',
                             showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
                         },
                     }
                 ]
@@ -157,15 +152,39 @@ export const routes = [
             },
             {
                 path: '/currentPower',
-                name: 'currentPower',
-                component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
+                name: 'currentPowerAll',
+                component: () => import('@/pages/commonDataManage/currentPower/Index.vue'),
+                redirect: '/currentPower/list',
                 meta: {
                     title: '电网现状数据库',
                     showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'gridCurrentData',
                 },
+                children: [
+                    {
+                        path: '/currentPower/list',
+                        name: 'currentPower',
+                        component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
+                        meta: {
+                            title: '电网现状数据库',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'gridCurrentData',
+                        },
+                    },
+                    {
+                        path: '/currentPower/add',
+                        name: 'gridCurrentData',
+                        component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
+                        meta: {
+                            title: '新增数据',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'gridCurrentData',
+                        }
+                    }
+                ]
             }
             
         ]
