@@ -28,17 +28,19 @@ $primary-color: #036B64;
         }
     }
 
-    
+
 
     .table-common {
         margin-bottom: 24px;
-        .handle-span{
+
+        .handle-span {
             margin-right: 8px;
             color: $primary-color;
             cursor: pointer;
         }
     }
-    :deep(.ant-table-wrapper .ant-table:not(.ant-table-bordered) .ant-table-tbody >tr >td){
+
+    :deep(.ant-table-wrapper .ant-table:not(.ant-table-bordered) .ant-table-tbody >tr >td) {
         font-size: 12px;
     }
 }

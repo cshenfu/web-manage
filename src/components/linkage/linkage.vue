@@ -20,7 +20,7 @@
         <ul class="provice-list address-list" v-if="radioValue == 0">
             <li
                 :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
-                v-for="(item) in filterData(pcaData)"
+                v-for="item in filterData(pcaData)"
                 :key="item['code']"
                 @click="getCurrent(item)"
             >
@@ -31,7 +31,7 @@
         <ul class="city-list address-list" v-if="currentData[0]['code'] && radioValue == 1">
             <li
                 :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
-                v-for="(item) in filterData(pcaData[currentData[0]['index']]['children'])"
+                v-for="item in filterData(pcaData[currentData[0]['index']]['children'])"
                 :key="item['code']"
                 @click="getCurrent(item)"
             >
@@ -42,9 +42,11 @@
         <ul class="county-list address-list" v-if="radioValue == 2 && currentData[1]['code']">
             <li
                 :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
-                v-for="(item) in filterData(pcaData[currentData[0]['index']]['children'][
-                    currentData[1]['index']
-                ]['children'])"
+                v-for="item in filterData(
+                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']][
+                        'children'
+                    ],
+                )"
                 :key="item['code']"
                 @click="getCurrent(item)"
             >
@@ -115,21 +117,21 @@
     };
     // 获取数据的索引值
     const getIndex = (data, code) => {
-        const index = data.findIndex(ele => ele['code'] === code);
+        const index = data.findIndex((ele) => ele['code'] === code);
         return index;
-    }
+    };
     // 重置市级数据状态
     const resetCity = () => {
         currentData[1]['state'] = 0;
         currentData[1]['code'] = null;
         currentData[1]['index'] = null;
-    }
+    };
     // 重置区级数据状态
     const resetCounty = () => {
         currentData[2]['state'] = 0;
         currentData[2]['code'] = null;
         currentData[2]['index'] = null;
-    }
+    };
     // 点击省、市、县
     const getCurrent = (item) => {
         currentData[radioValue.value]['code'] = item['code'];
@@ -140,7 +142,10 @@
                 resetCounty();
                 break;
             case 1:
-                currentData[1]['index'] = getIndex(pcaData[currentData[0]['index']]['children'], item['code']);
+                currentData[1]['index'] = getIndex(
+                    pcaData[currentData[0]['index']]['children'],
+                    item['code'],
+                );
                 resetCounty();
                 break;
             default:

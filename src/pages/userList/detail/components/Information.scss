@@ -1,4 +1,5 @@
 $primary-color: #036B64;
+
 .detail-header {
     padding: 25px;
     position: relative;
@@ -21,8 +22,10 @@ $primary-color: #036B64;
         .info {
             padding-right: 120px;
             flex: 1;
+
             p {
                 margin-top: 10px;
+
                 span {
                     color: #7C8294;
                     font-size: 12px;
@@ -41,6 +44,7 @@ $primary-color: #036B64;
                     }
                 }
             }
+
             h3 {
                 font-size: 18px;
                 color: #363B4D;
@@ -62,11 +66,12 @@ $primary-color: #036B64;
                     }
                 }
             }
-            h5{
+
+            h5 {
                 margin-bottom: 8px;
             }
 
-            
+
 
             .handle-icon {
                 cursor: pointer;

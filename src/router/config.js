@@ -130,6 +130,15 @@ export const routes = [
                     title: '类型管理',
                     showBreadcrumb: false,
                 },
+            },
+            {
+                path: 'geologyDatabase',
+                name: 'geologyDatabase',
+                component: () => import('@/pages/dataService/geologyDatabase/index.vue'),
+                meta: {
+                    title: '地质数据库管理',
+                    showBreadcrumb: false,
+                },
             }
             
         ]
