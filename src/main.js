@@ -9,6 +9,9 @@ import 'ant-design-vue/dist/reset.css';
 import '@/assets/css/rest.css';
 import '@/assets/css/global.scss';
 
+// 富文本编辑器
+import CKEditor from '@ckeditor/ckeditor5-vue';
+
 
 import router from '@/router/router.js';
 
@@ -25,4 +28,4 @@ app.directive('debounce', {
         })
     }
 })
-app.use(Antd).use(pinia).use(router).mount('#app');
+app.use(Antd).use(pinia).use(router).use(CKEditor).mount('#app');

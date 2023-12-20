@@ -32,9 +32,11 @@ $primary-color: #036B64;
             padding: 20px 24px;
             background: #F2F7F7;
             margin-bottom: 24px;
-            &:last-child{
+
+            &:last-child {
                 margin-bottom: 0;
             }
+
             span {
                 display: inline-block;
                 color: #7C8294;
@@ -54,13 +56,16 @@ $primary-color: #036B64;
             div {
                 &.file-list {
                     display: flex;
-                    >div{
+
+                    >div {
                         margin-right: 16px;
-                        h4{
+
+                        h4 {
                             color: $primary-color;
                             margin-bottom: 14px;
                         }
                     }
+
                     span {
                         min-width: 56px;
                         min-height: 56px;
@@ -70,6 +75,7 @@ $primary-color: #036B64;
                         display: flex;
                         align-items: center;
                         justify-content: center;
+
                         img {
                             max-width: 56px;
                             max-height: 56px;
