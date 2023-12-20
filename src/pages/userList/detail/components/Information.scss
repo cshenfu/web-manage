@@ -1,0 +1,89 @@
+$primary-color: #036B64;
+.detail-header {
+    padding: 25px;
+    position: relative;
+    background: url(../../../../assets/img/user/header-info-bg.png) no-repeat;
+    background-size: auto 100%;
+    background-color: #ffffff;
+    position: relative;
+
+    .header-info {
+        display: flex;
+
+        .logo {
+            flex: none;
+            width: 80px;
+            height: 80px;
+            background-color: beige;
+            margin-right: 16px;
+        }
+
+        .info {
+            padding-right: 120px;
+            flex: 1;
+            p {
+                margin-top: 10px;
+                span {
+                    color: #7C8294;
+                    font-size: 12px;
+                    margin-right: 14px;
+                    line-height: 20px;
+
+                    i {
+                        font-style: normal;
+                        color: #363B4D;
+                        margin-right: 10px;
+
+                        &.special {
+                            color: $primary-color;
+                            cursor: pointer;
+                        }
+                    }
+                }
+            }
+            h3 {
+                font-size: 18px;
+                color: #363B4D;
+                font-weight: 500;
+                margin-bottom: 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+
+                p {
+                    font-size: 14px;
+                    display: flex;
+                    align-items: center;
+                    margin-top: 0;
+
+                    span {
+                        margin-right: 0;
+                        margin-left: 5px;
+                    }
+                }
+            }
+            h5{
+                margin-bottom: 8px;
+            }
+
+            
+
+            .handle-icon {
+                cursor: pointer;
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 40px;
+                height: 37px;
+                text-align: center;
+                line-height: 37px;
+                background: $primary-color;
+                border-radius: 0px 0px 0px 18px;
+
+                .edit-icon {
+                    color: #ffffff;
+                }
+            }
+        }
+    }
+}

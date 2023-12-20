@@ -233,7 +233,7 @@
     import { reactive, ref } from 'vue';
     import { DownOutlined, UpOutlined } from '@ant-design/icons-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
-    import pcaCode from '../../../../public/pca-code.json';
+    import pcaCode from '@/assets/json/pca-code.json';
     const router = useRouter();
     const route = useRoute();
     const uploadImgEle = ref();

@@ -70,9 +70,19 @@
                             >
                         </a-select>
                     </a-form-item>
-                    <a-form-item v-if="formState.packageType == 4" name="packageCount" label="套餐次数" :rules="[{ required: true, message: '请输入套餐次数' }]">
-                        <a-input-number :controls="false" style="width:100%;" placeholder="请输入" v-model:value="formState.packageCount">
-                          <template #addonAfter>次</template>
+                    <a-form-item
+                        v-if="formState.packageType == 4"
+                        name="packageCount"
+                        label="套餐次数"
+                        :rules="[{ required: true, message: '请输入套餐次数' }]"
+                    >
+                        <a-input-number
+                            :controls="false"
+                            style="width: 100%"
+                            placeholder="请输入"
+                            v-model:value="formState.packageCount"
+                        >
+                            <template #addonAfter>次</template>
                         </a-input-number>
                     </a-form-item>
                     <a-form-item name="remark" label="说明备注">
@@ -90,7 +100,11 @@
                         label="套餐期限"
                         :rules="[{ required: true, message: '请选择套餐期限' }]"
                     >
-                        <a-range-picker :locale="locale" style="width: 100%" v-model:value="formState.rangeDate" />
+                        <a-range-picker
+                            :locale="locale"
+                            style="width: 100%"
+                            v-model:value="formState.rangeDate"
+                        />
                     </a-form-item>
                     <a-form-item name="remark" label="附件">
                         <div class="upload-element-cont">
@@ -113,29 +127,56 @@
             </a-row>
             <a-row>
                 <a-col :span="24" style="text-align: center">
-                    <a-button class="handle-button" @click="resetForm">
-                        取消
-                    </a-button>
-                    <a-button class="handle-button" type="primary" html-type="submit">保存</a-button>
+                    <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
+                    <a-button class="handle-button" type="primary" html-type="submit"
+                        >保存</a-button
+                    >
                 </a-col>
             </a-row>
         </a-form>
     </div>
+    <tips-modal
+        :cancelKey="cancelKey"
+        :tipType="modalType"
+        class="tip-content-modal"
+        :okText="okText"
+        :openTipsModal.sync="openTipsModal"
+        :width="'490px'"
+        @handleChangeFileModal="handleChangeModal"
+    >
+        <template #customTitle>{{ modalTitleMsg }}</template>
+        <template #contentBody>
+            <p>{{ modalContMsg }}</p>
+        </template>
+    </tips-modal>
 </template>
 <style scoped lang="scss">
     @import './AddPackage.scss';
 </style>
 <script setup>
-    import { reactive, ref } from 'vue';
+    import { reactive, ref, onMounted } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
     import dayjs from 'dayjs';
     import 'dayjs/locale/zh-cn';
+    import { Modal } from 'ant-design-vue';
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import UploadEle from '@/components/upload/Upload.vue';
+    import TipsModal from './components/TipsModal.vue';
     dayjs.locale('zh-cn');
     const router = useRouter();
     const route = useRoute();
     console.log('新增套餐', route.query);
+    onMounted(() => {
+        errorPackage();
+    });
+
+    // 弹窗变量集合
+    const openTipsModal = ref(false);
+    const modalTitleMsg = ref('套餐保存提示');
+    const modalContMsg = ref('确定保存新增的套餐信息吗？');
+    const cancelKey = ref(true);
+    const modalType = ref('success');
+    const okText = ref('我知道了');
 
     const goBack = () => {
         router.go(-1);
@@ -145,6 +186,12 @@
     const formState = reactive({});
     const onFinish = (value) => {
         console.log(value);
+        modalTitleMsg.value = '套餐保存提示';
+        modalContMsg.value = '确定保存新增的套餐信息吗？';
+        okText.value = '确定保存';
+        modalType.value = 'success';
+        cancelKey.value = true;
+        openTipsModal.value = true;
     };
     // 包含功能常量
     const featureOptions = reactive([
@@ -188,5 +235,25 @@
     const resetForm = () => {
         formRef.value.resetFields();
         router.go(-1);
-    }
+    };
+    // 套餐有误事件
+    const errorPackage = () => {
+        modalTitleMsg.value = '套餐信息异常提示';
+        modalContMsg.value =
+            '系统检测到当前套餐中的【xxx】功能项时间周期与已有套餐的时间有重叠，请核对套餐信息进行时间调整并重新保存。';
+        modalType.value = 'danger';
+        cancelKey.value = false;
+        okText.value = '我知道了';
+        openTipsModal.value = true;
+    };
+    // 弹窗内容反馈
+    const handleChangeModal = (value) => {
+        console.log(value);
+        if (value) {
+            console.log('提交套餐信息');
+            openTipsModal.value = false;
+        } else {
+            openTipsModal.value = false;
+        }
+    };
 </script>

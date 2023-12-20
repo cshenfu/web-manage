@@ -111,6 +111,22 @@ export const routes = [
                             menuKey: 'project',
                             activeKey: 'projectList',
                         },
+                    },{
+                        path: 'detail',
+                        name: 'projectDetail',
+                        component: () => import('@/pages/projectControl/ProjectDetail.vue'),
+                        meta: {
+                            title: '项目详情',
+                            showBreadcrumb: true,
+                        },
+                    },{
+                        path: 'progress',
+                        name: 'projectProgress',
+                        component: () => import('@/pages/projectControl/ProjectProgress.vue'),
+                        meta: {
+                            title: '项目进度',
+                            showBreadcrumb: true,
+                        },
                     }
                 ]
             },

@@ -1,7 +1,7 @@
 <template>
     <a-layout>
         <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
-            <div class="logo" style="height: 40px"> </div>
+            <div class="logo" :style="{'width': !collapsed ? 'auto' : '60px'}"> </div>
             <a-menu v-model:selectedKeys="state.selectedKeys" @openChange="onOpenChange" theme="dark" mode="inline" :openKeys="state.openKeys">
                 <a-sub-menu :key="item.key"  v-for="(item,index) in navData">
                     <template #icon>
@@ -213,7 +213,7 @@
         overflow: auto;
     }
     .logo {
-        height: 36px;
+        height: 40px;
         margin: 24px 0;
         text-align: center;
         background: url(../assets/img/login/login-logo.png) no-repeat;
