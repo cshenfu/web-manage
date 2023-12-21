@@ -153,7 +153,6 @@ export const routes = [
             {
                 path: '/geology',
                 name: 'geology',
-                component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
                 redirect: '/geology/list',
                 meta: {
                     title: '地质数据库管理',
@@ -162,13 +161,13 @@ export const routes = [
                 children: [{
                     path: '/geology/list',
                     name: 'geologyList',
-                    component: () => import('@/pages/commonDataManage/geologyData/geologyList.vue'),
+                    component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
                     meta: {
                         title: '地质数据库管理',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
+                        activeKey: 'geologicalData',
                     },
                 },{
                     path: '/geology/detail',
@@ -179,7 +178,7 @@ export const routes = [
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
+                        activeKey: 'geologicalData',
                     },
                 },{
                     path: '/geology/edit',
@@ -190,7 +189,7 @@ export const routes = [
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
+                        activeKey: 'geologicalData',
                     },
                 },{
                     path: '/geology/map',
@@ -201,7 +200,7 @@ export const routes = [
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
+                        activeKey: 'geologicalData',
                     },
                 }]
             },
