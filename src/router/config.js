@@ -271,6 +271,18 @@ export const routes = [
                             menuKey: 'commonDataManage',
                             activeKey: 'gridCurrentData',
                         }
+                    },
+                    {
+                        path: '/currentPower/detail',
+                        name: 'currentPowerDetail',
+                        component: () => import('@/pages/commonDataManage/currentPower/CurrentPowerDetail.vue'),
+                        meta: {
+                            title: '电网数据详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'gridCurrentData',
+                        }
                     }
                 ]
             }
