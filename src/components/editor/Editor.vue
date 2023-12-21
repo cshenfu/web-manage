@@ -12,20 +12,25 @@
         :defaultConfig="editorConfig"
         :mode="mode"
         @onCreated="handleCreated"
-        @onBlur="blur"
+        @onChange="blur"
       />
     </div>
 </template>
 <script setup>
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
-import {ref,shallowRef,onBeforeUnmount} from 'vue'
+import {ref,shallowRef,onBeforeUnmount,watch} from 'vue'
 const props = defineProps({
   dataHtml:{
     type: String,
     default: ''
   }
 })
+watch(()=>props.dataHtml,(newVal,oldVal)=>{
+  console.log('观察',valueHtml.value);
+  
+  }
+)
 const emit = defineEmits(['update:dataHtml'])
 const editorRef = shallowRef()
 const mode = ref('default')
@@ -48,6 +53,9 @@ const blur = () => {
     console.log(valueHtml.value,'---数据',text);
     
 }
+defineExpose({
+  editorRef
+})
 </script>
 <style scoped>
 </style>
