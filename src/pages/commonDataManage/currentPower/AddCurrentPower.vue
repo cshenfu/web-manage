@@ -60,7 +60,7 @@
                         :rules="[{ required: true, message: '请输入电网现状描述', trigger: 'blur'}]"
                     >
                         <ckeditor
-                            ref="powerEditor"
+                            @blur="(val)=>checkRequire(val,'power')"
                             v-model:dataHtml="formState.power"
                         ></ckeditor>
                     </a-form-item>
@@ -72,7 +72,7 @@
                         name="supply"
                         :rules="[{ required: true, message: '请输入电源现状描述' }]"
                     >
-                        <ckeditor  v-model:dataHtml="formState.supply"></ckeditor>
+                        <ckeditor    @blur="(val)=>checkRequire(val,'supply')" v-model:dataHtml="formState.supply"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
@@ -159,6 +159,19 @@
     const onFinish = () => {
         console.log('表单',formState.value);
     };
+    onMounted(() => {
+        // setTimeout(() => {
+        //     formState.value.power= '<p>qwrqwrqwr </p>'
+        //     formState.value.powerProblem= '<p>这时候色剂 </p>'
+        //     console.log('=====',formState.value.power);
+            
+        // }, 5000);
+       
+    })
+    const checkRequire =(vla,name)=> {
+        currentPowerFormRef.value.validateFields([name])
+        
+    }
 </script>
 <style scoped lang="scss">
     .add-current-power {

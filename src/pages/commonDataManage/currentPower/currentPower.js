@@ -67,7 +67,26 @@ const POWER_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
-
+const USER_DETAIL_LOG = [{
+    title: '操作时间',
+    dataIndex: 'handleTime'
+}, {
+    title: '操作人',
+    dataIndex: 'handleUser'
+}, {
+    title: '操作类型',
+    scopedSlots: 'handleType'
+}, {
+    title: '操作内容',
+    dataIndex: 'handleCont'
+}, {
+    title: '备注',
+    dataIndex: 'remark'
+}, {
+    title: '附件',
+    scopedSlots: 'attachments'
+}]
 export{
-    POWER_TABLE_LIST_CLOUMN
+    POWER_TABLE_LIST_CLOUMN,
+    USER_DETAIL_LOG
 }

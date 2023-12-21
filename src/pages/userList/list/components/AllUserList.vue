@@ -535,12 +535,12 @@
         padding-right: 26px;
         .success {
             color: #FE830F;
-            margin:5px 9px 0 12px;
+            margin:0 9px 0 12px;
         }
         .tuning-tip-title {
             font-size: 14px;
             color: #21263F;
-            line-height: 22px;
+            line-height: 20px;
         }
     }
     .history-num {
