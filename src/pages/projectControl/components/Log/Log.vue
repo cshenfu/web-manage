@@ -1,6 +1,6 @@
 <template>
     <div class="project-log-component">
-         <TableList
+        <TableList
             @changePage="tableLogChangePage"
             class="table-common table-account"
             :page="tablePageLog"
@@ -15,14 +15,13 @@
             </template>
         </TableList>
     </div>
-   
 </template>
 <script setup>
-import {reactive} from 'vue';
-import TableList from '@/components/tableList/TableList.vue';
-import {PROJECT_DETAIL_LOG} from './Log';
-// 操作日志表格表头
-const tableColumnLog = PROJECT_DETAIL_LOG;
+    import { reactive } from 'vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import { PROJECT_DETAIL_LOG } from './Log';
+    // 操作日志表格表头
+    const tableColumnLog = PROJECT_DETAIL_LOG;
     const tableDataLog = reactive([
         {
             handleTime: '2020-09-09 18:00:00',

@@ -43,12 +43,12 @@
 
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item">编辑、核对</span>
-                    <span class="operation-btn-item">删除</span>
-                    <span class="operation-btn-item">禁用</span>
-                    <span class="operation-btn-item">置为开放</span>
-                    <span class="operation-btn-item" @click.stop="fileManage(0)">地形图管理</span>
-                    <span class="operation-btn-item" @click.stop="fileManage(1)">粗糙度管理</span>
+                    <span class="operation-btn-item" @click.stop="edit(record)">编辑、核对</span>
+                    <span class="operation-btn-item" @click.stop="del(record)">删除</span>
+                    <span class="operation-btn-item" @click.stop="closeOrOpen(0, record)">禁用</span>
+                    <span class="operation-btn-item" @click.stop="closeOrOpen(1, record)">置为开放</span>
+                    <span class="operation-btn-item" @click.stop="fileManage(0, record)">地形图管理</span>
+                    <span class="operation-btn-item" @click.stop="fileManage(1, record)">粗糙度管理</span>
                 </div>
             </template>
         </table-list>
@@ -92,6 +92,16 @@
                 </ul>
             </template>
         </tips-modal>
+        <tips-modal :width="'490px'"
+            class="tip-content-modal"
+            :okText="'确定'"
+            :openTipsModal.sync="openTipsDelete"
+            @handleChangeFileModal="handleChangeDelete">
+            <template #customTitle>提示</template>
+            <template #contentBody>
+                是否要删除该数据？
+            </template>
+        </tips-modal>
     </div>
 </template>
 
@@ -103,6 +113,7 @@
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
+import { val } from 'dom7';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -214,13 +225,13 @@
     };
     // 表格
     const getRowData = (row) => {
-        router.push({
-            path: '/projectContro/detail',
-            query: {
-                id: row.value1,
-            },
-        });
-        console.log('点击行', row);
+        // router.push({
+        //     path: '/projectContro/detail',
+        //     query: {
+        //         id: row.value1,
+        //     },
+        // });
+        detail(row);
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -229,19 +240,10 @@
         getTableData(geologyListRef.value.searchKey);
     };
     const openTipsGeologyModal = ref(false);
-    const changeSortFormRef = ref(null);
     const tipTitle = ref('');
 
-    const tipModalType = ref('');
-    const changeSortFormData = ref({
-        name: '毕节市织金县风电场工程',
-        company: '中国大唐集团有限公司',
-        currentSort: '1',
-        sort: '',
-        reason: '',
-    });
     // 地形图管理、粗糙度管理
-    const fileManage = (typeValue) => {
+    const fileManage = (typeValue, row) => {
         if (typeValue) {
             // 粗糙度管理
             tipTitle.value = '粗糙度管理';
@@ -260,10 +262,6 @@
                 message.error('文件最大限制为500M');
                 return false || Upload.LIST_IGNORE;
             } else {
-                // fileList.push({
-                //     name: file.name,
-                //     file: file,
-                // });
                 console.log(fileList);
             }
         } else {
@@ -274,7 +272,6 @@
     // 删除文件
     const delFile = (index) => {
         fileList.value.splice(index, 1);
-        console.log(fileList);
     };
     const handleChange = (info) => {
         if (info.file.status == 'uploading') {
@@ -299,6 +296,39 @@
             openTipsGeologyModal.value = !openTipsGeologyModal.value;
         }
     };
+    // 操作部分
+    const edit = (row) => {
+        console.log(row);
+        router.push({
+            path: '/geology/edit'
+        })
+    }
+    const detail = (row) => {
+        console.log(row);
+        router.push({
+            path: '/geology/detail'
+        })
+    }
+    // 删除、禁用操作提示窗
+    const openTipsDelete = ref(false);
+    const handleChangeDelete = (value) => {
+        console.log(value);
+        if (value) {
+            // 直接删除
+        }
+        openTipsDelete.value = false;
+    }
+    const del = (row) => {
+        openTipsDelete.value = true;    
+    }
+
+    const closeOrOpen = (type, row) => {
+        if (type) {
+            // 置为开放
+        } else {
+            // 禁用
+        }
+    }
 
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -308,124 +338,5 @@
     });
 </script>
 <style scoped lang="scss">
-    .geology-list {
-        padding: 16px 24px 52px 0;
-        :deep(.ant-upload.ant-upload-select) {
-            width: 100% !important;
-            margin-top: 20px;
-        }
-
-        .file-list {
-            display: flex;
-            align-items: center;
-            span {
-                margin: 0 5px;
-            }
-            .file-del-icon {
-                cursor: pointer;
-                visibility: hidden;
-            }
-            &:hover {
-                .file-del-icon {
-                    visibility: visible;
-                }
-            }
-        }
-        .status-tag {
-            min-width: 52px;
-            padding: 0 8px;
-            height: 22px;
-            background: #fef1df;
-            border-radius: 2px;
-            text-align: center;
-            line-height: 22px;
-            font-size: 12px;
-        }
-        .pending-icon {
-            background: #e8f7e3;
-            color: #50b72a;
-        }
-        .long-time {
-            font-size: 12px;
-            line-height: 12px;
-            color: #7c8294;
-            margin-top: 5px;
-        }
-        .finish-icon {
-            background: #fee9e9;
-            color: #ff3e3e;
-        }
-        .stop-icon {
-            background: #eeeff2;
-            color: #7c8294;
-        }
-        .bind-icon {
-            background: #fef1df;
-            color: #ff8411;
-        }
-        .has-bind-icon {
-            background: #dfecff;
-            color: #4b74fe;
-        }
-
-        .tuning-tip {
-            display: flex;
-            height: 42px;
-            align-items: center;
-            padding: 8px 0 5px 0;
-            background: #fef1df;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            .success {
-                color: #fe830f;
-                margin: 0 9px 0 12px;
-            }
-            .tuning-tip-title {
-                font-size: 14px;
-                color: #21263f;
-                line-height: 18px;
-            }
-        }
-        .history-num {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            color: #036b64;
-            .num-icon {
-                margin-left: 5px;
-            }
-        }
-        .name-detail {
-            width: 358px;
-            background: #ffffff;
-            border-radius: 4px;
-            padding: 5px 0;
-            font-size: 12px;
-            line-height: 12px;
-            p {
-                color: #363b4d;
-                &:last-child {
-                    color: #7c8294;
-                    margin-top: 12px;
-                }
-            }
-        }
-        .name-tip {
-            font-size: 12px;
-            color: #7c8294;
-            line-height: 12px;
-            margin-top: 8px;
-        }
-        .has-bind-clor {
-            color: #036b64;
-        }
-        .operation-type {
-            font-size: 12px;
-            color: #363b4d;
-            line-height: 12px;
-        }
-        .manage-detail {
-            border: none;
-        }
-    }
+@import '../css/tableList.scss'
 </style>

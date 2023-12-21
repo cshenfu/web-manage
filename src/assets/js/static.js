@@ -71,13 +71,13 @@ const dataServiceData = [
       },
       {
         title: '参数管理',
-        url: '',
-        key: 'parameterManage',
+        url: '/argumentList',
+        key: 'argumentManage',
       },
       {
         title: '标签管理',
-        url: '',
-        key: 'labelManage',
+        url: '/tagList',
+        key: 'tagManage',
       },
     ]
   },

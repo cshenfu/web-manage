@@ -3,6 +3,7 @@
     background: #fafafa;
     border-radius: 4px;
     overflow: hidden;
+    height: calc(100vh - 150px);
 
     .tab-address {
         margin: 16px 16px 12px 16px;
@@ -14,7 +15,7 @@
     }
 
     .address-list {
-        height: 300px;
+        height: calc(100% - 120px);
         overflow: auto;
         margin: 12px 0;
         li {

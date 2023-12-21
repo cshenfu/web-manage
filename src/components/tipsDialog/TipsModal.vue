@@ -23,7 +23,7 @@
             <slot name="contentBody" v-if="$slots.contentBody"></slot>
             <template #footer>
                 <div class="footer-content">
-                    <div class="footer-btn-cancel" @click="handleOk(false)">{{ cancelText }}</div>
+                    <div class="footer-btn-cancel" v-if="props.showCancel" @click="handleOk(false)">{{ cancelText }}</div>
                     <div class="footer-btn-ok" :class="btnClassName" @click="handleOk(true)">{{
                         okText
                     }}</div>
@@ -64,6 +64,10 @@
             type: Boolean,
             default: false,
         },
+        showCancel: {
+            type: Boolean,
+            default: true
+        }
     });
     const open = computed({
         get() {
@@ -142,7 +146,8 @@
             text-align: center;
         }
         .footer-btn-cancel {
-            width: 60px;
+            min-width: 60px;
+            padding: 0 8px;
             height: 32px;
             background: #ffffff;
             border-radius: 4px;
@@ -151,7 +156,7 @@
             cursor: pointer;
         }
         .footer-btn-ok {
-            width: 88px;
+            min-width: 88px;
             height: 32px;
             border-radius: 4px;
             font-size: 14px;

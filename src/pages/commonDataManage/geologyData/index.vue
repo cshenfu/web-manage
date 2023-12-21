@@ -16,8 +16,8 @@
                 >
             </ul>
         </div>
-        <searchCommon></searchCommon>
-        <tableList></tableList>
+        <searchCommon ref="searchCommonRef" @viewType="getViewType"></searchCommon>
+        <tableList v-show="viewType == 2"></tableList>
     </div>
 </template>
 <style scoped lang="scss">
@@ -25,11 +25,20 @@
     @import '../../../assets/css/tabs.scss';
 </style>
 <script setup>
-    import { ref } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import searchCommon from './components/searchCommon.vue';
     import tableList from './components/tableList.vue';
     let activeKey = ref(1);
+    let viewType = ref(1);
+    const searchCommonRef = ref();
     const chooseTabs = (value) => {
         activeKey.value = value;
     };
+    const getViewType = (value) => {
+        viewType.value = value;
+    }
+    onMounted(() => {
+        // console.log();
+        viewType.value = searchCommonRef.value.viewType;
+    })
 </script>

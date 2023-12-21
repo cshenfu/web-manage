@@ -1,6 +1,6 @@
 <template>
     <SearchBar class="search-group-component">
-        <a-radio-group v-model:value="viewType" button-style="solid">
+        <a-radio-group @change="onChangeViewType" v-model:value="viewType" button-style="solid">
             <a-radio-button :value="1">
                 <span class="align-center">
                     <iconpark-icon
@@ -64,6 +64,7 @@
     import { reactive, ref } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import pcaData from '@/assets/json/pca-code.json';
+    const emits = defineEmits(['viewType'])
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -100,6 +101,13 @@
     const searchInfo = reactive({
         latitude: 1,
     });
+    // 切换视图类型
+    const onChangeViewType = () => {
+        emits('viewType',viewType.value);
+    }
+    defineExpose({
+        viewType
+    })
 </script>
 <style scoped lang="scss">
     .align-center {

@@ -151,6 +151,29 @@ export const routes = [
                 },
             },
             {
+                path: '/tagList',
+                name: 'tagList',
+                component: () => import('@/pages/dataService/tagManagement/index.vue'),
+                meta: {
+                    title: '标签管理',
+                    showBreadcrumb: false,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'projectTemplateManage',
+                    activeKey: 'tagManage',
+                },
+            },{
+                path: '/argumentList',
+                name: 'argumentList',
+                component: () => import('@/pages/dataService/argumentManagement/index.vue'),
+                meta: {
+                    title: '标签管理',
+                    showBreadcrumb: false,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'projectTemplateManage',
+                    activeKey: 'argumentManage',
+                },
+            },
+            {
                 path: '/geology',
                 name: 'geology',
                 redirect: '/geology/list',
@@ -186,6 +209,17 @@ export const routes = [
                     component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
                     meta: {
                         title: '地质数据编辑',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'geologicalData',
+                    },
+                },{
+                    path: '/geology/linkage',
+                    name: 'geologyLinkage',
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyLinkage.vue'),
+                    meta: {
+                        title: '项目关联信息',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',

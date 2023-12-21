@@ -23,7 +23,7 @@
                 </template>
                 <template v-if="column.dataIndex === 'value1'">
                     <div class="position-relative-cell">
-                        dslkjfdslfk
+                        ds
                         {{ record.key }}
                         <iconpark-icon
                             v-if="props.isEdit"
@@ -142,6 +142,14 @@
             margin: 10px 0;
             iconpark-icon {
                 margin-right: 5px;
+            }
+        }
+        :deep(.position-relative-cell){
+            position: relative;
+            .del-cell{
+                position: absolute;
+                right: -50px;
+                cursor: pointer;
             }
         }
     }
