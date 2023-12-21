@@ -151,6 +151,61 @@ export const routes = [
                 },
             },
             {
+                path: '/geology',
+                name: 'geology',
+                component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
+                redirect: '/geology/list',
+                meta: {
+                    title: '地质数据库管理',
+                    showBreadcrumb: true,
+                },
+                children: [{
+                    path: '/geology/list',
+                    name: 'geologyList',
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyList.vue'),
+                    meta: {
+                        title: '地质数据库管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'gridCurrentData',
+                    },
+                },{
+                    path: '/geology/detail',
+                    name: 'geologyDetail',
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyDetail.vue'),
+                    meta: {
+                        title: '地质数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'gridCurrentData',
+                    },
+                },{
+                    path: '/geology/edit',
+                    name: 'geologyEdit',
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
+                    meta: {
+                        title: '地质数据编辑',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'gridCurrentData',
+                    },
+                },{
+                    path: '/geology/map',
+                    name: 'geologyMap',
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyMap.vue'),
+                    meta: {
+                        title: '地质数据管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'gridCurrentData',
+                    },
+                }]
+            },
+            {
                 path: '/currentPower',
                 name: 'currentPowerAll',
                 component: () => import('@/pages/commonDataManage/currentPower/Index.vue'),

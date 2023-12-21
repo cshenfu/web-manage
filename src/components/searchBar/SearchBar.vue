@@ -1,5 +1,9 @@
 <template>
-    <div class="search-bar" :class="showMore ? 'search-bar-more' : ''" @keyup.enter="emits('searchResult', props.searchKey)">
+    <div
+        class="search-bar"
+        :class="showMore ? 'search-bar-more' : ''"
+        @keyup.enter="emits('searchResult', props.searchKey)"
+    >
         <div class="search-content" ref="searchCont">
             <slot></slot>
         </div>
@@ -10,7 +14,7 @@
                     class="aaa"
                     :style="{ transform: 'rotate(' + (showMore ? 180 : 0) + 'deg)' }"
                     :size="10"
-                    name="xiala"
+                    name="baisexiala"
                 ></iconpark-icon>
             </span>
             <a-button type="primary" @click="emits('handleSearch', props.searchKey)">搜索</a-button>
@@ -69,15 +73,15 @@
 </style>
 <script setup>
     import { ref, onMounted } from 'vue';
-    const emits = defineEmits(['handleSearch', 'resetSearch'])
+    const emits = defineEmits(['handleSearch', 'resetSearch']);
     const props = defineProps({
         searchKey: {
             type: Object,
             default: () => {
-                return {}
-            }
-        }
-    })
+                return {};
+            },
+        },
+    });
     const searchCont = ref();
     let showMore = ref(false);
     let showMoreKey = ref();

@@ -6,7 +6,6 @@ import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
 
-
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
 

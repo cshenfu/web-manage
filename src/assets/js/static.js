@@ -118,7 +118,7 @@ const dataServiceData = [
         },
         {
           title: '地质数据库',
-          url: '',
+          url: '/geologyDatabase',
           key: 'geologicalData',
           headerKey:'dataServiceData'
         },

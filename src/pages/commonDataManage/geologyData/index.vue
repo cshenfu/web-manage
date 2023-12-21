@@ -17,7 +17,7 @@
             </ul>
         </div>
         <searchCommon></searchCommon>
-        
+        <tableList></tableList>
     </div>
 </template>
 <style scoped lang="scss">
@@ -27,6 +27,7 @@
 <script setup>
     import { ref } from 'vue';
     import searchCommon from './components/searchCommon.vue';
+    import tableList from './components/tableList.vue';
     let activeKey = ref(1);
     const chooseTabs = (value) => {
         activeKey.value = value;

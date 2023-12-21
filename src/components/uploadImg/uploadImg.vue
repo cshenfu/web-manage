@@ -49,8 +49,8 @@
         console.log(file);
         fileList.push({
             url: 'https://t7.baidu.com/it/u=1828534007,3961176568&fm=218&app=126&size=f242,150&n=0&f=JPEG&fmt=auto?s=DF0284444A4307661AAE4C920300E09B&sec=1701536400&t=96b8111fee8b53428bdb42af89db8e1b',
-            file: file
-        })
+            file: file,
+        });
     };
     // 删除图片
     const delFileItem = (index) => {
@@ -59,8 +59,8 @@
     // 自定义上传文件
     const customRequest = () => {
         console.log(111);
-    }
+    };
     defineExpose({
-        fileList
-    })
+        fileList,
+    });
 </script>
