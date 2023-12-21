@@ -60,7 +60,7 @@
                         :rules="[{ required: true, message: '请输入电网现状描述', trigger: 'blur'}]"
                     >
                         <ckeditor
-                           
+                            ref="powerEditor"
                             v-model:dataHtml="formState.power"
                         ></ckeditor>
                     </a-form-item>
@@ -146,34 +146,15 @@
         formState.value.annex = val;
         console.log('--或缺文件--', val);
     };
-    // 获取电网现状数据
-    const getPowerData = (val) => {
-        formState.value.power = val;
-        console.log('获取电网现状数据', formState.value.power);
-    };
-    // 获取电源现状描述
-    const getSupplyData = (val) => {
-        formState.value.supply = val;
-        console.log('获取电网现状数据', formState.value.supply);
-    };
-    // 获取用电量及负荷发展水平描述
-    const getElectricityData = (val) => {
-        formState.value.electricity = val;
-        console.log('获取用电量及负荷发展水平描述', formState.value.electricity);
-    };
-    // 获取与周边电网联系描述
-    const getPowerGridData = (val) => {
-        formState.value.powerGrid = val;
-        console.log('获取与周边电网联系描述', formState.value.powerGrid);
-    };
-    // 获取500kV电网存在问题
-    const getProblemData = (val) => {
-        formState.value.powerProblem = val;
-        console.log('获取500kV电网存在问题', formState.value.powerProblem);
-    };
+    const powerEditor= ref(null)
+
     // 重置表单
     const  resetForm = () => {
         currentPowerFormRef.value.resetFields();
+        // powerEditor.value.editorRef.clear()
+        router.go(-1)
+        console.log('--重置表单--',formState.value);
+        
     }
     const onFinish = () => {
         console.log('表单',formState.value);
