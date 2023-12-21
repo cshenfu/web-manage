@@ -1,13 +1,6 @@
 .geology-database-component{
     background: #ffffff;
-    padding: 24px 0 24px 24px;
-    .align-center{
-        display: flex;
-        justify-content: center;
-        iconpark-icon{
-            margin-right: 5px;
-        }
-    }
+    padding: 24px;
     :deep(.ant-radio-button-checked .radio-item-icon) {
         color: #ffffff;
     }

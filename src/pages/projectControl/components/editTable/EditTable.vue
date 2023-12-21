@@ -1,6 +1,11 @@
 <template>
     <div class="edit-table-component">
-        <a-table :pagination="false" :columns="props.columns" :data-source="props.dataSource" bordered>
+        <a-table
+            :pagination="false"
+            :columns="props.columns"
+            :data-source="props.dataSource"
+            bordered
+        >
             <template #bodyCell="{ column, text, record }">
                 <template v-if="column.isEdit">
                     <a-input-number
@@ -11,7 +16,11 @@
                         :controls="false"
                         style="margin: -5px 0"
                     />
-                    <a-input v-else v-model:value="record[column.dataIndex]" style="margin: -5px 0" />
+                    <a-input
+                        v-else
+                        v-model:value="record[column.dataIndex]"
+                        style="margin: -5px 0"
+                    />
                 </template>
             </template>
         </a-table>
@@ -31,13 +40,13 @@
             },
         },
         dataSource: {
-          type: Array,
+            type: Array,
             default: () => {
                 return [];
             },
-        }
+        },
     });
-    
+
     const data = [];
     for (let i = 0; i < 10; i++) {
         data.push({

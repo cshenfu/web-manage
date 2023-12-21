@@ -1,0 +1,16 @@
+.soilProperty-component{
+    padding-right: 56px;
+    :deep(.position-relative-cell){
+        position: relative;
+        iconpark-icon{
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            margin-top: -8px;
+            right: -52px;
+        }
+    }
+    :deep(.editable-cell .editable-cell-input-wrapper){
+        padding-right: 0;
+    }
+}

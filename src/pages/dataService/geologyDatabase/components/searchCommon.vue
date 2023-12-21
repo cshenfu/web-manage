@@ -1,5 +1,5 @@
 <template>
-    <SearchBar>
+    <SearchBar class="search-group-component">
         <a-radio-group v-model:value="viewType" button-style="solid">
             <a-radio-button :value="1">
                 <span class="align-center">
@@ -18,10 +18,103 @@
                 </span>
             </a-radio-button>
         </a-radio-group>
+        <a-select ref="select" v-model:value="searchInfo.latitude">
+            <a-select-option :value="1">省数据纬度</a-select-option>
+            <a-select-option :value="2">市数据纬度</a-select-option>
+            <a-select-option :value="3">区数据纬度</a-select-option>
+        </a-select>
+        <a-cascader
+            @change="onChangeGeo"
+            change-on-select
+            :fieldNames="{ label: 'name', value: 'code' }"
+            v-model:value="searchInfo.geo"
+            :options="pcaData"
+            placeholder="省市区"
+        />
+        <a-select v-model:value="searchInfo.dataOrigin" placeholder="数据来源">
+            <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
+                item['label']
+            }}</a-select-option>
+        </a-select>
+        <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
+            <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
+                item['label']
+            }}</a-select-option>
+        </a-select>
+        <a-select
+            v-model:value="searchInfo.dataState"
+            placeholder="数据项完整度"
+        >
+            <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
+                item['label']
+            }}</a-select-option>
+        </a-select>
+        <a-input
+            style="width: 220px"
+            v-model="searchInfo.params"
+            placeholder="数据编号、关联项目编号、省市区"
+        >
+            <template #suffix>
+                <iconpark-icon name="sousuo"></iconpark-icon>
+            </template>
+        </a-input>
     </SearchBar>
 </template>
 <script setup>
-    import { ref } from 'vue';
+    import { reactive, ref } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import pcaData from '@/assets/json/pca-code.json';
+    const props = defineProps({
+        activeKey: {
+            type: Number,
+            default: 0,
+        },
+    });
+    const dataState = reactive({
+        0: [
+            {
+                label: '系统解析',
+                value: 1,
+            },
+            {
+                label: '已核对',
+                value: 2,
+            },
+        ],
+        1: [
+            {
+                label: '已开放',
+                value: 1,
+            },
+            {
+                label: '已禁用',
+                value: 2,
+            },
+        ],
+    });
     const viewType = ref(1);
+    // 选择地区事件
+    const onChangeGeo = () => {
+        console.log(searchInfo.geo);
+    };
+    const searchInfo = reactive({
+        latitude: 1,
+    });
 </script>
+<style scoped lang="scss">
+    .align-center {
+        iconpark-icon {
+            // padding-top: 10px;
+        }
+    }
+    .search-group-component {
+        margin-top: 12px;
+        :deep(.ant-select) {
+            width: 140px;
+            margin-right: 12px;
+        }
+        :deep(.ant-radio-group) {
+            margin: 0 12px 12px 0;
+        }
+    }
+</style>

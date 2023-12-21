@@ -170,11 +170,43 @@ export const routes = [
             {
                 path: 'geologyDatabase',
                 name: 'geologyDatabase',
-                component: () => import('@/pages/dataService/geologyDatabase/index.vue'),
-                meta: {
-                    title: '地质数据库管理',
-                    showBreadcrumb: false,
-                },
+                redirect: '/geologyDatabase/list',
+                children: [
+                    {
+                        path: '/geologyDatabase/list',
+                        name: 'geologyDatabaseList',
+                        component: () => import('@/pages/dataService/geologyDatabase/index.vue'),
+                        meta: {
+                            title: '地质数据库管理',
+                            showBreadcrumb: false,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'geology',
+                            activeKey: 'geologyDatabaseList',
+                        },
+                    },{
+                        path: '/geologyDatabase/edit',
+                        name: 'geologyDatabaseEdit',
+                        component: () => import('@/pages/dataService/geologyDatabase/geologyEdit.vue'),
+                        meta: {
+                            title: '地质数据库管理新增',
+                            showBreadcrumb: false,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'geology',
+                            activeKey: 'geologyDatabaseEdit',
+                        },
+                    },{
+                        path: '/geologyDatabase/detail',
+                        name: 'geologyDatabaseDetail',
+                        component: () => import('@/pages/dataService/geologyDatabase/geologyDetail.vue'),
+                        meta: {
+                            title: '地质数据库管理详情',
+                            showBreadcrumb: false,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'geology',
+                            activeKey: 'geologyDatabaseDetail',
+                        },
+                    },
+                ]
             }
             
         ]
