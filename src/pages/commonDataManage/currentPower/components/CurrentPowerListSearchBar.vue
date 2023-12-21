@@ -61,7 +61,7 @@ import SearchBar from '../../../../components/searchBar/SearchBar'
 import { reactive } from 'vue'
 const emit = defineEmits(['handleSearch','resetSearch','getModeType'])
 const searchKey = reactive({
-    value1:'a',
+    value1:'b',
     value2: 'US',
     value3: 'US',
     value4: 'US',

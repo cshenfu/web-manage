@@ -1,6 +1,6 @@
 <template>
     <div class="user-list">
-        <current-power-list-search-bar  ref="projectListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" @getModeType="getModeType" />
+        <current-power-list-search-bar  ref="powerListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" @getModeType="getModeType" />
         <table-list
             class="user-table"
             :loading="loading"
@@ -10,12 +10,31 @@
             @getRowData="getRowData"
             @changePage="changePage"
         >
+        <template #value3="record">
+            <div class="associated-num has-bind-clor">
+                <span v-if="record.value3.length <=1 ">{{ record.value3[0] }}</span>
+                <template v-if="record.value3.length >1">
+                    <a-popover title="">
+                        <template #content>
+                            <p v-for="(item,index) in record.value3" :key="index">{{ item }}</p>
+                        </template>
+                        <span>{{ record.value3[0] }}...共{{ record.value3.length }}个</span>
+                    </a-popover>
+                </template>
+               
+            </div>
+        </template>
             <template #value5="record">
-                <div v-if="record.value5 ==1" class="status-content">
-                    <div class="status-tag pending-icon">已完成</div>
-                </div>
-                <div class="status-tag finish-icon" v-if="record.value5 ==2">解析失败</div>
-                <div class="status-tag bind-icon" v-if="record.value5 ==4">系统解析</div>
+                <template v-if="activeKey==1">
+                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 ==1">已完成</div>
+                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 ==2">解析失败</div>
+                    <div :key="activeKey" class="status-tag bind-icon" v-if="record.value5 ==4">系统解析</div>
+                </template>
+                <template v-if="activeKey==2">
+                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 ==1">已开放</div>
+                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 ==2">已禁用</div>
+                </template>
+               
             </template>
             <template #value6="record">
                 <iconpark-icon :name="record.value6==1?'you':'wu'"></iconpark-icon>
@@ -43,8 +62,16 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" @click.stop="editFile(record)">{{record.value5 == 1?'核对':"编辑"}}</span>
-                    <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
+                    <template v-if="activeKey==1">
+                        <span class="operation-btn-item" @click.stop="editFile(record)">{{record.value5 == 1?'核对':"编辑"}}</span>
+                        <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
+                    </template>
+                    <template v-if="activeKey==2">
+                        <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
+                        <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
+                        <span class="operation-btn-item" @click.stop="disableFile(record)">禁用</span>
+                        <span class="operation-btn-item" @click.stop="openFile(record)">置为开放</span>
+                    </template>
                 </div>
             </template>
         </table-list>
@@ -85,12 +112,12 @@
     const loading = ref(false)
     const router = useRouter();
     const modeType = ref('a')
-    const projectListRef = ref()
+    const powerListRef = ref()
     const data = [
         {
             value1:"FDL0767899",
             value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
+            value3: ['FD00767899'],
             value4:"1",
             value5:"1",
             value6:"1",
@@ -106,7 +133,7 @@
             status:1,
             value1:"FDL0767899",
             value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
+            value3:['FD00767899','FD00767899'],
             value4:"2",
             value5:"2",
             value6:"1",
@@ -121,7 +148,7 @@
         {
             value1:"FDL0767899",
             value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
+            value3:['FD00767899','FD00767899'],
             value4:"3",
             value5:"3",
             value6:"1",
@@ -136,7 +163,7 @@
         {
             value1:"FDL0767899",
             value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
+            value3:['FD00767899','FD00767899'],
             value4:"4",
             value5:"4",
             value6:"1",
@@ -151,7 +178,7 @@
         {
             value1:"FDL0767899",
             value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
+            value3:['FD00767899','FD00767899'],
             value4:"5",
             value5:"5",
             value6:"1",
@@ -171,7 +198,7 @@
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
         if(val){
-            getTableData(projectListRef.value.searchKey)
+            getTableData(powerListRef.value.searchKey)
         }
     })
     // 搜索
@@ -203,7 +230,7 @@
     const changePage =(val)=>{
         page.value.current = val.page;
         page.value.size = val.pageSize;
-        getTableData(userListRef.value.searchKey)
+        getTableData(powerListRef.value.searchKey)
     }
     const openTipsPowerModal = ref(false)
     const tipTitle = ref("")
@@ -221,6 +248,14 @@
         console.log('删除',val);
         openTipsPowerModal.value = !openTipsPowerModal.value;
         tipTitle.value = '删除提示';
+    }
+    // 禁用
+    const disableFile = (val) => {
+        console.log('禁用',val);
+    }
+    // 置为开放
+    const openFile = (val) => {
+        console.log('置为开放',val);
     }
     //
     // 关闭弹窗
@@ -282,54 +317,8 @@
         background: #DFECFF;
         color: #4B74FE;
     }
-
-    .tuning-tip {
-        display: flex;
-        height: 42px;
-        align-items: center;
-        padding: 8px 0 5px 0;
-        background: #FEF1DF;
-        border-radius: 4px;
-        margin-bottom: 20px;
-        .success {
-            color: #FE830F;
-            margin:0 9px 0 12px;
-        }
-        .tuning-tip-title {
-            font-size: 14px;
-            color: #21263F;
-            line-height: 18px;
-        }
-    }
-    .history-num {
-        display: flex;
-        align-items: center;
+    .associated-num {
         cursor: pointer;
-        color: #036B64;
-        .num-icon {
-            margin-left: 5px;
-        }
-    }
-    .name-detail {
-        width: 358px;
-        background: #FFFFFF;
-        border-radius: 4px;
-        padding: 5px 0;
-        font-size: 12px;
-        line-height: 12px;
-        p{
-            color: #363B4D;
-            &:last-child {
-                color: #7C8294;
-                margin-top: 12px;
-            }
-        }
-    }
-    .name-tip {
-        font-size: 12px;
-        color: #7C8294;
-        line-height: 12px;
-        margin-top: 8px;
     }
     .has-bind-clor {
         color: #036B64;
