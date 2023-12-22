@@ -1,0 +1,71 @@
+<template>
+    <!-- 风向风能方向统计及玫瑰图 -->
+    <h4 class="table-title"> 测风塔插补后风向、风能方向统计 </h4>
+    <a-table :columns="columns1" :pagination="false" :data-source="data">
+        <template #bodyCell="{ column, text }">
+            <template v-if="column.dataIndex === 'file'"> 文件名称 </template>
+        </template>
+    </a-table>
+    <h4 class="table-title"> 测风塔风向、风能玫瑰图 </h4>
+    <a-row>
+        <template v-for="item in 3">
+            <a-col :span="8">
+                <radar :id="item + 'radar1'"></radar>
+            </a-col>
+        </template>
+    </a-row>
+    <h4 class="table-title"> 测风塔个月风向玫瑰图 </h4>
+    <a-row>
+        <template v-for="item in 12">
+            <a-col :span="8">
+                <div class="flex-content">
+                    <radar :id="item + 'radar'"></radar>
+                </div>
+            </a-col>
+        </template>
+    </a-row>
+</template>
+<script setup>
+    import radar from '../../../../components/echarts/radar.vue';
+    const columns1 = [
+        {
+            title: '订正高度m',
+            dataIndex: 'name',
+        },
+        {
+            title: '订正前年平均风速（m/s）',
+            dataIndex: 'money',
+        },
+        {
+            title: '订正后年平均风速（m/s）',
+            dataIndex: 'address',
+        },
+    ];
+    const data = [
+        {
+            key: '1',
+            name: 'John Brown',
+            money: '￥300,000.00',
+            address: 'New York No. 1 Lake Park',
+        },
+        {
+            key: '2',
+            name: 'Jim Green',
+            money: '￥1,256,000.00',
+            address: 'London No. 1 Lake Park',
+        },
+        {
+            key: '3',
+            name: 'Joe Black',
+            money: '￥120,000.00',
+            address: 'Sidney No. 1 Lake Park',
+        },
+    ];
+</script>
+<style scoped lang="scss">
+    @import '../css/title.scss';
+    .flex-content{
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+</style>

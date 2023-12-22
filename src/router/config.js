@@ -285,6 +285,42 @@ export const routes = [
                         }
                     }
                 ]
+            },
+            {
+                path: '/anemometry',
+                name: 'anemometry',
+                component: () => import('@/pages/commonDataManage/anemometry/index.vue'),
+                redirect: '/anemometry/list',
+                meta: {
+                    title: '测风塔数据库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/anemometry/list',
+                        name: 'anemometryList',
+                        component: () => import('@/pages/commonDataManage/anemometry/anemometryList.vue'),
+                        meta: {
+                            title: '测风塔数据列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'windTowerData',
+                        },
+                    },
+                    {
+                        path: '/anemometry/detail',
+                        name: 'anemometryDetail',
+                        component: () => import('@/pages/commonDataManage/anemometry/anemometryDetail.vue'),
+                        meta: {
+                            title: '测风塔数据详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'windTowerData',
+                        }
+                    }
+                ]
             }
             
         ]

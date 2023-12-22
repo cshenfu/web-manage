@@ -2,29 +2,14 @@
     <div class="soilProperty-component">
         <a-table bordered :data-source="dataSource" :columns="columns" :pagination="false">
             <template #bodyCell="{ column, text, record }">
-                <template v-if="column.dataIndex === 'name'">
-                    <div class="editable-cell">
-                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                            <a-input v-model:value="record.name" @pressEnter="save(record.key)" />
-                        </div>
-                        <div v-else class="editable-cell-text-wrapper">
-                            {{ text || ' ' }}
-                        </div>
-                    </div>
-                </template>
-                <template v-else-if="column.dataIndex === 'operation'">
-                    <a-popconfirm
-                        v-if="dataSource.length"
-                        title="Sure to delete?"
-                        @confirm="onDelete(record.key)"
-                    >
-                        <a>Delete</a>
-                    </a-popconfirm>
-                </template>
                 <template v-if="column.dataIndex === 'value1'">
                     <div class="position-relative-cell">
-                        ds
-                        {{ record.key }}
+                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
+                            <a-input-number :controls="false" v-model:value="record['value1']" @pressEnter="save(record.key)" />
+                        </div>
+                        <div v-else class="editable-cell-text-wrapper">
+                            {{ record[column.dataIndex] }}
+                        </div>
                         <iconpark-icon
                             v-if="props.isEdit"
                             @click="onDelete(record.key)"
@@ -34,6 +19,17 @@
                         ></iconpark-icon>
                     </div>
                 </template>
+                <template v-else>
+                    <div class="editable-cell">
+                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
+                            <a-input-number :controls="false" v-model:value="record[column.dataIndex]" @pressEnter="save(record.key)" />
+                        </div>
+                        <div v-else class="editable-cell-text-wrapper">
+                            {{ record[column.dataIndex] }}
+                        </div>
+                    </div>
+                </template>
+                
             </template>
         </a-table>
         <span v-if="props.isEdit" class="editable-add-btn" @click="handleAdd">
@@ -100,6 +96,8 @@
             name: 'Edward King 0',
             age: 32,
             address: 'London, Park Lane no. 0',
+            operation: 20,
+            value1: 40
         },
         {
             key: '1',
@@ -149,6 +147,8 @@
             .del-cell{
                 position: absolute;
                 right: -50px;
+                top: 0;
+                margin-top: 8px;
                 cursor: pointer;
             }
         }

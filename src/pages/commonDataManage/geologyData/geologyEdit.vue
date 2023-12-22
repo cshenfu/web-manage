@@ -31,7 +31,7 @@
                         
                     </a-form-item>
                     <a-form-item name="rangeFile" :rules="[
-                            { required: true, message: '请上传已填写的模板数据', trigger: 'change' },
+                            { required: true, message: '请上传已填写的模板数据', trigger: ['blur'] },
                         ]" v-if="formState.range == 2" style="margin-top: -20px;">
                         <p class="tip-download">点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p>
                         <Upload
@@ -49,7 +49,7 @@
                     <a-form-item
                         name="attachmentReport"
                         :rules="[
-                            { required: true, message: '请上传地勘报告附件', trigger: 'change' },
+                            { required: true, message: '请上传地勘报告附件', trigger: ['blur'] },
                         ]"
                     >
                         <template #label>
@@ -127,7 +127,7 @@
                                 <template #label>
                                     <span class="self-label">地震动反应谱特征周期</span>
                                 </template>
-                                <a-input placeholder="请输入" v-model="formState.powerRange"></a-input>
+                                <a-input placeholder="请输入" v-model:value="formState.powerRange"></a-input>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -171,10 +171,9 @@
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
-                        <!-- <a-button class="handle-button" type="primary" html-type="submit"
+                        <a-button class="handle-button" type="primary" html-type="submit"
                             >保存</a-button
-                        > -->
-                        <span @click="onMubmit">自定义保存</span>
+                        >
                     </a-form-item>
                 </a-form>
             </div>
@@ -221,6 +220,7 @@
     // 
     const getUploadRangeFile = (val) => {
         formState.value.rangeFile = val;
+        currentPowerFormRef.value.validateFields(['rangeFile']);
     }
     const powerEditor = ref(null);
 
@@ -234,10 +234,6 @@
     const onFinish = () => {
         console.log('表单', formState.value);
     };
-
-    const onMubmit = () => {
-        console.log(formState.value);
-    }
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';

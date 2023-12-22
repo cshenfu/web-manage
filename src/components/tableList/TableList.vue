@@ -1,6 +1,7 @@
 <template>
     <div class="table-list">
         <a-table
+            :bordered="bordered"
             :loading="loading"
             :scroll="{ x: 800 }"
             ref="tableList"
@@ -42,6 +43,10 @@
         loading: {
             type: Boolean,
             default: false,
+        },
+        bordered: {
+            type: Boolean,
+            default: false
         },
         // 表格数据
         tableData: {
