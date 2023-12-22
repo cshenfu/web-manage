@@ -19,17 +19,32 @@
                 >
                     <a-form-item
                         name="range"
-                        :rules="[{ required: true, message: '请选择套餐包含功能' }]"
+                        :rules="[{ required: true, message: '请选择范围指定' }]"
                     >
                         <template #label>
                             <span class="self-label">范围指定</span>
                         </template>
                         <a-radio-group v-model:value="formState.range" name="radioGroup">
-                            <a-radio value="1">全城通用</a-radio>
-                            <a-radio value="2">拐点坐标</a-radio>
+                            <a-radio :value="1">全城通用</a-radio>
+                            <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
-                        <span>点击这里先下载数据模板.xlsx</span>
-                        <span>上传已填写的模板数据</span>
+                        
+                    </a-form-item>
+                    <a-form-item name="rangeFile" :rules="[
+                            { required: true, message: '请上传已填写的模板数据', trigger: 'change' },
+                        ]" v-if="formState.range == 2" style="margin-top: -20px;">
+                        <p class="tip-download">点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p>
+                        <Upload
+                            :defaultFiles="formState.rangeFile"
+                            :fileTypes="'xlsx'"
+                            :maxCount="1"
+                            fileTypeMessage="目前仅支持 xlsx 格式"
+                            @upFileList="getUploadRangeFile"
+                        >
+                            <template #tip>
+                                <div class="tip">上传已填写模板数据</div>
+                            </template>
+                        </Upload>
                     </a-form-item>
                     <a-form-item
                         name="attachmentReport"
@@ -43,16 +58,16 @@
                         <Upload
                             :defaultFiles="formState.attachmentReport"
                             :fileTypes="fileTypes"
-                            :fileSize="50"
+                            :fileSize="200"
                             :maxCount="1"
-                            fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式"
-                            fileSizeMessage="文件最大50M"
+                            fileTypeMessage="目前仅支持 doc、docx、pdf 格式"
+                            fileSizeMessage="文件最大200M"
                             @upFileList="getUploadFile"
                         >
                             <template #tip>
                                 <div class="tip"
-                                    >说明：资料支持格式为
-                                    JPG、PNG、doc、docx、pdf等类型，上限1个，文件最大50M</div
+                                    >目前支持doc、docx、pdf格式<br />
+                                    pdf需非拍摄、扫描的纯照片/图片格式，最多上传1个文件，文件最大200M</div
                                 >
                             </template>
                         </Upload>
@@ -62,33 +77,61 @@
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>地震参数信息</span>
                     </h4>
-                    <a-form-item
-                        name="power"
-                        :rules="[{ required: false, message: '请输入描述', trigger: 'blur' }]"
-                    >
-                        <template #label>
-                            <span class="self-label">场址地震动峰值加速度</span>
-                            <a-input placeholder="请输入"></a-input>
-                        </template>
-                    </a-form-item>
-                    <a-form-item
-                        name="power"
-                        :rules="[{ required: false, message: '请输入描述', trigger: 'blur' }]"
-                    >
-                        <template #label>
-                            <span class="self-label">场址地震动峰值加速度</span>
-                            <a-input placeholder="请输入"></a-input>
-                        </template>
-                    </a-form-item>
-                    <a-form-item
-                        name="power"
-                        :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
-                    >
-                        <template #label>
-                            <span class="self-label">场址地震动峰值加速度</span>
-                            <a-input placeholder="请输入"></a-input>
-                        </template>
-                    </a-form-item>
+                    <a-row>
+                        <a-col :span="11">
+                            <a-form-item
+                                name="powerSpeed"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入场址地震动峰值加速度',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">场址地震动峰值加速度</span>
+                                </template>
+                                <a-input placeholder="请输入" v-model:value="formState.powerSpeed"></a-input>
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="11" :offset="2"
+                            ><a-form-item
+                                name="powerDeep"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入场址地震基本烈度',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">场址地震基本烈度</span>
+                                </template>
+                                <a-input placeholder="请输入" v-model:value="formState.powerDeep"></a-input>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row>
+                        <a-col :span="11">
+                            <a-form-item
+                                name="powerRange"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入地震动反应谱特征周期',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">地震动反应谱特征周期</span>
+                                </template>
+                                <a-input placeholder="请输入" v-model="formState.powerRange"></a-input>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>区域地质信息</span>
@@ -128,9 +171,10 @@
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
-                        <a-button class="handle-button" type="primary" html-type="submit"
+                        <!-- <a-button class="handle-button" type="primary" html-type="submit"
                             >保存</a-button
-                        >
+                        > -->
+                        <span @click="onMubmit">自定义保存</span>
                     </a-form-item>
                 </a-form>
             </div>
@@ -155,22 +199,29 @@
         num: 12,
         noNum: 0,
     });
-    const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
+    const fileTypes = 'pdf,doc,docx';
     const currentPowerFormRef = ref(null);
     const formState = ref({
-        range: '1',
+        range: 1,
+        rangeFile: [],
         attachmentReport: [],
         power: '',
         supply: '',
         electricity: '',
         powerGrid: '',
         powerProblem: '',
+        powerSpeed: ''
     });
     // 获取文件
     const getUploadFile = (val) => {
-        formState.value.annex = val;
+        formState.value.attachmentReport = val;
         console.log('--或缺文件--', val);
+        currentPowerFormRef.value.validateFields(['attachmentReport']);
     };
+    // 
+    const getUploadRangeFile = (val) => {
+        formState.value.rangeFile = val;
+    }
     const powerEditor = ref(null);
 
     // 重置表单
@@ -183,6 +234,10 @@
     const onFinish = () => {
         console.log('表单', formState.value);
     };
+
+    const onMubmit = () => {
+        console.log(formState.value);
+    }
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';
