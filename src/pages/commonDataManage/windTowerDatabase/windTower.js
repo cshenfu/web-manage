@@ -6,6 +6,11 @@ const WIND_TOWER_TABLE_LIST_CLOUMN= [
         selfHeader:'selfName'
     },
     {
+        title: '测风塔号', 
+        width:120,
+        dataIndex: 'value4',
+    },
+    {
         title: '所属区域',
         width: 180,
         dataIndex: 'value2',
@@ -21,44 +26,69 @@ const WIND_TOWER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'value5',
     },
     {
-        title: '拐点坐标',
-        width: 100,
+        title: '经纬度',
+        width: 160,
         scopedSlots: 'value6',
     },
     {
-        title: '电网现状',
+        title: '海拔/m',
         width: 100,
         scopedSlots: 'value7',
     },
     {
-        title: '电源现状',
-        width:100,
-        scopedSlots: 'value8',
+        title: '测风周期',
+        width:180,
+        dataIndex: 'value8',
     },
     {
-        title: '用电量及负荷发展水平',
-        width: 200,
-        scopedSlots: 'value9',
+        title: '层数/最高层',
+        width: 150,
+        dataIndex: 'value9',
     },
     {
-        title: '与周边电网联系',
+        title: '总数据/条',
         width: 140,
-        scopedSlots: 'value10',
+        dataIndex: 'value10',
     },
     {
-        title: '500kV电网存在问题',
+        title: '是否已插补',
         width: 160,
         scopedSlots: 'value11',
     },
     {
+        title: '高度层',
+        width: 160,
+        scopedSlots: 'value12',
+    },
+    {
+        title: '方差风速',
+        width: 120,
+        scopedSlots: 'value13',
+    },
+    {
+        title: '温度层',
+        width: 120,
+        scopedSlots: 'value14',
+    },
+    {
+        title: '压强',
+        width: 120,
+        scopedSlots: 'value15',
+    },
+    {
+        title: '风向',
+        width: 120,
+        scopedSlots: 'value16',
+    },
+    {
         title: '附件',
         width: 120,
-        scopedSlots: 'value12',
+        scopedSlots: 'value17',
     },
     {
         title: '更新时间',
         width: 160,
-        dataIndex: 'value13',
+        dataIndex: 'value19',
     },
     {
         title: '操作',

@@ -103,13 +103,13 @@
         <!-- 删除 -->
         <tips-modal
             :width="'490px'"
+            title="删除提示"
             :tipType="'danger'"
             class="tip-content-modal"
             :okText="'确定删除'"
             :openTipsModal.sync="openTipsPowerModal"
             @handleChangeFileModal="handleChangeClose"
         >
-            <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <span class="modalTip">确定删除该数据么？</span>
             </template>
@@ -315,7 +315,7 @@
     // 核对、编辑
     const editFile = (val) => {
         router.push({
-            path: '/currentPower/add',
+            path: '/windTower/add',
             query: {
                 id: val.value1,
             },
@@ -325,7 +325,6 @@
     const deleteFile = (val) => {
         console.log('删除', val);
         openTipsPowerModal.value = !openTipsPowerModal.value;
-        tipTitle.value = '删除提示';
     };
     // 禁用
     const disableFile = (val) => {
@@ -364,7 +363,6 @@
         openTipsOpenModal.value = !openTipsOpenModal.value;
         console.log('submitOpenFile', type);
     };
-    //
     // 关闭弹窗
     const handleChangeClose = (val) => {
         confirmDelete();
@@ -386,58 +384,9 @@
     });
 </script>
 <style scoped lang="scss">
+@import '@/assets/css/tabs.scss';
     .user-list {
         padding: 16px 24px 52px 0;
-        .status-tag {
-            min-width: 52px;
-            padding: 0 8px;
-            height: 22px;
-            background: #fef1df;
-            border-radius: 2px;
-            text-align: center;
-            line-height: 22px;
-            font-size: 12px;
-        }
-        .pending-icon {
-            background: #e8f7e3;
-            color: #50b72a;
-        }
-        .long-time {
-            font-size: 12px;
-            line-height: 12px;
-            color: #7c8294;
-            margin-top: 5px;
-        }
-        .finish-icon {
-            background: #fee9e9;
-            color: #ff3e3e;
-        }
-        .stop-icon {
-            background: #eeeff2;
-            color: #7c8294;
-        }
-        .bind-icon {
-            background: #fef1df;
-            color: #ff8411;
-        }
-        .has-bind-icon {
-            background: #dfecff;
-            color: #4b74fe;
-        }
-        .associated-num {
-            cursor: pointer;
-        }
-        .has-bind-clor {
-            color: #036b64;
-        }
-        .operation-type {
-            font-size: 12px;
-            color: #363b4d;
-            line-height: 12px;
-        }
-        .manage-detail {
-            border: none;
-        }
     }
     .tuning-tip {
         display: flex;      

@@ -32,10 +32,10 @@
                     <a-form-item
                         name="attachmentReport"
                         label="电网报告附件"
-                        :rules="[{ required: false, message: '请选择套餐包含功能' }]"
+                        :rules="[{ required: true, message: '请选择套餐包含功能', trigger: ['blur'] }]"
                     >
                         <Upload
-                            :defaultFiles="formState.attachmentReport"
+                            v-model:defaultFiles="formState.attachmentReport"
                             :fileTypes="fileTypes"
                             :fileSize="50"
                             :maxCount="1"
@@ -132,7 +132,7 @@
     });
     const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
     const currentPowerFormRef = ref(null);
-    const formState = ref({
+    const formState = reactive({
         range: '1',
         attachmentReport: [],
         power: '',
@@ -143,8 +143,9 @@
     });
     // 获取文件
     const getUploadFile = (val) => {
-        formState.value.annex = val;
+        formState.attachmentReport = val;
         console.log('--或缺文件--', val);
+        currentPowerFormRef.value.validateFields(['attachmentReport']);
     };
     const powerEditor= ref(null)
 

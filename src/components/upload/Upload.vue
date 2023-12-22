@@ -111,7 +111,7 @@
             default: true,
         },
     });
-    const emit = defineEmits(['upFileList']);
+    const emit = defineEmits(['upFileList','update:value']);
 
     onMounted(() => {
         if (props.defaultFiles.length > 0) {
@@ -171,8 +171,10 @@
         }
         // 调上传接口，然后将返回回来的结果更新到方法里面
         emit('upFileList', fileList.value);
+        // emit('update:value', fileList.value);
     };
     const handleChange = (info) => {
+    
         if (info.file.status !== 'uploading') {
             console.log(info.file, info.fileList);
         }
