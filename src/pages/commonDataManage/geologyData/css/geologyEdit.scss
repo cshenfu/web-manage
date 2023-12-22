@@ -1,3 +1,4 @@
+$primary-color: #036B64;
 .add-current-geology {
     background-color: #fff;
     padding: 24px 0 24px 24px;
@@ -62,6 +63,17 @@
         .handle-button {
             margin: 0 16px;
             width: 80px;
+        }
+    }
+    .tip{
+        color: #7C8294;
+        font-size: 12px;
+    }
+    .tip-download{
+        font-size: 12px;
+        margin:6px 0 16px 0;
+        a{
+            color: $primary-color;
         }
     }
 }
