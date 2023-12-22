@@ -262,7 +262,7 @@ export const routes = [
                     },
                     {
                         path: '/currentPower/add',
-                        name: 'gridCurrentData',
+                        name: 'addCurrentPower',
                         component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
                         meta: {
                             title: '新增数据',
@@ -284,6 +284,30 @@ export const routes = [
                             activeKey: 'gridCurrentData',
                         }
                     }
+                ]
+            },
+            {
+                path: '/windTower',
+                name: 'windTower',
+                component: () => import('@/pages/commonDataManage/windTowerDatabase/Index.vue'),
+                redirect: '/windTower/list',
+                meta: {
+                    title: '测风塔数据库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/windTower/list',
+                        name: 'windTowerList',
+                        component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
+                        meta: {
+                            title: '电网现状数据库',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'windTowerData',
+                        },
+                    },
                 ]
             }
             
