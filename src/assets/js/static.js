@@ -100,7 +100,7 @@ const dataServiceData = [
       children: [
         {
           title: '测风塔数据库',
-          url: '',
+          url: '/windTower/list',
           key: 'windTowerData',
           headerKey:'dataServiceData'
         },

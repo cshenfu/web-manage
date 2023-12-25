@@ -7,12 +7,12 @@
 </div>
 </template>
 <style scoped lang="scss">
-@import '../css/title.scss';
+@import '../../css/title.scss';
 .flex-content{
     display: flex;
     flex-wrap: wrap;
 }
 </style>
 <script setup>
-import scatter from '../../../../components/echarts/scatter.vue';
+import scatter from '../../../../../components/echarts/scatter.vue';
 </script>

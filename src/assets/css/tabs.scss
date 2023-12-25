@@ -61,3 +61,45 @@ $illustrate-color: #7C8294;
         width:100%;
     }
 }
+.status-tag {
+    min-width: 52px;
+    padding: 0 8px;
+    height: 22px;
+    background: #fef1df;
+    border-radius: 2px;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+}
+.pending-icon {
+    background: #e8f7e3;
+    color: #50b72a;
+}
+.long-time {
+    font-size: 12px;
+    line-height: 12px;
+    color: #7c8294;
+    margin-top: 5px;
+}
+.finish-icon {
+    background: #fee9e9;
+    color: #ff3e3e;
+}
+.stop-icon {
+    background: #eeeff2;
+    color: #7c8294;
+}
+.bind-icon {
+    background: #fef1df;
+    color: #ff8411;
+}
+.has-bind-icon {
+    background: #dfecff;
+    color: #4b74fe;
+}
+.associated-num {
+    cursor: pointer;
+}
+.has-bind-clor {
+    color: #036b64;
+}

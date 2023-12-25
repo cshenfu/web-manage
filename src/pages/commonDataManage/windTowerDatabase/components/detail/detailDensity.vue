@@ -3,5 +3,5 @@
     <bar></bar>
 </template>
 <script setup>
-import bar from '../../../../components/echarts/bar.vue';
+import bar from '../../../../../components/echarts/bar.vue';
 </script>

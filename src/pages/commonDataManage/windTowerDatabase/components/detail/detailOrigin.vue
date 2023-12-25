@@ -27,7 +27,7 @@
 </template>
 <script setup>
     import { BASICS_DETAIL } from './detailOrigin';
-    import TableList from '../../../../components/tableList/TableList.vue';
+    import TableList from '../../../../../components/tableList/TableList.vue';
     import { reactive } from 'vue';
     const tableBaseData = reactive([
         {

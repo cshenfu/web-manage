@@ -1,5 +1,5 @@
 <template>
-    <div class="anemometry-detail-components">
+    <div class="windTower-detail-components">
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             基本信息
@@ -65,13 +65,13 @@
     
 </template>
 <style scoped lang="scss">
-    @import '../../../assets/css/detail.scss';
-    @import './css/anemometryDetail.scss';
+    @import '@/assets/css/detail.scss';
+    @import './css/windTowerDetail.scss';
 </style>
 <script setup>
 import { ref } from 'vue';
-import detailOrigin from './components/detailOrigin.vue';
-import detailComputed from './components/detailComputed.vue';
+import detailOrigin from './components/detail/detailOrigin.vue';
+import detailComputed from './components/detail/detailComputed.vue';
 import LogEle from './components/Log/Log.vue';
 import txMap from '../../../components/txMap/txMap.vue';
 let detailTypeIndex = ref(1);

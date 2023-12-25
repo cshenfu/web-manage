@@ -4,5 +4,5 @@
     <lineCharts></lineCharts>
 </template>
 <script setup>
-import lineCharts from '../../../../components/echarts/line.vue';
+import lineCharts from '../../../../../components/echarts/line.vue';
 </script>

@@ -262,7 +262,7 @@ export const routes = [
                     },
                     {
                         path: '/currentPower/add',
-                        name: 'gridCurrentData',
+                        name: 'addCurrentPower',
                         component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
                         meta: {
                             title: '新增数据',
@@ -287,21 +287,21 @@ export const routes = [
                 ]
             },
             {
-                path: '/anemometry',
-                name: 'anemometry',
-                component: () => import('@/pages/commonDataManage/anemometry/index.vue'),
-                redirect: '/anemometry/list',
+                path: '/windTower',
+                name: 'windTower',
+                component: () => import('@/pages/commonDataManage/windTowerDatabase/Index.vue'),
+                redirect: '/windTower/list',
                 meta: {
                     title: '测风塔数据库',
                     showBreadcrumb: true,
                 },
                 children: [
                     {
-                        path: '/anemometry/list',
-                        name: 'anemometryList',
-                        component: () => import('@/pages/commonDataManage/anemometry/anemometryList.vue'),
+                        path: '/windTower/list',
+                        name: 'windTowerList',
+                        component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
                         meta: {
-                            title: '测风塔数据列表',
+                            title: '电网现状数据库',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
@@ -309,17 +309,17 @@ export const routes = [
                         },
                     },
                     {
-                        path: '/anemometry/detail',
-                        name: 'anemometryDetail',
-                        component: () => import('@/pages/commonDataManage/anemometry/anemometryDetail.vue'),
+                        path: '/windTower/detail',
+                        name: 'windTowerDetail',
+                        component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerDetail.vue'),
                         meta: {
-                            title: '测风塔数据详情',
+                            title: '电网现状数据库详情',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
                             activeKey: 'windTowerData',
-                        }
-                    }
+                        },
+                    },
                 ]
             }
             

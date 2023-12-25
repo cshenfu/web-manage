@@ -15,17 +15,17 @@
     </div>
 </template>
 <script setup>
-import slideComponents from './slideComponents.vue';
+import slideComponents from '../../components/slideComponents.vue';
 // 订正
-import detailCorrect from './detailCorrect.vue';
+import detailCorrect from '../detail/detailCorrect.vue';
 // 相关关系图
-import detailRelation from './detailRelation.vue';
+import detailRelation from '../detail/detailRelation.vue';
 // 风切变指数
-import detailExponent from './detailExponent.vue';
+import detailExponent from '../detail/detailExponent.vue';
 // 风向风能方向统计及玫瑰图
-import detailStatistics from './detailStatistics.vue';
+import detailStatistics from '../detail/detailStatistics.vue';
 // 风速和风功率密度频率分布
-import detailDensity from './detailDensity.vue';
+import detailDensity from '../detail/detailDensity.vue';
     const columns = [
         {
             title: '关联数据类型',

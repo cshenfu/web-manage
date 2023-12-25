@@ -143,6 +143,26 @@ $primary-color:#036B64;
     cursor: pointer;
   }
 }
+// 操作按钮竖向排列
+.operation-btn-column  {
+  display: flex;
+  font-size: 12px;
+  color: #036B64;
+  line-height: 20px;
+  // justify-content: space-between;
+  align-items: center;
+  .cloumn-btn{
+      display: flex;
+      flex-direction: column;
+      margin-left: 15px;
+      &:first-child{
+        margin-left: 0;
+      }
+  }
+  .operation-btn-item {
+      cursor: pointer;
+  }
+}
 .operation-btn-more{
   min-width: 90px;
   background: #FFFFFF;
