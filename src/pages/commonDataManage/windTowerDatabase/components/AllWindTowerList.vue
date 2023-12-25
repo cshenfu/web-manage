@@ -217,20 +217,6 @@
         </tips-modal>
         <!-- 新增数据 -->
         <add-wind-towe-data v-model:openModal="openAddModal" @uploadList="getTableData"></add-wind-towe-data>
-
-        <!-- <a-row>
-            <a-col :span="8">
-                <div class="line-chart">
-                    <p class="line-chart-img"></p>
-                </div>
-            </a-col>
-            <a-col :span="8">
-                <div class="line-chart"></div>
-            </a-col>
-            <a-col :span="8">
-                <div class="line-chart"></div>
-            </a-col>
-        </a-row> -->
     </div>
 </template>
 
@@ -588,21 +574,6 @@ defineExpose({
 </script>
 <style scoped lang="scss">
 @import '@/assets/css/tabs.scss';
-.line-chart{
-    width: 100%;
-    border: 1px solid red;
-    height: 360px;
-    position: relative;
-    .line-chart-img {
-        width: 156px;
-        height: 32px;
-        background: #F2F7F7;
-        border-radius: 10% 10% 50% 50%;
-        position: absolute;
-        left: 50%;
-        top:10px
-    }
-}
 
 .tip {
     font-size: 12px;

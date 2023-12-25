@@ -154,11 +154,11 @@
         currentPowerFormRef.value.resetFields();
         // powerEditor.value.editorRef.clear()
         router.go(-1)
-        console.log('--重置表单--',formState.value);
+        console.log('--重置表单--',formState);
         
     }
     const onFinish = () => {
-        console.log('表单',formState.value);
+        console.log('表单',formState);
     };
     onMounted(() => {
         // setTimeout(() => {

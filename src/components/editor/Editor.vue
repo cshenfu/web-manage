@@ -30,7 +30,7 @@
         },
         height:{
           type:String,
-          default:'160px'
+          default:'240px'
         },
         // 是否只读
         readOnly:{
@@ -88,7 +88,7 @@
       } else {
         emit('update:dataHtml', '');
       }
-      console.log(valueHtml.value, '---数据', text);
+      console.log('---数据', text);
     };
     const blur = ()=> {
       const text = editorRef.value.getText();
