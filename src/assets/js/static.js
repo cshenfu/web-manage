@@ -61,7 +61,7 @@ const dataServiceData = [
     children: [
       {
         title: '项目模板',
-        url: '/project',
+        url: '/template',
         key: 'projectTemplate',
       },
       {
