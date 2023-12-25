@@ -357,7 +357,7 @@ const getTableData = (val) => {
 // 表格
 const getRowData = (row) => {
     router.push({
-        path: '/currentPower/detail',
+        path: '/windTower/detail',
         query: {
             id: row.value1,
         },

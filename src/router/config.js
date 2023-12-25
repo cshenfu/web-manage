@@ -1,11 +1,9 @@
-export const routes = [
-    {
+export const routes = [{
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
         redirect: '/user',
-        children:[
-            {
+        children: [{
                 path: '/user',
                 name: 'userListAll',
                 component: () => import('@/pages/userList/list/index.vue'),
@@ -14,8 +12,7 @@ export const routes = [
                     title: '账号列表',
                     showBreadcrumb: true,
                 },
-                children: [ 
-                    {
+                children: [{
                         path: '/user/list',
                         name: 'userList',
                         component: () => import('@/pages/userList/list/UserList.vue'),
@@ -67,9 +64,10 @@ export const routes = [
                 ]
             },
             {
-                path:'/user/encryptList',
-                name: 'encryptList',
-                component: () => import('@/pages/encrypt/encryptList'),
+                path: '/encrypt',
+                name: 'encrypt',
+                component: () => import('@/pages/encrypt/index'),
+                redirect: '/encrypt/list',
                 meta: {
                     title: '加密管理',
                     showBreadcrumb: true,
@@ -77,6 +75,29 @@ export const routes = [
                     menuKey: 'user',
                     activeKey: 'encryptList',
                 },
+                children: [{
+                    path: '/encrypt/list',
+                    name: 'encryptList',
+                    component: () => import('@/pages/encrypt/encryptList'),
+                    meta: {
+                        title: '加密设备列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'encryptList',
+                    },
+                },{
+                    path: '/encrypt/addDevice',
+                    name: 'addDevice',
+                    component: () => import('@/pages/encrypt/addDevice'),
+                    meta: {
+                        title: '添加设备',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'encryptList',
+                    },
+                }]
             },
             {
                 path: 'projectContro',
@@ -87,8 +108,7 @@ export const routes = [
                     title: '项目列表',
                     showBreadcrumb: true,
                 },
-                children: [
-                    {
+                children: [{
                         path: '/projectContro/list',
                         name: 'projectControList',
                         component: () => import('@/pages/projectControl/ProjectControlList.vue'),
@@ -111,7 +131,7 @@ export const routes = [
                             menuKey: 'project',
                             activeKey: 'projectList',
                         },
-                    },{
+                    }, {
                         path: '/projectContro/progress',
                         name: 'projectProgress',
                         component: () => import('@/pages/projectControl/ProjectProgress.vue'),
@@ -161,7 +181,7 @@ export const routes = [
                     menuKey: 'projectTemplateManage',
                     activeKey: 'tagManage',
                 },
-            },{
+            }, {
                 path: '/argumentList',
                 name: 'argumentList',
                 component: () => import('@/pages/dataService/argumentManagement/index.vue'),
@@ -192,7 +212,7 @@ export const routes = [
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
                     },
-                },{
+                }, {
                     path: '/geology/detail',
                     name: 'geologyDetail',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyDetail.vue'),
@@ -203,7 +223,7 @@ export const routes = [
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
                     },
-                },{
+                }, {
                     path: '/geology/edit',
                     name: 'geologyEdit',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
@@ -214,7 +234,7 @@ export const routes = [
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
                     },
-                },{
+                }, {
                     path: '/geology/linkage',
                     name: 'geologyLinkage',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyLinkage.vue'),
@@ -225,7 +245,7 @@ export const routes = [
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
                     },
-                },{
+                }, {
                     path: '/geology/map',
                     name: 'geologyMap',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyMap.vue'),
@@ -247,8 +267,7 @@ export const routes = [
                     title: '电网现状数据库',
                     showBreadcrumb: true,
                 },
-                children: [
-                    {
+                children: [{
                         path: '/currentPower/list',
                         name: 'currentPower',
                         component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
@@ -295,8 +314,7 @@ export const routes = [
                     title: '测风塔数据库',
                     showBreadcrumb: true,
                 },
-                children: [
-                    {
+                children: [{
                         path: '/windTower/list',
                         name: 'windTowerList',
                         component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
@@ -322,7 +340,7 @@ export const routes = [
                     },
                 ]
             }
-            
+
         ]
     },
     {
@@ -331,4 +349,3 @@ export const routes = [
         component: () => import('@/pages/login/Login.vue'),
     }
 ];
-

@@ -15,25 +15,41 @@
         const myChart = echarts.init(chartDom);
         let option = ref();
         option = {
+            grid: {
+                left: 0,
+                top: 0
+            },
+            color: ['#036B64', '#FF8411'],
+            legend: {
+                show: true,
+                left: 'center',
+                bottom: 0,
+                itemWidth: 14,
+                itemHeight: 14,
+                textStyle: {
+                    padding: 10,
+                    lineHeight: 16
+                }
+            },
             radar: {
                 // shape: 'circle',
                 indicator: [
-                    { name: 'a', max: 25000 },
-                    { name: 'b', max: 25000 },
-                    { name: 'c', max: 25000 },
-                    { name: 'd', max: 25000 },
-                    { name: 'e', max: 25000 },
-                    { name: 'f', max: 25000 },
-                    { name: 'g', max: 25000 },
-                    { name: 'h', max: 25000 },
-                    { name: 'i', max: 25000 },
-                    { name: 'j', max: 25000 },
-                    { name: 'k', max: 25000 },
-                    { name: 'l', max: 16500 },
-                    { name: 'm', max: 16000 },
-                    { name: 'n', max: 30000 },
-                    { name: 'o', max: 38000 },
-                    { name: 'p', max: 52000 },
+                    { name: 'N', max: 25000 },
+                    { name: 'NNW', max: 25000 },
+                    { name: 'NW', max: 25000 },
+                    { name: 'WNW', max: 25000 },
+                    { name: 'W', max: 25000 },
+                    { name: 'WSW', max: 25000 },
+                    { name: 'SW', max: 25000 },
+                    { name: 'SSW', max: 25000 },
+                    { name: 'S', max: 25000 },
+                    { name: 'SSE', max: 25000 },
+                    { name: 'SE', max: 25000 },
+                    { name: 'ESE', max: 16500 },
+                    { name: 'E', max: 16000 },
+                    { name: 'ENE', max: 30000 },
+                    { name: 'NE', max: 38000 },
+                    { name: 'NNE', max: 52000 },
                 ],
             },
             series: [
@@ -43,11 +59,13 @@
                     data: [
                         {
                             value: [4200, 3000, 20000, 5000, 20000, 18000],
-                            name: 'a',
+                            name: '90m风向',
+                            symbol: 'none'
                         },
                         {
                             value: [5000, 14000, 28000, 6000, 12000, 21000],
-                            name: 'd',
+                            name: '90m风能',
+                            symbol: 'none'
                         },
                     ],
                 },
@@ -59,7 +77,7 @@
 </script>
 <style scoped lang="scss">
     .echarts-components {
-        width: 500px;
-        height: 300px;
+        width: 336px;
+        height: 368px;
     }
 </style>

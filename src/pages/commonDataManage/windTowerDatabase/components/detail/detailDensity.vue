@@ -1,7 +1,7 @@
 <template>
     <!-- 风速和风功率密度频率分布 -->
-    <bar></bar>
+    <lineEle></lineEle>
 </template>
 <script setup>
-import bar from '../../../../../components/echarts/bar.vue';
+import lineEle from '../../../../../components/echarts/line.vue';
 </script>
