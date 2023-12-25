@@ -40,11 +40,14 @@
             ],
         };
         option = {
-            title: {
-                text: 'lkjfdskfj'
-            },
             legend: {
-                show: true
+                show: true,
+                
+                data: [{
+                    name: 'a'
+                }, {
+                    name: 'b'
+                }]
             },
             xAxis: {
                 name: '横向名称',
@@ -61,6 +64,7 @@
             series: [
                 {
                     symbolSize: 10,
+                    name: 'a',
                     data: [
                         [10.0, 8.04],
                         [8.07, 6.95],
@@ -87,7 +91,12 @@
                     ],
                     type: 'scatter',
                     markLine: markLineOpt,
-                },
+                },{
+                    data: [[0,3], [11,9]],
+                    symbol: 'none',
+                    name: 'b',
+                    type: 'line'
+                }
             ],
             
         };

@@ -22,7 +22,6 @@
                 <span class="handle-span" v-else>置为停用</span>
             </template>
         </TableList>
-        <linkage></linkage>
     </div>
 </template>
 <script setup>
@@ -30,7 +29,6 @@ import { reactive } from 'vue';
 import TableList from '../../../components/tableList/TableList.vue';
 import SearchBar from '../../../components/searchBar/SearchBar.vue';
 import {ENCRYPY_TABLE_LIST_CLOUMN} from './AllencryptList';
-import linkage from '../../../components/linkage/linkage.vue'
 // 搜索常量
 let searchInfo = reactive({});
 // 搜索事件
@@ -50,6 +48,13 @@ const tableDataEncrypt = reactive([{
     codeNumber: '349238845993',
     account: 'MC294993',
     state: 1,
+    lastTime: '2023-09-09 19:00:00',
+    createTime: '2023-09-09 19:00:00'
+},{
+    code: 'DG2949503',
+    codeNumber: '349238845993',
+    account: 'MC294993',
+    state: 2,
     lastTime: '2023-09-09 19:00:00',
     createTime: '2023-09-09 19:00:00'
 }]);

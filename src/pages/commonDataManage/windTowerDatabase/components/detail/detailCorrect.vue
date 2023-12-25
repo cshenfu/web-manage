@@ -1,4 +1,5 @@
 <template>
+    <!-- 数据长期订正 -->
     <h4 class="table-title"> 测风塔数据与中尺度数据相关关系图 </h4>
     <scatter :id="'scatter'"></scatter>
     <h4 class="table-title"> 测风塔订正前后风速（按30年风速水平订正） </h4>
