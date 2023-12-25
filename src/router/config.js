@@ -86,7 +86,7 @@ export const routes = [{
                         menuKey: 'user',
                         activeKey: 'encryptList',
                     },
-                },{
+                }, {
                     path: '/encrypt/addDevice',
                     name: 'addDevice',
                     component: () => import('@/pages/encrypt/addDevice'),
@@ -375,6 +375,60 @@ export const routes = [{
                         },
                     }
                 ]
+            }, 
+            {
+                path: '/template',
+                name: 'template',
+                component: () => import('@/pages/dataService/templateManagement/index.vue'),
+                redirect: '/template/home',
+                meta: {
+                    title: '模板管理',
+                    showBreadcrumb: false,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'projectTemplateManage',
+                    activeKey: 'projectTemplate',
+                },
+                children: [{
+                    path: '/template/home',
+                    component: () => import('@/pages/dataService/templateManagement/templateHome.vue'),
+                    meta: {
+                        title: '模板管理',
+                        showBreadcrumb: false,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'projectTemplateManage',
+                        activeKey: 'projectTemplate',
+                    },
+                }, {
+                    path: '/template/list',
+                    component: () => import('@/pages/dataService/templateManagement/templateList.vue'),
+                    meta: {
+                        title: '已发布列表',
+                        showBreadcrumb: false,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'projectTemplateManage',
+                        activeKey: 'projectTemplate',
+                    },
+                }]
+            }, {
+                path: '/climate',
+                name: 'climate',
+                component: () => import('@/pages/commonDataManage/climateDataBase/Index.vue'),
+                redirect: '/climate/list',
+                meta: {
+                    title: '气候数据库',
+                    showBreadcrumb: true,
+                },
+                children: [{
+                    path: '/climate/list',
+                    component: () => import('@/pages/commonDataManage/climateDataBase/climateList.vue'),
+                    meta: {
+                        title: '气候数据库',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'climateData',
+                    },
+                }]
             }
 
         ]

@@ -1,5 +1,5 @@
 <template>
-    <div :id="id" class="echarts-components"></div>
+    <div :id="id" :style="{'width': props.width + 'px', 'height': props.height + 'px'}" class="echarts-components"></div>
 </template>
 <script setup>
     import * as echarts from 'echarts';
@@ -9,61 +9,167 @@
             type: String,
             default: 'id',
         },
+        width: {
+            type: Number,
+            default: 336
+        },
+        height: {
+            type: Number,
+            default: 368
+        },
+        isLegend: {
+            type: Boolean,
+            default: false
+        }
     });
     onMounted(() => {
         const chartDom = document.getElementById(props.id);
         const myChart = echarts.init(chartDom);
         let option = ref();
+        var max = 35;
+        var min = 0;
         option = {
-            grid: {
-                left: 0,
-                top: 0
-            },
             color: ['#036B64', '#FF8411'],
             legend: {
-                show: true,
+                itemWidth: 16,
+                itemHeight: 16,
                 left: 'center',
                 bottom: 0,
-                itemWidth: 14,
-                itemHeight: 14,
-                textStyle: {
-                    padding: 10,
-                    lineHeight: 16
-                }
+                show: props.isLegend
+            },
+            grid: {
+                top: 10,
+                left: 0
             },
             radar: {
-                // shape: 'circle',
+                name: {
+                    textStyle: {
+                        color: '#333',
+                    },
+                    fontSize: 14,
+                },
+                axisName: {
+                    fontSize: 12,
+                    color: '#7C8294'
+                },
+                shape: 'circle',
+                center: ['50%', '50%'],
+                radius: '80%',
+                scale: true,
                 indicator: [
-                    { name: 'N', max: 25000 },
-                    { name: 'NNW', max: 25000 },
-                    { name: 'NW', max: 25000 },
-                    { name: 'WNW', max: 25000 },
-                    { name: 'W', max: 25000 },
-                    { name: 'WSW', max: 25000 },
-                    { name: 'SW', max: 25000 },
-                    { name: 'SSW', max: 25000 },
-                    { name: 'S', max: 25000 },
-                    { name: 'SSE', max: 25000 },
-                    { name: 'SE', max: 25000 },
-                    { name: 'ESE', max: 16500 },
-                    { name: 'E', max: 16000 },
-                    { name: 'ENE', max: 30000 },
-                    { name: 'NE', max: 38000 },
-                    { name: 'NNE', max: 52000 },
+                    {
+                        name: 'N',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'NNW',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'NW',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'WNW',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'W',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '市场',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '销售',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '管理',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '技术',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '客服',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '研发',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: '市场',
+                        max: max,
+                        min: min,
+                    },
                 ],
+                splitArea: {
+                    show: false,
+                },
+                splitLine: {
+                    show: false,
+                },
+            },
+            polar: {},
+            angleAxis: {
+                min: 0,
+                max: 360,
+                interval: 5,
+                clockwise: false,
+                axisTick: {
+                    show: false,
+                },
+                axisLabel: {
+                    show: false,
+                },
+                axisLine: {
+                    show: false,
+                },
+                splitLine: {
+                    show: false,
+                },
+            },
+            radiusAxis: {
+                min: 0,
+                max: 35,
+                interval: 5,
+                splitArea: {
+                    show: false,
+                },
             },
             series: [
                 {
-                    name: 'Budget vs spending',
+                    name: '预算',
                     type: 'radar',
+                    areaStyle: {
+                        opacity: 0.1,
+                    },
+                    lineStyle: {
+                        width: 1,
+                    },
                     data: [
                         {
-                            value: [4200, 3000, 20000, 5000, 20000, 18000],
+                            value: [24, 14, 13, 11, 0],
                             name: '90m风向',
                             symbol: 'none'
                         },
                         {
-                            value: [5000, 14000, 28000, 6000, 12000, 21000],
+                            value: [-14, -14, -13, -11, 0],
                             name: '90m风能',
                             symbol: 'none'
                         },
@@ -75,9 +181,3 @@
         option && myChart.setOption(option);
     });
 </script>
-<style scoped lang="scss">
-    .echarts-components {
-        width: 336px;
-        height: 368px;
-    }
-</style>

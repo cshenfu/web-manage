@@ -9,8 +9,8 @@
     <h4 class="table-title"> 测风塔风向、风能玫瑰图 </h4>
     <a-row>
         <template v-for="item in 3">
-            <a-col :span="8">
-                <radar :id="item + 'radar1'"></radar>
+            <a-col :span="8" class="flex-center">
+                <radar :isLegend="true" :id="item + 'radar1'"></radar>
             </a-col>
         </template>
     </a-row>
@@ -19,7 +19,8 @@
         <template v-for="item in 12">
             <a-col :span="8">
                 <div class="flex-content">
-                    <radar :id="item + 'radar'"></radar>
+                    <p>一月</p>
+                    <radar :width="258" :height="258" :id="item + 'radar'"></radar>
                 </div>
             </a-col>
         </template>
@@ -65,7 +66,24 @@
 <style scoped lang="scss">
     @import '../../css/title.scss';
     .flex-content{
+        padding-bottom: 20px;
         border: 1px solid #ccc;
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: url(../../../../../assets/img/month-bg.png) no-repeat;
+        background-size: auto 32px;
+        background-position: top center;
+        >p{
+            height: 32px;
+            line-height: 32px;
+            margin-bottom: 20px;
+        }
+    }
+    .flex-center{
+        display: flex;
+        justify-content: center;
     }
 </style>
