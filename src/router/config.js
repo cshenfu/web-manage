@@ -339,6 +339,42 @@ export const routes = [{
                         },
                     },
                 ]
+            },
+            {
+                path: '/windEquipment',
+                name: 'windEquipment',
+                component: () => import('@/pages/commonDataManage/windPowerEquipment/Index.vue'),
+                redirect: '/windEquipment/list',
+                meta: {
+                    title: '风电设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/windEquipment/list',
+                        name: 'windEquipmentList',
+                        component: () => import('@/pages/commonDataManage/windPowerEquipment/WindPowerEquipmentList.vue'),
+                        meta: {
+                            title: '风电设备库',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'windTurbineData',
+                        },
+                    },
+                    {
+                        path: '/windEquipment/detail',
+                        name: 'windEquipmentDetail',
+                        component: () => import('@/pages/commonDataManage/windPowerEquipment/detail/Detail.vue'),
+                        meta: {
+                            title: '设备详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'windTurbineData',
+                        },
+                    }
+                ]
             }
 
         ]

@@ -91,7 +91,7 @@
                   : 'footer-btn-normal';
         return result;
     });
-    const emit = defineEmits(['handleChangeFileModal']);
+    const emit = defineEmits(['handleChangeFileModal',"updata:openTipsModal"]);
     // 关闭
     const handleOk = (val) => {
         emit('handleChangeFileModal', val);
@@ -157,6 +157,7 @@
         }
         .footer-btn-ok {
             min-width: 88px;
+            padding: 0 10px;
             height: 32px;
             border-radius: 4px;
             font-size: 14px;

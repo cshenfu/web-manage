@@ -1,0 +1,148 @@
+const EQUIPMENT_TABLE_LIST_CLOUMN= [
+    {
+        title: '设备编号', 
+        width:120,
+        dataIndex: 'value1',
+        selfHeader:'selfName'
+    },
+    {
+        title: '风机型号/名称',
+        width: 180,
+        dataIndex: 'value2',
+    },
+    {
+        title: '制造商',
+        width: 140,
+        dataIndex: 'value3',
+    },
+    {
+        title: '类别(MW)',
+        width: 100,
+        dataIndex: 'value5',
+    },
+    {
+        title: '单价(元/kW)',
+        width: 140,
+        dataIndex: 'value6',
+    },
+    {
+        title: '风机类型',
+        width: 100,
+        dataIndex: 'value7',
+    },
+    {
+        title: '认证级别',
+        width:100,
+        dataIndex: 'value8',
+    },
+    {
+        title: '功率调节类型',
+        width: 200,
+        dataIndex: 'value9',
+    },
+    {
+        title: '功率曲线',
+        width: 140,
+        scopedSlots: 'value10',
+    },
+    {
+        title: '叶片长度(m)',
+        width: 160,
+        dataIndex: 'value11',
+    },
+    {
+        title: '叶轮直径(m)',
+        width: 120,
+        dataIndex: 'value12',
+    },
+    {
+        title: '轮毂高度(m)',
+        width: 120,
+        dataIndex: 'value12',
+    },
+    {
+        title: '切入风速(m/s)',
+        width: 130,
+        dataIndex: 'value12',
+    },
+    {
+        title: '额定风速(m/s)',
+        width: 130,
+        dataIndex: 'value12',
+    },
+    {
+        title: '切出风速(m/s)',
+        width: 130,
+        dataIndex: 'value12',
+    },
+    {
+        title: '安全风速(m/s)',
+        width: 130,
+        dataIndex: 'value12',
+    },
+    {
+        title: '生存环境温度(°C)',
+        width: 160,
+        dataIndex: 'value12',
+    },
+    {
+        title: '运行环境温度(°C)',
+        width: 160,
+        dataIndex: 'value12',
+    },
+    {
+        title: '发电机型式',
+        width: 120,
+        dataIndex: 'value12',
+    },
+    {
+        title: '额定功率(kW)',
+        width: 140,
+        dataIndex: 'value12',
+    },
+    {
+        title: '额定电压(V)',
+        width: 120,
+        dataIndex: 'value12',
+    },
+    {
+        title: '额定频率(Hz)',
+        width: 130,
+        dataIndex: 'value12',
+    },
+    {
+        title: '叶片+轮毂(kg)',
+        width: 160,
+        dataIndex: 'value12',
+    },
+    {
+        title: '机舱重量(kg)',
+        width: 120,
+        dataIndex: 'value12',
+    },
+    {
+        title: '塔筒参数',
+        width: 160,
+        scopedSlots: 'value21',
+    },
+    {
+        title: '塔架底部荷载标准值',
+        width: 180,
+        scopedSlots: 'value22',
+    },
+  
+    {
+        title: '更新时间',
+        width: 160,
+        dataIndex: 'value13',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:100,
+        fixed: 'right',
+    },
+]
+export {
+    EQUIPMENT_TABLE_LIST_CLOUMN
+}

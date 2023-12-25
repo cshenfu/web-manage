@@ -104,18 +104,18 @@ const dataServiceData = [
           key: 'windTowerData',
           headerKey:'dataServiceData'
         },
-        {
-          title: '中尺度数据库',
-          url: '',
-          key: 'mediumScaleData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '气候数据库',
-          url: '',
-          key: 'climateData',
-          headerKey:'dataServiceData'
-        },
+        // {
+        //   title: '中尺度数据库',
+        //   url: '',
+        //   key: 'mediumScaleData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '气候数据库',
+        //   url: '',
+        //   key: 'climateData',
+        //   headerKey:'dataServiceData'
+        // },
         {
           title: '地质数据库',
           url: '/geology',
@@ -124,28 +124,28 @@ const dataServiceData = [
         },
         {
           title: '风电设备库',
-          url: '',
+          url: '/windEquipment',
           key: 'windTurbineData',
           headerKey:'dataServiceData'
         },
-        {
-          title: '水保数据库',
-          url: '',
-          key: 'waterSafetyData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '环评数据库',
-          url: '',
-          key: 'environmentalEvaluationData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '电网污秽数据库',
-          url: '',
-          key: 'gridDirtyData',
-          headerKey:'dataServiceData'
-        },
+        // {
+        //   title: '水保数据库',
+        //   url: '',
+        //   key: 'waterSafetyData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '环评数据库',
+        //   url: '',
+        //   key: 'environmentalEvaluationData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '电网污秽数据库',
+        //   url: '',
+        //   key: 'gridDirtyData',
+        //   headerKey:'dataServiceData'
+        // },
         {
           title: '电网现状数据库',
           url: '/currentPower',
