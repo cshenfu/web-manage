@@ -151,7 +151,6 @@
             </a-form>
         </template>
         </tips-modal>
-        <speed-and-average-wind-power></speed-and-average-wind-power>
     </div>
 </template>
 
@@ -160,7 +159,6 @@
     import CurrentPowerListSearchBar from './CurrentPowerListSearchBar.vue';
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
-    import SpeedAndAverageWindPower from './SpeedAndAverageWindPower.vue'
 
     import { POWER_TABLE_LIST_CLOUMN } from '../currentPower.js';
     import { message } from 'ant-design-vue';
