@@ -3,6 +3,9 @@ $primary-color: #036B64;
     background-color: #fff;
     padding: 24px 0 24px 24px;
     display: flex;
+    .linkage{
+        flex: none;
+    }
     .add-geology-right {
         flex: 1;
         margin-left: 26px;

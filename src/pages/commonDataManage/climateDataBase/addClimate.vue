@@ -1,48 +1,7 @@
 <template>
     <div class="add-current-power">
         <linkage></linkage>
-        <div class="add-power-right">
-            <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
-            <div class="add-power-right-content">
-                <h4 class="content-title">
-                    <img src="@/assets/img/user/detail-title.png" alt="" />
-                    项目基本信息
-                </h4>
-                <a-form
-                    ref="currentPowerFormRef"
-                    :hideRequiredMark="true"
-                    name="advanced_search"
-                    class="ant-advanced-search-form"
-                    layout="vertical"
-                    :model="formState"
-                    @finish="onFinish"
-                >
-                <a-row>
-                    <a-col :span="12">
-                    
-                    </a-col>
-                </a-row>
-                    <a-form-item
-                        name="range"
-                        :rules="[{ required: true, message: '请选择套餐包含功能' }]"
-                    >
-                        <template #label>
-                            <span class="self-label">数据格式</span>
-                        </template>
-                        <a-radio-group v-model:value="formState.range" name="radioGroup">
-                            <a-radio value="1">标准数据</a-radio>
-                            <a-radio value="2">矢量地图类数据</a-radio>
-                        </a-radio-group>
-                    </a-form-item>
-                    <a-form-item style="text-align: center">
-                        <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
-                        <a-button class="handle-button" type="primary" html-type="submit"
-                            >保存</a-button
-                        >
-                    </a-form-item>
-                </a-form>
-            </div>
-        </div>
+        <component class="component-content" :is="addThunder"></component>
     </div>
 </template>
 
@@ -51,8 +10,8 @@
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
-    import Upload from '@/components/upload/Upload';
-    import Ckeditor from '@/components/editor/editor.vue';
+    import addThunder from './components/add/addThunder.vue';
+
     const route = useRoute();
 
     const router = useRouter();
@@ -107,8 +66,9 @@
         background-color: #fff;
         padding: 24px 0 24px 24px;
         display: flex;
-        .add-power-right {
+        .component-content {
             margin-left: 26px;
+            flex: 1;
             .add-power-right-content {
                 .content-title {
                     color: #3d435d;

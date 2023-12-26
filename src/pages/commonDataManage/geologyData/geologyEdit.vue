@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-geology">
-        <linkage></linkage>
+        <linkage class="linkage"></linkage>
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">
@@ -140,8 +140,9 @@
                         name="power"
                         :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
                     >
-                        <ckeditor ref="powerEditor" v-model:dataHtml="formState.power"></ckeditor>
+                        <ckeditor @blur="getHtml" ref="powerEditors" v-model:dataHtml="formState.power"></ckeditor>
                     </a-form-item>
+                    <span @click="getHtml">获取内容</span>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>场区地质条件与评价</span>
@@ -187,7 +188,7 @@
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
     import Upload from '@/components/upload/Upload';
-    import Ckeditor from '@/components/editor/editor.vue';
+    import Ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
     const route = useRoute();
 
@@ -198,6 +199,12 @@
         num: 12,
         noNum: 0,
     });
+    const powerEditors = ref(null);
+    const getHtml = (value) => {
+        console.log(value);
+        // const text = powerEditors.value.editorRef.value.getText();
+        // console.log(text);
+    }
     const fileTypes = 'pdf,doc,docx';
     const currentPowerFormRef = ref(null);
     const formState = ref({

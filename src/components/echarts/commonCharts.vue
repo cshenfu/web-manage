@@ -1,49 +1,111 @@
 <template>
-    <div :id="id" class="echarts-components"></div>
+    <div :id="id" class="echarts-components" :style="{width: props.width, height: props.height }"></div>
 </template>
 <script setup>
     import * as echarts from 'echarts';
-    import { onMounted, reactive, ref } from 'vue';
+    import { onMounted, reactive, ref, watch } from 'vue';
     const props = defineProps({
         id: {
             type: String,
             default: 'id',
         },
+        width: {
+            type: String,
+            default: 'auto'
+        },
+        height: {
+            type: String,
+            default: '300px',
+        },
+        xAxis: {
+            type: Array,
+            default: () => [],
+        },
+        yAxis: {
+            type: Array,
+            default: () => [],
+        },
+        series: {
+            type: Array,
+            default: function () {
+                return [];
+            },
+        },
+        dataset: {
+            type: Object,
+        },
+        colorRange: {
+            type: Array,
+            default: function () {
+                return [];
+            },
+        },
+        legend: {
+            type: Object,
+            default: function () {
+                return {
+                    show: true,
+                    center: true,
+                    bottom: 0,
+                    itemWidth: 10,
+                    textStyle: {
+                        color: '#363B4D',
+                        lineHeight: 10,
+                    },
+                };
+            },
+        },
     });
-    onMounted(() => {
+
+    const onInitChart = () => {
         const chartDom = document.getElementById(props.id);
         const myChart = echarts.init(chartDom);
         let option = ref();
         option = {
-            xAxis: {
-                type: 'category',
-                data: ['2', '4', '6', '8', '10', '12', '14','2', '4', '6', '8', '10', '12', '14'],
+            // backgroundColor: '#0E1327',
+            color: props.colorRange,
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow',
+                },
             },
-            yAxis: {
-                type: 'value',
+            grid: {
+                top: 50,
+                left: 30,
+                right: 30,
             },
-            series: [
-                {
-                    data: [150, 230, 224, 218, 135, 147, 260,150, 230, 224, 218, 135, 147, 260],
-                    type: 'bar',
-                },
-                {
-                    data: [150, 230, 224, 218, 135, 147, 260,150, 230, 224, 218, 135, 147, 260],
-                    type: 'line',
-                },
-                {
-                    data: [159, 242, 246, 240, 175, 169, 282,151, 228, 234, 198, 155, 167, 260],
-                    type: 'line',
-                },
-            ],
+            legend: props.legend,
+            xAxis: props.xAxis,
+            yAxis: props.yAxis,
+            series: props.series,
+            dataset: props.dataset,
         };
 
+        if (!myChart) {
+            myChart = echarts.init(chartDom);
+        } else {
+            myChart.clear();
+        }
         option && myChart.setOption(option);
+        myChart.resize();
+    };
+    onMounted(() => {
+        onInitChart();
     });
+    watch(
+        () => props.dataset,
+        () => {
+            if (props.dataset && props.dataset.source.length) {
+                onInitChart();
+            } else {
+                var chartDom = document.getElementById(props.id);
+                var myChart = echarts.getInstanceByDom(chartDom);
+                if (myChart) {
+                    myChart.clear();
+                }
+            }
+        },
+        { deep: true },
+    );
 </script>
-<style scoped lang="scss">
-    .echarts-components {
-        width: 500px;
-        height: 300px;
-    }
-</style>

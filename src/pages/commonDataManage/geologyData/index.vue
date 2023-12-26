@@ -16,8 +16,9 @@
                 >
             </ul>
         </div>
-        <searchCommon ref="searchCommonRef" @viewType="getViewType"></searchCommon>
-        <tableList v-show="viewType == 2"></tableList>
+        <searchCommon style="margin-bottom: 20px;" ref="searchCommonRef" @viewType="getViewType"></searchCommon>
+        <geologyMap v-show="viewTypes == 1"></geologyMap>
+        <tableList v-show="viewTypes == 2"></tableList>
     </div>
 </template>
 <style scoped lang="scss">
@@ -28,17 +29,18 @@
     import { ref, onMounted, watch } from 'vue';
     import searchCommon from './components/searchCommon.vue';
     import tableList from './components/tableList.vue';
+    import geologyMap from './geologyMap.vue';
     let activeKey = ref(1);
-    let viewType = ref(1);
+    let viewTypes = ref(1);
     const searchCommonRef = ref();
     const chooseTabs = (value) => {
         activeKey.value = value;
     };
     const getViewType = (value) => {
-        viewType.value = value;
+        viewTypes.value = value;
     }
     onMounted(() => {
         // console.log();
-        viewType.value = searchCommonRef.value.viewType;
+        viewTypes.value = searchCommonRef.value.viewType;
     })
 </script>

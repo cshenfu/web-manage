@@ -110,12 +110,12 @@ const dataServiceData = [
         //   key: 'mediumScaleData',
         //   headerKey:'dataServiceData'
         // },
-        // {
-        //   title: '气候数据库',
-        //   url: '',
-        //   key: 'climateData',
-        //   headerKey:'dataServiceData'
-        // },
+        {
+          title: '气候数据库',
+          url: '/climate',
+          key: 'climateData',
+          headerKey:'dataServiceData'
+        },
         {
           title: '地质数据库',
           url: '/geology',

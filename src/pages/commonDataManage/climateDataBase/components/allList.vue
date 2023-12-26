@@ -56,30 +56,6 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <a-popover
-                        placement="bottomLeft"
-                        v-model:visible="record.visible"
-                        title="复制到"
-                        trigger="click"
-                    >
-                        <template #content>
-                            <a-select
-                                style="width: 188px"
-                            >
-                                <a-select-option value="jack">草稿</a-select-option>
-                                <a-select-option value="lucy">Lucy</a-select-option>
-                                <a-select-option value="disabled" disabled
-                                    >Disabled</a-select-option
-                                >
-                                <a-select-option value="Yiminghe">yiminghe</a-select-option>
-                            </a-select>
-                            <p class="handle-group-button">
-                                <a-button>取消</a-button>
-                                <a-button type="primary">确定</a-button>
-                            </p>
-                        </template>
-                        <span class="operation-btn-item" @click.stop="editFile(record)">复制</span>
-                    </a-popover>
                     <span class="operation-btn-item" @click.stop="setPackage(record)"> 下架 </span>
                     <span class="operation-btn-item" @click.stop="setPackage(record)"> 编辑 </span>
                     <span class="operation-btn-item" @click.stop="setPackage(record)">
@@ -90,6 +66,7 @@
                 </div>
             </template>
         </table-list>
+        <!-- <feishu></feishu> -->
     </div>
 </template>
 
@@ -100,6 +77,7 @@
     import { USER_TABLE_LIST_CLOUMN } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
+    import feishu from '../../../../components/feishu/feishu.vue';
     const props = defineProps({
         activeKey: {
             type: Number,

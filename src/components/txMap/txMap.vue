@@ -1,13 +1,15 @@
 <template>
-    <div id="container"></div>
+    <div id="container" :style="{'width': '100%', 'height': '100%' }"></div>
+    <a-button @click="exportMapToImg">导出成图片</a-button>
 </template>
-<style scoped lang="scss">
-    #container {
-        height: 400px;
-    }
-</style>
 <script setup>
     import { initCustomFormatter, onMounted, reactive } from 'vue';
+    const props = defineProps({
+        height: {
+            type: Number,
+            default: 400
+        }
+    })
     const TMap = window.TMap;
     let map = null;
     const state = reactive({
@@ -52,10 +54,16 @@
     const init = () => {
         map = new TMap.Map(document.getElementById('container'), {
             center: new TMap.LatLng(40.038515, 116.272185),
-            zoom: 16,
-            baseMap: {  // 设置卫星地图
-                  type: 'satellite'
+            zoom: 4.2,
+            baseMap: [{
+                type: 'vector' // 设置成矢量底图
+            }],
+            renderOptions: {
+                preserveDrawingBuffer: true
             }
+            // baseMap: {  // 设置卫星地图
+            //       type: 'satellite'
+            // }
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',
@@ -80,5 +88,82 @@
                 },
             ],
         });
+        //初始化marker
+        var marker = new TMap.MultiMarker({
+            id: 'marker-layer',
+            map: map,
+            styles: {
+                "marker": new TMap.MarkerStyle({
+                    "width": 25,
+                    "height": 35,
+                    "anchor": { x: 16, y: 32 },
+                })
+            },
+            geometries: [{
+                "id": "marker1",
+                "customData": '一组数据',
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.954104, 116.357503),
+                "properties": {
+                    "title": "marker1"
+                }
+            }, {
+                "id": "marker2",
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.994104, 116.287503),
+                "properties": {
+                    "title": "marker2"
+                }
+            }, {
+                "id": "marker3",
+                "styleId": 'marker',
+                "position": new TMap.LatLng(39.984104, 116.307503),
+                "properties": {
+                    "title": "marker3"
+                }
+            }
+
+            ]
+        });
+        //初始化infoWindow
+        var infoWindow = new TMap.InfoWindow({
+                map: map,
+                position: new TMap.LatLng(39.984104, 116.307503),
+                offset: { x: 0, y: -32 }, //设置信息窗相对position偏移像素
+                content: `<div class="custom-infoWindow"></div>`
+        });
+        infoWindow.close();//初始关闭信息窗关闭
+        marker.on('click', function(evt){
+            infoWindow.open();
+            console.log(evt.geometry);
+            const htmls = `<div class="custom-infoWindow">${evt.geometry.customData || '空的'}<p>离开解放东路跨境电商离开家反<br/>倒是路口附近的说法拉开距离看电视剧费多少</p></div>`;
+            infoWindow.setContent(htmls);
+            infoWindow.setPosition(evt.geometry.position);
+        })
     };
+
+    const exportMapToImg = () => {
+        var node = document.getElementById('container');
+        domtoimage
+          .toPng(node)
+          .then(function (dataUrl) {
+            // 导出图片
+            var link = document.createElement('a');
+            link.download = 'image.png';
+            link.href = dataUrl;
+            link.click();
+          })
+          .catch(function (error) {
+            console.error('domtoimage 出现问题! ', error);
+          });
+    }
 </script>
+<style lang="scss">
+    .custom-infoWindow{
+        // position: absolute;
+        // width: 220px;
+        border-radius: 6px;
+        // height: 140px;
+        background: yellowgreen;
+    }
+</style>

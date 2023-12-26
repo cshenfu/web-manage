@@ -428,6 +428,16 @@ export const routes = [{
                         menuKey: 'commonDataManage',
                         activeKey: 'climateData',
                     },
+                },{
+                    path: '/climate/edit',
+                    component: () => import('@/pages/commonDataManage/climateDataBase/addClimate.vue'),
+                    meta: {
+                        title: '新增数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'climateData',
+                    },
                 }]
             }
 

@@ -14,7 +14,7 @@
             </a-col>
         </template>
     </a-row>
-    <h4 class="table-title"> 测风塔个月风向玫瑰图 </h4>
+    <h4 class="table-title"> 测风塔各月风向玫瑰图 </h4>
     <a-row>
         <template v-for="item in 12">
             <a-col :span="8">
@@ -65,6 +65,28 @@
 </script>
 <style scoped lang="scss">
     @import '../../css/title.scss';
+    .ant-col{
+        &:nth-child(3n+1) {
+            .flex-content{
+                border-left: 1px solid #ccc;
+            }
+        }
+        &:nth-child(1) {
+            .flex-content{
+                border-top: 1px solid #ccc;
+            }
+        }
+        &:nth-child(2) {
+            .flex-content{
+                border-top: 1px solid #ccc;
+            }
+        }
+        &:nth-child(3) {
+            .flex-content{
+                border-top: 1px solid #ccc;
+            }
+        }
+    }
     .flex-content{
         padding-bottom: 20px;
         border: 1px solid #ccc;
@@ -76,6 +98,8 @@
         background: url(../../../../../assets/img/month-bg.png) no-repeat;
         background-size: auto 32px;
         background-position: top center;
+        border-left: none;
+        border-top: none;
         >p{
             height: 32px;
             line-height: 32px;

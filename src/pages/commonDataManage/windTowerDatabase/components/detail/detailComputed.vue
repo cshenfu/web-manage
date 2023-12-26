@@ -27,9 +27,13 @@
                 class="swiper-button-prev"
                 v-show="!showKey.isBeginning"
                 @click.stop="prevEl(item, index)"
-            ></div>
+            >
+                <iconpark-icon class="slide-icon" name="heizuojiantou"></iconpark-icon>
+            </div>
             <!--左箭头。如果放置在swiper外面，需要自定义样式。-->
-            <div class="swiper-button-next" v-show="!showKey.isEnd" @click.stop="nextEl"></div>
+            <div class="swiper-button-next" v-show="!showKey.isEnd" @click.stop="nextEl">
+                <iconpark-icon class="slide-icon" name="heiyoujiantou"></iconpark-icon>
+            </div>
             <!--右箭头。如果放置在swiper外面，需要自定义样式。-->
         </swiper>
         <component :is="slideData[activeIndex]['components']"></component>
@@ -226,6 +230,26 @@
         }
         .swiper-button-next.swiper-button-disabled {
             opacity: 0;
+        }
+        .swiper-button-prev{
+            left: 0;
+            background: red;
+            top: 40px;
+            background: linear-gradient(270deg, rgba(242, 247, 247, 0) 0%, #ffffff 100%);
+            height: calc(100% - 20px);
+        }
+        .swiper-button-next {
+            right: 0;
+            top: 42px;
+            height: calc(100% - 18px);
+            background: red;
+            iconpark-icon{
+                margin-left: 10px;
+            }
+            background: linear-gradient(270deg, #ffffff 0%, rgba(242, 247, 247, 0) 100%);
+        }
+        .slide-icon {
+            color: #036b64;
         }
     }
 </style>
