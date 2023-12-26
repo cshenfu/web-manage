@@ -21,6 +21,14 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    isSHowLegend: {
+        type: Boolean,
+        default: true
+    },
+    title: {
+        type: Object,
+        default: ()=>{}
+    },
     series: {
         type: Array,
         default: function () {
@@ -45,6 +53,7 @@ const onInitChart = () => {
     option = {
         // backgroundColor: '#0E1327',
         color: props.colorRange,
+        title: props.title,
         tooltip: {
             trigger: 'axis',
             axisPointer: {
@@ -52,7 +61,7 @@ const onInitChart = () => {
             },
           },
         legend: {
-            show: true,
+            show: props.isSHowLegend,
             center: true,
             bottom: 0,
             itemWidth: 10,
@@ -66,7 +75,7 @@ const onInitChart = () => {
         series: props.series,
         dataset: props.dataset,
     };
-
+    console.log(option);
     if (!myChart) {
         myChart = echarts.init(chartDom);
     } else {
@@ -82,8 +91,8 @@ watch(() => props.dataset, () => {
     if (props.dataset && props.dataset.source.length) {
         onInitChart();
     } else {
-        var chartDom = document.getElementById(props.id);
-        var myChart = echarts.getInstanceByDom(chartDom);
+        let chartDom = document.getElementById(props.id);
+        let myChart = echarts.getInstanceByDom(chartDom);
         if (myChart) {
             myChart.clear();
         }

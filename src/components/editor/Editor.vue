@@ -1,5 +1,6 @@
 <template>
-    <div style="border: 1px solid #ccc;width: 100%; overflow-y: hidden" :style="{height:height}">
+  <div class="editor-content">
+    <div style="border: 1px solid #ccc;width: 100%; overflow-y: hidden;z-index: 111111;" >
         <Toolbar
             v-if="!readOnly"
             style="border-bottom: 1px solid #ccc"
@@ -8,7 +9,8 @@
             :mode="mode"
         />
         <Editor
-            style="width: 100%; height: 500px; overflow-y: hidden;background: red;"
+            style="width: 100%; "
+            :style="{height:height}"
             v-model="valueHtml"
             :defaultConfig="editorConfig"
             :mode="mode"
@@ -17,25 +19,35 @@
             @onBlur="blur"
         />
     </div>
+  </div>
+    
 </template>
 <script setup>
     import '@wangeditor/editor/dist/css/style.css';
     import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
-    import { ref, shallowRef, onBeforeUnmount, watch } from 'vue';
+    import { ref, shallowRef,onMounted, onBeforeUnmount, watch,nextTick  } from 'vue';
     import  {useObsUpLoadFile } from '../../components/obsClient/obsUpload'
     const props = defineProps({
+      id: {
+            type: String,
+            default: '',
+        },
         dataHtml: {
             type: String,
             default: '',
         },
         height:{
           type:String,
-          default:'240px'
+          default:'300px'
         },
         // 是否只读
         readOnly:{
           type:Boolean,
           default: false
+        },
+        zIndexSelf: {
+          type: Number,
+          default: 1001
         }
     });
     watch(
@@ -44,6 +56,10 @@
             valueHtml.value = newVal;
         },
     );
+    const handleFullscreen = (event) => {  
+      console.log('进入了全屏模式', event);  
+      // 在这里可以执行你需要的操作  
+    };  
     const emit = defineEmits(['update:dataHtml','blur']);
     const editorRef = shallowRef();
     const mode = ref('default');
@@ -64,6 +80,7 @@
         }
       }
     }) ;
+
     const  uploadImage = async (file)=> {
       return new Promise(async(resolve, reject) => {
         let aa =  useObsUpLoadFile()
@@ -73,6 +90,10 @@
       
       // return path
     }
+    onMounted(()=>{
+ 
+    })
+  
     onBeforeUnmount(() => {
       const editor = editorRef.value;
       if (editor == null) return;
@@ -80,26 +101,42 @@
     });
     const handleCreated = (editor) => {
         editorRef.value = editor; // 记录 editor 实例，重要！
+       
     };
     const change = () => {
       const text = editorRef.value.getText();
-      if (text) {
+      const isEmpty = editorRef.value.isEmpty();    
+      if (text ||!isEmpty) {
         emit('update:dataHtml', valueHtml.value);
       } else {
         emit('update:dataHtml', '');
       }
-      console.log('---数据', text);
+     
+      console.log(isEmpty,'---数据', text);
     };
     const blur = ()=> {
-      const text = editorRef.value.getText();
-      if (text) {
+      const isEmpty = editorRef.value.isEmpty();
+      if (!isEmpty) {
         emit('blur', valueHtml.value);
       } else {
         emit('blur', '');
       }
+     
     }
     defineExpose({
         editorRef,
     });
 </script>
-<style scoped></style>
+<style  lang="scss">
+.editor-content{
+  position: relative;
+  // :deep(.w-e-toolbar .w-e-bar-item:last-child .w-e-menu-tooltip-v5) {
+  //   display: none;
+  // }
+  
+
+}
+
+
+
+</style>

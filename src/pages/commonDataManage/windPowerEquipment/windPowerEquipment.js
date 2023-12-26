@@ -143,6 +143,133 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+const IMPELLER_INFORMATION_TABLE_LIST_CLOUMN = [
+    {
+        title: '叶片长度(m)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '叶轮直径(m)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '轮毂高度(m)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '切入风速(m/s)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '额定风速(m/s)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '切出风速(m/s)',
+        // width: 160,
+        dataIndex: 'value1',
+    },
+    {
+        title: '安全风速(m/s)',
+        // width: 160,
+        dataIndex: 'value1',
+    }
+]
+const GENERATOR_INFORMATION_TABLE_LIST_CLOUMN = [
+    {
+        title: '发电机型式',
+        dataIndex: 'value1',
+    },
+    {
+        title: '额定功率(kW)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '额定电压(V)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '额定频率(Hz)',
+        dataIndex: 'value1',
+    }
+]
+const TEMPERATURE_TABLE_LIST_CLOUMN = [
+    {
+        title: '生存环境温度(°C)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '运行环境温度(°C)',
+        dataIndex: 'value1',
+    },    {
+        title: '相对湿度',
+        dataIndex: 'value1',
+    }
+
+]
+const WEIGHT_INFORMATION_TABLE_LIST_CLOUMN = [
+    {
+        title: '叶片+轮毂(kg)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '机舱重量(kg)',
+        dataIndex: 'value1',
+    },
+]
+const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
+    {
+        title: '节数',
+        dataIndex: 'value1',
+    },
+    {
+        title: '长度(m)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '重量(kg)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '外径(m)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '塔筒厚度(mm)',
+        dataIndex: 'value1',
+    }
+]
+const PROJECT_DETAIL_LOG = [{
+    title: '操作时间',
+    dataIndex: 'handleTime'
+}, {
+    title: '操作人',
+    dataIndex: 'handleUser'
+}, {
+    title: '操作类型',
+    dataIndex: 'handleType'
+}, {
+    title: '操作内容',
+    dataIndex: 'handleCont'
+}, {
+    title: '备注',
+    dataIndex: 'remark'
+}, {
+    title: '附件',
+    scopedSlots: 'attachments'
+}]
+
 export {
-    EQUIPMENT_TABLE_LIST_CLOUMN
+    EQUIPMENT_TABLE_LIST_CLOUMN,
+    IMPELLER_INFORMATION_TABLE_LIST_CLOUMN,
+    GENERATOR_INFORMATION_TABLE_LIST_CLOUMN,
+    TEMPERATURE_TABLE_LIST_CLOUMN,
+    WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
+    TOWER_INFORMATION_TABLE_LIST_CLOUMN,
+    PROJECT_DETAIL_LOG
 }
