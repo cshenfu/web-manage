@@ -37,6 +37,7 @@
                             class="tip-form-item"
                             label="附件"
                             name="annex"
+                            style="margin-left: -10px"
                             >
                             <Upload
                                 :defaultFiles="formState.annex"

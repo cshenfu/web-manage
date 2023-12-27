@@ -208,7 +208,7 @@
             </a-row>
             <a-row>
                 <a-col :span="18" :offset="2" style="text-align: center">
-                    <a-button class="form-button" @click="() => formRef.resetFields()"
+                    <a-button class="form-button" @click="cancel"
                         >取消</a-button
                     >
                     <a-button
@@ -477,6 +477,11 @@
         console.log('Received values of form: ', values);
         console.log('formState: ', formState);
     };
+    // 取消表单操作
+    const cancel = () => {
+        formRef.value.resetFields();
+        router.go(-1);
+    }
 </script>
 <style lang="scss" scoped>
     @import './AddUser.scss';

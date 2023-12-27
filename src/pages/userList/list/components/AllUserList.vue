@@ -168,7 +168,6 @@
                 name="reason"
                 >
                     <a-textarea
-                        style="width: 358px"
                         :auto-size="{ minRows: 2, maxRows: 5 }"
                         v-model:value="manageformState.reason"
                         placeholder="请输入原因"

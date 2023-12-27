@@ -58,8 +58,8 @@
                 nameLocation: 'center'
             },
             grid: {
-                left: 40,
-                top: 30,
+                left: 45,
+                top: 35,
             },
             series: [
                 {

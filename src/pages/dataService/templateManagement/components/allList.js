@@ -13,10 +13,10 @@ const USER_TABLE_LIST_CLOUMN= [
         title: '模板名称',
         dataIndex: 'value3',
     },
-    {
-        title: '模板分类',
-        scopedSlots: 'value4',
-    },
+    // {
+    //     title: '模板分类',
+    //     scopedSlots: 'value4',
+    // },
     {
         title: '版本',
         scopedSlots: 'value5',

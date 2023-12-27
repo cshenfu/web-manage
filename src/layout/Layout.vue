@@ -66,7 +66,7 @@
             <a-layout-content
                 :style="{
                     marginLeft: '16px',
-                    minHeight: 'calc(100vh - 100px)',
+                    minHeight: 'calc(100vh - 50px)',
                 }"
             >
             <div class="second-header">

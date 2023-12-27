@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-geology">
-        <linkage class="linkage"></linkage>
+        <linkage @selectAddress="getSelectAddress" class="linkage"></linkage>
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">
@@ -142,7 +142,7 @@
                     >
                         <ckeditor @blur="getHtml" ref="powerEditors" v-model:dataHtml="formState.power"></ckeditor>
                     </a-form-item>
-                    <span @click="getHtml">获取内容</span>
+                    <!-- <span @click="getHtml">获取内容</span> -->
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>场区地质条件与评价</span>
@@ -241,6 +241,17 @@
     const onFinish = () => {
         console.log('表单', formState.value);
     };
+
+    // 获取左侧省市区选中数据
+    const getSelectAddress = (value) => {
+        console.log(value);
+        const data = value.data;
+        let str = '';
+        for (let index = 0; index <= value.type; index++) {
+            str += (index == 0 || !data[index]['name'] ? '' : '/') + (data[index]['name'] ? data[index]['name'] : '');
+        }
+        selectData.value.provice = str;
+    }
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';

@@ -26,7 +26,7 @@
     .search-bar {
         display: flex;
         align-items: flex-start;
-        height: 32px;
+        height: 34px;
         overflow: hidden;
         div {
             &.search-content {

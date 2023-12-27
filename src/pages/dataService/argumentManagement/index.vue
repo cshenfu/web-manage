@@ -1,8 +1,34 @@
 <template>
     <div class="argument-component">
-        <a-button type="primary" @click="edit()">新增参数</a-button>
+        <div class="fixed-group">
+            <a-button type="primary"  @click="edit()">
+                <iconpark-icon name="xinzeng"></iconpark-icon>
+                新增参数
+            </a-button>
+        </div>
+        <searchBar>
+            <a-select
+                ref="select"
+                v-model:value="searchState.project"
+                style="width: 120px"
+                placeholder="适用项目"
+                >
+                <a-select-option value="jack">Jack</a-select-option>
+                <a-select-option value="lucy">Lucy</a-select-option>
+                </a-select>
+                <a-input
+                v-model:value="searchState.params"
+                placeholder="参数名称/参数英文名称"
+                class="site-input-right"
+                style="width: 220px;margin-left: 12px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+        </searchBar>
         <TableList
-            @changePage="tableLogChangePage"
+            @changePage="tableChangePage"
             class="table-common table-account"
             :page="tablePageLog"
             :tableData="tableDataLog"
@@ -136,8 +162,8 @@
             class="tip-content-modal"
             :cancelText="'再考虑一下'"
             :okText="'保存'"
-            :openTipsModal.sync="openTipsDelArgumentModal"
-            @handleChangeFileModal="handleDelArgumentModal"
+            :openTipsModal.sync="openTipsEditArgumentModal"
+            @handleChangeFileModal="handleEditArgumentModal"
         >
             <template #contentBody>
                 <p class="message-title"
@@ -166,9 +192,11 @@
 <script setup>
     import { reactive, ref } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
+    import searchBar from '@/components/searchBar/SearchBar.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { trigger } from '@vue/reactivity';
     import { val } from 'dom7';
+    const searchState = reactive({});
     // 新增or编辑
     let isEdit = ref(false);
     // 表格表头
@@ -239,6 +267,10 @@
         size: 10,
         totalNum: 3,
     });
+    // 切换页码
+    const tableChangePage = (page) => {
+        console.log(page);
+    }
     const argumentForm = reactive({
         name: '',
     });
@@ -255,6 +287,7 @@
                 openTipsArgumentModal.value = false;
             });
         } else {
+            argumentFormRef.value.resetFields();
             openTipsArgumentModal.value = false;
         }
     };
@@ -266,8 +299,12 @@
     };
 
     let openTipsDelArgumentModal = ref(false);
+    const openTipsEditArgumentModal = ref(false);
     const handleDelArgumentModal = (value) => {
         openTipsDelArgumentModal.value = false;
+    }
+    const handleEditArgumentModal = (value) => {
+        openTipsEditArgumentModal.value = false;
     }
     // 删除操作
     const del = (row) => {
@@ -275,6 +312,7 @@
     };
 </script>
 <style scoped lang="scss">
+@import '@/assets/css/fixedGroup.scss';
     .argument-component {
         padding: 24px;
         background: #ffffff;

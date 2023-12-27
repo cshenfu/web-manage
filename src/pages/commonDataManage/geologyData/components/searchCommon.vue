@@ -1,21 +1,24 @@
 <template>
     <SearchBar class="search-group-component">
-        <a-radio-group @change="onChangeViewType" v-model:value="viewType" button-style="solid">
+        <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+        <a-radio-group style="margin-right: 12px;" @change="onChangeViewType" v-model:value="viewType" button-style="solid">
             <a-radio-button :value="1">
-                <span class="align-center">
+                <div class="mode-list">
                     <iconpark-icon
+                        :size="12"
                         :name="viewType == 1 ? 'dituxuanzhong' : 'ditumoren'"
                     ></iconpark-icon>
-                    地图
-                </span>
+                    <span style="margin-left: 5px;">地图模式</span>
+                </div>    
             </a-radio-button>
             <a-radio-button :value="2">
-                <span class="align-center">
+                <div class="mode-list">
                     <iconpark-icon
+                        :size="13"
                         :name="viewType == 2 ? 'liebiaoxuanzhong' : 'liebiaomoren'"
                     ></iconpark-icon>
-                    列表
-                </span>
+                    <span style="margin-left: 5px;">列表模式</span>
+                </div>
             </a-radio-button>
         </a-radio-group>
         <a-select ref="select" v-model:value="searchInfo.latitude">
@@ -41,10 +44,7 @@
                 item['label']
             }}</a-select-option>
         </a-select>
-        <a-select
-            v-model:value="searchInfo.dataState"
-            placeholder="数据项完整度"
-        >
+        <a-select v-model:value="searchInfo.dataState" placeholder="数据项完整度">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
@@ -58,13 +58,14 @@
                 <iconpark-icon name="sousuo"></iconpark-icon>
             </template>
         </a-input>
+    </a-flex>
     </SearchBar>
 </template>
 <script setup>
     import { reactive, ref } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import pcaData from '@/assets/json/pca-code.json';
-    const emits = defineEmits(['viewType'])
+    const emits = defineEmits(['viewType']);
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -103,16 +104,16 @@
     });
     // 切换视图类型
     const onChangeViewType = () => {
-        emits('viewType',viewType.value);
-    }
+        emits('viewType', viewType.value);
+    };
     defineExpose({
-        viewType
-    })
+        viewType,
+    });
 </script>
 <style scoped lang="scss">
     .align-center {
         iconpark-icon {
-            // padding-top: 10px;
+            margin-right: 5px;
         }
     }
     .search-group-component {
@@ -120,9 +121,6 @@
         :deep(.ant-select) {
             width: 140px;
             margin-right: 12px;
-        }
-        :deep(.ant-radio-group) {
-            margin: 0 12px 12px 0;
         }
     }
 </style>

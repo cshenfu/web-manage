@@ -56,13 +56,8 @@
             </template>
             <template #operation="record">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" @click.stop="setPackage(record)"> 下架 </span>
                     <span class="operation-btn-item" @click.stop="setPackage(record)"> 编辑 </span>
-                    <span class="operation-btn-item" @click.stop="setPackage(record)">
-                        模板信息
-                    </span>
                     <span class="operation-btn-item" @click.stop="setPackage(record)"> 删除 </span>
-                    <span class="operation-btn-item" @click.stop="setPackage(record)"> 发布 </span>
                 </div>
             </template>
         </table-list>
