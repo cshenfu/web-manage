@@ -420,6 +420,7 @@ export const routes = [{
                 },
                 children: [{
                     path: '/climate/list',
+                    name: 'climateList',
                     component: () => import('@/pages/commonDataManage/climateDataBase/climateList.vue'),
                     meta: {
                         title: '气候数据库',
@@ -427,6 +428,7 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
                         activeKey: 'climateData',
+                        keepAlive: true
                     },
                 },{
                     path: '/climate/edit',

@@ -194,6 +194,7 @@
     // 删除文件
     const deleteItem = (index) => {
         fileList.value.splice(index, 1);
+        emit('upFileList', fileList.value);
     };
 </script>
 <style scoped lang="scss">

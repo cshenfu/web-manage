@@ -294,6 +294,7 @@
     };
     // 客户经理信息、管理员信息
     const validateCommonInfo = async (_rult, value) => {
+    
         if (value.name) {
             if (value.tel) {
                 if (reg3.test(value.tel)) {

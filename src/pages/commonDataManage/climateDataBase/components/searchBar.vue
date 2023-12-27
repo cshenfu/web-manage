@@ -1,15 +1,27 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+            <a-radio-group v-model:value="searchKey.value11" button-style="solid" @change="changeMode">
+                <a-radio-button value="a">
+                    <div class="mode-list">
+                        <iconpark-icon :name="searchKey.value11=='a'?'dituxuanzhong':'ditumoren'" size="13" class="mode-icon"></iconpark-icon><span>地图模式</span>
+                    </div>
+                </a-radio-button>
+                <a-radio-button value="b">
+                    <div class="mode-list">
+                        <iconpark-icon :name="searchKey.value11=='b'?'liebiaoxuanzhong':'liebiaomoren'" size="13" class="mode-icon"></iconpark-icon><span>列表模式</span>
+                    </div>
+                </a-radio-button>
+            </a-radio-group>
             <a-select
                 v-model:value="searchKey.value1"
-                style="width: 140px; margin-right: 10px"
-                placeholder="模板分类"
+                style="width: 140px; margin-right: 10px;margin-left: 10px;"
+                @change="changeAreaData"
+                placeholder="省维度数据"
             >
-                <a-select-option value="jack">Jack</a-select-option>
-                <a-select-option value="lucy">Lucy</a-select-option>
-                <a-select-option value="disabled" disabled>Disabled</a-select-option>
-                <a-select-option value="Yiminghe">yiminghe</a-select-option>
+                <a-select-option value="1">省维度数据</a-select-option>
+                <a-select-option value="2">市维度数据</a-select-option>
+                <a-select-option value="3">区维度</a-select-option>
             </a-select>
 
             <a-input
@@ -28,13 +40,14 @@
 <script setup>
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import { reactive } from 'vue';
-    const emit = defineEmits(['handleSearch', 'resetSearch']);
+    const emit = defineEmits(['handleSearch', 'resetSearch','getAreaInfo','getModeType']);
     const searchKey = reactive({
-        value1: '',
+        value1: '1',
         value2: '',
         value3: 'US',
         value4: 'US',
         value5: '',
+        value11: 'b',
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     // 搜索
@@ -51,6 +64,12 @@
         }
         emit('resetSearch', searchKey);
     };
+    const changeMode = (e) => {
+        emit('getModeType',e.target.value)
+    }
+    const changeAreaData = (val) => {
+        emit('getAreaInfo', val);
+    }
     defineExpose({
         searchKey,
     });
