@@ -2,49 +2,63 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '数据编号',
     dataIndex: 'codeNumber',
     width: 120,
-    selfHeader:'selfName'
+    selfHeader:'selfName',
+    fixed: 'left'
 }, {
     title: '所属区域',
     width: 120,
     dataIndex: 'address'
 }, {
     title: '关联项目编号',
+    width: 120,
     dataIndex: 'progressNumber'
 }, {
     title: '数据状态',
+    width: 120,
     scopedSlots: 'dataState'
 }, {
     title: '拐点坐标',
+    width: 120,
     scopedSlots: 'point'
 }, {
     title: '地形图文件',
+    width: 120,
     scopedSlots: 'mapFile'
 }, {
     title: '粗糙度文件',
+    width: 120,
     scopedSlots: 'roughFile'
 }, {
     title: '岩土层厚度/承载力特征值',
+    width: 120,
     scopedSlots: 'value1'
 }, {
     title: '区域地质信息',
+    width: 120,
     scopedSlots: 'value2'
 }, {
     title: '场区地质条件与评价',
+    width: 120,
     scopedSlots: 'value3'
 }, {
     title: '地震参数信息',
+    width: 120,
     scopedSlots: 'value4'
 }, {
     title: '区域水文情况',
+    width: 120,
     scopedSlots: 'value5'
 }, {
     title: '结论与建议',
+    width: 120,
     scopedSlots: 'value6'
 }, {
     title: '附件',
+    width: 120,
     scopedSlots: 'value7'
 }, {
     title: '更新时间',
+    width: 120,
     dataIndex: 'updateTime'
 }, {
     title: '操作',

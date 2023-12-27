@@ -1,8 +1,13 @@
 <template>
     <div class="tag-component">
-        <a-button type="primary" @click="edit()">新增标签</a-button>
+        <div class="fixed-group">
+            <a-button type="primary"  @click="edit()">
+                <iconpark-icon name="xinzeng"></iconpark-icon>
+                新增标签
+            </a-button>
+        </div>
         <TableList
-            @changePage="tableLogChangePage"
+            @changePage="tableChangePage"
             class="table-common table-account"
             :page="tablePageLog"
             :tableData="tableDataLog"
@@ -77,6 +82,10 @@
             scopedSlots: 'attachments',
         },
     ];
+    // 切换页码
+    const tableChangePage = (page) => {
+        console.log(page);
+    }
     const tableDataLog = reactive([
         {
             name: '风电储能',
@@ -105,6 +114,7 @@
                 openTipsTagModal.value = false;
             });
         } else {
+            tagFormRef.value.resetFields();
             openTipsTagModal.value = false;
         }
         
@@ -119,6 +129,7 @@
     const del = (row) => {};
 </script>
 <style scoped lang="scss">
+@import '@/assets/css/fixedGroup.scss';
     .tag-component {
         padding: 24px;
         background: #ffffff;

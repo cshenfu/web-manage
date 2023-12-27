@@ -1,7 +1,7 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <a-select
+            <!-- <a-select
                 v-model:value="searchKey.value1"
                 style="width: 140px; margin-right: 10px"
                 placeholder="模板分类"
@@ -10,8 +10,7 @@
                 <a-select-option value="lucy">Lucy</a-select-option>
                 <a-select-option value="disabled" disabled>Disabled</a-select-option>
                 <a-select-option value="Yiminghe">yiminghe</a-select-option>
-            </a-select>
-
+            </a-select> -->
             <a-input
                 v-model:value="searchKey.value2"
                 placeholder="模板名称、模板ID"

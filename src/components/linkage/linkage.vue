@@ -59,6 +59,7 @@
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
     import pcaData from '@/assets/json/pca-code.json';
+    const emits = defineEmits(['selectAddress'])
     const radioValue = ref(0);
     const selectValue = ref(0);
     // 用户点选数据
@@ -67,16 +68,19 @@
             state: 0,
             code: null,
             index: null,
+            name: null
         },
         1: {
             state: 0,
             code: null,
             index: null,
+            name: null
         },
         2: {
             state: 0,
             code: null,
             index: null,
+            name: null
         },
     });
 
@@ -87,12 +91,14 @@
     // 切换省市区radio
     const getRadioValue = () => {
         selectValue.value = currentData[radioValue.value]['state'];
+        emits('selectAddress', {type: radioValue.value, data:currentData});
     };
     // 切换数据状态
     const getSelectValue = () => {
         currentData[radioValue.value]['state'] = selectValue.value;
         currentData[radioValue.value]['code'] = null;
         currentData[radioValue.value]['index'] = null;
+        currentData[radioValue.value]['name'] = null;
         switch (radioValue.value) {
             case 0:
                 resetCity();
@@ -115,22 +121,24 @@
         }
         return result;
     };
-    // 获取数据的索引值
-    const getIndex = (data, code) => {
+    // 获取数据的索引值或者对应的name
+    const getIndex = (data, code, isName) => {
         const index = data.findIndex((ele) => ele['code'] === code);
-        return index;
+        return isName ? data[index]['name'] : index;
     };
     // 重置市级数据状态
     const resetCity = () => {
         currentData[1]['state'] = 0;
         currentData[1]['code'] = null;
         currentData[1]['index'] = null;
+        currentData[1]['name'] = null;
     };
     // 重置区级数据状态
     const resetCounty = () => {
         currentData[2]['state'] = 0;
         currentData[2]['code'] = null;
         currentData[2]['index'] = null;
+        currentData[2]['name'] = null;
     };
     // 点击省、市、县
     const getCurrent = (item) => {
@@ -138,6 +146,7 @@
         switch (radioValue.value) {
             case 0:
                 currentData[0]['index'] = getIndex(pcaData, item['code']);
+                currentData[0]['name'] = getIndex(pcaData, item['code'], true);
                 resetCity();
                 resetCounty();
                 break;
@@ -146,11 +155,24 @@
                     pcaData[currentData[0]['index']]['children'],
                     item['code'],
                 );
+                currentData[1]['name'] = getIndex(
+                    pcaData[currentData[0]['index']]['children'],
+                    item['code'], true
+                );
                 resetCounty();
                 break;
             default:
+                currentData[2]['index'] = getIndex(
+                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']]['children'],
+                    item['code'],
+                );
+                currentData[2]['name'] = getIndex(
+                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']]['children'],
+                    item['code'], true
+                );
                 break;
         }
+        emits('selectAddress', {type: radioValue.value, data:currentData});
     };
 </script>
 <style scoped lang="scss">

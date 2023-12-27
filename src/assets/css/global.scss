@@ -254,3 +254,12 @@ $primary-color:#036B64;
 .ant-table-tbody tr td{
   font-size: 12px;
 }
+
+// 模态框里面的表单label
+.ant-modal-body .ant-form-item .ant-form-item-label >label{
+  padding-left: 10px;
+}
+.ant-modal-body .ant-form-item .ant-form-item-label >label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before{
+  position: absolute;
+  left: 0;
+}

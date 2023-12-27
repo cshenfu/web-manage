@@ -1,17 +1,34 @@
 <template>
     <div class="soilProperty-component">
         <a-table bordered :data-source="dataSource" :columns="columns" :pagination="false">
+            <template v-slot:headerCell="{ title, column }">
+                <template v-if="title.split('|').length > 1">
+                    <p class="custom-table-head">
+                        <span>{{ title.split('|')[0] }}</span>
+                        <span>{{ title.split('|')[1] }}</span>
+                    </p>
+                </template>
+                <template v-else
+                    ><i style="color: red; margin-right: 3px; font-weight: lighter">*</i
+                    >{{ title }}</template
+                >
+            </template>
             <template #bodyCell="{ column, text, record }">
                 <template v-if="column.dataIndex === 'value1'">
                     <div class="position-relative-cell">
                         <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                            <a-input-number :controls="false" v-model:value="record['value1']" @pressEnter="save(record.key)" />
+                            <a-input-number
+                                style="width: 100%;font-size: 12px;"
+                                :controls="false"
+                                v-model:value="record['value1']"
+                                @pressEnter="save(record.key)"
+                            />
                         </div>
                         <div v-else class="editable-cell-text-wrapper">
                             {{ record[column.dataIndex] }}
                         </div>
                         <iconpark-icon
-                            v-if="props.isEdit"
+                            v-if="props.isEdit && dataSource.length > 1"
                             @click="onDelete(record.key)"
                             :size="16"
                             class="del-cell"
@@ -22,14 +39,16 @@
                 <template v-else>
                     <div class="editable-cell">
                         <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                            <a-input-number :controls="false" v-model:value="record[column.dataIndex]" @pressEnter="save(record.key)" />
+                            <a-input
+                                v-model:value="record[column.dataIndex]"
+                                @pressEnter="save(record.key)"
+                            />
                         </div>
                         <div v-else class="editable-cell-text-wrapper">
                             {{ record[column.dataIndex] }}
                         </div>
                     </div>
                 </template>
-                
             </template>
         </a-table>
         <span v-if="props.isEdit" class="editable-add-btn" @click="handleAdd">
@@ -52,44 +71,57 @@
         {
             title: '岩土层名称',
             dataIndex: 'name',
+            align: 'center'
         },
         {
-            title: '厚度（mm）',
+            title: '厚度|(mm)',
             dataIndex: 'age',
+            align: 'center'
         },
         {
-            title: '深度（mm）',
+            title: '深度|(mm)',
             dataIndex: 'address',
+            align: 'center'
         },
         {
-            title: '天然密度 （ρ（g/cm3））',
+            title: '天然密度|ρ(g/cm3)',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '泊松比 υ',
+            title: '泊松比|υ',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '压缩 模量 Es(MPa)',
+            title: '压缩 模量|Es(MPa)',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '动态压 缩模量 G(MPa)',
+            title: '动态压 缩模量|G(MPa)',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '凝聚力 c (kPa)',
+            title: '凝聚力|c (kPa)',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '内摩擦角 φ(°)',
+            title: '内摩擦角|φ(°)',
             dataIndex: 'operation',
+            align: 'center'
         },
         {
-            title: '承载力特征值 fak(kPa)',
+            title: '承载力特征值|fak(kPa)',
             dataIndex: 'value1',
+            align: 'center'
         },
     ];
+    const customHeaderCell = (columns) => {
+        console.log(columns);
+    };
     const dataSource = ref([
         {
             key: '0',
@@ -97,7 +129,7 @@
             age: 32,
             address: 'London, Park Lane no. 0',
             operation: 20,
-            value1: 40
+            value1: 40,
         },
         {
             key: '1',
@@ -127,6 +159,9 @@
         };
         dataSource.value.push(newData);
     };
+    defineExpose({
+        dataSource
+    })
 </script>
 <style lang="scss" scoped>
     .soilProperty-component {
@@ -142,14 +177,33 @@
                 margin-right: 5px;
             }
         }
-        :deep(.position-relative-cell){
+        :deep(.position-relative-cell) {
             position: relative;
-            .del-cell{
+            .del-cell {
                 position: absolute;
                 right: -50px;
                 top: 0;
                 margin-top: 8px;
                 cursor: pointer;
+            }
+        }
+        :deep(.ant-input-number-input){
+            font-size: 12px;
+        }
+    }
+    .custom-table-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        span {
+            position: relative;
+            &:first-child {
+                &::after {
+                    content: '*';
+                    color: red;
+                    position: absolute;
+                    left: -10px;
+                }
             }
         }
     }

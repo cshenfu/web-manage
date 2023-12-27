@@ -24,7 +24,7 @@ const operationCenterData = [
       },
       {
         title: '加密管理',
-        url: '/user/encryptList',
+        url: '/encrypt/list',
         key: 'encryptList',
       },
     ]
@@ -64,11 +64,11 @@ const dataServiceData = [
         url: '/template',
         key: 'projectTemplate',
       },
-      {
-        title: '类型管理',
-        url: '/typeList',
-        key: 'typeManage',
-      },
+      // {
+      //   title: '类型管理',
+      //   url: '/typeList',
+      //   key: 'typeManage',
+      // },
       {
         title: '参数管理',
         url: '/argumentList',
@@ -81,18 +81,18 @@ const dataServiceData = [
       },
     ]
   },
-  {
-    title: '数据接入管理',
-    icon: 'shujujieruguanli',
-    key: 'dataAccessManage',
-    children: [
-      {
-        title: '数据接入列表',
-        url: '',
-        key: 'dataAccessList',
-      },
-    ],
-  },
+  // {
+  //   title: '数据接入管理',
+  //   icon: 'shujujieruguanli',
+  //   key: 'dataAccessManage',
+  //   children: [
+  //     {
+  //       title: '数据接入列表',
+  //       url: '',
+  //       key: 'dataAccessList',
+  //     },
+  //   ],
+  // },
   {
     title: '通用数据管理',
       icon: 'tongyongshujuguanli',

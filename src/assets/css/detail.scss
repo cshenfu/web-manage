@@ -39,9 +39,12 @@ $primary-color: #036B64;
         color: #363B4D;
         font-weight: 500;
         margin-bottom: 24px;
+        display: flex;
 
         a {
             color: $primary-color;
+            display: flex;
+            align-items: center;
         }
     }
 

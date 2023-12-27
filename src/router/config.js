@@ -26,7 +26,7 @@ export const routes = [{
                         },
                     },
                     {
-                        path: '/user/addUser',
+                        path: '/user/add',
                         name: 'addUser',
                         component: () => import('@/pages/userList/list/AddUser.vue'),
                         meta: {
@@ -435,6 +435,16 @@ export const routes = [{
                     component: () => import('@/pages/commonDataManage/climateDataBase/addClimate.vue'),
                     meta: {
                         title: '新增数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'climateData',
+                    },
+                },{
+                    path: '/climate/detail',
+                    component: () => import('@/pages/commonDataManage/climateDataBase/climateDetail.vue'),
+                    meta: {
+                        title: '详情',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
