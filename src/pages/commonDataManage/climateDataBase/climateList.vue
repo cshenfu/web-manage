@@ -40,6 +40,7 @@
         </div>
         <div class="user-content">
             <List :activeKey="activeKey"></List>
+            <!-- <climateMap></climateMap> -->
         </div>
     </div>
     <!-- 导入数据 -->
@@ -87,6 +88,7 @@
 
 <script setup>
     import List from './components/allList.vue';
+    // import climateMap from './climateMap.vue';
     import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
     import { useRouter } from 'vue-router';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';

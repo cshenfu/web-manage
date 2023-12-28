@@ -8,7 +8,7 @@
             <template v-if="column.dataIndex === 'file'"> 文件名称 </template>
         </template>
     </a-table>
-    <h4 class="table-title"> 测风塔订正后各高度风速及风功率（m/s,W/m2） </h4>
+    <h4 class="table-title"> 测风塔订正后各高度风速及风功率（m/s,W/m²） </h4>
     <a-table :columns="columns" :pagination="false" :data-source="data">
         <template #bodyCell="{ column, text }">
             <template v-if="column.dataIndex === 'file'"> 文件名称 </template>

@@ -93,4 +93,8 @@
         size: 10,
         totalNum: 3,
     });
+    // 切换页码
+    const tableLogChangePage = (page) => {
+        console.log(page);
+    }
 </script>

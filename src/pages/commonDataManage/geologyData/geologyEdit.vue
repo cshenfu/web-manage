@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-geology">
-        <linkage @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">
@@ -28,12 +28,22 @@
                             <a-radio :value="1">全城通用</a-radio>
                             <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
-                        
                     </a-form-item>
-                    <a-form-item name="rangeFile" :rules="[
-                            { required: true, message: '请上传已填写的模板数据', trigger: ['blur'] },
-                        ]" v-if="formState.range == 2" style="margin-top: -20px;">
-                        <p class="tip-download">点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p>
+                    <a-form-item
+                        name="rangeFile"
+                        :rules="[
+                            {
+                                required: true,
+                                message: '请上传已填写的模板数据',
+                                trigger: ['blur'],
+                            },
+                        ]"
+                        v-if="formState.range == 2"
+                        style="margin-top: -20px"
+                    >
+                        <p class="tip-download"
+                            >点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p
+                        >
                         <Upload
                             :defaultFiles="formState.rangeFile"
                             :fileTypes="'xlsx'"
@@ -91,7 +101,10 @@
                                 <template #label>
                                     <span class="self-label">场址地震动峰值加速度</span>
                                 </template>
-                                <a-input placeholder="请输入" v-model:value="formState.powerSpeed"></a-input>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.powerSpeed"
+                                ></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2"
@@ -108,7 +121,10 @@
                                 <template #label>
                                     <span class="self-label">场址地震基本烈度</span>
                                 </template>
-                                <a-input placeholder="请输入" v-model:value="formState.powerDeep"></a-input>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.powerDeep"
+                                ></a-input>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -127,7 +143,10 @@
                                 <template #label>
                                     <span class="self-label">地震动反应谱特征周期</span>
                                 </template>
-                                <a-input placeholder="请输入" v-model:value="formState.powerRange"></a-input>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.powerRange"
+                                ></a-input>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -140,7 +159,11 @@
                         name="power"
                         :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
                     >
-                        <ckeditor @blur="getHtml" ref="powerEditors" v-model:dataHtml="formState.power"></ckeditor>
+                        <ckeditor
+                            @blur="getHtml"
+                            ref="powerEditors"
+                            v-model:dataHtml="formState.power"
+                        ></ckeditor>
                     </a-form-item>
                     <!-- <span @click="getHtml">获取内容</span> -->
                     <h4 class="content-title require-item">
@@ -199,12 +222,19 @@
         num: 12,
         noNum: 0,
     });
+    // 省市区联动元素
+    const linkageRef = ref(null);
+    onMounted(() => {
+        // 编辑省市区回显
+        linkageRef.value.echo(['23', '2304']);
+    });
+
     const powerEditors = ref(null);
     const getHtml = (value) => {
         console.log(value);
         // const text = powerEditors.value.editorRef.value.getText();
         // console.log(text);
-    }
+    };
     const fileTypes = 'pdf,doc,docx';
     const currentPowerFormRef = ref(null);
     const formState = ref({
@@ -216,7 +246,7 @@
         electricity: '',
         powerGrid: '',
         powerProblem: '',
-        powerSpeed: ''
+        powerSpeed: '',
     });
     // 获取文件
     const getUploadFile = (val) => {
@@ -224,11 +254,11 @@
         console.log('--或缺文件--', val);
         currentPowerFormRef.value.validateFields(['attachmentReport']);
     };
-    // 
+    //
     const getUploadRangeFile = (val) => {
         formState.value.rangeFile = val;
         currentPowerFormRef.value.validateFields(['rangeFile']);
-    }
+    };
     const powerEditor = ref(null);
 
     // 重置表单
@@ -248,10 +278,12 @@
         const data = value.data;
         let str = '';
         for (let index = 0; index <= value.type; index++) {
-            str += (index == 0 || !data[index]['name'] ? '' : '/') + (data[index]['name'] ? data[index]['name'] : '');
+            str +=
+                (index == 0 || !data[index]['name'] ? '' : '/') +
+                (data[index]['name'] ? data[index]['name'] : '');
         }
         selectData.value.provice = str;
-    }
+    };
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';

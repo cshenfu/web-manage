@@ -85,8 +85,9 @@
     });
 
     onMounted(() => {
-        pcaData[4]['mark'] = true;
-        pcaData[7]['mark'] = true;
+        // pcaData[4]['mark'] = true;
+        // pcaData[7]['mark'] = true;
+        getCurrent(pcaData[0]);
     });
     // 切换省市区radio
     const getRadioValue = () => {
@@ -174,6 +175,37 @@
         }
         emits('selectAddress', {type: radioValue.value, data:currentData});
     };
+    // 编辑回显
+    const echo = (value) => {
+        console.log(value);
+        // ['23', '2304', '230406']
+        radioValue.value = value.length - 1;
+        currentData['0'] = {
+            state: 0,
+            code: value[0],
+            index: getIndex(pcaData, value[0]),
+            name: getIndex(pcaData, value[0], true),
+        }
+        currentData['1'] = {
+            state: 0,
+            code: value[1],
+            index: value[1] ? getIndex(pcaData[currentData['0']['index']]['children'], value[1]) : null,
+            name: value[1] ? getIndex(pcaData[currentData['0']['index']]['children'], value[1], true) : null,
+        }
+        currentData['2'] = {
+            state: 0,
+            code: value[2],
+            index: value[2] ? getIndex(pcaData[currentData['0']['index']]['children'][currentData['1']['index']]['children'], value[2]) : null,
+            name: value[2] ? getIndex(pcaData[currentData['0']['index']]['children'][currentData['1']['index']]['children'], value[2], true) : null,
+        }
+        // 手动触发点击
+        getCurrent({
+            code: value[value.length - 1]
+        })
+    }
+    defineExpose({
+        echo
+    })
 </script>
 <style scoped lang="scss">
     @import './linkage.scss';

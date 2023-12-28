@@ -70,7 +70,6 @@
                 <span class="modalTip">确定删除该数据么？</span>
             </template>
         </tips-modal>
-        <!-- <feishu></feishu> -->
     </div>
 </template>
 
@@ -82,7 +81,6 @@
     import { USER_TABLE_LIST_CLOUMN } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import feishu from '../../../../components/feishu/feishu.vue';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
     const props = defineProps({

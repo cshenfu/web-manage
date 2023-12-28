@@ -42,7 +42,6 @@
         option = {
             legend: {
                 show: true,
-                
                 data: [{
                     name: 'a'
                 }, {
@@ -60,6 +59,7 @@
             grid: {
                 left: 45,
                 top: 35,
+                bottom: 30
             },
             series: [
                 {
@@ -106,7 +106,7 @@
 </script>
 <style scoped lang="scss">
     .echarts-components {
-        width: 500px;
+        min-width: 500px;
         height: 300px;
     }
 </style>
