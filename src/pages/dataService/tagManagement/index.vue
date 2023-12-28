@@ -1,7 +1,7 @@
 <template>
     <div class="tag-component">
         <div class="fixed-group">
-            <a-button type="primary"  @click="edit()">
+            <a-button type="primary" @click="edit()">
                 <iconpark-icon name="xinzeng"></iconpark-icon>
                 新增标签
             </a-button>
@@ -32,7 +32,7 @@
             <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <p v-if="isEdit" class="instructions">
-                    <iconpark-icon name="jinggao"></iconpark-icon>
+                    <iconpark-icon style="color: #ff8411" name="jinggao"></iconpark-icon>
                     <i>提示：编辑名称会同步所有已引用项的标签名称</i>
                 </p>
                 <a-form
@@ -85,7 +85,7 @@
     // 切换页码
     const tableChangePage = (page) => {
         console.log(page);
-    }
+    };
     const tableDataLog = reactive([
         {
             name: '风电储能',
@@ -110,14 +110,13 @@
     const handleChangeSortModal = (value) => {
         if (value) {
             tagFormRef.value.validateFields().then(() => {
-                    // 新增或编辑
+                // 新增或编辑
                 openTipsTagModal.value = false;
             });
         } else {
             tagFormRef.value.resetFields();
             openTipsTagModal.value = false;
         }
-        
     };
     // 编辑操作
     const edit = (row) => {
@@ -129,7 +128,7 @@
     const del = (row) => {};
 </script>
 <style scoped lang="scss">
-@import '@/assets/css/fixedGroup.scss';
+    @import '@/assets/css/fixedGroup.scss';
     .tag-component {
         padding: 24px;
         background: #ffffff;

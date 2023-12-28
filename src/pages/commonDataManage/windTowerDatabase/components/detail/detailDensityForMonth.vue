@@ -53,7 +53,7 @@
             ],
         },
         {
-            title: '风功率密度W/m2',
+            title: '风功率密度 W/m²',
             children: [
                 {
                     title: '80m',

@@ -1,4 +1,5 @@
 <template>
+    <!-- 手动添加拐点组件 -->
     <div class="handle-point-component">
         <p>
             <span class="handle-point-control">

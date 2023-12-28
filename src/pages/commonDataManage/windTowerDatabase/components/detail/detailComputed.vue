@@ -1,7 +1,9 @@
 <template>
     <!-- 计算后数据情况 -->
     <div class="detail-computed-components">
-        <a-button type="primary" ghost class="reset-computed-button">重新计算</a-button>
+        <a-button @click="repeatComputed" type="primary" ghost class="reset-computed-button"
+            >重新计算</a-button
+        >
         <a-table :columns="columns" :pagination="false" :data-source="data">
             <template #bodyCell="{ column, text }">
                 <template v-if="column.dataIndex === 'file'"> 文件名称 </template>
@@ -37,6 +39,71 @@
             <!--右箭头。如果放置在swiper外面，需要自定义样式。-->
         </swiper>
         <component :is="slideData[activeIndex]['components']"></component>
+        <!-- 重新计算 -->
+        <tips-modal
+            :width="'490px'"
+            :tipType="'success'"
+            class="tip-content-modal"
+            :okText="'确定'"
+            :openTipsModal.sync="recalculateTipsOpenModal"
+            @handleChangeFileModal="handleChangeRecalculateModal"
+        >
+            <template #customTitle>重新计算</template>
+            <template #contentBody>
+                <a-form
+                    :colon="false"
+                    class="sort-form"
+                    ref="recalculateFormRef"
+                    :rules="rules"
+                    :model="recalculateFormData"
+                    :labelCol="labelCol"
+                    labelAlign="left"
+                >
+                    <a-form-item label="关联项目" name="project">
+                        <a-select
+                            style="width: 318px"
+                            class="select-address"
+                            v-model:value="recalculateFormData.project"
+                            placeholder="请选择关联项目"
+                        >
+                            <a-select-option :value="0">全部状态</a-select-option>
+                            <a-select-option :value="1">已配置</a-select-option>
+                            <a-select-option :value="2">未配置</a-select-option>
+                        </a-select>
+                    </a-form-item>
+                    <a-form-item name="windTowerData">
+                        <template #label>
+                            <span class="special-label">关联测风塔数据</span>
+                        </template>
+                        <a-select
+                            v-model:value="recalculateFormData.windTowerData"
+                            mode="multiple"
+                            label-in-value
+                            placeholder="选择关联测风塔数据"
+                            style="width: 318px"
+                            :filter-option="false"
+                            :not-found-content="state.fetching ? undefined : null"
+                            :options="state.data"
+                            @search="fetchUser"
+                        >
+                            <template v-if="state.fetching" #notFoundContent>
+                                <a-spin size="small" />
+                            </template>
+                        </a-select>
+                    </a-form-item>
+                    <a-form-item name="mesoscaleData">
+                        <template #label>
+                            <span class="special-label">关联中尺度数据</span>
+                        </template>
+                        <a-input
+                            style="width: 318px"
+                            v-model:value="recalculateFormData.mesoscaleData"
+                            placeholder="请输入关联中尺度数据"
+                        />
+                    </a-form-item>
+                </a-form>
+            </template>
+        </tips-modal>
     </div>
 </template>
 <script setup>
@@ -72,6 +139,8 @@
     import detailDensity from './detailDensity.vue';
     // 50年一遇最大风速
     import detailMaximumSpeed from './detailMaximumSpeed.vue';
+    // 模态框
+    import TipsModal from '../../../../../components/tipsDialog/TipsModal.vue';
 
     const emits = defineEmits(['changeActive']);
     let activeIndex = ref(0);
@@ -191,6 +260,48 @@
             address: 'Sidney No. 1 Lake Park',
         },
     ];
+
+    // 重新计算
+    const recalculateTipsOpenModal = ref(false);
+    const recalculateFormData = reactive({});
+    const recalculateFormRef = ref(null);
+    const repeatComputed = () => {
+        recalculateTipsOpenModal.value = true;
+    };
+    const labelCol = {
+        style: {
+            width: '90px',
+            lineHeight: 1.2,
+            whiteSpace: 'normal'
+        },
+    };
+    // 下拉框实时搜索
+    const state = reactive({
+        data: [],
+        value: [],
+        fetching: false,
+    });
+    const rules = {
+        project: [{ required: true, message: '请选择关联项目', trigger: 'blur' }],
+        windTowerData: [{ required: true, message: '请输入关联测风塔数据', trigger: 'blur' }],
+        mesoscaleData: [{ required: true, message: '请输入关联中尺度数据', trigger: 'blur' }],
+    };
+    // 远程搜索
+    const fetchUser = (value) => {
+        console.log(value);
+    }
+    const handleChangeRecalculateModal = (value) => {
+        if (value) {
+            recalculateFormRef.value.validateFields().then(() => {
+                // 重新计算逻辑
+            }).catch(error => {
+                console.log(error);
+            });
+        } else {
+            recalculateFormRef.value.resetFields();
+            recalculateTipsOpenModal.value = false;
+        }
+    };
 </script>
 <style scoped lang="scss">
     .detail-computed-components {
@@ -231,19 +342,19 @@
         .swiper-button-next.swiper-button-disabled {
             opacity: 0;
         }
-        .swiper-button-prev{
+        .swiper-button-prev {
             left: 0;
             background: red;
-            top: 40px;
+            top: 41px;
             background: linear-gradient(270deg, rgba(242, 247, 247, 0) 0%, #ffffff 100%);
-            height: calc(100% - 20px);
+            height: calc(100% - 16px);
         }
         .swiper-button-next {
             right: 0;
             top: 42px;
             height: calc(100% - 18px);
             background: red;
-            iconpark-icon{
+            iconpark-icon {
                 margin-left: 10px;
             }
             background: linear-gradient(270deg, #ffffff 0%, rgba(242, 247, 247, 0) 100%);

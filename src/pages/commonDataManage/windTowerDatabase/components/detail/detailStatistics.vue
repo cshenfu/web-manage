@@ -10,7 +10,7 @@
     <a-row>
         <template v-for="item in 3">
             <a-col :span="8" class="flex-center">
-                <radar :isLegend="true" :id="item + 'radar1'"></radar>
+                <radar :width="400" :height="380" :isLegend="true" :id="item + 'radar1'"></radar>
             </a-col>
         </template>
     </a-row>
@@ -20,7 +20,7 @@
             <a-col :span="8">
                 <div class="flex-content">
                     <p>一月</p>
-                    <radar :width="258" :height="258" :id="item + 'radar'"></radar>
+                    <radar :width="328" :height="288" :id="item + 'radar'"></radar>
                 </div>
             </a-col>
         </template>

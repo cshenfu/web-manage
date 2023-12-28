@@ -38,8 +38,10 @@
                 show: props.isLegend
             },
             grid: {
-                top: 10,
-                left: 0
+                top: 40,
+                left: 50,
+                bottom: 20,
+                right: 50
             },
             radar: {
                 name: {
@@ -56,6 +58,11 @@
                 center: ['50%', '50%'],
                 radius: '80%',
                 scale: true,
+                axisLine: {
+                    lineStyle: {
+                        opacity: 0.2
+                    }
+                },
                 indicator: [
                     {
                         name: 'N',
@@ -83,37 +90,57 @@
                         min: min,
                     },
                     {
-                        name: '市场',
+                        name: 'WSW',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '销售',
+                        name: 'SW',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '管理',
+                        name: 'SSW',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '技术',
+                        name: 'S',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '客服',
+                        name: 'SSE',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '研发',
+                        name: 'SE',
                         max: max,
                         min: min,
                     },
                     {
-                        name: '市场',
+                        name: 'ESE',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'E',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'ENE',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'NE',
+                        max: max,
+                        min: min,
+                    },
+                    {
+                        name: 'NNE',
                         max: max,
                         min: min,
                     },
@@ -148,8 +175,29 @@
                 min: 0,
                 max: 35,
                 interval: 5,
-                splitArea: {
+                axisLabel: {
+                    textStyle: {
+                        color: '#7C8294'
+                    }
+                },
+                axisTick: {
                     show: false,
+                },
+                axisLine: {
+                    lineStyle: {
+                        opacity: 0.3
+                    }
+                },
+                splitLine: {
+                    lineStyle: {
+                        opacity: 1
+                    }
+                },
+                splitArea: {
+                    show: true,
+                    areaStyle: {
+                        opacity: 0.5
+                    }
                 },
             },
             series: [

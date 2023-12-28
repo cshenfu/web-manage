@@ -74,6 +74,7 @@
                 top: 50,
                 left: 30,
                 right: 30,
+                bottom: 50
             },
             legend: props.legend,
             xAxis: props.xAxis,

@@ -2,9 +2,13 @@
     <!-- 测风塔各高度之间相关关系图 -->
     <h4 class="table-title"> 测风塔各高度之间相关关系图</h4>
     <div class="flex-content">
-        <template v-for="item in 4">
-            <scatter :id="item"></scatter>
+        <a-row>
+            <template v-for="item in 4">
+            <a-col :span="12">
+                <scatter :id="item"></scatter>
+            </a-col>
         </template>
+        </a-row>
     </div>
 </template>
 <style scoped lang="scss">

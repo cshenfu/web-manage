@@ -60,7 +60,6 @@
             主要操作日志
         </h4>
         <LogEle></LogEle>
-        <txMap></txMap>
     </div>
     
 </template>
@@ -73,6 +72,5 @@ import { ref } from 'vue';
 import detailOrigin from './components/detail/detailOrigin.vue';
 import detailComputed from './components/detail/detailComputed.vue';
 import LogEle from './components/Log/Log.vue';
-import txMap from '../../../components/txMap/txMap.vue';
 let detailTypeIndex = ref(1);
 </script>

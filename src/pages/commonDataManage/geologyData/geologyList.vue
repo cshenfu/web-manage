@@ -45,12 +45,6 @@
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="edit(record)">编辑、核对</span>
                     <span class="operation-btn-item" @click.stop="del(record)">删除</span>
-                    <span class="operation-btn-item" @click.stop="closeOrOpen(0, record)"
-                        >禁用</span
-                    >
-                    <span class="operation-btn-item" @click.stop="closeOrOpen(1, record)"
-                        >置为开放</span
-                    >
                     <span class="operation-btn-item" @click.stop="fileManage(0, record)"
                         >地形图管理</span
                     >

@@ -15,6 +15,9 @@
         const myChart = echarts.init(chartDom);
         let option = ref();
         option = {
+            grid: {
+                bottom: 30
+            },
             xAxis: {
                 type: 'category',
                 data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],

@@ -306,6 +306,9 @@
     // 套餐设置
     const setPackage = (file) => {
         console.log('套餐设置',file);
+        router.push({
+            path: '/user/addPackage'
+        })
     }
     // 停用服务
     const stopService = (file) => {

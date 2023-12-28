@@ -107,7 +107,7 @@ const yAxis = ref([
     },
     {
         type: 'value',
-        name: '风功率密度(W/M2)',
+        name: '风功率密度(W/M²)',
         nameLocation: 'end',
         nameTextStyle: {
             fontSize: "12px",
