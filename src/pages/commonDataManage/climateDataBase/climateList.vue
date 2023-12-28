@@ -122,10 +122,9 @@
                     type: openFormData.type,
                 },
             });
-        } else {
-            openFormRef.value.resetFields();
-            openTipsOpenModal.value = false;
-        }
+        } 
+        openFormRef.value.resetFields();
+        openTipsOpenModal.value = false;
     };
     const add = () => {
         openTipsOpenModal.value = true;

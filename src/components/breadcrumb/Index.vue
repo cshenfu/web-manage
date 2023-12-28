@@ -16,7 +16,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, onActivated } from 'vue';
 
 import { useRouter,useRoute } from 'vue-router';
 
@@ -32,7 +32,7 @@ const handleBreadcrumbClick = (item) => {
     });
 }
 let getMatched=()=>{
-    let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);    
+    let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);
     breadList.value = result;
 }
 onMounted(()=>{
@@ -40,6 +40,10 @@ onMounted(()=>{
   getMatched();
 })
 
+onActivated(()=>{
+  queryData.value = route.query;
+  getMatched();
+})
 watch(() => route.path, (newValue, oldValue) => { //监听路由路径是否发生变化，之后更改面包屑
     let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);
     breadList.value = [...new Set(result)];

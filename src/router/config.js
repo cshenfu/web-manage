@@ -432,6 +432,7 @@ export const routes = [{
                     },
                 },{
                     path: '/climate/edit',
+                    name: 'climateEdit',
                     component: () => import('@/pages/commonDataManage/climateDataBase/addClimate.vue'),
                     meta: {
                         title: '新增数据',

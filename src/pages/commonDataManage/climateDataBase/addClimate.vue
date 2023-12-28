@@ -1,21 +1,32 @@
 <template>
     <div class="add-current-power">
         <linkage></linkage>
-        <component class="component-content" :is="addThunder"></component>
+        <component class="component-content" :is="addComponents[addType]"></component>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted,shallowRef , watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
-    import addThunder from './components/add/addThunder.vue';
+    import AddThunder from './components/add/AddThunderData.vue';
+    import AddCing from './components/add/AddCingData.vue';
+    import AddAcidRain from './components/add/AddAcidRain.vue';
+    import AddTemperature from './components/add/AddTemperature.vue';
 
     const route = useRoute();
-
     const router = useRouter();
-
+    const addType= ref(1);
+    const addComponents= reactive({
+        '1':shallowRef(AddThunder),
+        '2':shallowRef(AddCing),
+        '3':shallowRef(AddAcidRain),
+        '4':shallowRef(AddTemperature)
+    });
+    onBeforeMount(()=> {
+        addType.value = route.query.type;
+    })
     const selectData = ref({
         provice: '天津',
         num: 12,
