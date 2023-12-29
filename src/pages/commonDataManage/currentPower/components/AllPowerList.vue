@@ -315,7 +315,7 @@
     // 核对、编辑
     const editFile = (val) => {
         router.push({
-            path: '/windTower/add',
+            path: '/currentPower/add',
             query: {
                 id: val.value1,
             },

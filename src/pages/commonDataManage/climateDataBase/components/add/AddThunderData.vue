@@ -19,14 +19,11 @@
                     </a-col>
                     <template v-if="formState.range == 1">
                         <a-col :span="12">
-                            <a-form-item name="number">
-                                <template #label>
-                                    <span class="self-label">雷暴日数</span>
-                                </template>
+                            <a-form-item name="number" label="雷暴日数">
                                 <!-- <a-input-number class="right-input" placeholder="请输入雷暴日数" :precision="0"
                                     v-model:value="formState.number" style="width: 380px" :controls="false"
                                     addon-after="天"></a-input-number> -->
-                                    <a-input style="width: 380px" suffix="天" v-model:value.trim="formState.number"
+                                    <a-input style="width: 424px" suffix="天" v-model:value.trim="formState.number"
                                     placeholder="请输入雷暴日数"></a-input>
                             </a-form-item>
                         </a-col>
@@ -57,7 +54,7 @@
                                                                 <a-input :placeholder="placeholderTip"
                                                                     @blur="(e) => saveIndex(e, index, 'thunder')"
                                                                     v-model:value.trim="item.fileName"
-                                                                    style="width: 312px"></a-input>
+                                                                    style="width: 356px"></a-input>
                                                             </a-form-item>
                                                             <template v-if="formState.range == 1">
                                                                 <iconpark-icon class="add-icon" name="shanjian" size="16"
@@ -106,7 +103,7 @@
                                                                 <a-input placeholder="请输入数据来源的文档名称"
                                                                     @blur="(e) => saveIndex(e, index, 'source')"
                                                                     v-model:value="item.fileName"
-                                                                    style="width: 380px"></a-input>
+                                                                    style="width: 356px"></a-input>
                                                             </a-form-item>
                                                             <iconpark-icon class="add-icon" name="shanjian" size="16"
                                                                 @click="deleteMap(index, 'source')"
@@ -225,6 +222,7 @@ const fileTypes = ref(MAP_FILE_TYPES);
 const placeholderTip = ref('请输入图片名称');
 const getModeType = (val) => {
     currentPowerFormRef.value.resetFields();
+    //Todo 如果切换数据格式还要保存之前的数据的话，就不能直接restFields,则需要拿到所有的校验错误，循环便利清除掉。 
     formState.value.range = val.target.value;
     formState.value.thunderMap = [
         {
@@ -306,9 +304,6 @@ const onFinish = () => {
     console.log('表单', formState);
 };
 onMounted(() => { });
-const checkRequire = (vla, name) => {
-    currentPowerFormRef.value.validateFields([name]);
-};
 const saveData = () => {
     currentPowerFormRef.value.validateFields().then(() => {
         console.log('保存数据', formState);

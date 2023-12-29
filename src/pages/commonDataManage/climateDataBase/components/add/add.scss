@@ -135,3 +135,70 @@
         margin-top: 200px;
     }
   }
+  // 联合输入框
+.custom-range-number {
+    width: 424px;
+    height: 32px;
+    .range-number-cont {
+        display: flex;
+        justify-content: space-between;
+        z-index: 1;
+        white-space: nowrap;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+        border-radius: 6px;
+        align-items: center;
+        background-color: #fff;
+        transition: all linear 0.1s;
+        .custom-icon {
+            flex: none;
+            width: 12px;
+            text-align: center;
+        }
+        &.unActive {
+            border-color: #ccc;
+        }
+        &.active {
+            border-color: #036b64;
+        }
+        &.error {
+            border-color: red;
+        }
+        :deep(.ant-input-number) {
+            flex: 1;
+            position: relative;
+            z-index: 11;
+            border-color: transparent;
+            background-color: transparent;
+            box-shadow: none;
+            &:first-child {
+                border-radius: 6px 0 0 6px;
+                border-right: none;
+            }
+            &:last-child {
+                border-radius: 0 6px 6px 0;
+                border-left: none;
+            }
+        }
+        :deep(
+                .ant-input-number-status-error:not(.ant-input-number-disabled):not(
+                        .ant-input-number-borderless
+                    ).ant-input-number:hover
+            ) {
+            border-color: transparent;
+            box-shadow: none;
+        }
+        :deep(
+                .ant-input-number-status-error:not(.ant-input-number-disabled):not(
+                        .ant-input-number-borderless
+                    ).ant-input-number:focus
+            ) {
+            border-color: transparent;
+            box-shadow: none;
+        }
+    }
+    .range-number-input{
+        flex: 1;
+        margin-bottom: 0;
+    }
+  }

@@ -106,7 +106,7 @@ const handleChangeClose = (val) => {
     } else {
         fileList.value = [];
         isShowRequire.value = false;
-        emit('update:openModal', false)
+        emit('update:importFileFlg', false)
     }
 };
 const submitFile = () => {

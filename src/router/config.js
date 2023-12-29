@@ -443,9 +443,10 @@ export const routes = [{
                     },
                 },{
                     path: '/climate/detail',
+                    name: 'climateDetail',
                     component: () => import('@/pages/commonDataManage/climateDataBase/climateDetail.vue'),
                     meta: {
-                        title: '详情',
+                        title: '数据详情',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',

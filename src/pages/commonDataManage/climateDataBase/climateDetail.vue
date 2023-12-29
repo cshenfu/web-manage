@@ -32,7 +32,7 @@
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要日志
         </h4>
-        <logEle></logEle>
+        <!-- <logEle></logEle> -->
     </div>
 </template>
 <style scoped lang="scss">
@@ -43,8 +43,15 @@
     }
 </style>
 <script setup>
-    import { reactive } from 'vue';
+    import { reactive ,watch,ref} from 'vue';
     import logEle from './components/Log/Log.vue';
+    import { useRoute } from 'vue-router';
+    const route = useRoute()
+    const type = ref(route.query.type)
+    
+    watch(()=>route.path,(newVal)=>{
+        type.value = route.query.type
+    },{deep:true,immediate:true})
     const detailInfo = reactive({
         infoList: [
             {

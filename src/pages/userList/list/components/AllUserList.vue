@@ -276,6 +276,12 @@
      // 表格
      const getRowData = (row) =>{
         console.log('点击行',row);
+        router.push({
+            path: '/user/userDetail',
+            query: {
+                id: row.id
+            }
+        })
     }
     // 获取页面分页
     const changePage =(val)=>{

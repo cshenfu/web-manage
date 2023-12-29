@@ -11,7 +11,7 @@
    </router-view> -->
     </div>
     <customRangeNumber></customRangeNumber>
-    <templateModule :height="'500px'"></templateModule>
+    <!-- <templateModule :height="'500px'"></templateModule> -->
 </template>
 
 <script setup>

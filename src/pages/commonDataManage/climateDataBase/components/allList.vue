@@ -91,6 +91,7 @@
     });
     const router = useRouter();
     const userListRef = ref();
+    const areaType= ref('1')
     const data = [
         {
             value1: 'FDL0767899',
@@ -140,6 +141,7 @@
         dataIndex: 'value1',
     };
     const getAreaInfo = (val) => {
+        areaType.value = val;
         if (val == 1) {
             clomun.value = [...USER_TABLE_LIST_CLOUMN];
         } else {
@@ -185,6 +187,14 @@
     // 表格
     const getRowData = (row) => {
         console.log('点击行', row);
+        router.push({
+            path: '/climate/detail',
+            query: { 
+                id: row.id,
+                type: props.activeKey,
+                areaType: areaType.value
+            }
+        })
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -196,7 +206,7 @@
     const editFile = (file) => {
         console.log('编辑', file);
         router.push({
-            path: '/climate/edit',
+            path: '/climateDataBase/addClimate',
             query: {
                 type: props.activeKey,
                 id: file.id,

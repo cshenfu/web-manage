@@ -108,20 +108,18 @@
                     labelAlign="left">
                     <a-form-item v-if="tipModalType !== 'common'" label="原因" name="reason"
                         :rules="[{ required: true, message: '请输入原因' }]">
-                        <a-textarea style="width: 358px" :auto-size="{ minRows: 2, maxRows: 5 }"
+                        <a-textarea style="width: 362px" :auto-size="{ minRows: 2, maxRows: 5 }"
                             v-model:value="openFormData.reason" placeholder="请输入原因" />
                     </a-form-item>
                     <template v-if="tipModalType == 'common'">
-                        <a-form-item label="当前塔号:">
-                            {{ openFormData.currentTowerNo }}
-                        </a-form-item>
+                        <div class="current-tower-no">当前塔号: <span>{{ openFormData.currentTowerNo }}</span></div>
                         <a-form-item label="塔号" name="towerNo" :rules="[{ required: true, message: '请输入更高为公共的测风塔号' }]">
-                            <a-input style="width: 358px" v-model:value="openFormData.towerNo"
+                            <a-input style="width: 386px" v-model:value="openFormData.towerNo"
                                 placeholder="请输入更高为公共的测风塔号" />
                         </a-form-item>
                     </template>
                 </a-form>
-                <span class="memo-tip">说明：原数据不会做变更调整</span>
+                <span class="memo-tip" v-if="tipModalType == 'common'">说明：原数据不会做变更调整</span>
             </template>
         </tips-modal>
         <!-- 核对数据 -->
@@ -132,27 +130,28 @@
                 <a-form :colon="false" class="sort-form" ref="checkFormRef" :rules="rules" :model="checkFormData"
                     :labelCol="checkLabelCol" labelAlign="left">
                     <a-form-item label="测风塔编号" name="towerNum">
-                        <a-input style="width: 358px" disabled v-model:value="checkFormData.towerNum"
+                        <a-input style="width: 344px" disabled v-model:value="checkFormData.towerNum"
                             placeholder="请输入测风塔编号" />
                     </a-form-item>
                     <a-form-item label="测风塔号" name="towerNo">
-                        <a-input style="width: 358px" v-model:value="checkFormData.towerNo" placeholder="请输入测风塔编号" />
+                        <a-input style="width: 344px" v-model:value.trim="checkFormData.towerNo" placeholder="请输入测风塔编号" />
                     </a-form-item>
                     <a-row>
                         <a-col :span="15">
                             <a-form-item label="经纬度" name="latitude">
-                                <a-input-number style="width: 165px;margin-right: 14px;" max="135.05" min="73.33"
-                                    :controls="false" v-model:value="checkFormData.latitude" placeholder="请输入经度" />
+                                <a-input-number style="width: 162px;margin-right: 14px;" max="135.05" min="73.33"
+                                    :controls="false" v-model:value.trim="checkFormData.latitude" placeholder="请输入经度" />
                             </a-form-item></a-col>
                         <a-col :span="9">
                             <a-form-item label="" name="longitude">
-                                <a-input-number style="width: 176px" max="53.33" min="3.51" :controls="false"
-                                    v-model:value="checkFormData.longitude" placeholder="请输入纬度" />
+                                <a-input-number style="width: 162px" max="53.33" min="3.51" :controls="false"
+                                    v-model:value.trim="checkFormData.longitude" placeholder="请输入纬度" />
                             </a-form-item></a-col>
                     </a-row>
                     <a-form-item label="海拔" name="altitude">
-                        <a-input-number style="width: 358px" :controls="false" v-model:value="checkFormData.altitude"
-                            placeholder="请输入海拔" addon-after="m" />
+                        <a-input style="width: 344px" :controls="false" v-model:value.trim="checkFormData.altitude"
+                            placeholder="请输入海拔" suffix="m">
+                        </a-input>
                     </a-form-item>
                     <a-form-item label="原始文件" name="originalFile">
                         <Upload :defaultFiles="checkFormData.originalFile" :fileTypes="'txt'" :fileSize="500" :maxCount="1"
@@ -185,7 +184,7 @@
                 <a-form :colon="false" class="sort-form" ref="recalculateFormRef" :rules="rules"
                     :model="recalculateFormData" :labelCol="checkLabelCol" labelAlign="left">
                     <a-form-item label="关联项目" name="project">
-                        <a-select style="width: 358px" class="select-address" v-model:value="recalculateFormData.project"
+                        <a-select style="width: 344px" class="select-address" v-model:value="recalculateFormData.project"
                             placeholder="请选择关联项目">
                             <a-select-option :value="0">全部状态</a-select-option>
                             <a-select-option :value="1">已配置</a-select-option>
@@ -197,7 +196,7 @@
                             <span class="special-label">关联测风塔<br />数据</span>
                         </template>
                         <a-select v-model:value="recalculateFormData.windTowerData" mode="multiple" label-in-value
-                            placeholder="选择关联测风塔数据" style="width: 358px" :filter-option="false"
+                            placeholder="选择关联测风塔数据" style="width: 344px" :filter-option="false"
                             :not-found-content="state.fetching ? undefined : null" :options="state.data"
                             @search="fetchUser">
                             <template v-if="state.fetching" #notFoundContent>
@@ -209,7 +208,7 @@
                         <template #label>
                             <span class="special-label">关联中尺度<br />数据</span>
                         </template>
-                        <a-input style="width: 358px" v-model:value="recalculateFormData.mesoscaleData"
+                        <a-input style="width: 344px" v-model:value="recalculateFormData.mesoscaleData"
                             placeholder="请输入关联中尺度数据" />
                     </a-form-item>
                 </a-form>
@@ -230,6 +229,7 @@ import { WIND_TOWER_TABLE_LIST_CLOUMN } from '../windTower';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import Upload from '../../../../components/upload/Upload.vue';
 import AddWindToweData from './AddWindToweData.vue';
+import {isAltitude } from '@/utils/regular'
 const props = defineProps({
     activeKey: {
         type: Number,
@@ -383,12 +383,23 @@ const checkLabelCol = {
         marginRight: '6px',
     },
 };
+// 校验海拔高度
+const checkAltitude = (rule, value, callback) => {
+    if (!value) {
+        return  Promise.reject('请输入海拔');
+    }
+    if(isAltitude(value)){
+        return Promise.resolve();
+    }else{
+        return Promise.reject('请输入正确的海拔');
+    }
+}
 const rules = {
     towerNum: [{ required: true, message: '请输入测风塔编号', trigger: 'blur' }],
     towerNo: [{ required: true, message: '请输入测风塔号', trigger: 'blur' }],
     latitude: [{ required: true, message: '请输入经度', trigger: 'blur' }],
     longitude: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
-    altitude: [{ required: true, message: '请输入海拔', trigger: 'blur' }],
+    altitude: [{ required: true, trigger: 'blur',validator: checkAltitude }],
     originalFile: [{ required: true, message: '请上传原始文件', trigger: 'blur' }],
     interpolatedFile: [{ required: false, message: '请上传插补后文件', trigger: 'blur' }],
     project: [{ required: true, message: '请选择关联项目', trigger: 'blur' }],
@@ -526,7 +537,7 @@ const openFormData = ref({
 });
 const labelCol = {
     style: {
-        width: '70px',
+        width: '50px',
         marginRight: '6px',
     },
 };
@@ -580,6 +591,16 @@ defineExpose({
     font-family: PingFangSC, PingFang SC;
     color: #7C8294;
     line-height: 20px;
+}
+.current-tower-no{
+    height: 12px;
+    font-size: 14px;
+    color: #363B4D;
+    margin-bottom: 20px;
+    line-height: 12px;
+    span: {
+        margin-left: 10px
+    };
 }
 
 .special-label {

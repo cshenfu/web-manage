@@ -1,6 +1,7 @@
 <template>
     <div class="custom-range-number">
         <a-form
+            ref="formRef"
             :model="formState"
             name="basic"
             :label-col="{ span: 8 }"
@@ -23,26 +24,35 @@
                     class="range-number-cont"
                     :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
                 >
+                <a-form-item
+                class="range-number-input"
+                >
                     <a-input-number
                         @mouseover="mouseover"
                         @mouseout="mouseout"
                         @focus="(isActive = true), (isFocus = true)"
-                        @blur="(isActive = false), (isFocus = false)"
+                        @blur="blur"
                         :controls="false"
                         placeholder="最小值"
                         :min="0"
                         v-model:value="formState.number.min"
                     ></a-input-number>
+                </a-form-item>
                     <span class="custom-icon">~</span>
-                    <a-input-number
+                    <a-form-item
+                    class="range-number-input"
+                    >
+                        <a-input-number
                         @mouseover="mouseover"
                         @mouseout="mouseout"
                         @focus="(isActive = true), (isFocus = true)"
-                        @blur="(isActive = false), (isFocus = false)"
+                        @blur="blur"
                         :controls="false"
                         placeholder="最大值"
                         v-model:value="formState.number.max"
                     ></a-input-number>
+                    </a-form-item>
+                   
                 </div>
             </a-form-item>
 
@@ -64,6 +74,12 @@
     const mouseout = () => {
         isActive.value = isFocus.value;
     };
+    const formRef  =ref(null)
+    const blur = ()=>{
+        isActive.value = false
+        isFocus.value = false
+        formRef.value.validateFields(['number'])
+    }
     const validatorNumber = (rule, value) => {
         if (value.max != null && value.min != null && value.max >= value.min) {
             isError.value = false;
@@ -135,6 +151,9 @@
                 border-color: transparent;
                 box-shadow: none;
             }
+        }
+        .range-number-input{
+            margin-bottom: 0;
         }
     }
 </style>
