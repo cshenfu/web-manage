@@ -45,6 +45,9 @@
                     cursor: pointer;
                     font-style: normal;
                 }
+                :deep(.ant-btn-primary) {
+                    box-shadow: none;
+                }
             }
             > span {
                 width: 14px;

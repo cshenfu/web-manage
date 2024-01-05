@@ -1,15 +1,20 @@
 <script setup>
-  import zhCN from 'ant-design-vue/es/locale/zh_CN';
+import { onMounted } from 'vue';
+import zhCN from 'ant-design-vue/es/locale/zh_CN';
+import {checkLogIsOpen} from './utils/utils.js'
+onMounted(() => {
+  checkLogIsOpen()
+});
 </script>
 
 <template>
-  <a-config-provider :locale="zhCN"  :theme="{
-      token: {
-        colorPrimary: '#036b64',
-      }
-    }">
-      <router-view></router-view>
-    </a-config-provider>
+  <a-config-provider :locale="zhCN" :theme="{
+    token: {
+      colorPrimary: '#036b64',
+    },
+  }">
+    <router-view></router-view>
+  </a-config-provider>
 </template>
 
 <style scoped>
@@ -19,9 +24,11 @@
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.vue:hover {
   filter: drop-shadow(0 0 2em #42b883aa);
 }
