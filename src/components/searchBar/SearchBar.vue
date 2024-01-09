@@ -7,8 +7,8 @@
         <div class="search-content" ref="searchCont">
             <slot></slot>
         </div>
-        <div class="search-handle-group">
-            <span v-if="showMoreKey" @click="showMore = !showMore">
+        <div class="search-handle-group" >
+            <span v-if="showMoreKey" @click="showMore = !showMore" class="icon-up">
                 <iconpark-icon
                     size="8"
                     class="aaa"
@@ -37,6 +37,9 @@
                 display: flex;
                 align-items: center;
                 justify-content: flex-end;
+                .icon-up {
+                    margin-right: 8px;
+                }
                 button {
                     margin: 0 16px;
                 }
