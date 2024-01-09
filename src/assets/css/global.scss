@@ -263,3 +263,27 @@ $primary-color:#036B64;
   position: absolute;
   left: 0;
 }
+// 下拉框去除阴影
+.ant-select-selector,.ant-picker,.ant-input-affix-wrapper:focus,.ant-input-affix-wrapper-focused {
+  box-shadow: none !important;
+}
+::-webkit-input-placeholder {
+  color:#7C8294!important;
+  font-weight: 400;
+  font-size: 12px;
+}
+.type-active {
+  margin-right: 10px;
+}
+// 文本框与下拉框文字颜色
+
+::-webkit-input-placeholder {
+  color:#7C8294!important;
+  font-weight: 400;
+  font-size: 12px;
+}
+.ant-select-selection-placeholder{
+  font-size: 12px;
+  color: #7C8294!important;
+}
+

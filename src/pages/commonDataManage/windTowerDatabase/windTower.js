@@ -16,6 +16,11 @@ const WIND_TOWER_TABLE_LIST_CLOUMN= [
         dataIndex: 'value2',
     },
     {
+        title: '省数据',
+        width: 120,
+        dataIndex: 'value111',
+    },
+    {
         title: '关联项目编号',
         width: 140,
         scopedSlots: 'value3',

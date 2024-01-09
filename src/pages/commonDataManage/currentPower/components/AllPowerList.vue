@@ -1,16 +1,10 @@
 <template>
     <div class="user-list">
-        <current-power-list-search-bar
-            ref="powerListRef"
-            @handleSearch="handleSearch"
-            @resetSearch="resetSearch"
-            @getModeType="getModeType"
-        />
         <table-list
             class="user-table"
             :loading="loading"
             :tableData="data"
-            :tableColumn="POWER_TABLE_LIST_CLOUMN"
+            :tableColumn="clomun"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
@@ -155,25 +149,27 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
-    import CurrentPowerListSearchBar from './CurrentPowerListSearchBar.vue';
+    import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated } from 'vue';
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
-
+    import mitt from '@/utils/eventBus';
     import { POWER_TABLE_LIST_CLOUMN } from '../currentPower.js';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
+    import _ from 'lodash';
+    import { cityClomun } from '../../commonData';
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
-
+    const searchKey = ref({
+        value1:1
+    })
     const loading = ref(false);
     const router = useRouter();
-    const modeType = ref('a');
-    const powerListRef = ref();
+    const clomun = ref(_.cloneDeep(POWER_TABLE_LIST_CLOUMN));
     const data = [
         {
             value1: 'FDL0767899',
@@ -275,7 +271,7 @@
         () => props.activeKey,
         (val, oldVal) => {
             if (val) {
-                getTableData(powerListRef.value.searchKey);
+                getTableData(searchKey.value);
             }
         },
     );
@@ -308,7 +304,7 @@
     const changePage = (val) => {
         page.value.current = val.page;
         page.value.size = val.pageSize;
-        getTableData(powerListRef.value.searchKey);
+        getTableData(searchKey.value);
     };
     const openTipsPowerModal = ref(false);
     const tipTitle = ref('');
@@ -372,21 +368,52 @@
     const confirmDelete = () => {
         console.log('确认删除');
     };
-    const getModeType = (val) => {
-        modeType.value = val;
-        console.log('获取模式类型', val);
-    };
-    onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
-    });
+
+    // 初始化兄弟组件通讯
+    const initMitt =()=> {
+        mitt.on('handleSearch',(val)=>{
+            searchKey.value = val
+            handleSearch(val);
+        });
+        mitt.on('resetSearch', (val) => {
+            searchKey.value = val
+            resetSearch(val);
+        });
+        mitt.on('getAreaInfo', (val) => {
+            if (val == 1) {
+                clomun.value = [...POWER_TABLE_LIST_CLOUMN];
+            } else {
+                clomun.value.splice(2, 1, cityClomun);
+            }
+        });
+    }
+    const deletMitt =()=> {
+        mitt.off('handleSearch');
+        mitt.off('resetSearch');
+        mitt.off('getAreaInfo');
+    }
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
+        initMitt()
+        console.log('onMounted');
+    });
+    onActivated(()=>{
+        initMitt()
+        console.log('actived');
+    })
+    onDeactivated(()=> {
+        deletMitt()
+        console.log('onDeactivated');
+        
+    })
+    onUnmounted(() => {
+        deletMitt()
+        console.log('onUnmounted');
     });
 </script>
 <style scoped lang="scss">
 @import '@/assets/css/tabs.scss';
     .user-list {
-        padding: 16px 24px 52px 0;
+        padding: 0 24px 52px 0;
     }
     .tuning-tip {
         display: flex;      

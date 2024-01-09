@@ -6,26 +6,21 @@
                 新增参数
             </a-button>
         </div>
-        <searchBar>
-            <a-select
-                ref="select"
-                v-model:value="searchState.project"
-                style="width: 120px"
-                placeholder="适用项目"
-                >
-                <a-select-option value="jack">Jack</a-select-option>
-                <a-select-option value="lucy">Lucy</a-select-option>
-                </a-select>
+        <searchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+            <a-flex :vertical="false" wrap="wrap">
+                <select-search  placeholder="适用项目" v-model:selectValue="searchState.project" :options="provideData"></select-search>
                 <a-input
-                v-model:value="searchState.params"
-                placeholder="参数名称/参数英文名称"
-                class="site-input-right"
-                style="width: 220px;margin-left: 12px; text-align: center"
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
+                    v-model:value="searchState.params"
+                    placeholder="参数名称/参数英文名称"
+                    class="site-input-right"
+                    style="width: 220px;margin-left: 12px; text-align: center"
+                >
+                    <template #suffix>
+                        <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                    </template>
+                </a-input>
+            </a-flex>
+
         </searchBar>
         <TableList
             @changePage="tableChangePage"
@@ -194,8 +189,23 @@
     import TableList from '@/components/tableList/TableList.vue';
     import searchBar from '@/components/searchBar/SearchBar.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
+    import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { trigger } from '@vue/reactivity';
     import { val } from 'dom7';
+    const provideData = [
+    {
+        label: '客户名称',
+        value: 'CHN',
+    },
+    {
+        label: '客户名称2',
+        value: 'CHN2',
+    },
+    {
+        label: '客户名称3',
+        value: 'CHN3',
+    }
+]
     const searchState = reactive({});
     // 新增or编辑
     let isEdit = ref(false);

@@ -128,6 +128,7 @@ const handleChangeClose = (val) => {
         // emit('update:importFileFlg', false);
 
     } else {
+        dataType.value = 1
         fileList.value = [];
         isShowRequire.value = false;
         emit('update:importFileFlg', false)
@@ -144,9 +145,11 @@ const submitFile = () => {
     //     }];
     //     console.log('problemList', problemList.value);
     // }, 3000);
-    emit('update:importFileFlg', false)
     mitt.emit('updateListData',dataType.value);
-
+    dataType.value = 1
+    fileList.value = [];
+    isShowRequire.value = false;
+    emit('update:importFileFlg', false)
 
 }
 onBeforeMount(() => {

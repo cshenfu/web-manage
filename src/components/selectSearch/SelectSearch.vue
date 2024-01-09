@@ -1,0 +1,51 @@
+<template>
+  <div class="select-search">
+    <a-select
+        v-model:value="defaultSelect"
+        style="width: 140px; margin-right: 10px"
+        v-bind="$attrs"
+        @change="handleChange"
+        @dropdownVisibleChange="openDropDown"
+        >
+        <template #suffixIcon>
+            <iconpark-icon name="xiala" v-if="!isSelectOpen"></iconpark-icon>
+            <iconpark-icon name="shouqi" v-if="isSelectOpen" :class="isSelectOpen? 'green':''"></iconpark-icon>
+        </template>
+        <a-select-option v-for="item in options" :key="item.value" :value="item.value">{{ item.label }}</a-select-option>
+    </a-select>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+
+const props = defineProps({
+    selectValue: {
+        type: null
+    },
+    options: {
+        type: Array,
+        default: () => []
+    }
+});
+const defaultSelect = ref('');
+const isSelectOpen = ref(false);
+const openDropDown = (open)=> {
+    isSelectOpen.value = open
+}
+onMounted(()=> {
+    defaultSelect.value = props.selectValue;
+})
+const emit = defineEmits(['update:selectValue','changeAreaData']);
+const handleChange = (e)=> {
+    emit('update:selectValue', e);
+    emit('changeAreaData', e);
+}
+</script>
+<style scoped lang='scss'>
+.select-search {
+    :deep(.green){
+        color: #036B64;
+    }
+}
+</style>

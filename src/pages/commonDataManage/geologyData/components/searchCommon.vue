@@ -21,11 +21,8 @@
                 </div>
             </a-radio-button>
         </a-radio-group>
-        <a-select ref="select" v-model:value="searchInfo.latitude">
-            <a-select-option :value="1">省数据纬度</a-select-option>
-            <a-select-option :value="2">市数据纬度</a-select-option>
-            <a-select-option :value="3">区数据纬度</a-select-option>
-        </a-select>
+        <select-search v-model:selectValue="searchInfo.latitude" :options="provideData"></select-search>
+    
         <a-cascader
             @change="onChangeGeo"
             change-on-select
@@ -34,21 +31,24 @@
             :options="pcaData"
             placeholder="省市区"
         />
-        <a-select v-model:value="searchInfo.dataOrigin" placeholder="数据来源">
+        <select-search  placeholder="数据来源"  v-model:selectValue="searchInfo.dataOrigin" :options="dataState[props.activeKey]"></select-search>
+        <!-- <a-select v-model:value="searchInfo.dataOrigin" placeholder="数据来源">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
-        </a-select>
-        <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
+        </a-select> -->
+        <select-search  placeholder="数据状态"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
+        <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
-        </a-select>
-        <a-select v-model:value="searchInfo.dataState" placeholder="数据项完整度">
+        </a-select> -->
+        <select-search  placeholder="数据项完整度"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
+        <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据项完整度">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
-        </a-select>
+        </a-select> -->
         <a-input
             style="width: 220px"
             v-model="searchInfo.params"
@@ -64,6 +64,7 @@
 <script setup>
     import { reactive, ref } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
+    import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import pcaData from '@/assets/json/pca-code.json';
     const emits = defineEmits(['viewType']);
     const props = defineProps({
@@ -72,6 +73,20 @@
             default: 0,
         },
     });
+    const provideData = [
+        {
+            label: '省纬度',
+            value: '1',
+        },
+        {
+            label: '市纬度',
+            value: '2',
+        },
+        {
+            label: '区纬度',
+            value: '3',
+        },
+    ]
     const dataState = reactive({
         0: [
             {
@@ -100,7 +115,7 @@
         console.log(searchInfo.geo);
     };
     const searchInfo = reactive({
-        latitude: 1,
+        latitude: '1',
     });
     // 切换视图类型
     const onChangeViewType = () => {
