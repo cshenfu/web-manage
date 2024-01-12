@@ -30,6 +30,7 @@ const modeType = ref('')
 const chooseTabs = (index) => {
     activeKey.value = index
 }
+
 const windTowerListSearch = ref(null)
 onMounted(() => {
   modeType.value = windTowerListSearch.value.searchKey.value1

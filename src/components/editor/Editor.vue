@@ -64,7 +64,9 @@
     const editorRef = shallowRef();
     const mode = ref('default');
     const valueHtml = ref(props.dataHtml);
-    const toolbarConfig = {};
+    const toolbarConfig = {
+      excludeKeys: ['uploadVideo','insertVideo','emotion'],
+    };
     const editorConfig =ref({ 
       placeholder: '请输入描述',
       readOnly: props.readOnly,
@@ -91,7 +93,6 @@
       // return path
     }
     onMounted(()=>{
- 
     })
   
     onBeforeUnmount(() => {
@@ -101,7 +102,6 @@
     });
     const handleCreated = (editor) => {
         editorRef.value = editor; // 记录 editor 实例，重要！
-       
     };
     const change = () => {
       const text = editorRef.value.getText();

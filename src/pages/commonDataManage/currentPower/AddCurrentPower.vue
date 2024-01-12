@@ -46,7 +46,7 @@
                         <span>电网现状</span>
                     </h4>
                     <h4 class="content-second-title require-item"><span>电网现状</span></h4>
-                    <a-form-item name="power" :rules="[{ required: ture, message: '请输入电网现状描述', trigger: 'blur',validator:validatorPower }]">
+                    <a-form-item name="power" :rules="[{ required: true, message: '请输入电网现状描述', trigger: 'blur',validator:validatorPower }]">
                         <ckeditor @blur="(val) => checkRequire(val, 'power')" v-model:dataHtml="formState.power"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title require-item">
