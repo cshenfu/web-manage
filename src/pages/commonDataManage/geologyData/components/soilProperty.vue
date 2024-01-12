@@ -69,7 +69,7 @@
     });
     const columns = [
         {
-            title: '岩土层名称',
+            title: '岩土名称',
             dataIndex: 'name',
             align: 'center'
         },
@@ -78,18 +78,13 @@
             dataIndex: 'age',
             align: 'center'
         },
+        // {
+        //     title: '深度|(mm)',
+        //     dataIndex: 'address',
+        //     align: 'center'
+        // },
         {
-            title: '深度|(mm)',
-            dataIndex: 'address',
-            align: 'center'
-        },
-        {
-            title: '天然密度|ρ(g/cm3)',
-            dataIndex: 'operation',
-            align: 'center'
-        },
-        {
-            title: '泊松比|υ',
+            title: '重力密度|ρ(g/cm3)',
             dataIndex: 'operation',
             align: 'center'
         },
@@ -99,20 +94,26 @@
             align: 'center'
         },
         {
-            title: '动态压 缩模量|G(MPa)',
+            title: '内聚力c|G(MPa)',
             dataIndex: 'operation',
             align: 'center'
         },
         {
-            title: '凝聚力|c (kPa)',
+            title: '摩擦角|φ(°)',
             dataIndex: 'operation',
             align: 'center'
         },
         {
-            title: '内摩擦角|φ(°)',
+            title: '泊松比|υ',
             dataIndex: 'operation',
             align: 'center'
         },
+        // {
+        //     title: '凝聚力|c (kPa)',
+        //     dataIndex: 'operation',
+        //     align: 'center'
+        // },
+        
         {
             title: '承载力特征值|fak(kPa)',
             dataIndex: 'value1',

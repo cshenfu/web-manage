@@ -37,10 +37,14 @@ const initMitt =()=> {
         searchKey.value = val
         getTableData(val);
     });
+    mitt.on('uploadList',()=>{
+        getTableData(searchKey.value);
+    });
 }
 const deletMitt =()=> {
     mitt.off('handleSearch');
     mitt.off('resetSearch');
+    mitt.off('uploadList');
 }
 // 获取地图数据
 const getTableData = (val) => {

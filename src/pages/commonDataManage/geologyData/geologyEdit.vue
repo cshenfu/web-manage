@@ -149,6 +149,56 @@
                                 ></a-input>
                             </a-form-item>
                         </a-col>
+                        <a-col :span="11" :offset="2">
+                            <a-form-item
+                                name="siteType"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请选择场地类别',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">场地类别</span>
+                                </template>
+                                <!-- <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.powerDeep"
+                                ></a-input> -->
+                                <select-search
+                                    :width="'100%'"
+                                    placeholder="请选择"
+                                    v-model:selectValue="formState.siteType"
+                                    :options="siteTypeOption"
+                                ></select-search>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row>
+                        <a-col :span="11">
+                            <a-form-item
+                                name="earthquake"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请选择设置地震分组',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">设置地震分组</span>
+                                </template>
+                                <select-search
+                                    :width="'100%'"
+                                    placeholder="请选择"
+                                    v-model:selectValue="formState.earthquake"
+                                    :options="earthquakeOptions"
+                                ></select-search>
+                            </a-form-item>
+                        </a-col>
                     </a-row>
 
                     <h4 class="content-title require-item">
@@ -207,6 +257,7 @@
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
@@ -216,7 +267,43 @@
     const route = useRoute();
 
     const router = useRouter();
+    const siteTypeOption = [
+        {
+            value: 'I0',
+            label: 'I0',
+        },
+        {
+            value: 'I1',
+            label: 'I1',
+        },
+        {
+            value: 'II',
+            label: 'II',
+        },
+        {
+            value: 'III',
+            label: 'III',
+        },
+        {
+            value: 'IV',
+            label: 'IV',
+        },
 
+    ]
+    const earthquakeOptions = [
+        {
+            value: '1',
+            label: '第一组',
+        },
+        {
+            value: '2',
+            label: '第二组',
+        },
+        {
+            value: '3',
+            label: '第三组',
+        }
+    ]
     const selectData = ref({
         provice: '天津',
         num: 12,
@@ -247,6 +334,8 @@
         powerGrid: '',
         powerProblem: '',
         powerSpeed: '',
+        siteType:null,
+        earthquake: null
     });
     // 获取文件
     const getUploadFile = (val) => {

@@ -5,12 +5,12 @@
             <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <p class=" content-add-title"><span>*</span>测风塔数据上传</p>
-                <a-upload class="content-add-upload" name="file" :maxCount="1" :showUploadList="false"
+                <a-upload class="content-add-upload" :accept="'.txt'" name="file" :maxCount="1" :showUploadList="false"
                     v-model:file-list="fileList" :customRequest="customRequest" :before-upload="beforeUpload"
                     @change="handleChange" list-type="picture-card">
                     <div>
                         <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">目前支持 tif、shp 格式，最多上传1个文件，文件最大500M</div>
+                        <div style="margin-top: 8px">目前支持 txt格式，最多上传1个文件，文件最大500M</div>
                     </div>
                 </a-upload>
                 <span v-show="isShowRequire" class="content-add-tip">请上传测风塔数据文件</span>
@@ -31,6 +31,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from
 import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import { message, Upload } from 'ant-design-vue';
+import mitt from '@/utils/eventBus';
 const props = defineProps({
     openModal: { type: Boolean, default: false },
 })
@@ -87,7 +88,8 @@ const handleChangeSortModal = (val) => {
         }
         console.log(fileList.value);
         emit('update:openModal', false)
-        emit('uploadList');
+        mitt.emit('uploadList');
+        // emit('uploadList');
 
     } else {
         fileList.value = [];

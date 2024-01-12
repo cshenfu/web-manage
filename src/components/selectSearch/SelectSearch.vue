@@ -2,7 +2,7 @@
   <div class="select-search">
     <a-select
         v-model:value="defaultSelect"
-        style="width: 140px; margin-right: 10px"
+        :style="{width: width,marginRight:'10px'}"
         v-bind="$attrs"
         @change="handleChange"
         @dropdownVisibleChange="openDropDown"
@@ -22,6 +22,10 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 const props = defineProps({
     selectValue: {
         type: null
+    },
+    width:{
+        type: String,
+        default: '140px'
     },
     options: {
         type: Array,

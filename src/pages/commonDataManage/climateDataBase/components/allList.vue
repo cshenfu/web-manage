@@ -71,7 +71,8 @@
     import { ref, reactive, onBeforeMount, onMounted, watch, computed, onUnmounted, onActivated,onDeactivated } from 'vue';
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
-    import { USER_TABLE_LIST_CLOUMN } from './allList';
+    import { THUNDER_TABLE_LIST_CLOUMN, CING_TABLE_LIST_CLOUMN,
+    ACID_RAIN_TABLE_LIST_CLOUMN,TEMPERATURE_RAIN_TABLE_LIST_CLOUMN } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
@@ -83,6 +84,12 @@
             default: 1,
         },
     });
+    const TABLE_COLUMNS = {
+        1: THUNDER_TABLE_LIST_CLOUMN,
+        2: CING_TABLE_LIST_CLOUMN,
+        3: ACID_RAIN_TABLE_LIST_CLOUMN,
+        4: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+    };
     const router = useRouter();
     const userListRef = ref();
     const areaType= ref('1')
@@ -128,21 +135,27 @@
             value11: '2023-11-18 09:00',
         },
     ];
-    const clomun = ref(_.cloneDeep(USER_TABLE_LIST_CLOUMN));
+    const clomun = ref([]);
     const searchKey = ref({})
     const page = ref({
         current: 1,
         size: 10,
-        totalNum: 10000,
+        totalNum: 10,
     });
     watch(
         () => props.activeKey,
         (val, oldVal) => {
+
+            initColumn(val)
             if (val) {
                 getTableData(searchKey.value);
             }
         },
     );
+    // 根据activeKey获取改变column值
+    const initColumn = (val) => {
+        clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);    
+    }
     const loading = ref(false);
     // 按钮操作
     const currentClickData = ref({});
@@ -183,7 +196,7 @@
     const editFile = (file) => {
         console.log('编辑', file);
         router.push({
-            path: '/climateDataBase/addClimate',
+            path: '/climate/edit',
             query: {
                 type: props.activeKey,
                 id: file.id,
@@ -229,7 +242,7 @@
         mitt.on('getAreaInfo', (val) => {
             areaType.value = val;
             if (val == 1) {
-                clomun.value = [...USER_TABLE_LIST_CLOUMN];
+                clomun.value = [...TABLE_COLUMNS[props.activeKey]];
             } else {
                 clomun.value.splice(2, 1, cityClomun);
             }
@@ -242,12 +255,14 @@
         mitt.off('getAreaInfo');
     }
     onBeforeMount(() => {
+        initColumn(props.activeKey)
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
         initMitt()
     });
     onActivated(()=>{
+        initColumn(props.activeKey)
         initMitt()
     })
     onDeactivated(()=> {

@@ -214,8 +214,7 @@
                 </a-form>
             </template>
         </tips-modal>
-        <!-- 新增数据 -->
-        <add-wind-towe-data v-model:openModal="openAddModal" @uploadList="getTableData"></add-wind-towe-data>
+
     </div>
 </template>
 
@@ -227,7 +226,6 @@ import TableList from '../../../../components/tableList/TableList.vue';
 import { WIND_TOWER_TABLE_LIST_CLOUMN } from '../windTower';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import Upload from '../../../../components/upload/Upload.vue';
-import AddWindToweData from './AddWindToweData.vue';
 import {isAltitude } from '@/utils/regular'
 import mitt from '@/utils/eventBus';
 import _ from 'lodash';
@@ -238,11 +236,7 @@ const props = defineProps({
         default: 1,
     },
 });
-// 新增数据
-const openAddModal = ref(false);
-const addData = () => {
-    openAddModal.value = true;
-}
+
 const router = useRouter();
 
 const clomun = ref(_.cloneDeep(WIND_TOWER_TABLE_LIST_CLOUMN));
@@ -342,10 +336,15 @@ const initMitt =()=> {
         clomun.value.splice(3, 1, cityClomun);
     }
     });
+    mitt.on('uploadList',()=>{
+        handleSearch(searchKey.value);
+    });
 }
 const deletMitt =()=> {
     mitt.off('handleSearch');
     mitt.off('resetSearch');
+    mitt.off('getAreaInfo');
+    mitt.off('uploadList');
 }
 const page = ref({
     current: 1,
@@ -610,7 +609,6 @@ const submitOpenFile = (type) => {
     console.log('submitOpenFile', type);
 };
 defineExpose({
-    addData
 })
 </script>
 <style scoped lang="scss">
