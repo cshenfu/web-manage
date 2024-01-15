@@ -10,7 +10,7 @@
       </transition>
    </router-view> -->
     </div>
-    <customRangeNumber></customRangeNumber>
+    <!-- <customRangeNumber></customRangeNumber> -->
     <!-- <templateModule :height="'500px'"></templateModule> -->
 </template>
 

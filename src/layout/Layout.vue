@@ -3,11 +3,11 @@
         <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
             <div class="logo" :style="{'width': !collapsed ? 'auto' : '60px'}"> </div>
             <a-menu v-model:selectedKeys="state.selectedKeys" @openChange="onOpenChange" theme="dark" mode="inline" :openKeys="state.openKeys">
-                <a-sub-menu :key="item.key"  v-for="(item,index) in navData">
+                <a-sub-menu :key="item.key"  v-for="(item,index) in navData" >
                     <template #icon>
-                        <iconpark-icon :name="item.icon"></iconpark-icon>
-                    </template>
-                    <template #title>{{ item.title }}</template>
+                        <iconpark-icon :name="item.icon"  ></iconpark-icon>
+                        </template>
+                        <template #title>{{ item.title }}</template>
                     <a-menu-item :key="child.key" @click="goToPath(child)" v-for="(child,childIndex) in item['children']">{{ child.title }}</a-menu-item>
                 </a-sub-menu>
             </a-menu>
@@ -41,7 +41,7 @@
                         <iconpark-icon size="26" name="touxiang"></iconpark-icon>
                         <a-dropdown placement="bottomRight">
                             <div class="ant-dropdown-link" @click.prevent>
-                                <span class="name">大水牛...</span>
+                                <span class="name">大水牛的大水系统大水112415125125</span>
                                 <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
                             </div>
                             <template #overlay>
@@ -81,12 +81,14 @@
 <script setup>
     
     import Breadcrumb from '@/components/breadcrumb/index.vue';
-    import { reactive, ref,watch ,onMounted} from 'vue';
+    import { reactive, ref,watch ,onMounted,onBeforeUnmount} from 'vue';
     import { useRouter,useRoute } from 'vue-router';
     import { menumData,headMenuData} from '@/assets/js/static';
     import useLoginStore from '@/pinia/modules/login';
     import {storeToRefs} from 'pinia';
     import { routes } from '@/router/config';
+    import { useWindowSize } from '@vueuse/core'
+
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
         let keys = [];
@@ -122,7 +124,8 @@
     };
     // 监听侧边栏收缩
     watch(() => collapsed.value, () => {
-        state.openKeys = collapsed.value ? [] : state.rootSubmenuKeys;
+        // state.openKeys = collapsed.value ? [] : state.rootSubmenuKeys;
+        console.log('观察', state.openKeys);
     });
     // 监听路由
     watch(() => route.path, (val) => {
@@ -161,8 +164,21 @@
         }  
         return null;
     }
+    const handleResize = () => {
+        const { width, height } = useWindowSize()
+        if(width.value<1280){
+            collapsed.value = true
+        }else{
+            collapsed.value = false
+        }
+    }
     onMounted( async () => {
         await changeDataRoute(route.path)
+        window.addEventListener('resize', handleResize);
+    })
+    onBeforeUnmount(()=>{
+        // 移除窗口大小变化的监听器
+       window.removeEventListener('resize',handleResize);
     })
 </script>
 
@@ -272,6 +288,14 @@
         align-items: center;
         flex: none;
         height: 30px;
+        .name {
+            width: 155px;
+            overflow: hidden;  
+            display: -webkit-box;  
+            -webkit-line-clamp: 1;  
+            -webkit-box-orient: vertical;  
+            text-overflow: ellipsis;  
+        }
     }
     :deep(.ant-menu-dark) {
         background: transparent;

@@ -100,8 +100,8 @@
             if (props.dataset && props.dataset.source.length) {
                 onInitChart();
             } else {
-                var chartDom = document.getElementById(props.id);
-                var myChart = echarts.getInstanceByDom(chartDom);
+                const chartDom = document.getElementById(props.id);
+                const myChart = echarts.getInstanceByDom(chartDom);
                 if (myChart) {
                     myChart.clear();
                 }
