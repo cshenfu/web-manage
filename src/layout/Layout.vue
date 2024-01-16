@@ -39,10 +39,10 @@
                             <template #icon><iconpark-icon name="touxiang"></iconpark-icon></template>
                         </a-avatar>     -->
                         <iconpark-icon size="26" name="touxiang"></iconpark-icon>
-                        <a-dropdown placement="bottomRight">
+                        <a-dropdown @visibleChange="onShowDropdown" :trigger="['click']" placement="bottomRight">
                             <div class="ant-dropdown-link" @click.prevent>
                                 <span class="name">大水牛...</span>
-                                <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
+                                <iconpark-icon :name="isShowDropdown ?  'sanjiaoshouqi' : 'sanjiaoxiala'"></iconpark-icon>
                             </div>
                             <template #overlay>
                                 <a-menu class="account-management system-wrap">
@@ -128,6 +128,11 @@
     watch(() => route.path, (val) => {
         changeDataRoute(val)
     });
+    const isShowDropdown = ref(false);
+    // header下拉菜单事件
+    const onShowDropdown = (value) => {
+        isShowDropdown.value = value;
+    }
     // 切换header导航
     const changeData = async(val)=> {
         if(!val.path) return;
