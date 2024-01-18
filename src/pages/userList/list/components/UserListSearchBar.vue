@@ -1,49 +1,17 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <a-select
-                v-model:value="searchKey.value1"
-                style="width: 140px; margin-right: 10px"
-                placeholder="所属省份"
-            >
-            <a-select-option value="jack">Jack</a-select-option>
-            <a-select-option value="lucy">Lucy</a-select-option>
-            <a-select-option value="disabled" disabled>Disabled</a-select-option>
-            <a-select-option value="Yiminghe">yiminghe</a-select-option>
-        </a-select>
-        <a-select
-            v-model:value="searchKey.value2"
-            style="width: 140px;margin-right: 10px"
-            placeholder="服务状态"
-        >
-            <a-select-option value="jack">Jack</a-select-option>
-            <a-select-option value="lucy">Lucy</a-select-option>
-            <a-select-option value="disabled" disabled>Disabled</a-select-option>
-            <a-select-option value="Yiminghe">yiminghe</a-select-option>
-        </a-select>
-        <a-select
-            v-model:value="searchKey.value3"
-            style="width: 140px;margin-right: 10px"
-            placeholder="公司类别"
-        >
-            <a-select-option value="jack">Jack</a-select-option>
-            <a-select-option value="lucy">Lucy</a-select-option>
-            <a-select-option value="disabled" disabled>Disabled</a-select-option>
-            <a-select-option value="Yiminghe">yiminghe</a-select-option>
-        </a-select>
-        <a-select
-            v-model:value="searchKey.value4"
-            style="width: 140px;margin-right: 10px"
-            placeholder="套餐类型"
-        >
-            <a-select-option value="jack">Jack</a-select-option>
-            <a-select-option value="lucy">Lucy</a-select-option>
-            <a-select-option value="disabled" disabled>Disabled</a-select-option>
-            <a-select-option value="Yiminghe">yiminghe</a-select-option>
-        </a-select>
+        <select-search  placeholder="客户名称" v-model:selectValue="searchKey.value1" :options="provideData"></select-search>
+        <select-search  placeholder="服务状态" v-model:selectValue="searchKey.value2" :options="provideData"></select-search>
+        <select-search  placeholder="公司类别" v-model:selectValue="searchKey.value3" :options="provideData"></select-search>
+        <select-search  placeholder="套餐类型" v-model:selectValue="searchKey.value4" :options="provideData"></select-search>
         <div class="search-item">
             <span class="search-label-self">创建时间</span>
-            <a-date-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.value5" :format="dateFormat" :valueFormat="dateFormat" show-time />
+            <a-date-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.value5" :format="dateFormat" :valueFormat="dateFormat" show-time >
+                <template #suffixIcon>
+                    <iconpark-icon name="riqi"></iconpark-icon>
+                </template>
+            </a-date-picker>
         </div>
        
         <a-input
@@ -61,13 +29,28 @@
 </template>
 <script setup>
 import SearchBar from '../../../../components/searchBar/SearchBar'
+import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
 import { reactive } from 'vue'
 const emit = defineEmits(['handleSearch','resetSearch'])
+const provideData = [
+    {
+        label: '客户名称',
+        value: 'CHN',
+    },
+    {
+        label: '客户名称2',
+        value: 'CHN2',
+    },
+    {
+        label: '客户名称3',
+        value: 'CHN3',
+    }
+]
 const searchKey = reactive({
     value1: 'CHN',
-    value2: 'US',
-    value3: 'US',
-    value4: 'US',
+    value2: null,
+    value3: null,
+    value4: null,
     value5: '',
 });
 const dateFormat = 'YYYY-MM-DD HH:mm:ss';

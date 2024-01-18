@@ -333,7 +333,7 @@
   </script>
   <style scoped lang='scss'>
   .user-list {
-    padding:16px 24px 52px 0;
+    padding:16px 0px 52px 0;
     .status-tag {
         min-width: 52px;
         padding:0  8px;

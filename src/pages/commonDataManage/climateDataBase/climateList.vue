@@ -39,8 +39,10 @@
             </ul>
         </div>
         <div class="user-content">
-            <List :activeKey="activeKey"></List>
-            <!-- <climateMap></climateMap> -->
+            <searchBar ref="climateListRef" @getModeType="getModeType"></searchBar>
+            <climateMap v-if="modeType =='a'"></climateMap>
+            <List :activeKey="activeKey" v-if="modeType =='b'"></List>
+
         </div>
     </div>
     <!-- 导入数据 -->
@@ -88,7 +90,8 @@
 
 <script setup>
     import List from './components/allList.vue';
-    // import climateMap from './climateMap.vue';
+    import searchBar from './components/searchBar.vue';
+    import climateMap from './climateMap.vue';
     import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
     import { useRouter } from 'vue-router';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
@@ -99,6 +102,17 @@
     const chooseTabs = (index) => {
         activeKey.value = index;
     };
+    const modeType = ref('');
+    const climateListRef = ref(null)
+    onMounted(()=> {
+        modeType.value = climateListRef.value.searchKey.value11
+    })
+    // 获取模式
+    const getModeType=(val)=> {
+        modeType.value = val;
+        console.log('模式',val);
+        
+    }
     const router = useRouter();
     // 新增导入
     const openAddClimateTipsModal = ref(false);

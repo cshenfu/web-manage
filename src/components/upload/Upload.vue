@@ -94,6 +94,7 @@ const accept = computed(()=>{
     arr.forEach(item=>{
         str += `.${item}`;
     })
+    str = str.slice(0, -1);
     return str; 
 })
 const fileList = ref([]);

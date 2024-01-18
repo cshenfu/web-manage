@@ -1,12 +1,6 @@
 <template>
     <div class="user-list">
-        <searchBar
-            ref="userListRef"
-            @getAreaInfo="getAreaInfo"
-            @getModeType="getModeType"
-            @handleSearch="handleSearch"
-            @resetSearch="resetSearch"
-        ></searchBar>
+
         <table-list
             class="user-table"
             :loading="loading"
@@ -75,20 +69,27 @@
 
 <script setup>
     import { ref, reactive, onBeforeMount, onMounted, watch, computed, onUnmounted, onActivated,onDeactivated } from 'vue';
-    import searchBar from './searchBar.vue';
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
-    import { USER_TABLE_LIST_CLOUMN } from './allList';
+    import { THUNDER_TABLE_LIST_CLOUMN, CING_TABLE_LIST_CLOUMN,
+    ACID_RAIN_TABLE_LIST_CLOUMN,TEMPERATURE_RAIN_TABLE_LIST_CLOUMN } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
+    import { cityClomun } from '../../commonData';
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
+    const TABLE_COLUMNS = {
+        1: THUNDER_TABLE_LIST_CLOUMN,
+        2: CING_TABLE_LIST_CLOUMN,
+        3: ACID_RAIN_TABLE_LIST_CLOUMN,
+        4: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+    };
     const router = useRouter();
     const userListRef = ref();
     const areaType= ref('1')
@@ -134,38 +135,27 @@
             value11: '2023-11-18 09:00',
         },
     ];
-    const clomun = ref(_.cloneDeep(USER_TABLE_LIST_CLOUMN));
-    const cityClomun = {
-        title: '所属',
-        width: 120,
-        dataIndex: 'value1',
-    };
-    const getAreaInfo = (val) => {
-        areaType.value = val;
-        if (val == 1) {
-            clomun.value = [...USER_TABLE_LIST_CLOUMN];
-        } else {
-            clomun.value.splice(2, 1, cityClomun);
-        }
-    };
-    // 获取模式
-    const getModeType=(val)=> {
-        console.log('模式',val);
-        
-    }
+    const clomun = ref([]);
+    const searchKey = ref({})
     const page = ref({
         current: 1,
         size: 10,
-        totalNum: 10000,
+        totalNum: 10,
     });
     watch(
         () => props.activeKey,
         (val, oldVal) => {
+
+            initColumn(val)
             if (val) {
-                getTableData(userListRef.value.searchKey);
+                getTableData(searchKey.value);
             }
         },
     );
+    // 根据activeKey获取改变column值
+    const initColumn = (val) => {
+        clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);    
+    }
     const loading = ref(false);
     // 按钮操作
     const currentClickData = ref({});
@@ -206,7 +196,7 @@
     const editFile = (file) => {
         console.log('编辑', file);
         router.push({
-            path: '/climateDataBase/addClimate',
+            path: '/climate/edit',
             query: {
                 type: props.activeKey,
                 id: file.id,
@@ -235,29 +225,51 @@
         console.log('确认删除');
         openTipsClimateModal.value = !openTipsClimateModal.value;
     };
-
+    // 初始化兄弟组件通讯
+    const initMitt =()=> {
+        mitt.on('handleSearch',(val)=>{
+            searchKey.value = val
+            handleSearch(val);
+        });
+        mitt.on('resetSearch', (val) => {
+            searchKey.value = val
+            resetSearch(val);
+        });
+        mitt.on('updateListData', (val) => {
+            console.log('获取弹窗更新', val);
+            getTableData(searchKey.value);
+        });
+        mitt.on('getAreaInfo', (val) => {
+            areaType.value = val;
+            if (val == 1) {
+                clomun.value = [...TABLE_COLUMNS[props.activeKey]];
+            } else {
+                clomun.value.splice(2, 1, cityClomun);
+            }
+        });
+    }
+    const deletMitt =()=> {
+        mitt.off('handleSearch');
+        mitt.off('resetSearch');
+        mitt.off('updateListData');
+        mitt.off('getAreaInfo');
+    }
     onBeforeMount(() => {
+        initColumn(props.activeKey)
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
-        mitt.on('updateListData', (val) => {
-            console.log('获取弹窗更新', val);
-            getTableData(userListRef.value.searchKey);
-        });
-        console.log('3.-组件挂载到页面之后执行-------onMounted')
+        initMitt()
     });
     onActivated(()=>{
-        console.log('actived');
-        
+        initColumn(props.activeKey)
+        initMitt()
     })
     onDeactivated(()=> {
-        mitt.off('updateListData');
-        console.log('onDeactivated');
-        
+        deletMitt()
     })
     onUnmounted(() => {
-        mitt.off('updateListData');
-        console.log('onUnmounted');
+        deletMitt()
     });
 </script>
 <style scoped lang="scss">

@@ -1,6 +1,6 @@
 <template>
     <div id="container" :style="{'width': '100%', 'height': '100%' }"></div>
-    <a-button @click="exportMapToImg">导出成图片</a-button>
+    <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
 </template>
 <script setup>
     import { initCustomFormatter, onMounted, reactive } from 'vue';

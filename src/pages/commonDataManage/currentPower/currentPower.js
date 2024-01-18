@@ -11,6 +11,11 @@ const POWER_TABLE_LIST_CLOUMN= [
         dataIndex: 'value2',
     },
     {
+        title: '省数据',
+        width: 180,
+        dataIndex: 'value111',
+    },
+    {
         title: '关联项目编号',
         width: 140,
         scopedSlots: 'value3',

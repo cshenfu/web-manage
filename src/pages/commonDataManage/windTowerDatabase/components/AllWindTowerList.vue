@@ -1,8 +1,8 @@
 <template>
     <div class="wind-tower-list">
-        <wind-tower-list-search-bar ref="windTowerListRef" @handleSearch="handleSearch" @resetSearch="resetSearch"
-            @getModeType="getModeType" />
-        <table-list class="user-table" :loading="loading" :tableData="data" :tableColumn="WIND_TOWER_TABLE_LIST_CLOUMN"
+        <!-- <wind-tower-list-search-bar ref="windTowerListRef" @handleSearch="handleSearch" @resetSearch="resetSearch"
+            @getModeType="getModeType" /> -->
+        <table-list class="user-table" :loading="loading" :tableData="data" :tableColumn="clomun"
             :page="page" @getRowData="getRowData" @changePage="changePage">
             <template #value3="record">
                 <div class="associated-num has-bind-clor">
@@ -214,37 +214,33 @@
                 </a-form>
             </template>
         </tips-modal>
-        <!-- 新增数据 -->
-        <add-wind-towe-data v-model:openModal="openAddModal" @uploadList="getTableData"></add-wind-towe-data>
+
     </div>
 </template>
 
 <script setup>
 import { debounce } from 'lodash-es';
-import { ref, reactive, watch, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { ref, reactive, watch, onMounted, onBeforeUnmount, computed, onActivated, onDeactivated } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import WindTowerListSearchBar from './WindTowerListSearchBar.vue';
 import TableList from '../../../../components/tableList/TableList.vue';
 import { WIND_TOWER_TABLE_LIST_CLOUMN } from '../windTower';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import Upload from '../../../../components/upload/Upload.vue';
-import AddWindToweData from './AddWindToweData.vue';
 import {isAltitude } from '@/utils/regular'
+import mitt from '@/utils/eventBus';
+import _ from 'lodash';
+import { cityClomun } from '../../commonData';
 const props = defineProps({
     activeKey: {
         type: Number,
         default: 1,
     },
 });
-// 新增数据
-const openAddModal = ref(false);
-const addData = () => {
-    openAddModal.value = true;
-}
+
 const router = useRouter();
 
-const windTowerListRef = ref(null);
-const modeType = ref('a');
+const clomun = ref(_.cloneDeep(WIND_TOWER_TABLE_LIST_CLOUMN));
+const searchKey = ref({});
 const loading = ref(false);
 
 const data = [
@@ -312,6 +308,44 @@ const data = [
         value19: '2023-11-18 09:00',
     },
 ];
+onMounted(()=> {
+    initMitt()
+})
+onActivated(()=> {
+    initMitt()
+})
+onBeforeUnmount(() => {
+    deletMitt()
+}),
+onDeactivated(()=> {
+    deletMitt()
+})
+const initMitt =()=> {
+    mitt.on('handleSearch',(val)=>{
+        searchKey.value = val
+        handleSearch(val);
+    });
+    mitt.on('resetSearch', (val) => {
+        searchKey.value = val
+       resetSearch(val);
+    });
+    mitt.on('getAreaInfo', (val) => {
+    if (val == 1) {
+        clomun.value = [...WIND_TOWER_TABLE_LIST_CLOUMN];
+    } else {
+        clomun.value.splice(3, 1, cityClomun);
+    }
+    });
+    mitt.on('uploadList',()=>{
+        handleSearch(searchKey.value);
+    });
+}
+const deletMitt =()=> {
+    mitt.off('handleSearch');
+    mitt.off('resetSearch');
+    mitt.off('getAreaInfo');
+    mitt.off('uploadList');
+}
 const page = ref({
     current: 1,
     size: 10,
@@ -321,7 +355,7 @@ watch(
     () => props.activeKey,
     (val, oldVal) => {
         if (val) {
-            getTableData(windTowerListRef.value.searchKey);
+            getTableData(searchKey.value);
         }
     },
 );
@@ -338,7 +372,7 @@ const resetSearch = (val) => {
 };
 // 获取表格数据
 const getTableData = (val) => {
-    console.log('请求是数据', val);
+    console.log(page.value,'请求是数据', val);
 };
 // 表格
 const getRowData = (row) => {
@@ -354,12 +388,7 @@ const getRowData = (row) => {
 const changePage = (val) => {
     page.value.current = val.page;
     page.value.size = val.pageSize;
-    getTableData(windTowerListRef.value.searchKey);
-};
-// 公共还是用户
-const getModeType = (val) => {
-    modeType.value = val;
-    console.log('获取模式类型', val);
+    getTableData(searchKey.value);
 };
 // 核对、编辑
 const editFile = (val) => {
@@ -580,7 +609,6 @@ const submitOpenFile = (type) => {
     console.log('submitOpenFile', type);
 };
 defineExpose({
-    addData
 })
 </script>
 <style scoped lang="scss">
