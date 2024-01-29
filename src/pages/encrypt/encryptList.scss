@@ -14,14 +14,14 @@ $illustrate-color: #7C8294;
             .encrypt-tabs-li {
                 font-size: 14px;
                 color: #363B4D;
-                font-weight: 600;
+                // font-weight: 600;
                 line-height: 18px;
                 cursor: pointer;
                 margin-right: 36px;
 
                 &:hover {
                     color: $primary-color;
-
+                    font-weight: bold;
                     &::after {
                         // background: $primary-color;
                         // animation: fadeIn 0.3s ease-in-out;
@@ -44,7 +44,7 @@ $illustrate-color: #7C8294;
 
             .active {
                 color: $primary-color;
-
+                font-weight: bold;
                 &::after {
                     background: $primary-color;
                     animation: fadeIn 0.3s ease-in-out;

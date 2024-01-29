@@ -161,6 +161,11 @@
                     padding-left: 16px;
                 }
             }
+            &:last-child {
+                >span {
+                    border-bottom: none;
+                }
+            }
         }
         .custom-cell-center {
             text-align: center;

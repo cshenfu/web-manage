@@ -1,6 +1,6 @@
 <template>
   <div class="drop-down-list">
-    <a-dropdown :trigger="['hover']" placement="bottomRight"  >
+    <a-dropdown :trigger="['hover']" placement="bottomRight">
       <iconpark-icon name="gengduo" size="14"></iconpark-icon>
       <template #overlay>
           <slot name="dropDownContent"></slot>

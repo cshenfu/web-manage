@@ -78,7 +78,6 @@
             series: props.series,
             dataset: props.dataset,
         };
-        console.log(option);
         if (!myChart) {
             myChart = echarts.init(chartDom);
         } else {
@@ -86,9 +85,13 @@
         }
         option && myChart.setOption(option);
         myChart.resize();
+        window.addEventListener('resize', () => {
+            myChart.resize();
+        })
     };
     onMounted(() => {
         onInitChart();
+        
     });
     watch(
         () => props.dataset,
@@ -108,7 +111,7 @@
 </script>
 <style scoped lang="scss">
     .echarts-components {
-        width: 500px;
+        width: 100%;
         height: 300px;
     }
 </style>

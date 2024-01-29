@@ -9,12 +9,13 @@ $illustrate-color: #7C8294;
         .user-tabs-li {
             font-size: 14px;
             color: #363B4D;
-            font-weight: 600;
+            // font-weight: 600;
             line-height: 18px;
             cursor: pointer;
             margin-right: 36px;
             &:hover {
                 color: $primary-color;
+                font-weight: bold;
                 &::after {
                     // background: $primary-color;
                     // animation: fadeIn 0.3s ease-in-out;
@@ -34,6 +35,7 @@ $illustrate-color: #7C8294;
         }
         .active {
             color: $primary-color;
+            font-weight: bold;
             &::after {
                 background: $primary-color;
                 animation: fadeIn 0.3s ease-in-out;
@@ -42,7 +44,7 @@ $illustrate-color: #7C8294;
     }
 }
 .user-content {
-    padding: 16px 24px 52px 0;
+    padding: 16px 0 52px 0;
 }
 @keyframes fadeIn { 
     0% {
