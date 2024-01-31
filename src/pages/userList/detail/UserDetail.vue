@@ -1,145 +1,151 @@
 <template>
-    <Information></Information>
-    <div class="detail-content">
-        <h4 class="content-title">
-            <img src="../../../assets/img/user/detail-title.png" alt="" />
-            账号信息
-        </h4>
-        <TableList
-            class="table-common table-account"
-            :isShowPage="false"
-            :tableData="tableDataAccount"
-            :tableColumn="tableColumnAccount"
-        >
-            <template #accountState="record">
-                <a-tag
-                    :color="accountStateData[record['accountState']]['bg']"
-                    :style="{ color: accountStateData[record['accountState']]['color'] }"
-                    >{{ accountStateData[record['accountState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #serverState="record">
-                <a-tag
-                    :color="serverStateData[record['serverState']]['bg']"
-                    :style="{ color: serverStateData[record['serverState']]['color'] }"
-                    >{{ serverStateData[record['serverState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #deviceState="record">
-                <a-tag
-                    :color="deviceStateData[record['deviceState']]['bg']"
-                    :style="{ color: deviceStateData[record['deviceState']]['color'] }"
-                    >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #manage="record">
-                <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
-            </template>
-            <template #operation="record">
-                <span class="handle-span">停用服务</span>
-                <span class="handle-span">冻结账号</span>
-                <span class="handle-span">设备绑定</span>
-                <span class="handle-span">管理员设置</span>
-            </template>
-        </TableList>
-        <h4 class="content-title">
-            <span>
+    <div class="user-list-detail">
+        <Information></Information>
+        <div class="detail-content">
+            <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
-                套餐信息
-            </span>
-            <a-button type="primary" @click="goJumpPackage()">
-                <iconpark-icon name="xinzeng"></iconpark-icon>
-                新增套餐
-            </a-button>
-        </h4>
-        <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage"></Package>
-        <h4 class="content-title">
-            <img src="../../../assets/img/user/detail-title.png" alt="" />
-            关联公司
-        </h4>
-        <TableList
-            class="table-common table-account"
-            :isShowPage="false"
-            :tableData="tableDataCompany"
-            :tableColumn="tableColumnCompany"
-        >
-            <template #type="record">
-                <a-tag
-                    :color="companyTypeData[record['type']]['bg']"
-                    :style="{ color: companyTypeData[record['type']]['color'] }"
-                    >{{ companyTypeData[record['type']]['name'] }}</a-tag
-                >
-            </template>
-            <template #accountState="record">
-                <a-tag
-                    :color="accountStateData[record['accountState']]['bg']"
-                    :style="{ color: accountStateData[record['accountState']]['color'] }"
-                    >{{ accountStateData[record['accountState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #serverState="record">
-                <a-tag
-                    :color="serverStateData[record['serverState']]['bg']"
-                    :style="{ color: serverStateData[record['serverState']]['color'] }"
-                    >{{ serverStateData[record['serverState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #deviceState="record">
-                <a-tag
-                    :color="deviceStateData[record['deviceState']]['bg']"
-                    :style="{ color: deviceStateData[record['deviceState']]['color'] }"
-                    >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
-                >
-            </template>
-            <template #manage="record">
-                <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
-            </template>
-            <template #business="record">
-                <span>{{ record['business'] }}</span>
-            </template>
-            <template #operation="record">
-                <span class="handle-span">停用服务</span>
-                <span class="handle-span">冻结账号</span>
-                <span class="handle-span">设备绑定</span>
-                <span class="handle-span">管理员设置</span>
-            </template>
-        </TableList>
-        <h4 class="content-title">
-            <img src="../../../assets/img/user/detail-title.png" alt="" />
-            主要操作日志
-        </h4>
-        <TableList
-            @changePage="tableLogChangePage"
-            class="table-common table-account"
-            :page="tablePageLog"
-            :tableData="tableDataLog"
-            :tableColumn="tableColumnLog"
-        >
-            <template #handleType="record">
-                <span>{{ handleTypeData[record['handleType']] }}</span>
-            </template>
-            <template #attachments="record">
-                <span v-for="file in record['attachments']">{{ file['fileName'] }}</span>
-            </template>
-        </TableList>
-        <tips-modal
-            :tipType="'danger'"
-            class="tip-content-modal"
-            :okText="'确定取消'"
-            :showForm="true"
-            :openTipsModal.sync="openTipsModal"
-            :width="'490px'"
-            @handleChangeFileModal="handleChangeModal"
-        >
-            <template #customTitle>{{ '取消套餐提示' }}</template>
-            <template #contentBody>
-                <h4 style="padding-top: 10px">确定取消该客户的当前套餐吗？</h4>
-            </template>
-        </tips-modal>
+                账号信息
+            </h4>
+            <TableList
+                class="table-common table-account"
+                :isShowPage="false"
+                :tableData="tableDataAccount"
+                :tableColumn="tableColumnAccount"
+            >
+                <template #accountState="record">
+                    <a-tag
+                        :color="accountStateData[record['accountState']]['bg']"
+                        :style="{ color: accountStateData[record['accountState']]['color'] }"
+                        >{{ accountStateData[record['accountState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #serverState="record">
+                    <a-tag
+                        :color="serverStateData[record['serverState']]['bg']"
+                        :style="{ color: serverStateData[record['serverState']]['color'] }"
+                        >{{ serverStateData[record['serverState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #deviceState="record">
+                    <a-tag
+                        :color="deviceStateData[record['deviceState']]['bg']"
+                        :style="{ color: deviceStateData[record['deviceState']]['color'] }"
+                        >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #manage="record">
+                    <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
+                </template>
+                <template #operation="record">
+                    <span class="handle-span">停用服务</span>
+                    <span class="handle-span">冻结账号</span>
+                    <span class="handle-span">设备绑定</span>
+                    <span class="handle-span">管理员设置</span>
+                </template>
+            </TableList>
+            <h4 class="content-title">
+                <span>
+                    <img src="../../../assets/img/user/detail-title.png" alt="" />
+                    套餐信息
+                </span>
+                <a-button type="primary" @click="goJumpPackage()">
+                    <iconpark-icon name="xinzeng"></iconpark-icon>
+                    新增套餐
+                </a-button>
+            </h4>
+            <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage"></Package>
+            <h4 class="content-title">
+                <img src="../../../assets/img/user/detail-title.png" alt="" />
+                关联公司
+            </h4>
+            <TableList
+                class="table-common table-account"
+                :isShowPage="false"
+                :tableData="tableDataCompany"
+                :tableColumn="tableColumnCompany"
+            >
+                <template #type="record">
+                    <a-tag
+                        :color="companyTypeData[record['type']]['bg']"
+                        :style="{ color: companyTypeData[record['type']]['color'] }"
+                        >{{ companyTypeData[record['type']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #accountState="record">
+                    <a-tag
+                        :color="accountStateData[record['accountState']]['bg']"
+                        :style="{ color: accountStateData[record['accountState']]['color'] }"
+                        >{{ accountStateData[record['accountState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #serverState="record">
+                    <a-tag
+                        :color="serverStateData[record['serverState']]['bg']"
+                        :style="{ color: serverStateData[record['serverState']]['color'] }"
+                        >{{ serverStateData[record['serverState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #deviceState="record">
+                    <a-tag
+                        :color="deviceStateData[record['deviceState']]['bg']"
+                        :style="{ color: deviceStateData[record['deviceState']]['color'] }"
+                        >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
+                    >
+                </template>
+                <template #manage="record">
+                    <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
+                </template>
+                <template #business="record">
+                    <span>{{ record['business'] }}</span>
+                </template>
+                <template #operation="record">
+                    <span class="handle-span">停用服务</span>
+                    <span class="handle-span">冻结账号</span>
+                    <span class="handle-span">设备绑定</span>
+                    <span class="handle-span">管理员设置</span>
+                </template>
+            </TableList>
+            <h4 class="content-title">
+                <img src="../../../assets/img/user/detail-title.png" alt="" />
+                主要操作日志
+            </h4>
+            <TableList
+                @changePage="tableLogChangePage"
+                class="table-common table-account"
+                :page="tablePageLog"
+                :tableData="tableDataLog"
+                :tableColumn="tableColumnLog"
+            >
+                <template #handleType="record">
+                    <span>{{ handleTypeData[record['handleType']] }}</span>
+                </template>
+                <template #attachments="record">
+                    <span v-for="file in record['attachments']">{{ file['fileName'] }}</span>
+                </template>
+            </TableList>
+            <tips-modal
+                :tipType="'danger'"
+                class="tip-content-modal"
+                :okText="'确定取消'"
+                :showForm="true"
+                :openTipsModal.sync="openTipsModal"
+                :width="'490px'"
+                @handleChangeFileModal="handleChangeModal"
+            >
+                <template #customTitle>{{ '取消套餐提示' }}</template>
+                <template #contentBody>
+                    <h4 style="padding-top: 10px">确定取消该客户的当前套餐吗？</h4>
+                </template>
+            </tips-modal>
+        </div>
     </div>
 </template>
 <style lang="scss" scoped>
     @import './UserDetail.scss';
+    .user-list-detail{
+        height: calc(100vh - 110px);
+        overflow: auto;
+    }
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
