@@ -104,6 +104,7 @@
                                 <a-input
                                     placeholder="请输入"
                                     v-model:value="formState.powerSpeed"
+                                    suffix="g"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
@@ -124,6 +125,7 @@
                                 <a-input
                                     placeholder="请输入"
                                     v-model:value="formState.powerDeep"
+                                    suffix="级"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
@@ -146,6 +148,7 @@
                                 <a-input
                                     placeholder="请输入"
                                     v-model:value="formState.powerRange"
+                                    suffix="s"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
@@ -200,7 +203,98 @@
                             </a-form-item>
                         </a-col>
                     </a-row>
-
+                    <h4 class="content-title">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>关键提取信息</span>
+                    </h4>
+                    <a-row>
+                        <a-col :span="11"
+                            ><a-form-item
+                                name="corrosiveness"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入水土腐蚀性',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">水土腐蚀性</span>
+                                </template>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.corrosiveness"
+                                ></a-input>
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="11" :offset="2"
+                            ><a-form-item
+                                name="foundationKeyWord"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入地基处理关键字',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">地基处理关键字</span>
+                                </template>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.foundationKeyWord"
+                                ></a-input>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row>
+                        <a-col :span="11" 
+                            ><a-form-item
+                                name="groundwaterDepth"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入地下水埋深',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">地下水埋深</span>
+                                </template>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.groundwaterDepth"
+                                    suffix="m"
+                                ></a-input>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
+                    <a-row>
+                        <a-col :span="23" 
+                            ><a-form-item
+                                name="layerDescription"
+                                :rules="[
+                                    {
+                                        required: true,
+                                        message: '请输入持力层描述',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">持力层描述</span>
+                                </template>
+                                <a-textarea
+                                    :autoSize = "{ minRows: 4}"
+                                    placeholder="请输入"
+                                    v-model:value="formState.layerDescription"
+                                ></a-textarea>
+                            </a-form-item>
+                        </a-col>
+                    </a-row>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>区域地质信息</span>
@@ -335,7 +429,11 @@
         powerProblem: '',
         powerSpeed: '',
         siteType:null,
-        earthquake: null
+        earthquake: null,
+        corrosiveness: '',
+        foundationKeyWord: '',
+        groundwaterDepth: '',
+        layerDescription: '',
     });
     // 获取文件
     const getUploadFile = (val) => {

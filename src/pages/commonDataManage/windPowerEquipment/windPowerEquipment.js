@@ -110,16 +110,16 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
         width: 130,
         dataIndex: 'value12',
     },
-    {
-        title: '叶片+轮毂(kg)',
-        width: 160,
-        dataIndex: 'value12',
-    },
-    {
-        title: '机舱重量(kg)',
-        width: 120,
-        dataIndex: 'value12',
-    },
+    // {
+    //     title: '叶片+轮毂(kg)',
+    //     width: 160,
+    //     dataIndex: 'value12',
+    // },
+    // {
+    //     title: '机舱重量(kg)',
+    //     width: 120,
+    //     dataIndex: 'value12',
+    // },
     {
         title: '塔筒参数',
         width: 160,
@@ -224,23 +224,31 @@ const WEIGHT_INFORMATION_TABLE_LIST_CLOUMN = [
 ]
 const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
     {
-        title: '节数',
+        title: '部件',
         dataIndex: 'value1',
     },
     {
-        title: '长度(m)',
+        title: '重量',
         dataIndex: 'value1',
     },
     {
-        title: '重量(kg)',
+        title: '轮机/塔筒高度(m)',
         dataIndex: 'value1',
     },
     {
-        title: '外径(m)',
+        title: '中心位置(m)',
         dataIndex: 'value1',
     },
     {
-        title: '塔筒厚度(mm)',
+        title: '重心处外径(mm)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '重心处内径(mm)',
+        dataIndex: 'value1',
+    },
+    {
+        title: '弹性模量E(N/m2)',
         dataIndex: 'value1',
     }
 ]

@@ -2,7 +2,7 @@
   <div class="select-search">
     <a-select
         v-model:value="defaultSelect"
-        :style="{width: width,marginRight:'10px'}"
+        :style="{width: width}"
         v-bind="$attrs"
         @change="handleChange"
         @dropdownVisibleChange="openDropDown"

@@ -99,7 +99,7 @@
         <div class="impeller-content">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
-                功率曲线（功率P/kW）
+                叶轮信息
             </h4>
             <table-list
                 :isShowPage="false"
@@ -141,7 +141,7 @@
             >
             </table-list>
         </div>
-        <div class="impeller-content">
+        <!-- <div class="impeller-content">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
                 重量信息
@@ -155,7 +155,7 @@
                 :tableColumn="WEIGHT_INFORMATION_TABLE_LIST_CLOUMN"
             >
             </table-list>
-        </div>
+        </div> -->
         <div class="impeller-content">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
@@ -165,38 +165,38 @@
                 <ul class="user-tabs-ul">
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(1)"
-                        :class="activeKey == 1 ? 'active' : ''"
+                        @click="chooseTabs(1,'towerInfo')"
+                        :class="activeKeyTowerInfo == 1 ? 'active' : ''"
                         >110m</li
                     >
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(2)"
-                        :class="activeKey == 2 ? 'active' : ''"
+                        @click="chooseTabs(2,'towerInfo')"
+                        :class="activeKeyTowerInfo == 2 ? 'active' : ''"
                         >120m(空)</li
                     >
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(3)"
-                        :class="activeKey == 3 ? 'active' : ''"
+                        @click="chooseTabs(3,'towerInfo')"
+                        :class="activeKeyTowerInfo == 3 ? 'active' : ''"
                         >130m(空)</li
                     >
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(4)"
-                        :class="activeKey == 4 ? 'active' : ''"
+                        @click="chooseTabs(4,'towerInfo')"
+                        :class="activeKeyTowerInfo == 4 ? 'active' : ''"
                         >140m</li
                     >
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(5)"
-                        :class="activeKey == 5 ? 'active' : ''"
+                        @click="chooseTabs(5,'towerInfo')"
+                        :class="activeKeyTowerInfo == 5 ? 'active' : ''"
                         >150m(空)</li
                     >
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(6)"
-                        :class="activeKey == 6 ? 'active' : ''"
+                        @click="chooseTabs(6,'towerInfo')"
+                        :class="activeKeyTowerInfo == 6 ? 'active' : ''"
                         >160m(空)</li
                     >
                 </ul>
@@ -257,6 +257,7 @@
                     >
                 </ul>
             </div>
+            <div class="toer-info">{{ standardObjData.quote }}</div>
             <a-row class="self-table-list">
                 <a-col :span="3">
                     <div class="self-table-column has-bg">工况名称</div>
@@ -303,8 +304,10 @@
     } from '../windPowerEquipment';
     const powerDynamicsheader = ref([]);
     const loading = ref(false);
+    const activeKeyTowerInfo = ref(1);
     const activeKey = ref(1);
-    const chooseTabs = (index) => {
+    const chooseTabs = (index,type) => {
+        type == 'towerInfo' ? activeKeyTowerInfo.value = index :
         activeKey.value = index;
     }
     const data = ref([
@@ -666,7 +669,10 @@
         quote: '【引用 FJ3456789567】',
         data: [],
     });
-    //
+    // 塔架底部荷载标准值
+    const standardObjData = {
+        quote: '【引用 FJ3456789567】',
+    }
     const standardData = ref([
         {
             name: 'Fx或Fr(kN)',
@@ -703,6 +709,8 @@
     @import '@/assets/css/tabs.scss';
 
     .equipment-detail {
+        height: calc(100vh - 105px);
+        overflow-y: auto;
         background: #fff;
         padding: 24px;
 

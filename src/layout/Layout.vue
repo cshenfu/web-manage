@@ -1,7 +1,17 @@
 <template>
     <a-layout>
-        <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible>
-            <div class="logo" :style="{'width': !collapsed ? 'auto' : '60px'}"> </div>
+        <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible :collapsedWidth="60">
+            <div class="logo" 
+            :style="{
+                'width': !collapsed ? 'auto' : '24px',
+                'height': !collapsed ? '40px' : '24px',
+                '--imgae-position':  !collapsed ? '23px' : '18px',
+                '--imgae-margiin':  !collapsed ? '30px' : '20px',
+                '--image-size-width': !collapsed ? '108px' : '72px',
+                '--image-size-height': !collapsed ? '36px' : '24px'}"
+                
+                >
+            </div>
             <a-menu v-model:selectedKeys="state.selectedKeys" @openChange="onOpenChange" theme="dark" mode="inline" :openKeys="state.openKeys">
                 <a-sub-menu :key="item.key"  v-for="(item,index) in navData" >
                     <template #icon>
@@ -39,10 +49,10 @@
                             <template #icon><iconpark-icon name="touxiang"></iconpark-icon></template>
                         </a-avatar>     -->
                         <iconpark-icon size="26" name="touxiang"></iconpark-icon>
-                        <a-dropdown @visibleChange="onShowDropdown" :trigger="['click']" placement="bottomRight">
+                        <a-dropdown @openChange="onShowDropdown" :trigger="['click']" placement="bottomRight">
                             <div class="ant-dropdown-link" @click.prevent>
                                 <span class="name">大水牛的大水系统大水112415125125</span>
-                                <iconpark-icon name="sanjiaoxiala"></iconpark-icon>
+                                <iconpark-icon :name="!isShowDropdown?'sanjiaoxiala' :'sanjiaoshouqi'"></iconpark-icon>
                             </div>
                             <template #overlay>
                                 <a-menu class="account-management system-wrap">
@@ -190,6 +200,8 @@
 <style lang="scss" scoped>
     .ant-layout {
         background-color: #f5f6fa;
+        height: 100vh;
+        overflow-y: auto;
         .fix-top {
             position: fixed;
             top: 0;
@@ -235,11 +247,12 @@
     }
     .logo {
         height: 40px;
-        margin: 24px 0;
+        margin: 24px 0 32px 0;
         text-align: center;
         background: url(../assets/img/login/login-logo.png) no-repeat;
-        background-size: 108px 36px;
-        background-position: 23px 0px;
+        background-size: var(--image-size-width) var(--image-size-height);
+        background-position: left;
+        margin-left: var(--imgae-margiin);
         overflow: hidden;
         transition: width ease 0.2s;
     }
@@ -279,6 +292,11 @@
                 color: #ffffff;
                 background: #036b64;
             }
+            &:hover {
+                // background: #036b64;
+                // color: #ffffff;
+                font-weight: bold;
+            }
         }
         .header-icon {
             margin-right: 9px;
@@ -299,7 +317,8 @@
             display: -webkit-box;  
             -webkit-line-clamp: 1;  
             -webkit-box-orient: vertical;  
-            text-overflow: ellipsis;  
+            text-overflow: ellipsis;
+            cursor: pointer;
         }
     }
     :deep(.ant-menu-dark) {

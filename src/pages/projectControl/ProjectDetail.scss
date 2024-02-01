@@ -1,6 +1,9 @@
 $primary-color: #036B64;
 
 .project-detail-component {
+    // height: calc(100vh - 105px);
+    // overflow-y: auto;
+    padding-bottom: 24px;
     .detail-component {
         background: #ffffff;
         padding: 24px;

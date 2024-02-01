@@ -261,12 +261,12 @@ const rules = {
 // 新增分布图
 const addMap = (type) => {
     if (type == 'thunder') {
-        formState.thunderMap.push({
+        formState.value.thunderMap.push({
             data: [],
             fileName: '',
         })
     } else {
-        formState.dataSources.push({
+        formState.value.dataSources.push({
             data: [],
             fileName: '',
         })
@@ -276,19 +276,19 @@ const addMap = (type) => {
 // 删除分布图
 const deleteMap = (index, type) => {
     if (type == 'thunder') {
-        formState.thunderMap.splice(index, 1)
+        formState.value.thunderMap.splice(index, 1)
     } else {
-        formState.dataSources.splice(index, 1)
+        formState.value.dataSources.splice(index, 1)
     }
 }
 // 获取文件
 const getUploadFile = (val, index, type) => {
     if (type == 'thunder') {
-        formState.thunderMap[index]['data'] = val;
+        formState.value.thunderMap[index]['data'] = val;
 
         currentPowerFormRef.value.validateFields([['thunderMap', index,]]);
     } else {
-        formState.dataSources[index]['data'] = val;
+        formState.value.dataSources[index]['data'] = val;
         currentPowerFormRef.value.validateFields([['dataSources', index,]]);
     }
     console.log('--或缺文件--', val);

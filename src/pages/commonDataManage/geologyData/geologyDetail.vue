@@ -65,7 +65,7 @@
         <soilProperty style="margin-bottom: 20px;" :isEdit="false"></soilProperty>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            项目基本信息
+            地震参数信息
         </h4>
         <div class="content-body">
             <a-row>
@@ -80,6 +80,38 @@
                 <a-col :span="8">
                     <span>地震动反应谱特征周期</span>
                     <p>sldkjfsljf</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>场地类别</span>
+                    <p>sldkjfsljf</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>设计地震分组</span>
+                    <p>sldkjfsljf</p>
+                </a-col>
+            </a-row>
+        </div>
+        <h4 class="content-title">
+            <img src="../../../assets/img/user/detail-title.png" alt="" />
+            关键提取信息
+        </h4>
+        <div class="content-body">
+            <a-row>
+                <a-col :span="8">
+                    <span>水土腐蚀性</span>
+                    <p>sd23429847</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>地基处理关键字</span>
+                    <p>sldkjfsljf</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>地下水埋深</span>
+                    <p>sldkjfsljf</p>
+                </a-col>
+                <a-col :span="24">
+                    <span>持力层描述</span>
+                    <p>90fcgiunbcgiuvzxcvzxbxjxxcbxcbnxcvbnfg</p>
                 </a-col>
             </a-row>
         </div>

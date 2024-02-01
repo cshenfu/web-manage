@@ -92,7 +92,7 @@ const accept = computed(()=>{
     let arr = props.fileTypes.split(',');
     let str = '';
     arr.forEach(item=>{
-        str += `.${item}`;
+        str += `.${item},`;
     })
     str = str.slice(0, -1);
     return str; 
