@@ -47,9 +47,13 @@
             </div>
         </template>
     </div>
-    <div class="show-more" v-show="showMoreKey" @click="showMoreKey = false"
+    <div class="show-more" v-if="showMoreKey" @click="showMoreKey = false"
         >查看更多套餐（{{ data.length - 4 }}）
         <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
+    ></div>
+    <div class="show-more" v-else @click="showMoreKey = true"
+        >收起
+        <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
     ></div>
 </template>
 <script setup>
