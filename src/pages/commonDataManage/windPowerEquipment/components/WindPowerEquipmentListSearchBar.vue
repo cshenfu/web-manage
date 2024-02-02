@@ -2,11 +2,13 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <select-search
+                class="search-item-box"
                 placeholder="MV类别"
                 v-model:selectValue="searchKey.value2"
                 :options="provideData"
             ></select-search>
             <select-search
+            class="search-item-box"
                 placeholder="发电机型式"
                 v-model:selectValue="searchKey.value3"
                 :options="provideData"
@@ -14,8 +16,8 @@
             <a-input
                 v-model:value="searchKey.value6"
                 placeholder="数据编号、关联项目编号"
-                class="site-input-right"
-                style="width: 220px; text-align: center"
+                class="site-input-right search-item-box"
+                style="width: 240px; text-align: center"
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -68,6 +70,10 @@
     });
 </script>
 <style lang="scss" scoped>
+.search-item-box{
+    margin-right: 12px;
+    margin-bottom: 16px;
+}
     .search-item {
         display: flex;
         justify-content: space-around;

@@ -132,6 +132,7 @@
     .tag-component {
         padding: 24px;
         background: #ffffff;
+        min-height: calc(100vh - 120px);
         .handle-span {
             color: #036b64;
             cursor: pointer;
@@ -144,6 +145,7 @@
             align-items: center;
             color: #21263f;
             margin-bottom: 24px;
+            border-radius: 4px;
             iconpark-icon {
                 margin-right: 8px;
             }

@@ -153,6 +153,7 @@
     .climate-list-content {
         padding: 24px;
         background: #ffffff;
+        min-height: calc(100vh - 120px);
     }
     
 </style>

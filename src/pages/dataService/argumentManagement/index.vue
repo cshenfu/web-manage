@@ -326,6 +326,7 @@
     .argument-component {
         padding: 24px;
         background: #ffffff;
+        min-height: calc(100vh - 120px);
         .handle-span {
             color: #036b64;
             cursor: pointer;

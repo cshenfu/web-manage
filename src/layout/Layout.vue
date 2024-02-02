@@ -239,7 +239,7 @@
     .menu-fold {
         position: absolute;
         bottom: 22px;
-        left: 30px;
+        left: 24px;
         cursor: pointer;
     }
     .ant-layout-content {
@@ -247,7 +247,7 @@
     }
     .logo {
         height: 40px;
-        margin: 24px 0 32px 0;
+        margin: 24px 0 18px 0;
         text-align: center;
         background: url(../assets/img/login/login-logo.png) no-repeat;
         background-size: var(--image-size-width) var(--image-size-height);
@@ -263,7 +263,9 @@
         padding: 0 16px;
     }
     .top-header {
+        z-index: 9;
         background: #ffffff;
+        box-shadow: 0 0 15px rgba($color: #000000, $alpha: 0.2);
     }
     .sub-header {
         background: transparent;

@@ -46,6 +46,6 @@ const getTableData = (val) => {
 </script>
 <style lang="scss" scoped>
 .climate-map-components {
-    margin-top: 16px;
+    // margin-top: 16px;
 }
 </style>

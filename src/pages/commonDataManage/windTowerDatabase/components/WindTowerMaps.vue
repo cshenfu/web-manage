@@ -53,6 +53,5 @@ const getTableData = (val) => {
 </script>
 <style lang="scss" scoped>
 .wind-tower-map-components{
-    margin-top: 16px;
 }
 </style>

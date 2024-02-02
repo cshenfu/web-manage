@@ -95,6 +95,8 @@ $primary-color: #036B64;
     margin-top: 10px;
     padding: 24px;
     background: #ffffff;
+    height: calc(100vh - 260px);
+    overflow: hidden;
 
     .content-title {
         color: #3D435D;

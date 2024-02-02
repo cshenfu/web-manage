@@ -495,6 +495,9 @@
     });
   </script>
   <style scoped lang='scss'>
+  .user-table{
+    margin-top: 0;
+  }
   .user-list {
     .status-tag {
         width: 52px;

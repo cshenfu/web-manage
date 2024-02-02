@@ -3,7 +3,7 @@
     <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
 </template>
 <script setup>
-    import { initCustomFormatter, onMounted, reactive } from 'vue';
+    import { initCustomFormatter, nextTick, onMounted, reactive } from 'vue';
     const props = defineProps({
         height: {
             type: Number,
@@ -20,7 +20,10 @@
     });
 
     onMounted(() => {
-        init();
+        nextTick(() => {
+            init();
+            document.getElementsByClassName('logo-text')[0].parentNode.style.display = 'none'
+        })
     });
     var path = [
         [40.03854009824492, 116.26174449920654],

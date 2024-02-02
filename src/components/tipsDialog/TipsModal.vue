@@ -146,8 +146,8 @@
             text-align: center;
         }
         .footer-btn-cancel {
-            min-width: 60px;
-            padding: 0 8px;
+            min-width: 88px;
+            padding: 0 10px;
             height: 32px;
             background: #ffffff;
             border-radius: 4px;

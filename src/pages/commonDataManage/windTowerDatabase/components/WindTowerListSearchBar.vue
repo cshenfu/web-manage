@@ -10,7 +10,7 @@
                 v-model:value="searchKey.value1"
                 button-style="solid"
                 @change="changeMode"
-                class="type-active"
+                class="type-active search-item-box"
             >
                 <a-radio-button value="a">
                     <div class="mode-list">
@@ -34,17 +34,20 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+            class=" search-item-box"
                 @changeAreaData="changeAreaData"
                 placeholder="省市区"
                 v-model:selectValue="searchKey.value2"
                 :options="provideData"
             ></select-search>
             <select-search
+            class=" search-item-box"
                 placeholder="数据状态"
                 v-model:selectValue="searchKey.value3"
                 :options="provideData"
             ></select-search>
             <select-search
+            class=" search-item-box"
                 placeholder="数据完整度"
                 v-model:selectValue="searchKey.value4"
                 :options="provideData"
@@ -52,8 +55,8 @@
             <a-input
                 v-model:value="searchKey.value6"
                 placeholder="数据编号、关联项目编号"
-                class="site-input-right"
-                style="width: 220px; text-align: center"
+                class="site-input-right search-item-box"
+                style="width: 240px; text-align: center"
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -120,6 +123,10 @@
     .wind-tower-search {
         margin-top: 16px;
         // padding-left: 24px;
+    }
+    .search-item-box{
+        margin-right: 12px;
+        margin-bottom: 16px;
     }
     .search-item {
         display: flex;

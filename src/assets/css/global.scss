@@ -154,7 +154,7 @@ $primary-color:#036B64;
   .operation-btn-more-li {
     font-size: 12px;
     line-height: 12px;
-    padding: 7px 12px;
+    padding: 10px 12px;
     text-align: center;
     cursor: pointer;
     color: #036B64;
@@ -260,6 +260,9 @@ $primary-color:#036B64;
   box-shadow: none;
 }
 // 表格页码样式重置
+.ant-pagination .ant-pagination-item{
+  border-radius: 2px;
+}
 .ant-pagination .ant-pagination-item-active{
   background-color: #036B64;
   &:hover{
@@ -316,6 +319,7 @@ $primary-color:#036B64;
 // 下拉框去除阴影
 .ant-select-selector,.ant-picker,.ant-input-affix-wrapper:focus,.ant-input-affix-wrapper-focused {
   box-shadow: none !important;
+  font-size: 12px !important;
 }
 ::-webkit-input-placeholder {
   color:#7C8294!important;
@@ -348,4 +352,8 @@ $primary-color:#036B64;
 // pover样式
 .name-popover-self {
   width: 400px;
+}
+// 按钮圆角统一设置成4px
+.ant-btn{
+  border-radius: 4px;
 }

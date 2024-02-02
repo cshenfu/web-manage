@@ -170,8 +170,12 @@ select:-webkit-autofill {
 :deep(.ant-input-number) {
   box-shadow: none;
 }
+.ant-picker .ant-picker-input >input {
+  font-size: 12px;
+}
 .ant-select-item-option-content{
   padding: 4px;
+  font-size: 12px;
 }
 .ant-select-item-option-selected {
   background: #F5F6F9 !important;

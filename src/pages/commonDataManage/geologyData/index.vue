@@ -22,7 +22,7 @@
                 >
             </ul>
         </div>
-        <searchCommon style="margin-bottom: 20px;" ref="searchCommonRef" @viewType="getViewType"></searchCommon>
+        <searchCommon ref="searchCommonRef" @viewType="getViewType"></searchCommon>
         <geologyMap v-show="viewTypes == 1"></geologyMap>
         <!-- <tableList v-show="viewTypes == 2"></tableList> -->
         <geologyList v-show="viewTypes == 2"></geologyList>

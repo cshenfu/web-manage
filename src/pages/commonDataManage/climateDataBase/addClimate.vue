@@ -81,6 +81,8 @@
             margin-left: 26px;
             flex: 1;
             .add-power-right-content {
+                height: calc(100vh - 190px);
+                overflow: auto;
                 .content-title {
                     color: #3d435d;
                     display: flex;

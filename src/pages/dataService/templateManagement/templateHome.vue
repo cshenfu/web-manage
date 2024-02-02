@@ -1,14 +1,14 @@
 <template>
     <div class="template-home-components">
         <h1>
-            <iconpark-icon name="fengdian"></iconpark-icon>
+            <iconpark-icon name="fengdian" size="24"></iconpark-icon>
             <i>风电-陆上</i>
         </h1>
-        <a-row justify="space-between">
+        <a-row>
             <a-col
                 @click="goJump(0, item)"
                 v-for="item in fanTemplateData"
-                :span="5"
+                :span="6"
                 class="flex-item"
             >
                 <h2>{{ item.count }}</h2>
@@ -17,15 +17,15 @@
             </a-col>
         </a-row>
         <h1>
-            <iconpark-icon name="guangfu"></iconpark-icon>
+            <iconpark-icon name="guangfu" size="24"></iconpark-icon>
             <i>光伏-陆上</i>
         </h1>
-        <a-row justify="space-between">
+        <a-row>
             <a-col
                 @click="goJump(1, item)"
                 v-for="item in sunTemplateData"
-                :span="5"
                 class="flex-item"
+                :span="6"
             >
                 <h2>{{ item.count }}</h2>
                 <h4>{{ item.title }}</h4>
@@ -38,6 +38,7 @@
     .template-home-components {
         padding: 24px;
         background: #ffffff;
+        min-height: calc(100vh - 120px);
         h1 {
             display: flex;
             align-items: center;
@@ -45,8 +46,13 @@
             iconpark-icon {
                 margin-right: 12px;
             }
+            > i {
+                font-size: 14px;
+                font-weight: 500;
+            }
         }
         .flex-item {
+            flex: 1;
             background: #f2f7f7;
             border-radius: 4px;
             height: 122px;
@@ -55,10 +61,15 @@
             justify-content: center;
             color: #3d435d;
             flex-direction: column;
-            margin: 16px 0;
+            margin: 16px 24px 16px 0;
             position: relative;
             cursor: pointer;
-            transition: all linear 0.3s;
+            &:first-child {
+                margin-left: 0;
+            }
+            &:last-child {
+                margin-right: 0;
+            }
             h2 {
                 font-size: 32px;
                 font-weight: bold;
@@ -79,6 +90,9 @@
                 iconpark-icon {
                     display: block;
                 }
+                background: url(../../../assets/img/template/card-active-bg.png) no-repeat;
+                background-size: 100% 100%;
+                box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
             }
         }
     }

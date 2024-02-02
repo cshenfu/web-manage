@@ -1,12 +1,14 @@
 <template>
     <div class="detail-header">
         <div class="header-info">
-            <div class="logo"> LOGO </div>
+            <div class="logo">
+                <img src="../../../../assets/img/user/company-icon.png" alt="">
+            </div>
             <div class="info">
                 <h3>
                     <span>北京五环临时登记方式的看法</span>
                     <p>
-                        <iconpark-icon name="kehujingli"></iconpark-icon>
+                        <iconpark-icon size="18" name="kehujingli"></iconpark-icon>
                         <span>客户经理：<i>张三/18399293949</i></span>
                     </p>
                 </h3>
@@ -62,11 +64,12 @@
     const router = useRouter();
     // 跳转到编辑账户页面
     const goJumpEdit = () => {
-        router.push({
-            path: 'addUser',
-            query: {
-                userId: 'xxxx',
-            },
-        });
+        // router.push({
+        //     path: 'addUser',
+        //     query: {
+        //         userId: 'xxxx',
+        //     },
+        // });
+        console.log('用户信息编辑页面');
     };
 </script>

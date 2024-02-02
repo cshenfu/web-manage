@@ -5,7 +5,7 @@
                 v-model:value="searchKey.value11"
                 button-style="solid"
                 @change="changeMode"
-                class="type-active"
+                class="type-active search-item-box"
             >
                 <a-radio-button value="a">
                     <div class="mode-list">
@@ -29,6 +29,7 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+                class="search-item-box"
                 @changeAreaData="changeAreaData"
                 placeholder="省维度数据"
                 v-model:selectValue="searchKey.value1"
@@ -38,7 +39,7 @@
             <a-input
                 v-model:value="searchKey.value2"
                 placeholder="模板名称、模板ID"
-                class="site-input-right"
+                class="site-input-right search-item-box"
                 style="width: 220px; text-align: center"
             >
                 <template #suffix>
@@ -100,6 +101,10 @@
     });
 </script>
 <style lang="scss" scoped>
+.search-item-box{
+    margin-right: 12px;
+    margin-bottom: 16px;
+}
     .search-item {
         display: flex;
         justify-content: space-around;

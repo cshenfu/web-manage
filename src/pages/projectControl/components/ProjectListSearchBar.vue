@@ -1,11 +1,11 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-        <select-search  placeholder="计算节点" v-model:selectValue="searchKey.value1" :options="provideData"></select-search>
+        <select-search class="search-item-box"  placeholder="计算节点" v-model:selectValue="searchKey.value1" :options="provideData"></select-search>
         <a-input
             v-model:value="searchKey.value6"
             placeholder="客户名称、项目名称"
-            class="site-input-right"
+            class="site-input-right search-item-box"
             style="width: 220px; text-align: center"
         >
         <template #suffix>
@@ -58,6 +58,10 @@ defineExpose({
 })
 </script>
 <style lang="scss" scoped>
+.search-item-box{
+    margin-right: 12px;
+    margin-bottom: 16px;
+}
   .search-item {
       display: flex;
       justify-content: space-around;

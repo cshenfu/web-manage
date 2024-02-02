@@ -1,7 +1,7 @@
 <template>
     <SearchBar class="search-group-component">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-        <a-radio-group style="margin-right: 12px;" @change="onChangeViewType" v-model:value="viewType" button-style="solid">
+        <a-radio-group class="search-item-box" @change="onChangeViewType" v-model:value="viewType" button-style="solid">
             <a-radio-button :value="1">
                 <div class="mode-list">
                     <iconpark-icon
@@ -21,9 +21,10 @@
                 </div>
             </a-radio-button>
         </a-radio-group>
-        <select-search v-model:selectValue="searchInfo.latitude" :options="provideData"></select-search>
+        <select-search class="search-item-box" v-model:selectValue="searchInfo.latitude" :options="provideData"></select-search>
     
         <a-cascader
+        class="search-item-box"
             @change="onChangeGeo"
             change-on-select
             :fieldNames="{ label: 'name', value: 'code' }"
@@ -31,26 +32,27 @@
             :options="pcaData"
             placeholder="省市区"
         />
-        <select-search  placeholder="数据来源"  v-model:selectValue="searchInfo.dataOrigin" :options="dataState[props.activeKey]"></select-search>
+        <select-search class="search-item-box"  placeholder="数据来源"  v-model:selectValue="searchInfo.dataOrigin" :options="dataState[props.activeKey]"></select-search>
         <!-- <a-select v-model:value="searchInfo.dataOrigin" placeholder="数据来源">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
         </a-select> -->
-        <select-search  placeholder="数据状态"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
+        <select-search class="search-item-box"  placeholder="数据状态"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
         <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
         </a-select> -->
-        <select-search  placeholder="数据项完整度"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
+        <select-search class="search-item-box"  placeholder="数据项完整度"  v-model:selectValue="searchInfo.dataState" :options="dataState[props.activeKey]"></select-search>
         <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据项完整度">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
             }}</a-select-option>
         </a-select> -->
         <a-input
-            style="width: 220px"
+        class="search-item-box"
+            style="width: 240px"
             v-model="searchInfo.params"
             placeholder="数据编号、关联项目编号、省市区"
         >
@@ -126,6 +128,10 @@
     });
 </script>
 <style scoped lang="scss">
+.search-item-box{
+    margin-bottom: 16px;
+    margin-right: 12px;
+}
     .align-center {
         iconpark-icon {
             margin-right: 5px;
@@ -135,7 +141,7 @@
         margin-top: 12px;
         :deep(.ant-select) {
             width: 140px;
-            margin-right: 12px;
+            // margin-right: 12px;
         }
     }
 </style>

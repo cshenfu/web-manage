@@ -15,12 +15,18 @@ $primary-color: #036B64;
             flex: none;
             width: 80px;
             height: 80px;
-            background-color: beige;
+            line-height: 75px;
+            text-align: center;
+            background-color: #F2F7F7;
             margin-right: 16px;
+            img{
+                max-width: 50px;
+                opacity: 0.8;
+            }
         }
 
         .info {
-            padding-right: 120px;
+            padding-right: 30px;
             flex: 1;
 
             p {
@@ -63,6 +69,7 @@ $primary-color: #036B64;
                     span {
                         margin-right: 0;
                         margin-left: 5px;
+                        font-size: 14px;
                     }
                 }
             }

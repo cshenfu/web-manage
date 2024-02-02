@@ -73,7 +73,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '操作',
         scopedSlots: 'operation',
-        width:160,
+        width:164,
         fixed: 'right',
     },
 ]
