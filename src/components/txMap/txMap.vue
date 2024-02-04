@@ -3,7 +3,7 @@
     <!-- <a-button @click="exportMapToImg">导出成图片</a-button> -->
 </template>
 <script setup>
-    import { initCustomFormatter, nextTick, onMounted, reactive } from 'vue';
+    import { initCustomFormatter, nextTick, onMounted, reactive, onUnmounted } from 'vue';
     const props = defineProps({
         height: {
             type: Number,
@@ -25,6 +25,9 @@
             document.getElementsByClassName('logo-text')[0].parentNode.style.display = 'none'
         })
     });
+    onUnmounted(() => {
+        map && map.destroy();
+    })
     var path = [
         [40.03854009824492, 116.26174449920654],
         [40.03854009824492, 116.26260280609131],
@@ -57,16 +60,16 @@
     const init = () => {
         map = new TMap.Map(document.getElementById('container'), {
             center: new TMap.LatLng(40.038515, 116.272185),
-            zoom: 4.2,
+            // zoom: 4.2,
             baseMap: [{
                 type: 'vector' // 设置成矢量底图
             }],
             renderOptions: {
                 preserveDrawingBuffer: true
+            },
+            baseMap: {  // 设置卫星地图
+                  type: 'satellite'
             }
-            // baseMap: {  // 设置卫星地图
-            //       type: 'satellite'
-            // }
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',
