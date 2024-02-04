@@ -103,6 +103,7 @@
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import Upload from '../../../components/upload/Upload.vue';
     import { ENCRYPY_TABLE_LIST_CLOUMN } from './AllencryptList';
+    const fileTypes = ref('JPG、PNG、PDF、doc、docx')
     const props = defineProps({
         activeKey: {
             type: Number,

@@ -13,6 +13,7 @@
             :modules="modules"
             :loop="false"
             :slides-per-view="'auto'"
+            :slide-to-clicked-slide="true"
             :space-between="16"
             :navigation="navigation"
             :scrollbar="{ draggable: false }"
