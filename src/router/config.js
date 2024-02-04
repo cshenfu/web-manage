@@ -146,37 +146,12 @@ export const routes = [{
                 ]
             },
             {
-                path: '/project',
-                name: 'project',
-                component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
-                meta: {
-                    title: '模板管理',
-                    showBreadcrumb: false,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'projectTemplateManage',
-                    activeKey: 'projectTemplate',
-
-                },
-            },
-            {
-                path: '/typeList',
-                name: 'typeList',
-                component: () => import('@/pages/dataService/projectTemplateManagement/index.vue'),
-                meta: {
-                    title: '类型管理',
-                    showBreadcrumb: false,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'projectTemplateManage',
-                    activeKey: 'typeManage',
-                },
-            },
-            {
                 path: '/tagList',
                 name: 'tagList',
                 component: () => import('@/pages/dataService/tagManagement/index.vue'),
                 meta: {
                     title: '标签管理',
-                    showBreadcrumb: false,
+                    showBreadcrumb: true,
                     headerKey: 'dataServiceData',
                     menuKey: 'projectTemplateManage',
                     activeKey: 'tagManage',
@@ -186,8 +161,8 @@ export const routes = [{
                 name: 'argumentList',
                 component: () => import('@/pages/dataService/argumentManagement/index.vue'),
                 meta: {
-                    title: '标签管理',
-                    showBreadcrumb: false,
+                    title: '参数管理',
+                    showBreadcrumb: true,
                     headerKey: 'dataServiceData',
                     menuKey: 'projectTemplateManage',
                     activeKey: 'argumentManage',
@@ -383,27 +358,29 @@ export const routes = [{
                 redirect: '/template/home',
                 meta: {
                     title: '模板管理',
-                    showBreadcrumb: false,
+                    showBreadcrumb: true,
                     headerKey: 'dataServiceData',
                     menuKey: 'projectTemplateManage',
                     activeKey: 'projectTemplate',
                 },
                 children: [{
                     path: '/template/home',
+                    name: 'templateHome',
                     component: () => import('@/pages/dataService/templateManagement/templateHome.vue'),
                     meta: {
                         title: '模板管理',
-                        showBreadcrumb: false,
+                        showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'projectTemplateManage',
                         activeKey: 'projectTemplate',
                     },
                 }, {
                     path: '/template/list',
+                    name: 'templateList',
                     component: () => import('@/pages/dataService/templateManagement/templateList.vue'),
                     meta: {
-                        title: '已发布列表',
-                        showBreadcrumb: false,
+                        title: '模版列表',
+                        showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'projectTemplateManage',
                         activeKey: 'projectTemplate',

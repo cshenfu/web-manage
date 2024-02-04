@@ -8,7 +8,7 @@ const USER_TABLE_LIST_CLOUMN= [
     {
         title: '客户主体名称',
         width:300,
-        dataIndex: 'value2',
+        scopedSlots: 'value2',
     },
     {
         title: '区域',

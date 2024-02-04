@@ -54,7 +54,10 @@
             },
             yAxis: {
                 name: '纵向名称',
-                nameLocation: 'center'
+                nameLocation: 'center',
+                nameTextStyle:{
+                    padding: [0,0,15,0]
+                }
             },
             grid: {
                 left: 45,

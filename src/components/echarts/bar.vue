@@ -15,6 +15,7 @@
         const myChart = echarts.init(chartDom);
         let option = ref();
         option = {
+            color: ['#036b64'],
             grid: {
                 bottom: 30
             },
@@ -29,6 +30,11 @@
                 {
                     data: [150, 230, 224, 218, 135, 147, 260],
                     type: 'bar',
+                    barMaxWidth: 10,
+                    
+                    itemStyle : {
+                        borderRadius: [2, 2, 0, 0],
+                    }
                 },
             ],
         };

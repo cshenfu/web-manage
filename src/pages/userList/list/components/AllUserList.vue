@@ -10,7 +10,14 @@
           @getRowData="getRowData"
           @changePage="changePage"
       >
-  
+        <template #value2="record">
+            <a-popover overlay-class-name="name-popover-self">
+                <template #content>
+                    {{ record.value2 }}
+                </template>
+                <div class="ellipsis-text-name">{{ record.value2 }}</div>
+            </a-popover>
+        </template>
         <template #value4="record">
             <div v-if="record.value4 ==1" class="status-content">
                 <div class="status-tag pending-icon">正常</div>
@@ -593,5 +600,17 @@
        border: none;
     }
   }
+  // 文本溢出显示省略号
+@mixin ellipsisText($size:3) { 
+  overflow: hidden;  
+  display: -webkit-box;  
+  -webkit-line-clamp: $size;  
+  -webkit-box-orient: vertical;  
+  text-overflow: ellipsis;  
+}
+  .ellipsis-text-name{
+    cursor: pointer;
+    @include ellipsisText(3);  
+}
   </style>
   

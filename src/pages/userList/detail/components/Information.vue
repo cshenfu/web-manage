@@ -8,7 +8,7 @@
                 <h3>
                     <span>北京五环临时登记方式的看法</span>
                     <p>
-                        <iconpark-icon size="18" name="kehujingli"></iconpark-icon>
+                        <iconpark-icon size="20" name="kehujingli"></iconpark-icon>
                         <span>客户经理：<i>张三/18399293949</i></span>
                     </p>
                 </h3>

@@ -332,6 +332,7 @@ watchEffect(() => {
         align-items: center;
         flex-direction: column;
         border-bottom: none;
+        padding: 0 16px;
 
         &:nth-child(2),
         &:nth-child(5),

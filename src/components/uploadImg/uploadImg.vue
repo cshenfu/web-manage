@@ -1,6 +1,7 @@
 <template>
     <div class="flex-horizontal">
         <a-upload
+            v-if="fileList.length < maxFileLength"
             class="uploadImg"
             list-type="picture-card"
             :accept="props.fileType"

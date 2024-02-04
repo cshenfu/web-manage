@@ -10,7 +10,8 @@
                     @change="handleChange" list-type="picture-card">
                     <div>
                         <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">目前支持 txt格式，最多上传1个文件，文件最大500M</div>
+                        <div class="upload-itp">上传数据</div>
+                        <div style="margin-top: 4px">目前支持 txt格式，最多上传1个文件，文件最大500M</div>
                     </div>
                 </a-upload>
                 <span v-show="isShowRequire" class="content-add-tip">请上传测风塔数据文件</span>
@@ -140,5 +141,11 @@ const handleChangeSortModal = (val) => {
 .content-add-tip {
     color: #FF3E3E;
     font-size: 12PX;
+}
+.upload-itp {
+    font-size: 14px;
+    line-height: 14px;
+    font-weight: 500;
+    color: #7C8294;
 }
 </style>
