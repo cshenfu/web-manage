@@ -38,11 +38,10 @@
                 >
             </ul>
         </div>
-        <div class="user-content">
+        <div class="climate-content">
             <searchBar ref="climateListRef" @getModeType="getModeType"></searchBar>
             <climateMap v-if="modeType =='a'"></climateMap>
             <List :activeKey="activeKey" v-if="modeType =='b'"></List>
-
         </div>
     </div>
     <!-- 导入数据 -->
@@ -153,7 +152,11 @@
     .climate-list-content {
         padding: 24px;
         background: #ffffff;
-        min-height: calc(100vh - 120px);
+        max-height: calc(100vh - 100px);
+        overflow: auto;
+    }
+    .climate-content{
+        padding: 24px 0;
     }
     
 </style>

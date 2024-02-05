@@ -750,6 +750,9 @@
                 }
             }
         }
+        .toer-info{
+            margin-bottom: 12px;
+        }
 
         .impeller-content {
             margin-top: 24px;
