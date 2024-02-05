@@ -67,7 +67,7 @@
     </div>
 </template>
 <script setup>
-    import { computed, defineComponent, reactive, ref } from 'vue';
+    import { computed, defineComponent, reactive, ref,onBeforeMount } from 'vue';
     import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue';
     import { cloneDeep } from 'lodash-es';
     const props = defineProps({
@@ -76,7 +76,8 @@
             default: true,
         },
     });
-    const columns = [
+    const columns = ref(
+    [
         {
             title: '岩土名称',
             width: 120,
@@ -189,15 +190,16 @@
             width: 120,
             dataIndex: 'operation',
             align: 'center'
-        },
-        {
-            title: '',
-            width: 100,
-            dataIndex: 'operationDelete',
-            align: 'center',
-            fixed: 'right'
-        },
-    ];
+        }
+    ]) 
+
+    const columnOperation = {
+        title: '',
+        width: 50,
+        dataIndex: 'operationDelete',
+        align: 'center',
+        fixed: 'right'
+    };
     const customHeaderCell = (columns) => {
         console.log(columns);
     };
@@ -228,6 +230,11 @@
     };
     const onDelete = (key) => {
         dataSource.value = dataSource.value.filter((item) => item.key !== key);
+        // dataSource.value.slice(0, dataSource.value.length - 1);
+        // 删除最后一项
+        if (dataSource.value.length === 1) {
+            columns.value.pop();
+        }
     };
     const handleAdd = () => {
         const newData = {
@@ -237,7 +244,17 @@
             address: `London, Park Lane no. ${count.value}`,
         };
         dataSource.value.push(newData);
+        let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
+        if(!isHasOperation.length){
+            columns.value.push(columnOperation);
+        }
     };
+    onBeforeMount(() => {
+        let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
+        if(!isHasOperation.length){
+            columns.value.push(columnOperation);
+        }
+    });
     defineExpose({
         dataSource
     })
