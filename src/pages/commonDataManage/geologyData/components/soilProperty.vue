@@ -229,6 +229,8 @@
         delete editableData[key];
     };
     const onDelete = (key) => {
+        console.log(dataSource.value,'key', key);
+        
         dataSource.value = dataSource.value.filter((item) => item.key !== key);
         // dataSource.value.slice(0, dataSource.value.length - 1);
         // 删除最后一项
@@ -237,8 +239,10 @@
         }
     };
     const handleAdd = () => {
+        // 生成一个随机数作为key
+        const key = Math.round(Math.random() * 1000000);
         const newData = {
-            key: `${count.value}`,
+            key: `${key}`,
             name: `Edward King ${count.value}`,
             age: 32,
             address: `London, Park Lane no. ${count.value}`,
