@@ -1,6 +1,7 @@
 <template>
     <!-- 风速和风功率密度频率分布 -->
     <lineCharts
+        style="width: 550px;"
         :id="'sdjflkdsjfldkf'"
         :xAxis="xAxis"
         :yAxis="yAxis"

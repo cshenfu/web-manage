@@ -1,6 +1,7 @@
 <template>
     <!-- 全年风速/风功率密度日变化 -->
     <lineCharts
+        style="width: 570px"
         :id="'sdjflkdsjfldkf'"
         :xAxis="xAxis"
         :yAxis="yAxis"
@@ -9,7 +10,7 @@
     ></lineCharts>
 </template>
 <script setup>
-    import {ref, onMounted} from 'vue';
+    import { ref, onMounted } from 'vue';
     import lineCharts from '../../../../../components/echarts/line.vue';
     const monthArr = ref([
         {

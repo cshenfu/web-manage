@@ -49,28 +49,31 @@
             </a-row>
         </div>
         <div class="custom-tab">
-            <div class="custom-tab-bg" :style="{'left': detailTypeIndex == 0 ? 0 : '50%'}"></div>
-            <span :class="detailTypeIndex == 0 ? 'active' : ''" @click="detailTypeIndex = 0">原始数据情况</span>
-            <span :class="detailTypeIndex == 1 ? 'active' : ''" @click="detailTypeIndex = 1">计算后数据情况</span>
+            <div class="custom-tab-bg" :style="{ left: detailTypeIndex == 0 ? 0 : '50%' }"></div>
+            <span :class="detailTypeIndex == 0 ? 'active' : ''" @click="detailTypeIndex = 0"
+                >原始数据情况</span
+            >
+            <span :class="detailTypeIndex == 1 ? 'active' : ''" @click="detailTypeIndex = 1"
+                >计算后数据情况</span
+            >
         </div>
-        <detailOrigin v-if="detailTypeIndex == 0" style="margin-bottom: 16px;"></detailOrigin>
-        <detailComputed v-else style="margin-bottom: 16px;"></detailComputed>
+        <detailOrigin v-if="detailTypeIndex == 0" style="margin-bottom: 16px"></detailOrigin>
+        <detailComputed v-else style="margin-bottom: 16px"></detailComputed>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要操作日志
         </h4>
         <LogEle></LogEle>
     </div>
-    
 </template>
 <style scoped lang="scss">
     @import '@/assets/css/detail.scss';
     @import './css/windTowerDetail.scss';
 </style>
 <script setup>
-import { ref } from 'vue';
-import detailOrigin from './components/detail/detailOrigin.vue';
-import detailComputed from './components/detail/detailComputed.vue';
-import LogEle from './components/Log/Log.vue';
-let detailTypeIndex = ref(1);
+    import { ref } from 'vue';
+    import detailOrigin from './components/detail/detailOrigin.vue';
+    import detailComputed from './components/detail/detailComputed.vue';
+    import LogEle from './components/Log/Log.vue';
+    let detailTypeIndex = ref(1);
 </script>

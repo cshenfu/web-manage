@@ -9,6 +9,12 @@
             type: String,
             default: 'id',
         },
+        color: {
+            type: Array,
+            default: function () {
+                return  ['#036B64', '#FF8411']
+            }
+        }
     });
     onMounted(() => {
         const chartDom = document.getElementById(props.id);
@@ -41,30 +47,43 @@
         };
         option = {
             legend: {
-                show: true,
-                data: [{
-                    name: 'a'
-                }, {
-                    name: 'b'
-                }]
+                show: false,
+                data: [
+                    {
+                        name: 'a',
+                    },
+                    {
+                        name: 'b',
+                    },
+                ],
             },
+            color: props.color,
             xAxis: {
                 name: '横向名称',
-                nameLocation: 'center'
+                nameLocation: 'center',
             },
             yAxis: {
                 name: '纵向名称',
                 nameLocation: 'center',
-                nameTextStyle:{
-                    padding: [0,0,15,0]
-                }
+                nameTextStyle: {
+                    padding: [0, 0, 15, 0],
+                },
             },
             grid: {
                 left: 45,
                 top: 35,
-                bottom: 30
+                bottom: 30,
             },
             series: [
+                {
+                    data: [
+                        [0, 3],
+                        [14, 9],
+                    ],
+                    symbol: 'none',
+                    name: 'b',
+                    type: 'line',
+                },
                 {
                     symbolSize: 10,
                     name: 'a',
@@ -93,15 +112,9 @@
                         [5.02, 5.68],
                     ],
                     type: 'scatter',
-                    markLine: markLineOpt,
-                },{
-                    data: [[0,3], [11,9]],
-                    symbol: 'none',
-                    name: 'b',
-                    type: 'line'
-                }
+                    // markLine: markLineOpt,
+                },
             ],
-            
         };
 
         option && myChart.setOption(option);

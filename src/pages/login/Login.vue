@@ -93,7 +93,7 @@
     watchEffect(() => {});
     const customLogin = () => {
         router.push({
-            path: '/index'
+            path: '/'
         })
     }
 </script>
