@@ -9,8 +9,8 @@
             :tableData="tableBaseData"
             :tableColumn="BASICS_DETAIL"
         >
-            <template #value5="record">
-                <div class="custom-cell" v-for="item in record['value5']">
+            <template #value5="{record}">
+                <div class="custom-cell" v-for="item in record['value5']"> 
                     <span>{{ item['num1'] }}</span>
                     <span>{{ item['num2'] }}</span>
                 </div>

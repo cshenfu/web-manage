@@ -32,7 +32,7 @@
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要日志
         </h4>
-        <!-- <logEle></logEle> -->
+        <logEle></logEle>
     </div>
 </template>
 <style scoped lang="scss">

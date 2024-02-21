@@ -1,65 +1,72 @@
 <template>
     <div class="soilProperty-component">
-        <a-table   :scroll="{ x: 3200 }" bordered :data-source="dataSource" :columns="columns" :pagination="false">
-                <template v-slot:headerCell="{ title, column }">
-                    <template v-if="title.split('|').length > 1">
-                        <p class="custom-table-head">
-                            <span>{{ title.split('|')[0] }}</span>
-                            <span>{{ title.split('|')[1] }}</span>
-                        </p>
-                    </template>
-                    <template v-else
-                        ><i style="color: red; margin-right: 3px; font-weight: lighter" v-if="title">*</i
-                        >{{ title }}</template
-                    >
+        <a-table
+            :scroll="{ x: 3200 }"
+            bordered
+            :data-source="dataSource"
+            :columns="columns"
+            :pagination="false"
+        >
+            <template v-slot:headerCell="{ title, column }">
+                <template v-if="title.split('|').length > 1">
+                    <p class="custom-table-head">
+                        <span>{{ title.split('|')[0] }}</span>
+                        <span>{{ title.split('|')[1] }}</span>
+                    </p>
                 </template>
-                <template #bodyCell="{ column, text, record }">
-                    <template v-if="column.dataIndex === 'value1'">
-                        <div class="position-relative-cell">
-                            <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                                <a-input-number
-                                    style="width: 100%;font-size: 12px;"
-                                    :controls="false"
-                                    v-model:value="record['value1']"
-                                    @pressEnter="save(record.key)"
-                                />
-                            </div>
-                            <div v-else class="editable-cell-text-wrapper">
-                                {{ record[column.dataIndex] }}
-                            </div>
-                            <!-- <iconpark-icon
+                <template v-else
+                    ><i style="color: red; margin-right: 3px; font-weight: lighter" v-if="title"
+                        >*</i
+                    >{{ title }}</template
+                >
+            </template>
+            <template #bodyCell="{ column, text, record }">
+                <template v-if="column.dataIndex === 'value1'">
+                    <div class="position-relative-cell">
+                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
+                            <a-input-number
+                                style="width: 100%; font-size: 12px"
+                                :controls="false"
+                                v-model:value="record['value1']"
+                                @pressEnter="save(record.key)"
+                            />
+                        </div>
+                        <div v-else class="editable-cell-text-wrapper">
+                            {{ record[column.dataIndex] }}
+                        </div>
+                        <!-- <iconpark-icon
                                 v-if="props.isEdit && dataSource.length > 1"
                                 @click="onDelete(record.key)"
                                 :size="16"
                                 class="del-cell"
                                 name="shanjian"
                             ></iconpark-icon> -->
-                        </div>
-                    </template>
-                    <template v-if="column.dataIndex ==='operationDelete'">
-                        <iconpark-icon
-                                v-if="props.isEdit && dataSource.length > 1"
-                                @click="onDelete(record.key)"
-                                :size="16"
-                                class="del-cell"
-                                name="shanjian"
-                            ></iconpark-icon>
-                    </template>
-                    <template v-else>
-                        <div class="editable-cell">
-                            <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                                <a-input
-                                    v-model:value="record[column.dataIndex]"
-                                    @pressEnter="save(record.key)"
-                                />
-                            </div>
-                            <div v-else class="editable-cell-text-wrapper">
-                                {{ record[column.dataIndex] }}
-                            </div>
-                        </div>
-                    </template>
+                    </div>
                 </template>
-            </a-table>
+                <template v-if="column.dataIndex === 'operationDelete'">
+                    <iconpark-icon
+                        v-if="props.isEdit && dataSource.length > 1"
+                        @click="onDelete(record.key)"
+                        :size="16"
+                        class="del-cell"
+                        name="shanjian"
+                    ></iconpark-icon>
+                </template>
+                <template v-else>
+                    <div class="editable-cell">
+                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
+                            <a-input
+                                v-model:value="record[column.dataIndex]"
+                                @pressEnter="save(record.key)"
+                            />
+                        </div>
+                        <div v-else class="editable-cell-text-wrapper">
+                            {{ record[column.dataIndex] }}
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </a-table>
         <span v-if="props.isEdit" class="editable-add-btn" @click="handleAdd">
             <iconpark-icon name="tianjia"></iconpark-icon>
             添加行
@@ -67,7 +74,7 @@
     </div>
 </template>
 <script setup>
-    import { computed, defineComponent, reactive, ref,onBeforeMount } from 'vue';
+    import { computed, defineComponent, reactive, ref, onBeforeMount } from 'vue';
     import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue';
     import { cloneDeep } from 'lodash-es';
     const props = defineProps({
@@ -76,19 +83,18 @@
             default: true,
         },
     });
-    const columns = ref(
-    [
+    const columns = ref([
         {
             title: '岩土名称',
             width: 120,
             dataIndex: 'name',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '厚度|(mm)',
             width: 120,
             dataIndex: 'age',
-            align: 'center'
+            align: 'center',
         },
         // {
         //     title: '深度|(mm)',
@@ -99,106 +105,106 @@
             title: '重力密度|ρ(kN/cm3)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '内聚力c|G(MPa)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '摩擦角|φ(°)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '泊松比|υ',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         // {
         //     title: '凝聚力|c (kPa)',
         //     dataIndex: 'operation',
         //     align: 'center'
         // },
-        
+
         {
             title: '承载力特征值|fak(kPa)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '桩侧阻力标准值|qsik(kPa)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '桩端阻力标准值|qpk(kPa)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '液化折减系数',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '水平抗力比例系数m(kN/m4)',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '抗拔系数',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '侧阻力尺寸效应系数',
             width: 130,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '端阻力尺寸效应系数',
             width: 130,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '负摩阻力系数',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
+            align: 'center',
         },
         {
             title: '深度承载力修正系数|ηd',
             width: 120,
             dataIndex: 'operation',
-            align: 'center'
-        }
-    ]) 
+            align: 'center',
+        },
+    ]);
 
     const columnOperation = {
         title: '',
         width: 50,
         dataIndex: 'operationDelete',
         align: 'center',
-        fixed: 'right'
+        fixed: 'right',
     };
     const customHeaderCell = (columns) => {
         console.log(columns);
@@ -229,8 +235,8 @@
         delete editableData[key];
     };
     const onDelete = (key) => {
-        console.log(dataSource.value,'key', key);
-        
+        console.log(dataSource.value, 'key', key);
+
         dataSource.value = dataSource.value.filter((item) => item.key !== key);
         // dataSource.value.slice(0, dataSource.value.length - 1);
         // 删除最后一项
@@ -249,19 +255,19 @@
         };
         dataSource.value.push(newData);
         let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
-        if(!isHasOperation.length){
+        if (!isHasOperation.length) {
             columns.value.push(columnOperation);
         }
     };
     onBeforeMount(() => {
         let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
-        if(!isHasOperation.length){
+        if (!isHasOperation.length && props.isEdit) {
             columns.value.push(columnOperation);
         }
     });
     defineExpose({
-        dataSource
-    })
+        dataSource,
+    });
 </script>
 <style lang="scss" scoped>
     .soilProperty-component {
@@ -287,7 +293,7 @@
                 cursor: pointer;
             }
         }
-        :deep(.ant-input-number-input){
+        :deep(.ant-input-number-input) {
             font-size: 12px;
         }
     }

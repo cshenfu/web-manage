@@ -16,11 +16,11 @@
                     <slot :name="column.selfHeader ? column.selfHeader : ''" v-bind="record"></slot>
                 </template>
             </template>
-            <template #bodyCell="{ column, text, record }">
-                <template v-if="column.scopedSlots" slot-scope="text, record">
+            <template #bodyCell="{ column, text, record, index }">
+                <template v-if="column.scopedSlots" slot-scope="text, record, index">
                     <slot
                         :name="column.scopedSlots ? column.scopedSlots : ''"
-                        v-bind="record"
+                        v-bind="{record, index}"
                     ></slot>
                 </template>
             </template>

@@ -7,12 +7,12 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '客户名称',
-        width:300,
+        width:250,
         dataIndex: 'value2',
     },
     {
         title: '项目区域',
-        width: 400,
+        width: 250,
         dataIndex: 'value3',
     },
     {

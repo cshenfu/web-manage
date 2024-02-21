@@ -54,7 +54,7 @@
                     ></iconpark-icon
                 ></div>
             </template>
-            <template #operation="record">
+            <template #operation="{record, index}">
                 <div class="operation-btn">
                     <a-popover
                         placement="bottomLeft"
@@ -72,10 +72,10 @@
                                 <a-select-option value="Yiminghe">yiminghe</a-select-option>
                             </a-select>
                             <p class="handle-group-button">
-                                <a-button @click.stop="record.visibleCopy = !record.visibleCopy"
+                                <a-button @click.stop="record.visibleCopy = false"
                                     >取消</a-button
                                 >
-                                <a-button type="primary">确定</a-button>
+                                <a-button type="primary" @click.stop="onHandleChangeCopy(index)">确定</a-button>
                             </p>
                         </template>
                         <span
@@ -262,7 +262,7 @@
     });
     const router = useRouter();
     const userListRef = ref();
-    const data = reactive([
+    const data = ref([
         {
             value1: 'FDL0767899',
             value2: '毕节市织金县风电场工程',
@@ -275,6 +275,7 @@
             value9: 3,
             value10: '2023-11-18 09:00',
             value11: '2023-11-18 09:00',
+            visibleCopy: false
         },
         {
             status: 1,
@@ -289,6 +290,7 @@
             value9: 0,
             value10: '2023-11-18 09:00',
             value11: '2023-11-18 09:00',
+            visibleCopy: false
         },
         {
             value1: 'FDL0767899',
@@ -302,6 +304,7 @@
             value9: 0,
             value10: '2023-11-18 09:00',
             value11: '2023-11-18 09:00',
+            visibleCopy: false
         },
     ]);
     const page = ref({
@@ -420,6 +423,10 @@
             marginRight: '6px',
         },
     };
+    // 弹窗复制操作
+    const onHandleChangeCopy = (index) => {
+        data.value[index].visibleCopy = false
+    }
 
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')

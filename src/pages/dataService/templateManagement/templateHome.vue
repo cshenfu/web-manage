@@ -106,18 +106,22 @@
         {
             title: '已发布模板',
             count: 2,
+            type: 0
         },
         {
             title: '通用模板库',
             count: 2,
+            type: 1
         },
         {
             title: '运营专用',
             count: 2,
+            type: 2
         },
         {
             title: '草稿模板',
             count: 2,
+            type: 3
         },
     ]);
     const sunTemplateData = reactive([
@@ -142,6 +146,9 @@
     const goJump = (type, item) => {
         router.push({
             path: '/template/list',
+            query: {
+                type: item.type
+            }
         });
     };
 </script>

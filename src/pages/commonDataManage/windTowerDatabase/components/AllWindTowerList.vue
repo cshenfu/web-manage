@@ -6,8 +6,8 @@
             :page="page" @getRowData="getRowData" @changePage="changePage">
             <template #value3="record">
                 <div class="associated-num has-bind-clor">
-                    <span v-if="record.value3.length <= 1">{{ record.value3[0] }}</span>
-                    <template v-if="record.value3.length > 1">
+                    <span v-if="record.value3 && record.value3.length <= 1">{{ record.value3[0] }}</span>
+                    <template v-if="record.value3 && record.value3.length > 1">
                         <a-popover title="">
                             <template #content>
                                 <p v-for="(item, index) in record.value3" :key="index">{{
