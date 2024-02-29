@@ -20,8 +20,6 @@
                         <span>状态</span>
                         <p>sldkjfsljf</p>
                     </a-col>
-                </a-row>
-                <a-row>
                     <a-col :span="8">
                         <span>项目区域</span>
                         <p>sd23429847</p>
@@ -48,20 +46,18 @@
                             </span>
                         </div>
                     </a-col>
-                </a-row>
-                <a-row>
+                    <a-col :span="24">
+                        <span>储能系统</span>
+                        <p>租借（配置容量占本期比例：占10%，2小时储电，租借单价：20万元MWH/年）</p>
+                    </a-col>
                     <a-col :span="24">
                         <span>场区坐标</span>
                         <p>2333,23,3,5,45433324,23</p>
                     </a-col>
-                </a-row>
-                <a-row>
                     <a-col :span="24">
                         <span>倾向使用风机</span>
                         <p>金风 JF-903294 6.25MW、明阳 7MW（手动填写）</p>
                     </a-col>
-                </a-row>
-                <a-row>
                     <a-col :span="24">
                         <span>风机点位坐标</span>
                         <p>
