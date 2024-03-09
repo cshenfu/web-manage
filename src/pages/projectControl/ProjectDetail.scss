@@ -4,6 +4,7 @@ $primary-color: #036B64;
     // height: calc(100vh - 105px);
     // overflow-y: auto;
     padding-bottom: 24px;
+
     .detail-component {
         background: #ffffff;
         padding: 24px;
@@ -70,8 +71,8 @@ $primary-color: #036B64;
                     }
 
                     span {
-                        min-width: 56px;
-                        min-height: 56px;
+                        width: 56px;
+                        height: 56px;
                         float: left;
                         margin-right: 16px;
                         background-color: #363B4D;
@@ -82,7 +83,6 @@ $primary-color: #036B64;
                         img {
                             max-width: 56px;
                             max-height: 56px;
-
                         }
                     }
                 }

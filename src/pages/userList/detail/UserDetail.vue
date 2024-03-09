@@ -12,28 +12,28 @@
                 :tableData="tableDataAccount"
                 :tableColumn="tableColumnAccount"
             >
-                <template #accountState="record">
+                <template #accountState="{record}">
                     <a-tag
                         :color="accountStateData[record['accountState']]['bg']"
                         :style="{ color: accountStateData[record['accountState']]['color'] }"
                         >{{ accountStateData[record['accountState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #serverState="record">
+                <template #serverState="{record}">
                     <a-tag
                         :color="serverStateData[record['serverState']]['bg']"
                         :style="{ color: serverStateData[record['serverState']]['color'] }"
                         >{{ serverStateData[record['serverState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #deviceState="record">
+                <template #deviceState="{record}">
                     <a-tag
                         :color="deviceStateData[record['deviceState']]['bg']"
                         :style="{ color: deviceStateData[record['deviceState']]['color'] }"
                         >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #manage="record">
+                <template #manage="{record}">
                     <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
                 </template>
                 <template #operation="record">
@@ -64,41 +64,41 @@
                 :tableData="tableDataCompany"
                 :tableColumn="tableColumnCompany"
             >
-                <template #type="record">
+                <template #type="{record}">
                     <a-tag
                         :color="companyTypeData[record['type']]['bg']"
                         :style="{ color: companyTypeData[record['type']]['color'] }"
                         >{{ companyTypeData[record['type']]['name'] }}</a-tag
                     >
                 </template>
-                <template #accountState="record">
+                <template #accountState="{record}">
                     <a-tag
                         :color="accountStateData[record['accountState']]['bg']"
                         :style="{ color: accountStateData[record['accountState']]['color'] }"
                         >{{ accountStateData[record['accountState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #serverState="record">
+                <template #serverState="{record}">
                     <a-tag
                         :color="serverStateData[record['serverState']]['bg']"
                         :style="{ color: serverStateData[record['serverState']]['color'] }"
                         >{{ serverStateData[record['serverState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #deviceState="record">
+                <template #deviceState="{record}">
                     <a-tag
                         :color="deviceStateData[record['deviceState']]['bg']"
                         :style="{ color: deviceStateData[record['deviceState']]['color'] }"
                         >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
                     >
                 </template>
-                <template #manage="record">
+                <template #manage="{record}">
                     <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
                 </template>
-                <template #business="record">
+                <template #business="{record}">
                     <span>{{ record['business'] }}</span>
                 </template>
-                <template #operation="record">
+                <template #operation="{record}">
                     <span class="handle-span">停用服务</span>
                     <span class="handle-span">冻结账号</span>
                     <span class="handle-span">设备绑定</span>
@@ -116,10 +116,10 @@
                 :tableData="tableDataLog"
                 :tableColumn="tableColumnLog"
             >
-                <template #handleType="record">
+                <template #handleType="{record}">
                     <span>{{ handleTypeData[record['handleType']] }}</span>
                 </template>
-                <template #attachments="record">
+                <template #attachments="{record}">
                     <span v-for="file in record['attachments']">{{ file['fileName'] }}</span>
                 </template>
             </TableList>
@@ -296,7 +296,7 @@
         3: {
             name: '三级公司',
             bg: '#FEF1DF',
-            color: '#FF8411',
+            color: '#FF8411', 
         },
     });
 
