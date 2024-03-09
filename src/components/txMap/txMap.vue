@@ -60,16 +60,16 @@
     const init = () => {
         map = new TMap.Map(document.getElementById('container'), {
             center: new TMap.LatLng(40.038515, 116.272185),
-            // zoom: 4.2,
+            zoom: 4.3,
             baseMap: [{
                 type: 'vector' // 设置成矢量底图
             }],
             renderOptions: {
                 preserveDrawingBuffer: true
             },
-            baseMap: {  // 设置卫星地图
-                  type: 'satellite'
-            }
+            // baseMap: {  // 设置卫星地图
+            //       type: 'satellite'
+            // }
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',

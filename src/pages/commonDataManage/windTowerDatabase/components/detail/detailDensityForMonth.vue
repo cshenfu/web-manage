@@ -44,12 +44,12 @@
                     key: 'age',
                     align: 'center',
                 },
-                {
-                    title: '70m',
-                    dataIndex: 'age',
-                    key: 'age',
-                    align: 'center',
-                },
+                // {
+                //     title: '70m',
+                //     dataIndex: 'age',
+                //     key: 'age',
+                //     align: 'center',
+                // },
             ],
         },
         {
@@ -63,7 +63,7 @@
                 },
                 {
                     title: '70m',
-                    dataIndex: 'age',
+                    dataIndex: 'street',
                     key: 'age',
                     align: 'center',
                 },
@@ -86,7 +86,7 @@
         key: i,
         name: i + 1 + '月',
         age: i + 1,
-        street: 'Lake Park',
+        street: 'Lake Park' + i,
         building: 'C',
         number: 2035,
         companyAddress: 'Lake Street 42',

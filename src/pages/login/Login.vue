@@ -1,10 +1,8 @@
 <template>
     <div class="login-component">
         <div class="logo-box">
-            <img src="@/assets/img/login/login-logo.png" alt="">
-            <span>
-                智能运营平台
-            </span>
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <span> 智能运营平台 </span>
         </div>
         <div class="login-content">
             <div class="title">
@@ -47,7 +45,7 @@
                     </a-button>
                 </a-form-item>
             </a-form>
-        </div>    
+        </div>
     </div>
 </template>
 
@@ -102,11 +100,11 @@
     const customLogin = () => {
         loginFormRef.value.validateFields().then(() => {
             router.push({
-                path: '/'
-            })
-        })
-    }
+                path: '/',
+            });
+        });
+    };
 </script>
 <style scoped lang="scss">
-@import './Login.scss';
+    @import './Login.scss';
 </style>
