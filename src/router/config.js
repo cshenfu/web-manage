@@ -435,7 +435,7 @@ export const routes = [{
         ]
     },
     {
-        path: '/login',
+        path: '/operate/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
     }

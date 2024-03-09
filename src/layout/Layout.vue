@@ -57,7 +57,7 @@
                             <template #overlay>
                                 <a-menu class="account-management system-wrap">
                                     <a-menu-item>
-                                        <div class="item">退出系统</div>
+                                        <div class="item" @click.stop="logout">退出系统</div>
                                     </a-menu-item>
                                 </a-menu>
                             </template>
@@ -195,6 +195,12 @@
         // 移除窗口大小变化的监听器
        window.removeEventListener('resize',handleResize);
     })
+    // 退出系统
+    const logout = () => {
+        router.push({
+            path: '/operate/login'
+        })
+    }
 </script>
 
 <style lang="scss" scoped>

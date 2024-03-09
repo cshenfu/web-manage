@@ -15,10 +15,16 @@
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
                 <a-form-item label="" name="mobile">
-                    <a-input
+                    <!-- <a-input
                         v-model:value="loginForm.mobile"
                         maxlength="11"
                         placeholder="请输入手机号"
+                        size="large"
+                    /> -->
+                    <a-input
+                        v-model:value="loginForm.mobile"
+                        maxlength="20"
+                        placeholder="请输入用户名"
                         size="large"
                     />
                 </a-form-item>
@@ -51,6 +57,7 @@
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
+    const loginFormRef = ref(null);
     /**
      * 登录信息
      */
@@ -63,8 +70,9 @@
      */
     const rules = reactive({
         mobile: [
-            { required: true, message: '手机号不能为空', trigger: 'change' },
-            { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
+            // { required: true, message: '手机号不能为空', trigger: 'change' },
+            { required: true, message: '用户名不能为空', trigger: 'change' },
+            // { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
         ],
         password: [{ required: true, message: '密码不能为空', trigger: 'change' }],
     });
@@ -92,8 +100,10 @@
     });
     watchEffect(() => {});
     const customLogin = () => {
-        router.push({
-            path: '/'
+        loginFormRef.value.validateFields().then(() => {
+            router.push({
+                path: '/'
+            })
         })
     }
 </script>
