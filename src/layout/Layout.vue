@@ -90,7 +90,7 @@
 
 <script setup>
     
-    import Breadcrumb from '@/components/breadcrumb/index.vue';
+    import Breadcrumb from '@/components/breadcrumb/Index.vue';
     import { reactive, ref,watch ,onMounted,onBeforeUnmount} from 'vue';
     import { useRouter,useRoute } from 'vue-router';
     import { menumData,headMenuData} from '@/assets/js/static';
