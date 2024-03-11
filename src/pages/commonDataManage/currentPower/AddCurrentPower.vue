@@ -110,7 +110,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import linkage from '@/components/linkage/linkage.vue';
-import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
+import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
 import Upload from '@/components/upload/Upload';
 import Ckeditor from '@/components/editor/Editor.vue';
 const route = useRoute();

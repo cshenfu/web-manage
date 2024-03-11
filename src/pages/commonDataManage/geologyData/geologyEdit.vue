@@ -354,7 +354,7 @@
     import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
-    import CommonAddDataHeader from '@/components/linkage/commonAddDataHeader';
+    import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
