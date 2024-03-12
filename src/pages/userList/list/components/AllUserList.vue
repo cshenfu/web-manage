@@ -10,7 +10,7 @@
           @getRowData="getRowData"
           @changePage="changePage"
       >
-        <template #value2="record">
+        <template #value2="{record}">
             <a-popover overlay-class-name="name-popover-self">
                 <template #content>
                     {{ record.value2 }}
@@ -18,33 +18,33 @@
                 <div class="ellipsis-text-name">{{ record.value2 }}</div>
             </a-popover>
         </template>
-        <template #value4="record">
+        <template #value4="{record}">
             <div v-if="record.value4 ==1" class="status-content">
                 <div class="status-tag pending-icon">正常</div>
             </div>
             <div class="status-tag finish-icon" v-if="record.value4 ==2">已冻结</div>
             <div class="status-tag stop-icon" v-if="record.value4 ==3">已停用</div>
         </template>
-        <template #value5="record">
+        <template #value5="{record}">
             <div class="status-tag bind-icon" v-if="record.value4 ==1">待绑定</div>
             <div class="status-tag has-bind-icon"    v-if="record.value4 ==2">已绑定</div>
         </template>
-        <template #value6="record">
+        <template #value6="{record}">
             <div >{{ record.value6 }}</div>
             <span v-if="!record.value6">--</span>
         </template>
-        <template #value7="record">
+        <template #value7="{record}">
             <div >{{ record.value7 }}</div>
             <span v-if="!record.value7">--</span>
         </template>
-        <template #value8="record">
+        <template #value8="{record}">
             <div >{{ record.value8 }}</div>
             <span v-if="!record.value8">--</span>
         </template>
-        <template #value9="record">
-            <div @click.stop="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
+        <template #value9="{record}">
+            <div class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
         </template>
-        <template #operation="record">
+        <template #operation="{record}">
             <div class="operation-btn">
                 <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
                 <span class="operation-btn-item" @click.stop="setPackage(record)">套餐设置</span>

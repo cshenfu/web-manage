@@ -4,42 +4,39 @@
             <span>
                 <iconpark-icon name="shijian"></iconpark-icon>
                 累计用时：2h20m
-            </span>   
-            <span>
-                排队时间：20m
-            </span> 
-            <span>
-                计算时间：2h
-            </span>  
+            </span>
+            <span> 排队时间：20m </span>
+            <span> 计算时间：2h </span>
         </div>
-            <ul class="flex-horizontal" v-for="item in data">
-                <li class="flex-item" v-for="subItem in item" :key="subItem['title']">
-                    <div :class="getClassName[subItem['state']]" v-html="subItem['title']"></div>
-                    <p>
-                        <span v-show="subItem['state'] == 1">用时：xxx</span>
-                        <span v-show="subItem['state'] == 2">预计：xxxxxx</span>
-                        <span v-show="subItem['state'] == 2">已用：xxxs</span>
-                    </p>
-                </li>
-            </ul>
+        <ul class="flex-horizontal" v-for="item in data">
+            <li class="flex-item" v-for="subItem in item" :key="subItem['title']">
+                <div :class="getClassName[subItem['state']]" v-html="subItem['title']"></div>
+                <p>
+                    <span v-show="subItem['state'] == 1">用时：xxx</span>
+                    <span v-show="subItem['state'] == 2">预计：xxxxxx</span>
+                    <span v-show="subItem['state'] == 2">已用：xxxs</span>
+                </p>
+            </li>
+        </ul>
     </div>
 </template>
 <style scoped lang="scss">
     .project-progress-components {
         background: #ffffff;
         padding: 24px;
-        .progress-statistics{
+        height: calc(100vh - 110px);
+        .progress-statistics {
             width: 960px;
             height: 40px;
             margin: 0 auto;
-            background: #E5F0EF;
+            background: #e5f0ef;
             border-radius: 39px;
             line-height: 40px;
             margin-bottom: 24px;
-            span{
+            span {
                 display: flex;
                 align-items: center;
-                iconpark-icon{
+                iconpark-icon {
                     margin-right: 5px;
                 }
                 margin: 0 24px;

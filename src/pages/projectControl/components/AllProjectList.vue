@@ -11,30 +11,30 @@
             @changePage="changePage"
         >
     
-            <template #value5="record">
-                <div v-if="record.value5 ==1" class="status-content">
+            <template #value5="{record}">
+                <div v-if="record.value5 == 1" class="status-content">
                     <div class="status-tag pending-icon">计算完成</div>
                 </div>
-                <div class="status-tag finish-icon" v-if="record.value5 ==2">异常暂停</div>
-                <div class="status-tag stop-icon" v-if="record.value5 ==3">已终止</div>
-                <div class="status-tag bind-icon" v-if="record.value5 ==4">排队中</div>
-                <div class="status-tag has-bind-icon" v-if="record.value5 ==5">计算中</div>
+                <div class="status-tag finish-icon" v-if="record.value5 == 2">异常暂停</div>
+                <div class="status-tag stop-icon" v-if="record.value5 == 3">已终止</div>
+                <div class="status-tag bind-icon" v-if="record.value5 == 4">排队中</div>
+                <div class="status-tag has-bind-icon" @click.stop="showProjectProcess(record)" v-if="record.value5 == 5">计算中</div>
             </template>
-            <template #value6="record">
+            <template #value6="{record}">
                 <div >{{ record.value6 }}</div>
                 <span v-if="!record.value6">--</span>
             </template>
-            <template #value7="record">
+            <template #value7="{record}">
                 <div >{{ record.value7 }}</div>
                 <span v-if="!record.value7">--</span>
             </template>
-            <template #value8="record">
+            <template #value8="{record}">
                 <div >{{ record.value8 }}</div>
             </template>
-            <template #value9="record">
+            <template #value9="{record}">
                 <div @click.stop="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
             </template>
-            <template #operation="record">
+            <template #operation="{record}">
                 <div class="operation-btn">
                     <template v-if="record.value5 == 1">
                         <span class="operation-btn-item" @click.stop="download(record)">word下载</span>
@@ -323,6 +323,13 @@
             changeSortFormRef.value.resetFields()
         }
     }
+    // 显示项目计算进度
+    const showProjectProcess = (record) => {
+        console.log(record);
+        router.push({
+            path: '/projectContro/progress'
+        })
+    }
 
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -369,6 +376,7 @@
     .has-bind-icon {
         background: #DFECFF;
         color: #4B74FE;
+        cursor: pointer;
     }
 
     .tuning-tip {
