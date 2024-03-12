@@ -5,6 +5,6 @@ const baseConfig = require('./vite.config');
 module.exports = mergeConfig(baseConfig, {
     base: '/whln-admin/',
     build: {
-        outDir: './dist',
+        outDir: '/whln-admin/',
     },
 });
