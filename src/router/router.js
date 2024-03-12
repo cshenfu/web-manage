@@ -2,9 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from '@/router/config';
 
 const routers = createRouter({
-    history: createWebHistory('/'),
+    history: createWebHistory('/whln-admin'),
     routes: routes,
-    base: '/whln-admin'
+    // base: '/whln-admin'
 });
 
 export default routers;
