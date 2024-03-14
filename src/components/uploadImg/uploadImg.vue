@@ -1,7 +1,6 @@
 <template>
     <div class="flex-horizontal">
         <a-upload
-            v-if="fileList.length < maxFileLength"
             class="uploadImg"
             list-type="picture-card"
             :accept="props.fileType"
@@ -30,8 +29,10 @@
     @import './uploadImg.scss';
 </style>
 <script setup>
-    import { reactive } from 'vue';
-
+    import { toUnicode } from 'punycode';
+    import { ref } from 'vue';
+    import { useObsUpload } from '../obsClient/obsUpload';
+    let obsUpload = useObsUpload();
     const props = defineProps({
         fileType: {
             deep: true,
@@ -44,24 +45,90 @@
             default: 2,
         },
     });
-    const fileList = reactive([]);
+    const fileList = ref([]);
+    const fileListInfo = ref([]);
     // 上传前验证
-    const beforeUpload = (file) => {
+    const beforeUpload = async (file) => {
         console.log(file);
-        fileList.push({
-            url: 'https://t7.baidu.com/it/u=1828534007,3961176568&fm=218&app=126&size=f242,150&n=0&f=JPEG&fmt=auto?s=DF0284444A4307661AAE4C920300E09B&sec=1701536400&t=96b8111fee8b53428bdb42af89db8e1b',
+        let uploadResult = await obsUpload.uploadFile(file);
+        console.log(uploadResult);
+        fileList.value.push({
+            url: uploadResult.obsPath,
             file: file,
         });
+        fileListInfo.value.push({
+            fileName: file.name,
+            filePath: uploadResult.obsPath,
+            suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+        });
+        console.log(fileListInfo.value);
     };
     // 删除图片
     const delFileItem = (index) => {
-        fileList.splice(index, 1);
+        fileList.value.splice(index, 1);
+        fileListInfo.value.splice(index, 1);
     };
     // 自定义上传文件
-    const customRequest = () => {
-        console.log(111);
+    const customRequest = (file) => {
+        console.log(file);
+    };
+    // 获取上传图片的文件信息
+    const getData = () => {
+        // [{"fileName":"123","filePath":"456","suffix":".jpg"}
+        return fileListInfo.value;
+    };
+    // 根据项目ID回显图片信息
+    const updateFileData = (data) => {
+        fileList.value = [];
+        fileListInfo.value = [];
+        if (data && data.length) {
+            // resetFileUrl(data);
+            const files = ref([]);
+            const infos = ref([]);
+            data.map(async (ele, eleIndex) => {
+                const path = ele.filePath;
+                const formatPath = decodeURIComponent(path.split('?')[0]);
+                const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+                console.log(filePath);
+                const result = await obsUpload.getFileUrl(decodeURIComponent(filePath));
+                setTimeout(() => {
+                    infos.value.push({
+                        suffix: ele.suff,
+                        fileName: ele.fileName,
+                        filePath: obsUpload.urlPath.value,
+                    });
+                    files.value.push({
+                        file: null,
+                        url: obsUpload.urlPath.value,
+                    });
+                    if (eleIndex === data.length - 1) {
+                        fileList.value = files.value;
+                        fileListInfo.value = infos.value;
+                        console.log(fileList.value);
+                    }
+                }, 2000);
+            });
+        }
+    };
+    // 回显图片路径逻辑处理
+    const resetFileUrl = (fileInfos) => {
+        fileListInfo.value = [];
+        fileList.value = [];
+        fileInfos.map(async (ele, eleIndex) => {
+            const path = ele.filePath;
+            const formatPath = decodeURIComponent(path.split('?')[0]);
+            const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+            console.log(filePath);
+            await obsUpload.getFileUrl(decodeURIComponent(filePath));
+            const resultPath = obsUpload.urlPath;
+            console.log(resultPath);
+            fileInfos.value[eleIndex]['filePath'] = resultPath.value;
+            fileList.value[eleIndex]['url'] = resultPath.value;
+        });
+        console.log(fileList);
     };
     defineExpose({
-        fileList,
+        getData,
+        updateFileData,
     });
 </script>

@@ -51,7 +51,7 @@
                         <iconpark-icon size="26" name="touxiang"></iconpark-icon>
                         <a-dropdown @openChange="onShowDropdown" :trigger="['click']" placement="bottomRight">
                             <div class="ant-dropdown-link" @click.prevent>
-                                <span class="name">大水牛的大水系统大水112415125125</span>
+                                <span class="name">{{ username }}</span>
                                 <iconpark-icon :name="!isShowDropdown?'sanjiaoxiala' :'sanjiaoshouqi'"></iconpark-icon>
                             </div>
                             <template #overlay>
@@ -98,7 +98,7 @@
     import {storeToRefs} from 'pinia';
     import { routes } from '@/router/config';
     import { useWindowSize } from '@vueuse/core'
-
+    const username = ref('');
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
         let keys = [];
@@ -188,6 +188,7 @@
         }
     }
     onMounted( async () => {
+        username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
         await changeDataRoute(route.path)
         window.addEventListener('resize', handleResize);
     })
@@ -197,6 +198,7 @@
     })
     // 退出系统
     const logout = () => {
+        sessionStorage.clear();
         router.push({
             path: '/operate/login'
         })
@@ -320,7 +322,8 @@
         flex: none;
         height: 30px;
         .name {
-            width: 155px;
+            max-width: 155px;
+            padding-right: 5px;
             overflow: hidden;  
             display: -webkit-box;  
             -webkit-line-clamp: 1;  

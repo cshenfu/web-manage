@@ -111,7 +111,7 @@
             },
         ],
     });
-    const viewType = ref(1);
+    const viewType = ref(2);
     // 选择地区事件
     const onChangeGeo = () => {
         console.log(searchInfo.geo);

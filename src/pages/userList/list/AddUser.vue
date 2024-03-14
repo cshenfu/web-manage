@@ -230,6 +230,7 @@
     //     path: '/userList'
     //    })
     // }
+    import { getProvince } from '@/api/modules/public';
     import { reactive, ref } from 'vue';
     import { DownOutlined, UpOutlined } from '@ant-design/icons-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
@@ -237,7 +238,10 @@
     const router = useRouter();
     const route = useRoute();
     const uploadImgEle = ref();
-    onMounted(() => {
+    onMounted( async() => {
+        await getProvince().then(res => {
+            console.log(res);
+        }).catch(err => {});
         // console.log(router);
         // console.log(route);
         // console.log(pcaCode);
@@ -254,7 +258,8 @@
     // const reg4 = /^(\+\d{1,3}[-. ]?)?\d{1,3}[-. ]?\d{4,5}[-. ]?\d{3}[-. ]?\d{4}$/;
     // 验证logo文件是否上传
     const validateLogo = async (_rult, value) => {
-        if (uploadImgEle.value.fileList.length) {
+        console.log(uploadImgEle.value.getData());
+        if (uploadImgEle.value.getData().length) {
             return Promise.resolve();
         } else {
             return Promise.reject('请选择要上传的公司logo');
@@ -477,6 +482,11 @@
         console.log(uploadImgEle.value.fileList);
         console.log('Received values of form: ', values);
         console.log('formState: ', formState);
+        const params = {
+            avatar: '', // 用户头像
+            username: '', // 用户账号
+            password: '', // 用户密码
+        }
     };
     // 取消表单操作
     const cancel = () => {

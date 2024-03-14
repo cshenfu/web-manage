@@ -12,15 +12,15 @@
             </div>
             <h2></h2>
             <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
-                <a-form-item label="" name="mobile">
+                <a-form-item label="" name="username">
                     <!-- <a-input
-                        v-model:value="loginForm.mobile"
+                        v-model:value="loginForm.username"
                         maxlength="11"
                         placeholder="请输入手机号"
                         size="large"
                     /> -->
                     <a-input
-                        v-model:value="loginForm.mobile"
+                        v-model:value="loginForm.username"
                         maxlength="20"
                         placeholder="请输入用户名"
                         size="large"
@@ -60,14 +60,14 @@
      * 登录信息
      */
     const loginForm = reactive({
-        mobile: '',
+        username: '',
         password: '',
     });
     /**
      * 验证规则
      */
     const rules = reactive({
-        mobile: [
+        username: [
             // { required: true, message: '手机号不能为空', trigger: 'change' },
             { required: true, message: '用户名不能为空', trigger: 'change' },
             // { pattern: verifyPhone(), message: '手机号格式错误', trigger: 'change' },
@@ -91,17 +91,30 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
-        login().then((res) => {
-            console.log('打印', res);
-        });
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
     const customLogin = () => {
-        loginFormRef.value.validateFields().then(() => {
-            router.push({
-                path: '/',
-            });
+        loginFormRef.value.validateFields().then(async() => {
+            try {
+                const data = await login({
+                    isUserSide: false,
+                    username: loginForm.username,
+                    password: loginForm.password,
+                })
+                if (data && data.code == 200) {
+                    sessionStorage.setItem('accessToken', data.data.accessToken)
+                    sessionStorage.setItem('refreshToken', data.data.refreshToken)
+                    sessionStorage.setItem('userId', data.data.userId)
+                    sessionStorage.setItem('username', loginForm.username)
+                    router.push({
+                        path: '/',
+                    });
+                }
+            } catch (error) {
+                
+            }
+            
         });
     };
 </script>

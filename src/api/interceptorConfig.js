@@ -1,37 +1,58 @@
-import { message } from 'ant-design-vue';
-import { requestConfig } from './base';
+import {
+    message
+} from 'ant-design-vue';
+import {
+    requestConfig
+} from './base';
+import {
+    refreshToken,
+    isRefreshRequest
+} from './modules/refreshToken';
+import router from '@/router/router.js';
 // import { logger } from '@/utils/logger/logger';
 // import { userStore } from '@/utils/store/module/userStore';
 
 export async function requestInterceptor(config) {
-    console.log(config);
-    config.headers = (config.headers || {}) ;
-    // const TokenName = (await userStore.getItem('tokenName'));
-    const TokenName = 'a';
-    config.headers['Authorization'] = requestConfig.token;
-    config.headers[TokenName] = requestConfig.token;
-    config.headers['Role'] = requestConfig.role;
-    config.headers['TaskId'] = requestConfig.taskId 
-
+    config.headers = config.headers || {};
+    config.headers['Authorization'] = sessionStorage.getItem('accessToken') ? sessionStorage.getItem('accessToken') : '';
+    config.headers['Content-Type'] = config.__isModifyHeader ?
+        'multipart/form-data' :
+        'application/json';
+    console.log(config.headers);
     return config;
 }
-
-export function responseInterceptor(response) {
+export async function responseInterceptor(response, val) {
     const url = response.config.baseURL + response.config.url;
     if (response.status === 200) {
+        if (response.data.code === 401 && !isRefreshRequest(response.config)) {
+            const isSuccess = await refreshToken();
+            if (isSuccess) {
+                response.config.headers['Authorization'] =
+                    sessionStorage.getItem('accessToken') ? sessionStorage.getItem('accessToken') : '';
+                const resp = val.request(response.config);
+                return resp;
+            } else {
+                removeLoading();
+                console.log('没有登录，跳转到登录页');
+                // 确实是没有登录
+                router.push('/operate/login');
+            }
+            return false;
+        }
         if (!(response.data.code === 200 || response.data.code === 1)) {
-            // logger.error(response.data.message, url);
-            message.error(response.data.message).then((r) => r);
+            removeLoading();
+            message.error(response.data.message || response.data.msg).then((r) => r);
         }
         if (response.data.code == 401) {
-            // logger.info('response code 401 window close', response.data);
+            removeLoading();
+            message.error('登录过期，请重新登录');
             setTimeout(() => {
                 window.close();
             }, 2000);
         }
         return response.data;
     } else {
-        // logger.error('Network Error', url);
+        removeLoading();
         if (response.status === 500) {
             message.error('服务异常');
         }
@@ -43,6 +64,15 @@ export function responseInterceptor(response) {
     }
 }
 
+// 处理接口报错loading效果不消失情况
+const removeLoading = () => {
+    const loading = document.querySelector('#__LOADING_PARENT__');
+    if (!loading) return;
+    loading.remove()
+}
+
 export function responseInterceptorRejected(err) {
+    removeLoading();
+    console.log('请求错误', err.config.__isRefreshToken);
     return Promise.reject(err);
 }
