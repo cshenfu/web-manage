@@ -1,6 +1,6 @@
 const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '数据编号',
-    dataIndex: 'codeNumber',
+    dataIndex: 'geologyCode',
     width: 120,
     selfHeader:'selfName',
     fixed: 'left'
@@ -15,43 +15,43 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
 }, {
     title: '数据状态',
     width: 120,
-    scopedSlots: 'dataState'
+    scopedSlots: 'status'
 }, {
     title: '拐点坐标',
     width: 120,
-    scopedSlots: 'point'
+    scopedSlots: 'suitRange'
 }, {
     title: '地形图文件',
     width: 120,
-    scopedSlots: 'mapFile'
+    scopedSlots: 'isHaveTopographicFile'
 }, {
     title: '粗糙度文件',
     width: 120,
-    scopedSlots: 'roughFile'
+    scopedSlots: 'isHaveRoughnessFile'
 }, {
     title: '岩土层厚度/承载力特征值',
     width: 120,
-    scopedSlots: 'value1'
+    scopedSlots: 'isHaveGeologyRockSoils'
 }, {
     title: '区域地质信息',
     width: 120,
-    scopedSlots: 'value2'
+    scopedSlots: 'isHaveRegionalGeologyInfo'
 }, {
     title: '场区地质条件与评价',
     width: 120,
-    scopedSlots: 'value3'
+    scopedSlots: 'isHaveRegionalGeologyConditionEvaluation'
 }, {
     title: '地震参数信息',
     width: 120,
-    scopedSlots: 'value4'
+    scopedSlots: 'isHaveSeismicInfo'
 }, {
     title: '区域水文情况',
     width: 120,
-    scopedSlots: 'value5'
+    scopedSlots: 'isHaveRegionalHydrologyInfo'
 }, {
     title: '结论与建议',
     width: 120,
-    scopedSlots: 'value6'
+    scopedSlots: 'isHaveConclusionEvaluation'
 }, {
     title: '附件',
     width: 120,

@@ -26,7 +26,7 @@
     import '@wangeditor/editor/dist/css/style.css';
     import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
     import { ref, shallowRef,onMounted, onBeforeUnmount, watch,nextTick  } from 'vue';
-    import  {useObsUpLoadFile } from '../../components/obsClient/obsUpload'
+    import  {useObsUpload } from '../../components/obsClient/obsUpload'
     const props = defineProps({
       id: {
             type: String,
@@ -85,7 +85,7 @@
 
     const  uploadImage = async (file)=> {
       return new Promise(async(resolve, reject) => {
-        let aa =  useObsUpLoadFile()
+        let aa =  useObsUpload()
          await aa.uploadFile(file)
         resolve(aa.urlPath.value) 
       })

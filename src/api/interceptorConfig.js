@@ -46,9 +46,10 @@ export async function responseInterceptor(response, val) {
         if (response.data.code == 401) {
             removeLoading();
             message.error('登录过期，请重新登录');
-            setTimeout(() => {
-                window.close();
-            }, 2000);
+            router.push('/operate/login');
+            // setTimeout(() => {
+            //     window.close();
+            // }, 2000);
         }
         return response.data;
     } else {

@@ -45,6 +45,7 @@
                             >点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p
                         >
                         <Upload
+                            :isImmediatelyUpload="true"
                             :defaultFiles="formState.rangeFile"
                             :fileTypes="'xlsx'"
                             :maxCount="1"
@@ -57,7 +58,7 @@
                         </Upload>
                     </a-form-item>
                     <a-form-item
-                        name="attachmentReport"
+                        name="geologyFileCondition"
                         :rules="[
                             { required: true, message: '请上传地勘报告附件', trigger: ['blur'] },
                         ]"
@@ -66,7 +67,7 @@
                             <span class="self-label">地勘报告附件</span>
                         </template>
                         <Upload
-                            :defaultFiles="formState.attachmentReport"
+                            :defaultFiles="formState.geologyFileCondition"
                             :fileTypes="fileTypes"
                             :fileSize="200"
                             :maxCount="1"
@@ -82,7 +83,11 @@
                             </template>
                         </Upload>
                     </a-form-item>
-                    <SoilProperty></SoilProperty>
+                    <h4 class="content-title">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>岩土层厚度及承载力特征</span>
+                    </h4>
+                    <SoilProperty ref="soilPropertyRef"></SoilProperty>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>地震参数信息</span>
@@ -90,7 +95,7 @@
                     <a-row>
                         <a-col :span="11">
                             <a-form-item
-                                name="powerSpeed"
+                                name="epa"
                                 :rules="[
                                     {
                                         required: true,
@@ -103,14 +108,14 @@
                                 </template>
                                 <a-input
                                     placeholder="请输入"
-                                    v-model:value="formState.powerSpeed"
+                                    v-model:value="formState.epa"
                                     suffix="g"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2"
                             ><a-form-item
-                                name="powerDeep"
+                                name="ld"
                                 :rules="[
                                     {
                                         required: true,
@@ -124,7 +129,7 @@
                                 </template>
                                 <a-input
                                     placeholder="请输入"
-                                    v-model:value="formState.powerDeep"
+                                    v-model:value="formState.ld"
                                     suffix="级"
                                 ></a-input>
                             </a-form-item>
@@ -133,7 +138,7 @@
                     <a-row>
                         <a-col :span="11">
                             <a-form-item
-                                name="powerRange"
+                                name="tg"
                                 :rules="[
                                     {
                                         required: true,
@@ -147,14 +152,14 @@
                                 </template>
                                 <a-input
                                     placeholder="请输入"
-                                    v-model:value="formState.powerRange"
+                                    v-model:value="formState.tg"
                                     suffix="s"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2">
                             <a-form-item
-                                name="siteType"
+                                name="siteClassification"
                                 :rules="[
                                     {
                                         required: true,
@@ -166,15 +171,11 @@
                                 <template #label>
                                     <span class="self-label">场地类别</span>
                                 </template>
-                                <!-- <a-input
-                                    placeholder="请输入"
-                                    v-model:value="formState.powerDeep"
-                                ></a-input> -->
                                 <select-search
                                     :width="'100%'"
                                     placeholder="请选择"
-                                    v-model:selectValue="formState.siteType"
-                                    :options="siteTypeOption"
+                                    v-model:selectValue="formState.siteClassification"
+                                    :options="siteClassificationOption"
                                 ></select-search>
                             </a-form-item>
                         </a-col>
@@ -182,7 +183,7 @@
                     <a-row>
                         <a-col :span="11">
                             <a-form-item
-                                name="earthquake"
+                                name="earthquakeGroup"
                                 :rules="[
                                     {
                                         required: true,
@@ -197,7 +198,7 @@
                                 <select-search
                                     :width="'100%'"
                                     placeholder="请选择"
-                                    v-model:selectValue="formState.earthquake"
+                                    v-model:selectValue="formState.earthquakeGroup"
                                     :options="earthquakeOptions"
                                 ></select-search>
                             </a-form-item>
@@ -210,27 +211,33 @@
                     <a-row>
                         <a-col :span="11"
                             ><a-form-item
-                                name="corrosiveness"
+                                name="waterSoilErosion"
                                 :rules="[
                                     {
                                         required: true,
-                                        message: '请输入水土腐蚀性',
                                         trigger: 'blur',
+                                        validator: validatorWaterSoilErosion
                                     },
                                 ]"
                             >
                                 <template #label>
                                     <span class="self-label">水土腐蚀性</span>
                                 </template>
-                                <a-input
+                                <select-search
+                                    :width="'100%'"
+                                    placeholder="请选择"
+                                    v-model:selectValue="formState.waterSoilErosion"
+                                    :options="waterSoilErosionOption"
+                                ></select-search>
+                                <!-- <a-input
                                     placeholder="请输入"
                                     v-model:value="formState.corrosiveness"
-                                ></a-input>
+                                ></a-input> -->
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2"
                             ><a-form-item
-                                name="foundationKeyWord"
+                                name="handleKeyword"
                                 :rules="[
                                     {
                                         required: true,
@@ -244,13 +251,13 @@
                                 </template>
                                 <a-input
                                     placeholder="请输入"
-                                    v-model:value="formState.foundationKeyWord"
+                                    v-model:value="formState.handleKeyword"
                                 ></a-input>
                             </a-form-item>
                         </a-col>
                     </a-row>
                     <a-row>
-                        <a-col :span="11" 
+                        <a-col :span="11"
                             ><a-form-item
                                 name="groundwaterDepth"
                                 :rules="[
@@ -273,9 +280,9 @@
                         </a-col>
                     </a-row>
                     <a-row>
-                        <a-col :span="23" 
+                        <a-col :span="23"
                             ><a-form-item
-                                name="layerDescription"
+                                name="bearingStratumInfo"
                                 :rules="[
                                     {
                                         required: true,
@@ -288,9 +295,9 @@
                                     <span class="self-label">持力层描述</span>
                                 </template>
                                 <a-textarea
-                                    :autoSize = "{ minRows: 4}"
+                                    :autoSize="{ minRows: 4 }"
                                     placeholder="请输入"
-                                    v-model:value="formState.layerDescription"
+                                    v-model:value="formState.bearingStratumInfo"
                                 ></a-textarea>
                             </a-form-item>
                         </a-col>
@@ -300,13 +307,13 @@
                         <span>区域地质信息</span>
                     </h4>
                     <a-form-item
-                        name="power"
+                        name="regionalGeologyInfo"
                         :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
                     >
                         <ckeditor
                             @blur="getHtml"
                             ref="powerEditors"
-                            v-model:dataHtml="formState.power"
+                            v-model:dataHtml="formState.regionalGeologyInfo"
                         ></ckeditor>
                     </a-form-item>
                     <!-- <span @click="getHtml">获取内容</span> -->
@@ -314,34 +321,40 @@
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>场区地质条件与评价</span>
                     </h4>
-                    <a-form-item name="supply" :rules="[{ required: true, message: '请输入描述' }]">
-                        <ckeditor v-model:dataHtml="formState.supply"></ckeditor>
+                    <a-form-item
+                        name="regionalGeologyConditionEvaluation"
+                        :rules="[{ required: true, message: '请输入描述' }]"
+                    >
+                        <ckeditor
+                            v-model:dataHtml="formState.regionalGeologyConditionEvaluation"
+                        ></ckeditor>
                     </a-form-item>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>区域水文情况</span>
                     </h4>
                     <a-form-item
-                        name="electricity"
+                        name="regionalHydrologyInfo"
                         :rules="[{ required: false, message: '请输入描述' }]"
                     >
-                        <ckeditor v-model:dataHtml="formState.electricity"></ckeditor>
+                        <ckeditor v-model:dataHtml="formState.regionalHydrologyInfo"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>结论与评价</span>
                     </h4>
                     <a-form-item
-                        name="powerGrid"
+                        name="conclusionEvaluation"
                         :rules="[{ required: true, message: '请输入描述' }]"
                     >
-                        <ckeditor v-model:dataHtml="formState.powerGrid"></ckeditor>
+                        <ckeditor v-model:dataHtml="formState.conclusionEvaluation"></ckeditor>
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
                         <a-button class="handle-button" type="primary" html-type="submit"
                             >保存</a-button
                         >
+                        <a-button class="handle-button" type="primary" @click="submitForm">保存</a-button>
                     </a-form-item>
                 </a-form>
             </div>
@@ -359,9 +372,9 @@
     import Ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
     const route = useRoute();
-
     const router = useRouter();
-    const siteTypeOption = [
+    const soilPropertyRef = ref(null);
+    const siteClassificationOption = [
         {
             value: 'I0',
             label: 'I0',
@@ -382,8 +395,29 @@
             value: 'IV',
             label: 'IV',
         },
-
-    ]
+    ];
+    const waterSoilErosionOption = [
+        {
+            value: '0',
+            label: '微腐蚀',
+        },
+        {
+            value: '1',
+            label: '弱腐蚀',
+        },
+        {
+            value: '2',
+            label: '一般腐蚀',
+        },
+    ];
+    // 验证水土腐蚀性
+    const validatorWaterSoilErosion = async (_rule, value) => {
+        if (!value && value !== 0) {
+            return Promise.reject('请选择水土腐蚀性')
+        } else {
+            return Promise.resolve();
+        }
+    }
     const earthquakeOptions = [
         {
             value: '1',
@@ -396,10 +430,11 @@
         {
             value: '3',
             label: '第三组',
-        }
-    ]
+        },
+    ];
     const selectData = ref({
-        provice: '天津',
+        provice: '',
+        code: [],
         num: 12,
         noNum: 0,
     });
@@ -407,7 +442,7 @@
     const linkageRef = ref(null);
     onMounted(() => {
         // 编辑省市区回显
-        linkageRef.value.echo(['23', '2304']);
+        // linkageRef.value.echo(['230000', '230400']);
     });
 
     const powerEditors = ref(null);
@@ -421,28 +456,30 @@
     const formState = ref({
         range: 1,
         rangeFile: [],
-        attachmentReport: [],
-        power: '',
-        supply: '',
-        electricity: '',
-        powerGrid: '',
+        geologyFileCondition: [],
+        regionalGeologyInfo: '',
+        regionalGeologyConditionEvaluation: '',
+        regionalHydrologyInfo: '',
+        conclusionEvaluation: '',
         powerProblem: '',
-        powerSpeed: '',
-        siteType:null,
-        earthquake: null,
+        epa: '',
+        siteClassification: null,
+        earthquakeGroup: null,
         corrosiveness: '',
-        foundationKeyWord: '',
+        handleKeyword: '',
         groundwaterDepth: '',
-        layerDescription: '',
+        bearingStratumInfo: '',
+        waterSoilErosion: null,
     });
     // 获取文件
     const getUploadFile = (val) => {
-        formState.value.attachmentReport = val;
+        formState.value.geologyFileCondition = val;
         console.log('--或缺文件--', val);
-        currentPowerFormRef.value.validateFields(['attachmentReport']);
+        currentPowerFormRef.value.validateFields(['geologyFileCondition']);
     };
-    //
+    // 上传拐点坐标文件
     const getUploadRangeFile = (val) => {
+        console.log(val);
         formState.value.rangeFile = val;
         currentPowerFormRef.value.validateFields(['rangeFile']);
     };
@@ -455,7 +492,15 @@
         router.go(-1);
         console.log('--重置表单--', formState.value);
     };
+    // 提交表单
+    const submitForm = () => {
+        console.log('--提交表单--', formState.value);
+        currentPowerFormRef.value.validateFields().then((values) => {
+            console.log('Received values of form: ', values);
+        });
+    }
     const onFinish = () => {
+        soilPropertyRef.value.formatGetData();
         console.log('表单', formState.value);
     };
 
@@ -464,10 +509,12 @@
         console.log(value);
         const data = value.data;
         let str = '';
+        selectData.value.code = [];
         for (let index = 0; index <= value.type; index++) {
             str +=
-                (index == 0 || !data[index]['name'] ? '' : '/') +
-                (data[index]['name'] ? data[index]['name'] : '');
+                (index == 0 || !data[index]['regionName'] ? '' : '/') +
+                (data[index]['regionName'] ? data[index]['regionName'] : '');
+            selectData.value.code.push(data[index]['regionCode']);
         }
         selectData.value.provice = str;
     };
