@@ -9,7 +9,7 @@
                 <a-row>
                     <a-col :span="8">
                         <span>数据编号</span>
-                        <p>sd23429847</p>
+                        <p>{{ dataDetail.powerGridCode }}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>所属区域</span>
@@ -17,7 +17,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>数据范围</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{ dataDetail.rangeType }}</p>
                     </a-col>
                 </a-row>
                 <a-row>
@@ -74,17 +74,17 @@
                     ref="powerEditorRef"
                     :height="'400px'"
                     :readOnly="!isEditPower"
-                    v-model:dataHtml="dataHtml.power"
+                    v-model:dataDetail="dataDetail.currentPowerGrid"
                 ></Editor>
             </div>
         </div>
         <div class="content-list">
-            <!-- <div class="list-header">
+            <div class="list-header">
                 <h4 class="content-title">
                     <img src="../../../assets/img/user/detail-title.png" alt="" />
                     电源现状
                 </h4>
-                <div class="list-header-right">
+                <!-- <div class="list-header-right">
                     <template v-if="!isEditSupply">
                         <div @click="editorDetial('isEditSupply')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -103,14 +103,14 @@
                             @click="submitEdit('isEditSupply', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div>
-            </div> -->
+                </div> -->
+            </div>
             <div class="list-content">
                 <Editor
                     ref="supplyEditorRef"
                     :height="'400px'"
                     :readOnly="!isEditSupply"
-                    v-model:dataHtml="dataHtml.supply"
+                    v-model:dataDetail="dataDetail.currentPowerSupply"
                 ></Editor>
             </div>
         </div>
@@ -146,17 +146,17 @@
                     ref="electricityRef"
                     :height="'400px'"
                     :readOnly="!isElectricity"
-                    v-model:dataHtml="dataHtml.electricity"
+                    v-model:dataDetail="dataDetail.electricity"
                 ></Editor>
             </div>
         </div>
         <div class="content-list">
-            <!-- <div class="list-header">
+            <div class="list-header">
                 <h4 class="content-title">
                     <img src="../../../assets/img/user/detail-title.png" alt="" />
                     与周边电网联系
                 </h4>
-                <div class="list-header-right">
+                <!-- <div class="list-header-right">
                     <template v-if="!isEditPowerGrid">
                         <div @click="editorDetial('isEditPowerGrid')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -175,14 +175,14 @@
                             @click="submitEdit('isEditPowerGrid', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div>
-            </div> -->
+                </div> -->
+            </div>
             <div class="list-content">
                 <Editor
                     ref="powerGridRef"
                     :height="'400px'"
                     :readOnly="!isEditPowerGrid"
-                    v-model:dataHtml="dataHtml.powerGrid"
+                    v-model:dataDetail="dataDetail.cupowerGridSurroundRela"
                 ></Editor>
             </div>
         </div>
@@ -218,7 +218,7 @@
                     ref="powerGridRef"
                     :height="'400px'"
                     :readOnly="!isEditPowerProblem"
-                    v-model:dataHtml="dataHtml.powerProblem"
+                    v-model:dataDetail="dataDetail.v500PowerGridProblem"
                 ></Editor>
             </div>
         </div>
@@ -254,12 +254,12 @@
     const route = useRoute();
 
     const router = useRouter();
-    const dataHtml = ref({
-        power: '一段话',
-        supply: '一段话2',
+    const dataDetail = ref({
+        currentPowerGrid: '一段话',
+        currentPowerSupply: '一段话2',
         electricity: '一段话3',
-        powerGrid: '一段话3',
-        powerProblem: '一段话4',
+        cupowerGridSurroundRela: '一段话3',
+        v500PowerGridProblem: '一段话4',
     });
     // 编辑详情信息
     const powerEditorRef = ref(null); // 电网现状ref
@@ -346,7 +346,7 @@
                 }
                 break;
         }
-        console.log('---保存--', dataHtml);
+        console.log('---保存--', dataDetail);
     };
     // 操作日志表格表头
     const tableDataLog = reactive([
@@ -404,9 +404,9 @@
     ]);
     // 操作日志表格页码信息
     const tablePageLog = reactive({
-        current: 1,
+        pageNo: 1,
         size: 10,
-        totalNum: 3,
+        total: 0,
     });
     // 操作类型常量
     const handleTypeData = reactive({

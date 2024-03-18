@@ -8,7 +8,7 @@
         </ul>
     </div>
     <div class="current-power-content">
-      <current-power-list-search-bar @getModeType="getModeType" ref="currentPowerRef"/>
+      <current-power-list-search-bar :activeKey="activeKey" @getModeType="getModeType" ref="currentPowerRef"/>
       <current-power-map v-if="modeType =='a'"></current-power-map>
       <all-power-list :activeKey="activeKey" v-if="modeType =='b'"></all-power-list>
     </div>
@@ -29,7 +29,7 @@ const chooseTabs = (index) => {
 const modeType = ref('a')
 const currentPowerRef = ref(null)
 onMounted(()=> {
-  modeType.value= currentPowerRef.value.searchKey.value1
+  modeType.value= currentPowerRef.value.searchKey.modeType
 })
 const getModeType = (val) => {
   modeType.value = val;

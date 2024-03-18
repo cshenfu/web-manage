@@ -25,11 +25,11 @@
                 </template>
             </template>
         </a-table>
-        <div v-if="isShowPage && page.totalNum > 10" class="table-pagination">
+        <div v-if="isShowPage && page.total > 10" class="table-pagination">
             <a-pagination
-                v-model:current="page.current"
-                v-model:page-size="page.size"
-                :total="page.totalNum"
+                v-model:current="page.pageNo"
+                v-model:page-size="page.pageSize"
+                :total="page.total"
                 :show-total="(total) => `共 ${total} 条`"
                 @change="changePage"
             />

@@ -10,31 +10,32 @@
                 </h4>
                 <a-form ref="currentPowerFormRef" :hideRequiredMark="true" name="advanced_search"
                     class="ant-advanced-search-form" layout="vertical" :model="formState" @finish="onFinish">
-                    <a-form-item name="range" :rules="[{ required: true, message: '请选择范围指定' }]">
+                    <a-form-item name="rangeType" :rules="[{ required: true, message: '请选择范围指定' }]">
                         <template #label>
                             <span class="self-label">范围指定</span>
                         </template>
-                        <a-radio-group v-model:value="formState.range" name="radioGroup">
-                            <a-radio value="1">全城通用</a-radio>
-                            <a-radio value="2">拐点坐标</a-radio>
+                        <a-radio-group v-model:value="formState.rangeType" name="radioGroup">
+                            <a-radio :value="1">全城通用</a-radio>
+                            <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
                     </a-form-item>
+                    <!-- Todo 确认拐点坐标的文件字段 -->
                     <a-form-item name="rangeFile" :rules="[
                         { required: true, message: '请上传已填写的模板数据', trigger: ['blur'] },
-                    ]" v-if="formState.range == 2" style="margin-top: -20px;">
+                    ]" v-if="formState.rangeType == 2" style="margin-top: -20px;">
                         <p class="tip-download">点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p>
                         <Upload :defaultFiles="formState.rangeFile" :fileTypes="'xlsx'" :maxCount="1"
-                            fileTypeMessage="目前仅支持 xlsx 格式" @upFileList="getUploadRangeFile">
+                            fileTypeMessage="目前仅支持 xlsx 格式"  @upFileList="(e)=>getUploadFile(e,'rangeFile')">>
                             <template #tip>
                                 <div class="tip">上传已填写模板数据</div>
                             </template>
                         </Upload>
                     </a-form-item>
-                    <a-form-item name="attachmentReport" label="电网报告附件"
-                        :rules="[{ required: false, message: '请选择套餐包含功能', trigger: ['blur'] }]">
-                        <Upload v-model:defaultFiles="formState.attachmentReport" :fileTypes="fileTypes" :fileSize="50"
+                    <a-form-item name="filePath" label="电网报告附件"
+                        :rules="[{ required: false, message: '请上传电网报告附件', trigger: ['blur'] }]">
+                        <Upload v-model:defaultFiles="formState.filePath" :fileTypes="fileTypes" :fileSize="50"
                             :maxCount="1" fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式" fileSizeMessage="文件最大50M"
-                            @upFileList="getUploadFile">
+                            @upFileList="(e)=>getUploadFile(e,'filePath')">
                             <template #tip>
                                 <div class="tip">说明：资料支持格式为
                                     JPG、PNG、doc、docx、pdf等类型，上限1个，文件最大50M</div>
@@ -46,33 +47,33 @@
                         <span>电网现状</span>
                     </h4>
                     <h4 class="content-second-title require-item"><span>电网现状</span></h4>
-                    <a-form-item name="power" :rules="[{ required: true, message: '请输入电网现状描述', trigger: 'blur',validator:validatorPower }]">
-                        <ckeditor @blur="(val) => checkRequire(val, 'power')" v-model:dataHtml="formState.power"></ckeditor>
+                    <a-form-item name="currentPowerGrid" :rules="[{ required: true, message: '请输入电网现状描述', trigger: 'blur',validator:validatorPower }]">
+                        <ckeditor @blur="(val) => checkRequire(val, 'currentPowerGrid')" v-model:dataHtml="formState.currentPowerGrid"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title require-item">
                         <span>电源现状</span>
                     </h4>
-                    <a-form-item name="supply" :rules="[{ required: true, message: '请输入电源现状描述',validator: validatorSupply }]">
-                        <ckeditor @blur="(val) => checkRequire(val, 'supply')" v-model:dataHtml="formState.supply">
+                    <a-form-item name="currentPowerSupply" :rules="[{ required: true, message: '请输入电源现状描述',validator: validatorSupply }]">
+                        <ckeditor @blur="(val) => checkRequire(val, 'currentPowerSupply')" v-model:dataHtml="formState.currentPowerSupply">
                         </ckeditor>
                     </a-form-item>
                     <h4 class="content-title no-require-label">
                         <span>用电量及负荷发展水平</span>
                     </h4>
-                    <a-form-item name="electricity" :rules="[{ required: false, message: '请输入用电量及负荷发展水平描述' }]">
-                        <ckeditor v-model:dataHtml="formState.electricity"></ckeditor>
+                    <a-form-item name="electricityConsumptionDevLevel" :rules="[{ required: false, message: '请输入用电量及负荷发展水平描述' }]">
+                        <ckeditor v-model:dataHtml="formState.electricityConsumptionDevLevel"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title no-require-label">
                         <span>与周边电网联系</span>
                     </h4>
-                    <a-form-item name="powerGrid" :rules="[{ required: false, message: '请输入与周边电网联系描述' }]">
-                        <ckeditor :id="'three'" v-model:dataHtml="formState.powerGrid"></ckeditor>
+                    <a-form-item name="powerGridSurroundRela" :rules="[{ required: false, message: '请输入与周边电网联系描述' }]">
+                        <ckeditor :id="'three'" v-model:dataHtml="formState.powerGridSurroundRela"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title no-require-label">
                         <span>500kV电网存在问题</span>
                     </h4>
-                    <a-form-item name="powerProblem">
-                        <ckeditor v-model:dataHtml="formState.powerProblem"></ckeditor>
+                    <a-form-item name="v500PowerGridProblem">
+                        <ckeditor v-model:dataHtml="formState.v500PowerGridProblem"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
@@ -81,20 +82,20 @@
                     <h4 class="content-title no-require-label">
                         <span>电力需求预测</span>
                     </h4>
-                    <a-form-item name="powerProblem">
-                        <ckeditor v-model:dataHtml="formState.powerProblem"></ckeditor>
+                    <a-form-item name="needPrediction">
+                        <ckeditor v-model:dataHtml="formState.needPrediction"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title no-require-label">
                         <span>相关电网发展规划</span>
                     </h4>
-                    <a-form-item name="powerProblem">
-                        <ckeditor v-model:dataHtml="formState.powerProblem"></ckeditor>
+                    <a-form-item name="developPlan">
+                        <ckeditor v-model:dataHtml="formState.developPlan"></ckeditor>
                     </a-form-item>
                     <h4 class="content-title no-require-label">
                         <span>电源规划</span>
                     </h4>
-                    <a-form-item name="powerProblem">
-                        <ckeditor v-model:dataHtml="formState.powerProblem"></ckeditor>
+                    <a-form-item name="powerPlan">
+                        <ckeditor v-model:dataHtml="formState.powerPlan"></ckeditor>
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
@@ -125,37 +126,36 @@ const selectData = ref({
 const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
 const currentPowerFormRef = ref(null);
 const formState = reactive({
-    range: '1',
+    rangeType: 1,
     rangeFile: [],
-    attachmentReport: [],
-    power: '',
-    supply: '',
-    electricity: '',
-    powerGrid: '',
-    powerProblem: '',
+    locations:'',
+    filePath: [],
+    currentPowerGrid: '',
+    currentPowerSupply: '',
+    electricityConsumptionDevLevel: '',
+    powerGridSurroundRela: '',
+    v500PowerGridProblem: '',
+    needPrediction: '',
+    developPlan: '',
+    powerPlan: '',
 });
-const getUploadRangeFile = (val) => {
-    formState.value.rangeFile = val;
-    currentPowerFormRef.value.validateFields(['rangeFile']);
-}
 // 获取文件
-const getUploadFile = (val) => {
-    formState.attachmentReport = val;
-    console.log('--或缺文件--', val);
-    currentPowerFormRef.value.validateFields(['attachmentReport']);
+const getUploadFile = (val,type) => {
+    formState[type] = val;
+    console.log('--上传文件--', val);
+    currentPowerFormRef.value.validateFields([type]);
 };
-const powerEditor = ref(null)
 const validatorSupply = (rule, value, callback) => {
-    console.log(formState.power,'rule',value);
-    if(formState.power || value) {
+    console.log(formState.currentPowerGrid,'rule',value);
+    if(formState.currentPowerGrid || value) {
         return Promise.resolve();  
     }else{
         return Promise.reject('请填写电源现状');  
     }
 }
 const validatorPower = (rule, value, callback) => {
-    console.log(formState.power,'rule',value);
-    if(formState.supply || value) {
+    console.log(formState.currentPowerGrid,'rule',value);
+    if(formState.currentPowerSupply || value) {
         return Promise.resolve();  
     }else{
         return Promise.reject('请填写电网现状');  
@@ -173,12 +173,6 @@ const onFinish = () => {
     console.log('表单', formState);
 };
 onMounted(() => {
-    // setTimeout(() => {
-    //     formState.value.power= '<p>qwrqwrqwr </p>'
-    //     formState.value.powerProblem= '<p>这时候色剂 </p>'
-    //     console.log('=====',formState.value.power);
-
-    // }, 5000);
 
 })
 const checkRequire = (vla, name) => {

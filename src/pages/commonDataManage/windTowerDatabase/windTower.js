@@ -2,63 +2,58 @@ const WIND_TOWER_TABLE_LIST_CLOUMN= [
     {
         title: '数据编号', 
         width:120,
-        dataIndex: 'value1',
+        dataIndex: 'windTowerCode',
         selfHeader:'selfName'
     },
     {
         title: '测风塔号', 
         width:120,
-        dataIndex: 'value4',
+        dataIndex: 'windTowerSeq',
     },
     {
         title: '所属区域',
         width: 180,
-        dataIndex: 'value2',
-    },
-    {
-        title: '省数据',
-        width: 120,
-        dataIndex: 'value111',
+        scopedSlots: 'areaData',
     },
     {
         title: '关联项目编号',
         width: 140,
-        scopedSlots: 'value3',
+        scopedSlots: 'projectCode',
     },
     {
         title: '数据状态',
         width: 100,
-        scopedSlots: 'value5',
+        scopedSlots: 'analysisStatus',
     },
     {
         title: '经纬度',
         width: 160,
-        scopedSlots: 'value6',
+        scopedSlots: 'latOrLng',
     },
     {
         title: '海拔/m',
         width: 100,
-        scopedSlots: 'value7',
+        scopedSlots: 'elevation',
     },
     {
         title: '测风周期',
         width:180,
-        dataIndex: 'value8',
+        scopedSlots: 'rawTime',
     },
     {
         title: '层数/最高层',
         width: 150,
-        dataIndex: 'value9',
+        scopedSlots: 'tierOrTopHeight',
     },
     {
         title: '总数据/条',
         width: 140,
-        dataIndex: 'value10',
+        dataIndex: 'rawRealRow',
     },
     {
         title: '是否已插补',
         width: 160,
-        scopedSlots: 'value11',
+        scopedSlots: 'isRepair',
     },
     {
         title: '高度层',
@@ -68,32 +63,27 @@ const WIND_TOWER_TABLE_LIST_CLOUMN= [
     {
         title: '方差风速',
         width: 120,
-        scopedSlots: 'value13',
+        scopedSlots: 'isSd',
     },
     {
         title: '温度层',
         width: 120,
-        scopedSlots: 'value14',
+        scopedSlots: 'isTemperatureTier',
     },
     {
         title: '压强',
         width: 120,
-        scopedSlots: 'value15',
+        scopedSlots: 'isPressureTier',
     },
     {
         title: '风向',
         width: 120,
-        scopedSlots: 'value16',
-    },
-    {
-        title: '附件',
-        width: 120,
-        scopedSlots: 'value17',
+        scopedSlots: 'isDirectionTier',
     },
     {
         title: '更新时间',
         width: 160,
-        dataIndex: 'value19',
+        dataIndex: 'updateTime',
     },
     {
         title: '操作',

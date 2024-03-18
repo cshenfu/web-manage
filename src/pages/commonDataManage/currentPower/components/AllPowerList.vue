@@ -1,70 +1,56 @@
 <template>
     <div class="user-list">
         <table-list
+             id="currentPowerTable"
             class="user-table"
             :loading="loading"
-            :tableData="data"
+            :tableData="dataList"
             :tableColumn="clomun"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-            <template #value3="record">
+        <template #areaData="{record}">
+            <span>{{ record.provinceName }}/{{ record.cityName}}/{{record.districtName  }}</span>
+        </template>
+            <template #projectCodes="{record}">
                 <div class="associated-num has-bind-clor">
-                    <span v-if="record.value3 && record.value3.length <= 1">{{ record.value3[0] }}</span>
-                    <template v-if="record.value3 && record.value3.length > 1">
+                    <span v-if="record.projectCodes && record.projectCodes.length <= 1">{{ record.projectCodes[0] }}</span>
+                    <template v-if="record.projectCodes && record.projectCodes.length > 1">
                         <a-popover title="">
                             <template #content>
-                                <p v-for="(item, index) in record.value3" :key="index">{{
+                                <p v-for="(item, index) in record.projectCodes" :key="index">{{
                                     item
                                 }}</p>
                             </template>
-                            <span>{{ record.value3[0] }}...共{{ record.value3.length }}个</span>
+                            <span>{{ record.projectCodes[0] }}...共{{ record.projectCodes.length }}个</span>
                         </a-popover>
                     </template>
                 </div>
             </template>
-            <template #value5="record">
-                <template v-if="activeKey == 1">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 == 1"
-                        >已完成</div
-                    >
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 == 2"
-                        >解析失败</div
-                    >
-                    <div :key="activeKey" class="status-tag bind-icon" v-if="record.value5 == 4"
-                        >系统解析</div
-                    >
-                </template>
-                <template v-if="activeKey == 2">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 == 1"
-                        >已开放</div
-                    >
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 == 2"
-                        >已禁用</div
-                    >
-                </template>
+            <template #statusName="{record}">
+                <div class="status-tag" :class="record.statusClassName">{{record.statusName,record }}</div>
             </template>
-            <template #value6="record">
-                <iconpark-icon :name="record.value6 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isLocations="record">
+                <iconpark-icon :name="record.isLocations == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value7="record">
-                <iconpark-icon :name="record.value7 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isCurrentPowerGrid	="record">
+                <iconpark-icon :name="record.isCurrentPowerGrid	 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value8="record">
-                <iconpark-icon :name="record.value8 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isCurrentPowerSupply="record">
+                <iconpark-icon :name="record.isCurrentPowerSupply == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value9="record">
-                <iconpark-icon :name="record.value9 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isElectricityConsumptionDevLevel	="record">
+                <iconpark-icon :name="record.isElectricityConsumptionDevLevel	 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value10="record">
-                <iconpark-icon :name="record.value10 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isPowerGridSurroundRela="record">
+                <iconpark-icon :name="record.isPowerGridSurroundRela == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value11="record">
-                <iconpark-icon :name="record.value11 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isV500PowerGridProblem="record">
+                <iconpark-icon :name="record.isV500PowerGridProblem == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value12="record">
-                <iconpark-icon :name="record.value12 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #filePath="record">
+                <iconpark-icon :name="record.filePath == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
             <template #value13="record">
                 <iconpark-icon :name="record.value13 == 1 ? 'you' : 'wu'"></iconpark-icon>
@@ -73,7 +59,7 @@
                 <div class="operation-btn">
                     <template v-if="activeKey == 1">
                         <span class="operation-btn-item" @click.stop="editFile(record)">{{
-                            record.value5 == 1 ? '核对' : '编辑'
+                            record.status == 1 ? '核对' : '编辑'
                         }}</span>
                         <span class="operation-btn-item" @click.stop="deleteFile(record)"
                             >删除</span
@@ -108,6 +94,7 @@
                 <span class="modalTip">确定删除该数据么？</span>
             </template>
         </tips-modal>
+        <!-- 开放、禁用 -->
         <tips-modal 
             :width="'490px'"
             :tipType= "'danger'"
@@ -150,14 +137,15 @@
 
 <script setup>
     import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated } from 'vue';
-    import TableList from '../../../../components/tableList/TableList.vue';
-    import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import mitt from '@/utils/eventBus';
-    import { POWER_TABLE_LIST_CLOUMN } from '../currentPower.js';
+    import { POWER_TABLE_LIST_CLOUMN,USER_STATUS, PUBLIC_STATUS } from '../currentPower.js';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import _ from 'lodash';
     import { cityClomun } from '../../commonData';
+    import {getGridList,disableGrid} from '@/api/modules/commonDataManage.js'
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -165,89 +153,43 @@
         },
     });
     const searchKey = ref({
-        value1:1
     })
     const loading = ref(false);
     const router = useRouter();
     const clomun = ref(_.cloneDeep(POWER_TABLE_LIST_CLOUMN));
-    const data = [
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: ['FD00767899'],
-            value4: '1',
-            value5: '1',
-            value6: '1',
-            value7: '2',
-            value8: '1',
-            value9: '1',
-            value10: '1',
-            value11: '2',
-            value12: '1',
-            value13: '2023-11-18 09:00',
-        },
+    const dataList =ref([
         {
             status: 1,
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: ['FD00767899', 'FD00767899'],
-            value4: '2',
-            value5: '2',
-            value6: '1',
-            value7: '2',
-            value8: '1',
-            value9: '1',
-            value10: '1',
-            value11: '2',
-            value12: '1',
-            value13: '2023-11-18 09:00',
+            id:1
         },
         {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: ['FD00767899', 'FD00767899'],
-            value4: '3',
-            value5: '3',
-            value6: '1',
-            value7: '2',
-            value8: '1',
-            value9: '1',
-            value10: '1',
-            value11: '2',
-            value12: '1',
-            value13: '2023-11-18 09:00',
+            status: 2,
+            id:2
         },
         {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: ['FD00767899', 'FD00767899'],
-            value4: '4',
-            value5: '4',
-            value6: '1',
-            value7: '2',
-            value8: '1',
-            value9: '1',
-            value10: '1',
-            value11: '2',
-            value12: '1',
-            value13: '2023-11-18 09:00',
+            status: 3,
+            id:3
         },
         {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: ['FD00767899', 'FD00767899'],
-            value4: '5',
-            value5: '5',
-            value6: '1',
-            value7: '2',
-            value8: '1',
-            value9: '1',
-            value10: '1',
-            value11: '2',
-            value12: '1',
-            value13: '2023-11-18 09:00',
-        },
-    ];
+            status: 4,
+            id:4
+        }
+    ])
+    // 处理标签key对应关系
+    const handleStatus = (val) => {
+        let dataArr = props.activeKey == 1 ? USER_STATUS : PUBLIC_STATUS;
+        let obj = {
+            class:'',
+            label:''
+        }
+        dataArr.filter((item) => {
+            if (item.value == val) {
+                obj.class = item.className;
+                obj.label = item.label;
+            }
+        });
+        return obj;
+    };
     // 开放、禁用
     const tipModalType =ref('') 
     const contentTip = ref('')
@@ -263,32 +205,55 @@
         },
     };
     const page = ref({
-        current: 1,
-        size: 10,
-        totalNum: 10000,
+        pageNo: 1,
+        pageSize: 10,
+        total: 0,
     });
     watch(
         () => props.activeKey,
         (val, oldVal) => {
             if (val) {
-                getTableData(searchKey.value);
+                handleSearch(searchKey.value);
             }
         },
     );
     // 搜索
     const handleSearch = (val) => {
         console.log('搜索', val, page.value);
+        page.value.pageNo = 1;
         getTableData(val);
     };
     // 重置
     const resetSearch = (val) => {
-        page.value.current = 1;
-        page.value.size = 10;
+        page.value.pageNo = 1;
+        page.value.pageSize = 10;
         handleSearch(val);
     };
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据', val);
+        try {
+            let data = {
+                page: page.value.pageNo,
+                pageSize: page.value.pageSize,
+                ...val,
+            };
+            getGridList(data).then((res) => {
+                console.log('res', res);
+                dataList.value = res.data.map((item) => {
+                    let statusObj = handleStatus(item.status);
+                    return {
+                        ...item,
+                        'statusName': statusObj.label,
+                        'statusClassName': statusObj.class,
+                    };
+                });
+                page.value.total = res.total;
+            });
+        }catch(err) {
+            console.log('err',err);
+        }
+        console.log('dataList',dataList.value);
+        
     };
     // 表格
     const getRowData = (row) => {
@@ -302,8 +267,8 @@
     };
     // 获取页面分页
     const changePage = (val) => {
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
         getTableData(searchKey.value);
     };
     const openTipsPowerModal = ref(false);
@@ -322,8 +287,10 @@
         console.log('删除', val);
         openTipsPowerModal.value = !openTipsPowerModal.value;
     };
+    const chooseFileDetail = ref({});
     // 禁用
     const disableFile = (val) => {
+        chooseFileDetail.value = val;
         contentTip.value = '确定将该数据置为禁用状态么？';
         openTipsOpenModal.value = !openTipsOpenModal.value;
         tipModalType.value = 'disable';
@@ -332,6 +299,7 @@
     };
     // 置为开放
     const openFile = (val) => {
+        chooseFileDetail.value = val;
         contentTip.value = '确定将该数据置为开放状态么？';
         openTipsOpenModal.value = !openTipsOpenModal.value;
         tipModalType.value = 'open';
@@ -356,17 +324,39 @@
     }
     // 提交状态修改
     const submitOpenFile = (type) => {
-        openTipsOpenModal.value = !openTipsOpenModal.value;
+        let data = {
+            id: chooseFileDetail.value.id,
+        }
+        switch (type) {
+            case 'open':
+                data.isDisable = false;
+                data.reason = openFormData.value.reason;
+                break;
+            case 'disable':
+                data.isDisable = true;
+                data.reason = openFormData.value.reason;
+                break;
+            case 'delete':
+                data.isDelete = true;
+                break;    
+        }
+        try {
+            let res = disableGrid(data)
+            console.log('res',res);
+            
+        }catch(err) {
+            console.log('err',err);
+        }
+        type == 'delete'? openTipsPowerModal.value = !openTipsPowerModal.value : openTipsOpenModal.value = !openTipsOpenModal.value;
         console.log('submitOpenFile', type);
     };
     // 关闭弹窗
     const handleChangeClose = (val) => {
-        confirmDelete();
-        openTipsPowerModal.value = !openTipsPowerModal.value;
-    };
-    // 确认删除
-    const confirmDelete = () => {
-        console.log('确认删除');
+        if(val) {
+            submitOpenFile('delete');
+        }else {
+            openTipsPowerModal.value = !openTipsPowerModal.value
+        } 
     };
 
     // 初始化兄弟组件通讯

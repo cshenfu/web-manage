@@ -7,7 +7,7 @@
     >
         <a-flex :vertical="false" wrap="wrap">
             <a-radio-group
-                v-model:value="searchKey.value1"
+                v-model:value="searchKey.modeType"
                 button-style="solid"
                 @change="changeMode"
                 class="type-active search-item-box"
@@ -15,7 +15,7 @@
                 <a-radio-button value="a">
                     <div class="mode-list">
                         <iconpark-icon
-                            :name="searchKey.value1 == 'a' ? 'dituxuanzhong' : 'ditumoren'"
+                            :name="searchKey.modeType == 'a' ? 'dituxuanzhong' : 'ditumoren'"
                             size="13"
                             class="mode-icon"
                         ></iconpark-icon
@@ -25,7 +25,7 @@
                 <a-radio-button value="b">
                     <div class="mode-list">
                         <iconpark-icon
-                            :name="searchKey.value1 == 'b' ? 'liebiaoxuanzhong' : 'liebiaomoren'"
+                            :name="searchKey.modeType == 'b' ? 'liebiaoxuanzhong' : 'liebiaomoren'"
                             size="13"
                             class="mode-icon"
                         ></iconpark-icon
@@ -33,28 +33,45 @@
                     </div>
                 </a-radio-button>
             </a-radio-group>
-            <select-search
+            <!-- <select-search
             class=" search-item-box"
                 @changeAreaData="changeAreaData"
                 placeholder="省市区"
                 v-model:selectValue="searchKey.value2"
                 :options="provideData"
-            ></select-search>
+            ></select-search> -->
+            <a-cascader
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                v-model:value="searchKey.areaCode"
+                style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                placeholder="所属区域"
+                allowClear
+                :fieldNames="{
+                    label: 'regionName',
+                    value: 'regionCode',
+                    children: 'subList',
+                }"
+                :options="areaCodeOptions"
+            >
+                <template #suffixIcon>
+                    <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
+                    <iconpark-icon
+                        name="shouqi"
+                        v-if="isSelectOpen.first"
+                        :class="isSelectOpen.first ? 'green' : ''"
+                    ></iconpark-icon>
+                </template>
+            </a-cascader>
             <select-search
-            class=" search-item-box"
+                class="search-item-box"
                 placeholder="数据状态"
-                v-model:selectValue="searchKey.value3"
-                :options="provideData"
+                v-model:selectValue="searchKey.analysisStatus"
+                :options="analysisStatusOptons"
             ></select-search>
-            <select-search
-            class=" search-item-box"
-                placeholder="数据完整度"
-                v-model:selectValue="searchKey.value4"
-                :options="provideData"
-            ></select-search>
+            <!-- Todo 需要确认字段 -->
             <a-input
-                v-model:value="searchKey.value6"
-                placeholder="数据编号、关联项目编号"
+                v-model:value="searchKey.value4"
+                placeholder="数据编号、关联项目编号、测风塔号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
             >
@@ -71,26 +88,22 @@
     import mitt from '@/utils/eventBus';
     import { reactive, ref } from 'vue';
     const emit = defineEmits(['getModeType']);
-    const provideData = [
+    const areaCodeOptions = ref([{ regionCode: '1111', regionName: '北京市', subList: [] }]);
+    const analysisStatusOptons = ref([
         {
-            label: '省纬度',
+            label: '已分析',
             value: '1',
         },
         {
-            label: '市纬度',
-            value: '2',
+            label: '未分析',
+            value: '0',
         },
-        {
-            label: '区纬度',
-            value: '3',
-        },
-    ];
+    ]);
     const searchKey = reactive({
-        value1: 'a',
-        value2: '1',
-        value3: null,
+        modeType: 'a',
+        areaCode: [],
+        analysisStatus: null,
         value4: null,
-        value5: '',
     });
     const defaultModeType = ref('a');
     // 搜索
@@ -104,16 +117,21 @@
                 searchKey[key] = null;
             }
         }
-        searchKey.value1 = defaultModeType.value;
-        searchKey.value2 = '2';
+        searchKey.modeType = defaultModeType.value;
         mitt.emit('resetSearch', searchKey);
+    };
+    const isSelectOpen = ref({
+        first: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
     };
     const changeMode = (e) => {
         defaultModeType.value = e.target.value;
         emit('getModeType', e.target.value);
     };
     const changeAreaData = (val) => {
-        mitt.emit('getAreaInfo', val);
+        // mitt.emit('getAreaInfo', val);
     };
     defineExpose({
         searchKey,
@@ -124,7 +142,7 @@
         margin-top: 16px;
         // padding-left: 24px;
     }
-    .search-item-box{
+    .search-item-box {
         margin-right: 12px;
         margin-bottom: 16px;
     }

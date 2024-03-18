@@ -44,6 +44,9 @@
     const openDropDown = (open) => {
         isSelectOpen.value = open;
     };
+    watchEffect(() => {
+        defaultSelect.value = props.selectValue;
+    });
     onMounted(() => {
         defaultSelect.value = props.selectValue;
     });

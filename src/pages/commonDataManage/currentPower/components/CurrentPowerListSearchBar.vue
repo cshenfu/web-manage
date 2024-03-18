@@ -1,37 +1,69 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <a-radio-group v-model:value="searchKey.value1" button-style="solid" @change="changeMode" class="type-active search-item-box">
+            <a-radio-group
+                v-model:value="searchKey.modeType"
+                button-style="solid"
+                @change="changeMode"
+                class="type-active search-item-box"
+            >
                 <a-radio-button value="a">
                     <div class="mode-list">
-                        <iconpark-icon :name="searchKey.value1=='a'?'dituxuanzhong':'ditumoren'" size="13" class="mode-icon"></iconpark-icon><span>地图模式</span>
+                        <iconpark-icon
+                            :name="searchKey.modeType == 'a' ? 'dituxuanzhong' : 'ditumoren'"
+                            size="13"
+                            class="mode-icon"
+                        ></iconpark-icon
+                        ><span>地图模式</span>
                     </div>
                 </a-radio-button>
                 <a-radio-button value="b">
                     <div class="mode-list">
-                        <iconpark-icon :name="searchKey.value1=='b'?'liebiaoxuanzhong':'liebiaomoren'" size="13" class="mode-icon"></iconpark-icon><span>列表模式</span>
+                        <iconpark-icon
+                            :name="searchKey.modeType == 'b' ? 'liebiaoxuanzhong' : 'liebiaomoren'"
+                            size="13"
+                            class="mode-icon"
+                        ></iconpark-icon
+                        ><span>列表模式</span>
                     </div>
                 </a-radio-button>
             </a-radio-group>
             <select-search
-            class="search-item-box"
+                class="search-item-box"
                 placeholder="省市区"
-                v-model:selectValue="searchKey.value2"
-                :options="provideData"
+                v-model:selectValue="searchKey.rangeType"
+                :options="rangeTypeOptions"
                 @changeAreaData="changeAreaData"
             ></select-search>
+            <a-cascader
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                v-model:value="searchKey.areaCode"
+                style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                placeholder="所属区域"
+                allowClear
+                :fieldNames="{
+                    label: 'regionName',
+                    value: 'regionCode',
+                    children: 'subList',
+                }"
+                :options="areaCodeOptions"
+            >
+                <template #suffixIcon>
+                    <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
+                    <iconpark-icon
+                        name="shouqi"
+                        v-if="isSelectOpen.first"
+                        :class="isSelectOpen.first ? 'green' : ''"
+                    ></iconpark-icon>
+                </template>
+            </a-cascader>
             <select-search
-            class="search-item-box"
+                class="search-item-box"
                 placeholder="数据状态"
                 v-model:selectValue="searchKey.value3"
-                :options="provideData"
+                :options="statusData"
             ></select-search>
-            <select-search
-            class="search-item-box"
-                placeholder="数据完整度"
-                v-model:selectValue="searchKey.value4"
-                :options="provideData"
-            ></select-search>
+            <!-- Todo需要重新确认字段 -->
             <a-input
                 v-model:value="searchKey.value6"
                 placeholder="数据编号、关联项目编号"
@@ -46,79 +78,102 @@
     </SearchBar>
 </template>
 <script setup>
-import SearchBar from '../../../../components/searchBar/SearchBar'
-import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-import { reactive,ref } from 'vue'
-import mitt from '@/utils/eventBus';
-const emit = defineEmits(['getModeType'])
-const provideData = [
-    {
-        label: '省纬度',
-        value: '1',
-    },
-    {
-        label: '市纬度',
-        value: '2',
-    },
-    {
-        label: '区纬度',
-        value: '3',
-    },
-];
-const searchKey = reactive({
-    value1:'a',
-    value2: '1',
-    value3: null,
-    value4: null,
-    value5: '',
-});
-const defaultModeType = ref('a')
-// 搜索
-const handleSearch = () => {
-    console.log(searchKey, 'searchKey');
-    mitt.emit('handleSearch',searchKey)
-}
-// 重置
-const resetSearch = () => {
-  for (const key in searchKey) {
-      if (Object.hasOwnProperty.call(searchKey, key)) {
+    import SearchBar from '../../../../components/searchBar/SearchBar';
+    import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
+    import { computed, reactive, ref } from 'vue';
+    import mitt from '@/utils/eventBus';
+    import { PUBLIC_STATUS, USER_STATUS } from '../currentPower';
+    import {filterAreaInfo} from '../../commonData'
+    const emit = defineEmits(['getModeType']);
+    const props = defineProps({
+        activeKey: Number,
+    });
+    const rangeTypeOptions = [
+        {
+            label: '省数据',
+            value: 1,
+        },
+        {
+            label: '市数据',
+            value: 2,
+        },
+        {
+            label: '区数据',
+            value: 3,
+        },
+    ];
+    const areaCodeData = ref([]);
+    const areaCodeOptions = ref([]);
+    const statusData = computed(() => {
+        return props.activeKey == 1 ? USER_STATUS : PUBLIC_STATUS;
+    });
+    
+    const searchKey = reactive({
+        modeType: 'a',
+        rangeType: 1,
+        value3: null,
+        value4: null,
+        value5: '',
+    });
+    const defaultModeType = ref('a');
+    // 搜索
+    const handleSearch = () => {
+        console.log(searchKey, 'searchKey');
+        mitt.emit('handleSearch', searchKey);
+    };
+    // 重置
+    const resetSearch = () => {
+        for (const key in searchKey) {
+            if (Object.hasOwnProperty.call(searchKey, key)) {
+                searchKey[key] = null;
+            }
+        }
+        searchKey.modeType = defaultModeType.value;
+        searchKey.rangeType = 1;
+        mitt.emit('resetSearch', searchKey);
+    };
+    // Todo 获取省市区数据接口,同时需要掉filterAreaInfo方法，默认获取的是省的数据
+    // areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
 
-          searchKey[key] = null;
-      }
-  }
-  searchKey.value1 = defaultModeType.value;
-  searchKey.value2 = '1';
-  mitt.emit('resetSearch',searchKey)
-}
-const changeMode = (e) => {
-    defaultModeType.value = e.target.value;
-    emit('getModeType',e.target.value)
-}
-const changeAreaData = (val) => {
-    mitt.emit('getAreaInfo', val);
-};
-defineExpose({
-    searchKey,
-})
+    const isSelectOpen = ref({
+        first: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
+    };
+    const changeMode = (e) => {
+        defaultModeType.value = e.target.value;
+        emit('getModeType', e.target.value);
+    };
+    const changeAreaData = (val) => {
+        areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
+        mitt.emit('getAreaInfo', val);
+    };
+    defineExpose({
+        searchKey,
+    });
 </script>
 <style lang="scss" scoped>
-.search-item-box{
-    margin-right: 12px;
-    margin-bottom: 16px;
-}
-  .search-item {
-      display: flex;
-      justify-content: space-around;
-      align-items:center;
-      margin-right: 12px;
-      &:last-child {
-          margin-right: 0;
-      }
-      .search-label-self {
-          flex: 0 0 auto;
-          margin-right: 12px;
-          font-size: 12px;
-          color: #363B4D;
-      }
-  }
+    .search-item-box {
+        margin-right: 12px;
+        margin-bottom: 16px;
+    }
+
+    .search-item {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin-right: 12px;
+
+        &:last-child {
+            margin-right: 0;
+        }
+
+        .search-label-self {
+            flex: 0 0 auto;
+            margin-right: 12px;
+            font-size: 12px;
+            color: #363b4d;
+        }
+    }
 </style>
