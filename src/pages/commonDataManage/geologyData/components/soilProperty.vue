@@ -72,6 +72,8 @@
             添加行
         </span>
     </div>
+    <div @click="formatGetData">检验</div>
+    <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
 </template>
 <script setup>
     import { computed, defineComponent, reactive, ref, onBeforeMount } from 'vue';
@@ -93,24 +95,24 @@
         {
             title: '厚度|(mm)',
             width: 120,
-            dataIndex: 'age',
+            dataIndex: 'thickness',
             align: 'center',
         },
         // {
         //     title: '深度|(mm)',
-        //     dataIndex: 'address',
+        //     dataIndex: 'depth',
         //     align: 'center'
         // },
         {
             title: '重力密度|ρ(kN/cm3)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'value3',
             align: 'center',
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'dynamicCompression',
             align: 'center',
         },
         {
@@ -128,7 +130,7 @@
         {
             title: '泊松比|υ',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'poisson',
             align: 'center',
         },
         // {
@@ -136,11 +138,10 @@
         //     dataIndex: 'operation',
         //     align: 'center'
         // },
-
         {
             title: '承载力特征值|fak(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'bearingCapacity',
             align: 'center',
         },
         {
@@ -198,6 +199,7 @@
             align: 'center',
         },
     ]);
+    const errorMsg = ref(false);
 
     const columnOperation = {
         title: '',
@@ -211,18 +213,12 @@
     };
     const dataSource = ref([
         {
-            key: '0',
-            name: 'Edward King 0',
-            age: 32,
-            address: 'London, Park Lane no. 0',
-            operation: 20,
-            value1: 40,
-        },
-        {
-            key: '1',
-            name: 'Edward King 1',
-            age: 32,
-            address: 'London, Park Lane no. 1',
+            // key: '0',
+            // name: 'Edward King 0',
+            // age: 32,
+            // address: 'London, Park Lane no. 0',
+            // operation: 20,
+            // value1: 40,
         },
     ]);
     const count = computed(() => dataSource.value.length + 1);
@@ -246,12 +242,8 @@
     };
     const handleAdd = () => {
         // 生成一个随机数作为key
-        const key = Math.round(Math.random() * 1000000);
         const newData = {
-            key: `${key}`,
-            name: `Edward King ${count.value}`,
-            age: 32,
-            address: `London, Park Lane no. ${count.value}`,
+            name: '',
         };
         dataSource.value.push(newData);
         let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
@@ -265,8 +257,35 @@
             columns.value.push(columnOperation);
         }
     });
+    const formatGetData = () => {
+        const formatResult = [];
+        // dataSource.value = [
+        //     {
+        //         a: 1,
+        //         b: 2,
+        //         c: 3,
+        //     },
+        //     {
+        //         a: 0,
+        //         b: 2,
+        //         c: 3,
+        //     },
+        //     {
+        //         a: null,
+        //         b: null,
+        //         c: 3,
+        //     },
+        // ];
+        dataSource.value.forEach((item) => {
+            const isEffective = Object.values(item).every((ele) => ele || ele == 0);
+            isEffective && formatResult.push(item);
+        });
+        errorMsg.value = formatResult.length == dataSource.value.length;
+        return formatResult;
+    };
     defineExpose({
         dataSource,
+        formatGetData,
     });
 </script>
 <style lang="scss" scoped>
@@ -312,5 +331,9 @@
                 }
             }
         }
+    }
+    .errorMsg{
+        font-size: 12px;
+        color: #ff4d4f;
     }
 </style>

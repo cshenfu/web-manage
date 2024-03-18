@@ -10,7 +10,7 @@ import * as path from 'path';
 const env = process.env.NODE_ENV;
 
 module.exports = defineConfig({
-    base: './',
+    // base: './whln-admin/',
     server: {
         // open: 'http://localhost:3201',
         port: 3201,

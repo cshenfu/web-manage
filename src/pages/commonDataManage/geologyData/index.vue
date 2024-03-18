@@ -24,7 +24,6 @@
         </div>
         <searchCommon ref="searchCommonRef" @viewType="getViewType"></searchCommon>
         <geologyMap v-show="viewTypes == 1"></geologyMap>
-        <!-- <tableList v-show="viewTypes == 2"></tableList> -->
         <geologyList v-show="viewTypes == 2"></geologyList>
     </div>
 </template>
@@ -38,7 +37,8 @@
     import searchCommon from './components/searchCommon.vue';
     import geologyList from './geologyList.vue';
     import geologyMap from './geologyMap.vue';
-    import { useRouter} from 'vue-router';
+    import { useRouter } from 'vue-router';
+    import { getGeologyList } from '@/api/modules/geology';
     const router = useRouter();
     let activeKey = ref(1);
     let viewTypes = ref(1);
@@ -48,15 +48,35 @@
     };
     const getViewType = (value) => {
         viewTypes.value = value;
-    }
+        if (viewTypes.value == 2) {
+            onInitAreaListData()
+        }
+    };
     onMounted(() => {
         // console.log();
         viewTypes.value = searchCommonRef.value.viewType;
-    })
+        console.log(viewTypes.value);
+        
+    });
+    // 获取地质列表数据
+    const onInitAreaListData = () => {
+        const params = {
+            pageNo: 1,
+            pageSize: 10,
+            source: 1, // 数据来源 1后台数据 2用户数据
+            status: 0, // 状态 1开 2关闭
+            rangeType: 0, // 数据范围 1省 2市 3区
+            gridCode: '', // 电网编号
+            projectCode: '', // 关联项目编号
+        }
+        getGeologyList(params).then((res) => {
+            console.log(res);
+        });
+    }
     // 新增地质数据
     const add = () => {
         router.push({
-            path: '/geology/edit'
-        })
-    }
+            path: '/geology/edit',
+        });
+    };
 </script>
