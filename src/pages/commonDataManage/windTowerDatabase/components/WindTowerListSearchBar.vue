@@ -33,13 +33,6 @@
                     </div>
                 </a-radio-button>
             </a-radio-group>
-            <!-- <select-search
-            class=" search-item-box"
-                @changeAreaData="changeAreaData"
-                placeholder="省市区"
-                v-model:selectValue="searchKey.value2"
-                :options="provideData"
-            ></select-search> -->
             <a-cascader
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                 v-model:value="searchKey.areaCode"
@@ -83,12 +76,13 @@
     </SearchBar>
 </template>
 <script setup>
-    import SearchBar from '../../../../components/searchBar/SearchBar';
-    import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
+    import SearchBar from '@/components/searchBar/SearchBar';
+    import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import mitt from '@/utils/eventBus';
-    import { reactive, ref } from 'vue';
+    import { onBeforeMount, reactive, ref } from 'vue';
+    import {getAreaInfo} from '../../commonData';
     const emit = defineEmits(['getModeType']);
-    const areaCodeOptions = ref([{ regionCode: '1111', regionName: '北京市', subList: [] }]);
+    const areaCodeOptions = ref([]);
     const analysisStatusOptons = ref([
         {
             label: '已分析',
@@ -133,6 +127,11 @@
     const changeAreaData = (val) => {
         // mitt.emit('getAreaInfo', val);
     };
+    onBeforeMount(()=> {
+        getAreaInfo().then((res)=> {
+            areaCodeOptions.value = res
+        })
+    })
     defineExpose({
         searchKey,
     });

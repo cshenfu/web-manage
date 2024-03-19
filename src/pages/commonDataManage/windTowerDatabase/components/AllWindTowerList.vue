@@ -227,7 +227,7 @@
 
 <script setup>
 import { debounce } from 'lodash-es';
-import { ref, reactive, watch, onMounted, onBeforeUnmount, computed, onActivated, onDeactivated } from 'vue';
+import { ref, reactive, watch, onMounted, onBeforeUnmount, computed, onActivated, onDeactivated} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TableList from '../../../../components/tableList/TableList.vue';
 import { WIND_TOWER_TABLE_LIST_CLOUMN } from '../windTower';
@@ -256,10 +256,13 @@ const dataList  = ref([
         1:11
     }
 ])
-onMounted(()=> {
+
+onMounted(async()=> {
+    handleSearch(searchKey.value)
     initMitt()
 })
 onActivated(()=> {
+    handleSearch(searchKey.value)
     initMitt()
 })
 onBeforeUnmount(() => {
@@ -301,7 +304,6 @@ watch(
 );
 // 搜索
 const handleSearch = (val) => {
-    console.log('搜索', val, page.value);
     page.value.pageNo = 1;
     page.value.pageSize = 10;
     getTableData(val);
@@ -315,7 +317,6 @@ const resetSearch = (val) => {
 // 获取表格数据
 const getTableData = async (val) => {
     loading.value = true;
-    console.log(page.value,'请求是数据', val);
     let searchData = {
         ...val,
         provinceCode: val.areaCode?.length > 0 ? val.areaCode[0] : '',

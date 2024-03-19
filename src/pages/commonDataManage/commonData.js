@@ -1,3 +1,4 @@
+import { getProvince } from '@/api/modules/public';
 const cityClomun = {
     title: '所属',
     width: 120,
@@ -42,8 +43,22 @@ const filterAreaInfo = (type,val) => {
     }
     return result;
 };
+// 获取省市区数据
+const getAreaInfo = async() => {
+    let result = [];
+    try {
+        const res = await getProvince();
+        if(res.code === 200){
+            result = res.data?.subList;
+        }
+    }catch (e) {
+        console.log(e);
+    }
+    return result;
+};
 export {
     cityClomun,
     removeEmpty,
-    filterAreaInfo
+    filterAreaInfo,
+    getAreaInfo
 }

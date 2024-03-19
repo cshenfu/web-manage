@@ -9,7 +9,7 @@
     </div>
     <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" />
     <WindTowerMaps    v-if="modeType =='a'" :activeKey="activeKey"></WindTowerMaps>
-    <AllWindTowerList  v-if="modeType =='b'" :activeKey="activeKey"></AllWindTowerList>
+    <AllWindTowerList  v-if="modeType =='b'" :activeKey="activeKey" ></AllWindTowerList>
     <!-- 新增数据 -->
     <add-wind-towe-data v-model:openModal="openAddModal"></add-wind-towe-data>
   </div>

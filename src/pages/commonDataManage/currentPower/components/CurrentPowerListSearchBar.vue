@@ -60,15 +60,16 @@
             <select-search
                 class="search-item-box"
                 placeholder="数据状态"
-                v-model:selectValue="searchKey.value3"
+                v-model:selectValue="searchKey.status"
                 :options="statusData"
             ></select-search>
             <!-- Todo需要重新确认字段 -->
             <a-input
-                v-model:value="searchKey.value6"
+                v-model:value="searchKey.value5"
                 placeholder="数据编号、关联项目编号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
+                allowClear
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -80,10 +81,11 @@
 <script setup>
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-    import { computed, reactive, ref } from 'vue';
+    import { computed, reactive, ref,onMounted } from 'vue';
     import mitt from '@/utils/eventBus';
     import { PUBLIC_STATUS, USER_STATUS } from '../currentPower';
     import {filterAreaInfo} from '../../commonData'
+    import { getProvince } from '@/api/modules/public';
     const emit = defineEmits(['getModeType']);
     const props = defineProps({
         activeKey: Number,
@@ -111,8 +113,8 @@
     const searchKey = reactive({
         modeType: 'a',
         rangeType: 1,
-        value3: null,
-        value4: null,
+        areaCode: [],
+        status: null,
         value5: '',
     });
     const defaultModeType = ref('a');
@@ -148,7 +150,20 @@
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
         mitt.emit('getAreaInfo', val);
+        searchKey.areaCode =[]
     };
+    onMounted(async() => {
+        try {
+            const res = await getProvince();
+            if(res.code === 200){
+                areaCodeData.value = res.data?.subList;
+                areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+            }
+        }catch (e) {
+            console.log(e);
+        }
+       
+    });
     defineExpose({
         searchKey,
     });

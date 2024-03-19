@@ -5,7 +5,7 @@ export async function getWindTowerList(data) {
 }
 // 新增测风塔数据
 export async function addWindTower(data) {
-    return await publicService.post('/admin-api/system/wind-tower/create', data);
+    return await publicService.post('/admin-api/system/wind-tower/create', data,{__isModifyHeader:true});
 }
 // 删除测风塔数据
 export async function deleteWindTower(id) {
@@ -17,7 +17,7 @@ export async function checkWindTower(data) {
 }
 // 电网现状列表
 export async function getGridList(data) {
-    return await publicService.get('/admin-api/system/power-grid-current/page', data);
+    return await publicService.post('/admin-api/system/power-grid-current/page', data);
 }
 // 新增电网现状
 export async function addGrid(data) {

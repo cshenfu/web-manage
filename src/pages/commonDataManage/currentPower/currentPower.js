@@ -32,7 +32,7 @@ const POWER_TABLE_LIST_CLOUMN= [
     {
         title: '电网现状',
         width: 100,
-        scopedSlots: 'isCurrentPowerGrid	',
+        scopedSlots: 'isCurrentPowerGrid',
     },
     {
         title: '电源现状',

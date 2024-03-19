@@ -31,31 +31,31 @@
             <template #statusName="{record}">
                 <div class="status-tag" :class="record.statusClassName">{{record.statusName,record }}</div>
             </template>
-            <template #isLocations="record">
+            <template #isLocations="{record}">
                 <iconpark-icon :name="record.isLocations == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #isCurrentPowerGrid	="record">
+            <template #isCurrentPowerGrid="{record}">
                 <iconpark-icon :name="record.isCurrentPowerGrid	 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #isCurrentPowerSupply="record">
+            <template #isCurrentPowerSupply="{record}">
                 <iconpark-icon :name="record.isCurrentPowerSupply == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #isElectricityConsumptionDevLevel	="record">
-                <iconpark-icon :name="record.isElectricityConsumptionDevLevel	 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isElectricityConsumptionDevLevel="{record}">
+                <iconpark-icon :name="record.isElectricityConsumptionDevLevel== 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #isPowerGridSurroundRela="record">
+            <template #isPowerGridSurroundRela="{record}">
                 <iconpark-icon :name="record.isPowerGridSurroundRela == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #isV500PowerGridProblem="record">
+            <template #isV500PowerGridProblem="{record}">
                 <iconpark-icon :name="record.isV500PowerGridProblem == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #filePath="record">
+            <template #filePath="{record}">
                 <iconpark-icon :name="record.filePath == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value13="record">
+            <template #value13="{record}">
                 <iconpark-icon :name="record.value13 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #operation="record">
+            <template #operation="{record}">
                 <div class="operation-btn">
                     <template v-if="activeKey == 1">
                         <span class="operation-btn-item" @click.stop="editFile(record)">{{
@@ -136,7 +136,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated } from 'vue';
+    import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated, onBeforeMount } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import mitt from '@/utils/eventBus';
@@ -146,6 +146,7 @@
     import _ from 'lodash';
     import { cityClomun } from '../../commonData';
     import {getGridList,disableGrid} from '@/api/modules/commonDataManage.js'
+    import {removeEmpty} from '../../commonData.js'
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -157,24 +158,7 @@
     const loading = ref(false);
     const router = useRouter();
     const clomun = ref(_.cloneDeep(POWER_TABLE_LIST_CLOUMN));
-    const dataList =ref([
-        {
-            status: 1,
-            id:1
-        },
-        {
-            status: 2,
-            id:2
-        },
-        {
-            status: 3,
-            id:3
-        },
-        {
-            status: 4,
-            id:4
-        }
-    ])
+    const dataList =ref([])
     // 处理标签key对应关系
     const handleStatus = (val) => {
         let dataArr = props.activeKey == 1 ? USER_STATUS : PUBLIC_STATUS;
@@ -236,10 +220,12 @@
                 page: page.value.pageNo,
                 pageSize: page.value.pageSize,
                 ...val,
+                source: props.activeKey
             };
-            getGridList(data).then((res) => {
+            data.modeType =''
+            getGridList(removeEmpty(data)).then((res) => {
                 console.log('res', res);
-                dataList.value = res.data.map((item) => {
+                dataList.value = res.list?.map((item) => {
                     let statusObj = handleStatus(item.status);
                     return {
                         ...item,
@@ -383,21 +369,18 @@
         mitt.off('getAreaInfo');
     }
     onMounted(() => {
+        handleSearch(searchKey.value)
         initMitt()
-        console.log('onMounted');
     });
     onActivated(()=>{
+        handleSearch(searchKey.value)
         initMitt()
-        console.log('actived');
     })
     onDeactivated(()=> {
         deletMitt()
-        console.log('onDeactivated');
-        
     })
     onUnmounted(() => {
         deletMitt()
-        console.log('onUnmounted');
     });
 </script>
 <style scoped lang="scss">
