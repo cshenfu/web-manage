@@ -39,10 +39,10 @@ export async function responseInterceptor(response, val) {
             }
             return false;
         }
-        if (!(response.data.code === 200 || response.data.code === 1)) {
-            removeLoading();
-            message.error(response.data.message || response.data.msg).then((r) => r);
-        }
+        // if (!(response.data.code === 200 || response.data.code === 1)) {
+        //     removeLoading();
+        //     message.error(response.data.message || response.data.msg).then((r) => r);
+        // }
         if (response.data.code == 401) {
             removeLoading();
             message.error('登录过期，请重新登录');

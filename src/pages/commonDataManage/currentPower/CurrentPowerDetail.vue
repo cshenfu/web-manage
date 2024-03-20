@@ -13,7 +13,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>所属区域</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{ dataDetail.cityCode }}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>数据范围</span>
@@ -74,7 +74,7 @@
                     ref="powerEditorRef"
                     :height="'400px'"
                     :readOnly="!isEditPower"
-                    v-model:dataDetail="dataDetail.currentPowerGrid"
+                    v-model:dataHtml="dataDetail.currentPowerGrid"
                 ></Editor>
             </div>
         </div>
@@ -110,17 +110,17 @@
                     ref="supplyEditorRef"
                     :height="'400px'"
                     :readOnly="!isEditSupply"
-                    v-model:dataDetail="dataDetail.currentPowerSupply"
+                    v-model:dataHtml="dataDetail.currentPowerSupply"
                 ></Editor>
             </div>
         </div>
         <div class="content-list">
-            <!-- <div class="list-header">
+            <div class="list-header">
                 <h4 class="content-title">
                     <img src="../../../assets/img/user/detail-title.png" alt="" />
                     用电量及负荷发展水平
                 </h4>
-                <div class="list-header-right">
+                <!-- <div class="list-header-right">
                     <template v-if="!isEditPowerGrid">
                         <div @click="editorDetial('isElectricity')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -139,14 +139,14 @@
                             @click="submitEdit('isElectricity', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div>
-            </div> -->
+                </div> -->
+            </div>
             <div class="list-content">
                 <Editor
                     ref="electricityRef"
                     :height="'400px'"
                     :readOnly="!isElectricity"
-                    v-model:dataDetail="dataDetail.electricity"
+                    v-model:dataHtml="dataDetail.electricityConsumptionDevLevel"
                 ></Editor>
             </div>
         </div>
@@ -182,7 +182,7 @@
                     ref="powerGridRef"
                     :height="'400px'"
                     :readOnly="!isEditPowerGrid"
-                    v-model:dataDetail="dataDetail.cupowerGridSurroundRela"
+                    v-model:dataHtml="dataDetail.powerGridSurroundRela"
                 ></Editor>
             </div>
         </div>
@@ -218,7 +218,7 @@
                     ref="powerGridRef"
                     :height="'400px'"
                     :readOnly="!isEditPowerProblem"
-                    v-model:dataDetail="dataDetail.v500PowerGridProblem"
+                    v-model:dataHtml="dataDetail.v500PowerGridProblem"
                 ></Editor>
             </div>
         </div>
@@ -251,15 +251,16 @@
     import { useRoute, useRouter } from 'vue-router';
     import { USER_DETAIL_LOG } from './currentPower';
     import TableList from '../../../components/tableList/TableList.vue';
+    import {getGridDetail} from '@/api/modules/commonDataManage'
     const route = useRoute();
 
     const router = useRouter();
     const dataDetail = ref({
-        currentPowerGrid: '一段话',
-        currentPowerSupply: '一段话2',
-        electricity: '一段话3',
-        cupowerGridSurroundRela: '一段话3',
-        v500PowerGridProblem: '一段话4',
+        currentPowerGrid: '',
+        currentPowerSupply: '',
+        electricityConsumptionDevLevel: '',
+        powerGridSurroundRela: '',
+        v500PowerGridProblem: '',
     });
     // 编辑详情信息
     const powerEditorRef = ref(null); // 电网现状ref
@@ -348,6 +349,16 @@
         }
         console.log('---保存--', dataDetail);
     };
+    // 初始化详情接口
+    const initDetail = async () => {
+        const res = await getGridDetail(route.query.id || 13)
+        console.log('res', res);
+        if(res.code ==200) {
+            dataDetail.value = {...res.data}
+        }
+        console.log('详情',dataDetail.value)
+        
+    };
     // 操作日志表格表头
     const tableDataLog = reactive([
         {
@@ -419,10 +430,9 @@
         console.log(pageSize);
     };
     onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
+        initDetail()
     });
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
 </script>
 <style scoped lang="scss">

@@ -21,7 +21,7 @@
                     /> -->
                     <a-input
                         v-model:value="loginForm.username"
-                        maxlength="20"
+                        :maxlength="20"
                         placeholder="请输入用户名"
                         size="large"
                     />
