@@ -1,13 +1,15 @@
 import {
     ref
 } from 'vue';
-import ObsClient from 'esdk-obs-browserjs/src/obs.js';
+import ObsClient from 'esdk-obs-browserjs';
+// import ObsClient from 'esdk-obs-browserjs/src/obs';
 export function useObsUpload() {
     // const bucketname = 'test-dt';
     const bucketname = 'henry-test1';
     const objectname = ref('');
     const urlPath = ref('');
     const processSize = ref(0);
+    const UploadId = ref('');
     let obsClient = new ObsClient({
         // access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
         access_key_id: 'YGSPIDOSBOOSQOT8HKBV', // ak
@@ -19,14 +21,12 @@ export function useObsUpload() {
     const uploadFile = async (files) => {
         const file = files;
         objectname.value = 'one-step2/point-file/custom/' + file.name;
-
         // 判断文件的大小选择合适的上传方式
         if (file.size < 1024 * 1024 * 5) {
-            console.log('小于5MB，使用简单上传');
-            
+            console.log('小于5MB，使用简单上传',obsClient);
             return new Promise((resolve, reject) => {
                 // 小于5MB，使用简单上传
-                return obsClient.putObject({
+                 obsClient.putObject({
                         Bucket: bucketname,
                         Key: 'one-step2/point-file/custom/' + file.name, // 路径+文件名
                         SourceFile: file,
@@ -55,6 +55,9 @@ export function useObsUpload() {
                     file.obsPath = urlPath.value;
                     resolve(file);
                 });
+            }).catch((err) => {
+                console.log('err', err);
+                
             });
         } else {
             return await uploadToObs(file);
@@ -83,6 +86,9 @@ export function useObsUpload() {
                     },
                     EventCallback: function (eventType, eventParam, eventResult) {
                         // 处理事件响应
+                        // console.log(eventType,'--', eventParam,'--', eventResult);
+                        UploadId.value = eventParam.uploadId;
+                        objectname.value = eventParam.key;
                     },
                     ResumeCallback: function (resumeHook, uploadCheckpoint) {
                         // 获取取消断点续传上传任务控制参数
@@ -132,6 +138,7 @@ export function useObsUpload() {
                         );
                     } else {
                         if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            console.log(result);
                             console.log('RequestId-->' + result.InterfaceResult.RequestId);
                             resolve(result);
                         }
@@ -145,7 +152,9 @@ export function useObsUpload() {
                 file.obsPath = urlPath.value;
                 resolve(file);
             });
-        });
+        }).catch((err) => {
+            console.log('err', err);
+        })
     };
     // 获取文件的url
     const getFileUrl = async (filePath) => {
@@ -170,10 +179,25 @@ export function useObsUpload() {
             },
         );
     };
+    // 手动取消上传任务
+    const abortUpload = () => {
+        UploadId.value && obsClient.abortMultipartUpload({
+            Bucket: bucketname,
+            Key: objectname.value,
+            UploadId: UploadId.value,
+        }, function(err, result) {
+            if (err) {
+                console.error('Error-->' + err);
+            } else {
+                console.log('Status-->' + result.CommonMsg.Status);
+            }
+        })
+    }
     return {
         uploadFile,
         processSize,
         getFileUrl,
-        urlPath
+        urlPath,
+        abortUpload
     };
 }

@@ -9,6 +9,12 @@
             @getRowData="getRowData"
             @changePage="changePage"
         >
+            <template #progressNumber="{record}">
+                <div style="cursor: pointer;" @click.stop="correlationProgress(record)">
+                    <p> FD738393943 </p>
+                    <span> ...共几个 </span>
+                </div>
+            </template>
             <template #dataState="record"> 各种状态 </template>
             <template #point="record">
                 <iconpark-icon name="wu"></iconpark-icon>
@@ -91,6 +97,14 @@
                             name="shanchu"
                         ></iconpark-icon>
                     </li>
+                    <a-progress
+                        :stroke-color="{
+                            '0%': '#108ee9',
+                            '100%': '#87d068',
+                        }"
+                        status="active"
+                        :percent="formatProcess(processSelf)"
+                    />
                 </ul>
             </template>
         </tips-modal>
@@ -105,15 +119,19 @@
             <template #contentBody> 是否要删除该数据？ </template>
         </tips-modal>
     </div>
+    <obsClient></obsClient>
 </template>
 
 <script setup>
+    import obsClient from '@/components/obsClient/obsClient.vue';
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
+    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    import { useObsUpLoadFile } from '../../../components/obsClient/obsPartUpload';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -129,7 +147,7 @@
         {
             codeNumber: 'FDL0767899',
             address: '贵州省/毕节市/织金县',
-            progressNumber: '1',
+            progressNumber: 'FDEKJFKSJFK',
             updateTime: '2023-09-09 18:00:00',
             value5: '1',
             value6: '10,000 万元',
@@ -185,12 +203,16 @@
         size: 10,
         totalNum: 10000,
     });
+    const processSelf = ref(0);
     watch(
-        () => props.activeKey,
+        [() => props.activeKey],
         (val, oldVal) => {
             if (val) {
                 getTableData(projectListRef.value.searchKey);
             }
+        },
+        {
+            deep: true,
         },
     );
     // 按钮操作
@@ -241,7 +263,7 @@
         openTipsGeologyModal.value = !openTipsGeologyModal.value;
     };
     // 上传前拦截
-    const beforeUpload = (file) => {
+    const beforeUpload = (file, fileList) => {
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
         console.log(file);
         if (type == 'tif' || type == 'shp') {
@@ -249,7 +271,9 @@
                 message.error('文件最大限制为500M');
                 return false || Upload.LIST_IGNORE;
             } else {
-                console.log(fileList);
+                fileList.value = fileList;
+                console.log(fileList.value);
+                uploadFileToObs(fileList.value[0]);
             }
         } else {
             message.error('请上传tif、shp格式文件');
@@ -268,8 +292,41 @@
             // });
         }
     };
+    // obs文件上传
+    const uploadFileToObs = async (file) => {
+        console.log(file);
+        // let obsUpload = useObsUpload();
+        let obsUpload = useObsUpLoadFile();
+        processSelf.value = obsUpload.processSize;
+        fileList.value.forEach((item) => {
+            if (item.name === file.name) {
+                item.processSelf = processSelf.value;
+            }
+        });
+        let uploadResult = obsUpload.uploadFile(file);
+        // obsUpload.uploadFile(file).then((result) => {
+        //     console.log(result);
+        // })
+        console.log(uploadResult);
+        // const result = {
+        //     filePath: uploadResult.obsPath,
+        //     fileName: file.name,
+        //     suffix: file.name.split('.')[1]
+        // }
+        // result后续传给后台
+    };
+    // 进度格式处理
+    const formatProcess = (data) => {
+        // console.log(data.value);
+        if (data) {
+            return data.value.toFixed(2);
+        } else {
+            return 0;
+        }
+    };
     // 自定义上传逻辑
-    const customRequest = () => {
+    const customRequest = (file) => {
+        console.log(file);
         console.log('自定义上传');
     };
 
@@ -307,6 +364,14 @@
     const del = (row) => {
         openTipsDelete.value = true;
     };
+    // 关联项目
+    const correlationProgress = (row) => {
+        console.log(row);
+        sessionStorage.setItem('linkProgressInfo', JSON.stringify(row))
+        router.push({
+            path: '/geology/linkage',
+        });
+    }
 
     const closeOrOpen = (type, row) => {
         if (type) {

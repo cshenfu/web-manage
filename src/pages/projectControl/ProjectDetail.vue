@@ -1,6 +1,6 @@
 <template>
     <div class="project-detail-component">
-        <Information :showMore="false"></Information>
+        <Information :dataInfo="currentProject || {}" :showMore="false"></Information>
         <div class="detail-component">
             <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
@@ -10,33 +10,38 @@
                 <a-row>
                     <a-col :span="8">
                         <span>项目编号</span>
-                        <p>sd23429847</p>
+                        <p>{{projectBaseInfo.projectCode || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目名称</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{projectBaseInfo.projectName || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>状态</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{state[projectBaseInfo.projectStatus] || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目区域</span>
-                        <p>sd23429847</p>
+                        <p>
+                            <span>{{projectBaseInfo.provinceName ? projectBaseInfo.provinceName : '--'}}</span>
+                            <span v-if="projectBaseInfo.cityName">{{'/' + projectBaseInfo.cityName}}</span>
+                            <span v-if="projectBaseInfo.districtName">{{'/' + projectBaseInfo.districtName}}</span>
+                        </p>
                     </a-col>
                     <a-col :span="8">
                         <span>规划总容量/本期容量</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{(projectBaseInfo.totalProjectCapacity || '--') + ' / ' +( projectBaseInfo.currentProjectCapacity || '--')}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目类型</span>
-                        <p>sldkjfsljf</p>
+                        <p>{{projectBaseInfo.projectType || '--'}}</p>
                     </a-col>
                 </a-row>
                 <a-row>
                     <a-col :span="24">
                         <span>场区地形</span>
-                        <p>山地</p>
+                        <p>--</p>
+                        <!-- <p>山地</p>
                         <div class="file-list">
                             <span>
                                 <a-image src="../../assets/img/login/login-logo.png" alt="" />
@@ -44,31 +49,29 @@
                             <span>
                                 <a-image src="../../assets/img/login/login-logo.png" alt="" />
                             </span>
-                        </div>
+                        </div> -->
                     </a-col>
                     <a-col :span="24">
                         <span>储能系统</span>
-                        <p>租借（配置容量占本期比例：占10%，2小时储电，租借单价：20万元MWH/年）</p>
+                        <p>{{ projectBaseInfo.energyStorageSystem || '暂无' }}</p>
+                        <!-- <p>租借（配置容量占本期比例：占10%，2小时储电，租借单价：20万元MWH/年）</p> -->
                     </a-col>
                     <a-col :span="24">
                         <span>场区坐标</span>
-                        <p>123,23.1232、103,5、124,23</p>
+                        <p v-html="formatCoordinate( projectBaseInfo.coordinate )"></p>
                     </a-col>
                     <a-col :span="24">
                         <span>倾向使用风机</span>
-                        <p>金风 JF-903294 6.25MW、明阳 7MW（手动填写）</p>
+                        <!-- <p>金风 JF-903294 6.25MW、明阳 7MW（手动填写）</p> -->
+                        <p v-html="formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)"></p>
                     </a-col>
                     <a-col :span="24">
                         <span>风机点位坐标</span>
-                        <p>
-                            <a>xxxxx.xlsx</a>
-                        </p>
+                        <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p>
                     </a-col>
                     <a-col :span="24">
                         <span>升压站坐标</span>
-                        <p>
-                            暂无
-                        </p>
+                        <p v-html="formatBoosterStationLocations(projectBaseInfo.boosterStationLocations)"> </p>
                     </a-col>
                 </a-row>
             </div>
@@ -80,59 +83,85 @@
                 <a-row>
                     <a-col :span="24">
                         <span>拟接入变电站额定电压</span>
-                        <p>110kV</p>
+                        <p>{{projectBuildCondition.substationRatedVoltage == 1 ? '110kV' :projectBuildCondition.substationRatedVoltage == 2 ? '220kV' : '--'}}</p>
                     </a-col>
                     <a-col :span="24">
                         <span>测风塔数据</span>
                         <div class="file-list">
-                            <div>
-                                <h4>测风塔数据.xlsx</h4>
-                                <span>
-                                    <a-image src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png" alt="" />
-                                </span>
-                            </div>
-                            <div>
-                                <h4>测风塔数据.xlsx</h4>
-                                <span>
-                                    <a-image
-    src="../../assets/img/login/login-logo.png"
-    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3PTWBSGcbGzM6GCKqlIBRV0dHRJFarQ0eUT8LH4BnRU0NHR0UEFVdIlFRV7TzRksomPY8uykTk/zewQfKw/9znv4yvJynLv4uLiV2dBoDiBf4qP3/ARuCRABEFAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghggQAQZQKAnYEaQBAQaASKIAQJEkAEEegJmBElAoBEgghgg0Aj8i0JO4OzsrPv69Wv+hi2qPHr0qNvf39+iI97soRIh4f3z58/u7du3SXX7Xt7Z2enevHmzfQe+oSN2apSAPj09TSrb+XKI/f379+08+A0cNRE2ANkupk+ACNPvkSPcAAEibACyXUyfABGm3yNHuAECRNgAZLuYPgEirKlHu7u7XdyytGwHAd8jjNyng4OD7vnz51dbPT8/7z58+NB9+/bt6jU/TI+AGWHEnrx48eJ/EsSmHzx40L18+fLyzxF3ZVMjEyDCiEDjMYZZS5wiPXnyZFbJaxMhQIQRGzHvWR7XCyOCXsOmiDAi1HmPMMQjDpbpEiDCiL358eNHurW/5SnWdIBbXiDCiA38/Pnzrce2YyZ4//59F3ePLNMl4PbpiL2J0L979+7yDtHDhw8vtzzvdGnEXdvUigSIsCLAWavHp/+qM0BcXMd/q25n1vF57TYBp0a3mUzilePj4+7k5KSLb6gt6ydAhPUzXnoPR0dHl79WGTNCfBnn1uvSCJdegQhLI1vvCk+fPu2ePXt2tZOYEV6/fn31dz+shwAR1sP1cqvLntbEN9MxA9xcYjsxS1jWR4AIa2Ibzx0tc44fYX/16lV6NDFLXH+YL32jwiACRBiEbf5KcXoTIsQSpzXx4N28Ja4BQoK7rgXiydbHjx/P25TaQAJEGAguWy0+2Q8PD6/Ki4R8EVl+bzBOnZY95fq9rj9zAkTI2SxdidBHqG9+skdw43borCXO/ZcJdraPWdv22uIEiLA4q7nvvCug8WTqzQveOH26fodo7g6uFe/a17W3+nFBAkRYENRdb1vkkz1CH9cPsVy/jrhr27PqMYvENYNlHAIesRiBYwRy0V+8iXP8+/fvX11Mr7L7ECueb/r48eMqm7FuI2BGWDEG8cm+7G3NEOfmdcTQw4h9/55lhm7DekRYKQPZF2ArbXTAyu4kDYB2YxUzwg0gi/41ztHnfQG26HbGel/crVrm7tNY+/1btkOEAZ2M05r4FB7r9GbAIdxaZYrHdOsgJ/wCEQY0J74TmOKnbxxT9n3FgGGWWsVdowHtjt9Nnvf7yQM2aZU/TIAIAxrw6dOnAWtZZcoEnBpNuTuObWMEiLAx1HY0ZQJEmHJ3HNvGCBBhY6jtaMoEiJB0Z29vL6ls58vxPcO8/zfrdo5qvKO+d3Fx8Wu8zf1dW4p/cPzLly/dtv9Ts/EbcvGAHhHyfBIhZ6NSiIBTo0LNNtScABFyNiqFCBChULMNNSdAhJyNSiECRCjUbEPNCRAhZ6NSiAARCjXbUHMCRMjZqBQiQIRCzTbUnAARcjYqhQgQoVCzDTUnQIScjUohAkQo1GxDzQkQIWejUogAEQo121BzAkTI2agUIkCEQs021JwAEXI2KoUIEKFQsw01J0CEnI1KIQJEKNRsQ80JECFno1KIABEKNdtQcwJEyNmoFCJAhELNNtScABFyNiqFCBChULMNNSdAhJyNSiECRCjUbEPNCRAhZ6NSiAARCjXbUHMCRMjZqBQiQIRCzTbUnAARcjYqhQgQoVCzDTUnQIScjUohAkQo1GxDzQkQIWejUogAEQo121BzAkTI2agUIkCEQs021JwAEXI2KoUIEKFQsw01J0CEnI1KIQJEKNRsQ80JECFno1KIABEKNdtQcwJEyNmoFCJAhELNNtScABFyNiqFCBChULMNNSdAhJyNSiECRCjUbEPNCRAhZ6NSiAARCjXbUHMCRMjZqBQiQIRCzTbUnAARcjYqhQgQoVCzDTUnQIScjUohAkQo1GxDzQkQIWejUogAEQo121BzAkTI2agUIkCEQs021JwAEXI2KoUIEKFQsw01J0CEnI1KIQJEKNRsQ80JECFno1KIABEKNdtQcwJEyNmoFCJAhELNNtScABFyNiqFCBChULMNNSdAhJyNSiEC/wGgKKC4YMA4TAAAAABJRU5ErkJggg=="
-  />
-                                </span>
-                            </div>
+                            <template v-if="projectBuildCondition.windTowerDataList && projectBuildCondition.windTowerDataList.length">
+                                <div v-for="item in projectBuildCondition.windTowerDataList">
+                                    <h4 @click="downLoadFile(JSON.parse(item.filePath)[0]['filePath'])">{{item.fileName}}</h4>
+                                    <span v-for="ele in JSON.parse(item.filePath)[0]['children']">
+                                        <a-image :src="ele" alt="" />
+                                    </span>
+                                </div>
+                            </template>
+                            <template v-else>
+                                <div>暂无<h4></h4></div>
+                            </template>
                         </div>
                     </a-col>
                     <a-col :span="24">
                         <span>地质勘查报告</span>
-                        <p>（本场区）<a href="javascript:;">测风塔数据.PDF</a> </p>
+                        <template v-if="projectBuildCondition.geologicalSurveyReportPath">
+                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportPath)">{{projectBuildCondition.geologicalSurveyReportPath}}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                     <a-col :span="24">
                         <span>地形图</span>
-                        <p><a href="javascript:;">测风塔数据.PDF</a> </p>
+                        <template v-if="projectBuildCondition.topographicMapPath">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.topographicMapPath)">{{ projectBuildCondition.topographicMapPath }}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                     <a-col :span="8">
                         <span>接入系统报告</span>
-                        <p>未上传数据</p>
+                        <template v-if="projectBuildCondition.systemReportPath">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.systemReportPath)">{{ projectBuildCondition.systemReportPath }}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                     <a-col :span="8">
                         <span>拟接入变电站名称</span>
-                        <p>未上传数据</p>
+                        <p>{{projectBuildCondition.accessSubstationName ? projectBuildCondition.accessSubstationName : '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>拟接入变电站位置</span>
-                        <p>未上传数据</p>
+                        <p>{{projectBuildCondition.accessSubstationPoints ? projectBuildCondition.accessSubstationPoints : '--'}}</p>
                     </a-col>
                     <a-col :span="24">
                         <span>气象站相关数据</span>
-                        <p>未上传数据</p>
+                        <template v-if="projectBuildCondition.weatherStationDataPath">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.weatherStationDataPath)">{{ projectBuildCondition.weatherStationDataPath }}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                     <a-col :span="24">
                         <span>环评报告</span>
-                        <p>未上传数据</p>
+                        <template v-if="projectBuildCondition.eiaReportPath">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.eiaReportPath)">{{ projectBuildCondition.eiaReportPath }}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                     <a-col :span="24">
                         <span>水保报告</span>
-                        <p>未上传数据</p>
+                        <template v-if="projectBuildCondition.waterConservationReportPath">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.waterConservationReportPath)">{{ projectBuildCondition.waterConservationReportPath }}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
                     </a-col>
                 </a-row>
             </div>
@@ -153,22 +182,87 @@
     @import './ProjectDetail.scss';
 </style>
 <script setup>
-    import { reactive } from 'vue';
+    import { reactive, ref, onMounted } from 'vue';
+    import {useRoute} from 'vue-router';
     import Information from '../userList/detail/components/Information.vue';
     import EditTable from './components/editTable/EditTable.vue';
     import ProjectLog from './components/Log/Log.vue';
+    import { getProjectDetail } from '../../api/modules/projectManage';
+    const route = useRoute();
+    // 项目状态常量
+    const state = {
+        2: '开始计算',
+        3: '计算中',
+        4: '排队中',
+        5: '异常暂停',
+        6: '计算终止',
+        7: '计算完成',
+    }
+
     // 数据源常量
     const dataSource = reactive([
         {
             name: '项目资金比例',
+            dataIndex: 'fundingRatio',
             unit: '%',
             default: 20,
-            price: 10,
-            min: 0,
+            price: null,
+            min: 20,
             max: 100,
         },
         {
+            name: '风电机组5MW',
+            dataIndex: 'fundingRatio',
+            unit: '元/台',
+            default: 20,
+            price: null,
+            min: 1300,
+            max: 1800,
+            isEdit: true,
+        },
+        {
+            name: '塔筒387.21t',
+            dataIndex: 'fundingRatio',
+            unit: '元/台',
+            default: 20,
+            price: null,
+            min: 9800,
+            max: 10800,
+            isEdit: true,
+        },
+        {
+            name: '主变压器SZ18-100000/110',
+            dataIndex: 'fundingRatio',
+            unit: '元/台',
+            default: 20,
+            price: null,
+            min: 20,
+            max: 100,
+            isEdit: true,
+        },
+        {
+            name: '110kV GIS组合电器',
+            dataIndex: 'fundingRatio',
+            unit: '元/套',
+            default: 20,
+            price: null,
+            min: 20,
+            max: 100,
+            isEdit: true,
+        },
+        {
+            name: `无功补偿装置SVG（±20Mvar，35kV）`,
+            dataIndex: 'fundingRatio',
+            unit: '元/套',
+            default: 20,
+            price: null,
+            min: 20,
+            max: 100,
+            isEdit: true,
+        },
+        {
             name: '定员人数',
+            dataIndex: 'fixNumPerson',
             unit: '人',
             default: 12,
             price: null,
@@ -176,13 +270,131 @@
             max: 100,
         },
         {
-            name: '人工工资及福利',
+            name: '人工工资（不含福利）',
+            dataIndex: 'wages',
             unit: '人/年',
-            default: 15000,
+            default: 80000,
             price: null,
             min: 0,
             max: 1000000,
         },
+        {
+            name: '长期贷款利率',
+            dataIndex: 'longLoanRate',
+            unit: '%',
+            default: 4.9,
+            price: null,
+            min: 0,
+            max: 20,
+        },
+        {
+            name: '短期贷款利率',
+            dataIndex: 'shortLoanRate',
+            unit: '%',
+            default: 3.2,
+            price: null,
+            min: 0,
+            max: 20,
+        },
+        {
+            name: '风机质保期',
+            dataIndex: 'deviceWarranty',
+            unit: '年',
+            default: 5,
+            price: null,
+            min: 1,
+            max: 50,
+        },
+        {
+            name: '材料费（质保期内）',
+            dataIndex: 'warrantyInMaterial',
+            unit: '元/kM',
+            default: 5,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '材料费（质保期外）',
+            dataIndex: 'warrantyOutMaterial',
+            unit: '元/kM',
+            default: 11,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '其他费',
+            dataIndex: 'otherFee',
+            unit: '元/kM',
+            default: 30,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '保险费率',
+            dataIndex: 'safeRate',
+            unit: '%',
+            default: 0.25,
+            price: null,
+            min: 0,
+            max: 1,
+        },
+        {
+            name: '修理费（质保期内）',
+            dataIndex: 'warrantyInFix',
+            unit: '元/kM',
+            default: 16,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '修理费（质保期外）',
+            dataIndex: 'warrantyOutFix',
+            unit: '元/kM',
+            default: 40,
+            price: null,
+            min: 0,
+            max: 1000,
+        },
+        {
+            name: '折旧年限',
+            dataIndex: 'depreciationPeriod',
+            unit: '年',
+            default: 20,
+            price: null,
+            min: 5,
+            max: 20,
+        },
+        {
+            name: '折旧残值',
+            dataIndex: 'depreciationResidual',
+            unit: '%',
+            default: 5,
+            price: null,
+            min: 4,
+            max: 5,
+        },
+        {
+            name: '征地费',
+            dataIndex: 'landAcquisitionFee',
+            unit: '元/亩',
+            default: 2000,
+            price: null,
+            min: 100,
+            max: 10000,
+        },
+        // {
+        //     name: '土地经济补偿费',
+        //     dataIndex: 'landCompensation',
+        //     unit: '元/亩',
+        //     default: 1000,
+        //     price: null,
+        //     min: 0,
+        //     max: 10000,
+        // },
     ]);
     // 表头常量
     const columns = reactive([
@@ -212,4 +424,111 @@
             type: 1,
         },
     ]);
+    // 项目基本信息
+    const projectBaseInfo = ref({
+        projectCode: '',
+        projectName: '',
+        projectStatus: '',
+        totalProjectCapacity: '',
+        currentProjectCapacity: '',
+        projectType: '',
+        provinceName: '',
+        cityName: '',
+        districtName: '',
+        terrainType: '',
+        energyStorageSystem: '', // 储能系统
+        coordinate: '', // 场区坐标
+        preferDeviceCodes: '', // 倾向使用风机
+        devicePoints: '', // 风机设备点位
+        boosterStationLocations: '', // 升压站点位坐标
+    })
+    // 项目建设条件
+    const projectBuildCondition = ref({
+        substationRatedVoltage: '', // 拟接入变电站额定电压
+        windTowerDataList: [], // 测风塔数据
+        geologicalSurveyReportPath: '', // 地质勘查报告
+        geologicalReportType: '', // 1本场区2临近场区
+        topographicMapPath: '', // 地形图地址
+        systemReportPath: '', // 接入系统报告
+        accessSubstationName: '', // 拟接入变电站名称
+        accessSubstationPoints: '', // 拟接入变电站位置经纬度
+        weatherStationDataPath: '', // 气象站相关数据
+        eiaReportPath: '', // 环评
+        waterConservationReportPath: '', // 水保
+    })
+    // 当前项目
+    const currentProject = ref();
+    // 操作日志数据
+    const operationLogs = ref([])
+    onMounted(() => {
+        if (sessionStorage.getItem('currentProject')){
+            currentProject.value = JSON.parse(sessionStorage.getItem('currentProject'))
+        }
+        if(route.query.id) {
+            getDetailInfo();
+        }
+    })
+    const getDetailInfo = () => {
+        getProjectDetail(
+                route.query.id
+            ).then((res) => {
+                console.log(res);
+                if (res.code == 200) {
+                    projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
+                    projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
+                    // 项目投资设置
+                    dataSource.map(ele => {
+                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
+                    })
+                    operationLogs.value = res.data.operationLogs;
+                }
+            })
+    }
+    // 场区坐标、风机坐标格式转换
+    const formatCoordinate = (data) => {
+        if (data && JSON.parse(data).length > 0) {
+            const regionCode = {};
+            let str = '';
+            JSON.parse(data).forEach((item) => {
+                if (item.regionCode && !regionCode[item.regionCode]) {
+                    regionCode[item.regionCode] = 1;
+                    str += '<span style="display:block;margin: 10px 0">第'+ item.regionCode + '场区</span>'
+                }
+                str += `${item.latitude},${item.longitude}；`
+            })
+            return str;
+        } else {
+            return '暂无'
+        }
+    }
+    // 升压站点位转换
+    const formatBoosterStationLocations = (data) => {
+        let str = '';
+        if (data && JSON.parse(data).length > 0) {
+            JSON.parse(data).forEach((item, itemIndex) => {
+                str += '<span style="display:block;margin: 10px 0">' + `点位${itemIndex + 1}：${item.lat},${item.lng}——${item.isBest == true ? '最优':'非最优'}` + '</span>'
+            })
+            return str;
+        } else {    
+            return '暂无';
+        }
+    }
+    // 倾向使用风机
+    const formatPreferDeviceCodes = (data) => {
+        let str = '';
+        if (data && data.split(';').length > 0) {
+            const datas = data.split(';');
+            datas.forEach((item, itemIndex) => {
+                str += item.split(',')[0] + ' ' + item.split(',')[1] + (itemIndex == datas.length - 1 ? '' : '、')
+            })
+            console.log(str);
+            return str + '（手动填写）';
+        } else {    
+            return '暂无';
+        }
+    }
+    // 下载文件
+    const downLoadFile = (path) => {
+        window.open(path);
+    }
 </script>

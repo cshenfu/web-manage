@@ -128,8 +128,10 @@
     };
     // 数据根据状态进行过滤
     const filterData = (data) => {
+        console.log(selectValue.value);
+        console.log(data);
         let result = [];
-        if (selectValue.value && data.value.length > 0) {
+        if (selectValue.value && data.length > 0) {
             result = data.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
         } else {
             result = data;

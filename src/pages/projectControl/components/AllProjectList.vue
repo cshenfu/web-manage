@@ -1,52 +1,82 @@
 <template>
     <div class="user-list">
-        <project-list-search-bar  ref="projectListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
+        <project-list-search-bar ref="projectListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
         <table-list
             class="user-table"
             :loading="loading"
-            :tableData="data" 
+            :tableData="tableData" 
             :tableColumn="PROJECT_TABLE_LIST_CLOUMN"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-    
-            <template #value5="{record}">
-                <div v-if="record.value5 == 1" class="status-content">
+            <template #provinceName="{record}">
+                <span v-if="record.provinceName">{{ record.provinceName }}</span>
+                <span v-if="record.cityName">{{ '/' + record.cityName }}</span>
+                <span v-if="record.districtName">{{ '/' + record.districtName }}</span>
+            </template>
+            <template #projectStatus="{record}">
+                <!-- {
+        label:'开始计算',
+        value:2
+    },
+    {
+        label:'计算中',
+        value:3
+    },
+    {
+        label:'排队中',
+        value:4
+    },
+    {
+        label:'异常暂停',
+        value:5
+    },
+    {
+        label:'计算终止',
+        value:6
+    },
+    {
+        label:'计算完成',
+        value:7
+    } -->
+                <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">计算完成</div>
                 </div>
-                <div class="status-tag finish-icon" v-if="record.value5 == 2">异常暂停</div>
-                <div class="status-tag stop-icon" v-if="record.value5 == 3">已终止</div>
-                <div class="status-tag bind-icon" v-if="record.value5 == 4">排队中</div>
-                <div class="status-tag has-bind-icon" @click.stop="showProjectProcess(record)" v-if="record.value5 == 5">计算中</div>
+                <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
+                <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 4">排队中</div>
+                <div class="status-tag has-bind-icon" @click.stop="showProjectProcess(record)" v-if="record.projectStatus == 3">计算中</div>
             </template>
-            <template #value6="{record}">
-                <div >{{ record.value6 }}</div>
-                <span v-if="!record.value6">--</span>
+            <template #projectNode="{record}">
+                <div >{{ record.projectNode }}</div>
+                <span v-if="!record.projectNode">--</span>
             </template>
-            <template #value7="{record}">
-                <div >{{ record.value7 }}</div>
-                <span v-if="!record.value7">--</span>
-            </template>
-            <template #value8="{record}">
-                <div >{{ record.value8 }}</div>
-            </template>
-            <template #value9="{record}">
-                <div @click.stop="goToHistory(record)"  class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
+            <template #totalProjectCapacity="{record}">
+                <div >{{ record.totalProjectCapacity ? record.totalProjectCapacity : '--' }} / {{ record.currentProjectCapacity ? record.currentProjectCapacity : '--' }}</div>
             </template>
             <template #operation="{record}">
+                
                 <div class="operation-btn">
-                    <template v-if="record.value5 == 1">
+                    <template v-if="record.projectStatus == 7">
                         <span class="operation-btn-item" @click.stop="download(record)">word下载</span>
                         <span class="operation-btn-item" @click.stop="download(record)">PDF下载</span>
                     </template>
-                    <span v-if="(record.value5 == 2)||(record.value5 == 3)" class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
-                    <template v-if="record.value5 == 4">
+                    <span v-if="(record.projectStatus == 5)||(record.projectStatus == 6)" class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                    <template v-if="record.projectStatus == 3">
                         <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
                         <span class="operation-btn-item" @click.stop="reCalculate(record)">重新计算</span>
                     </template>
-                    <span v-if="(record.value5 == 2) || (record.value5 ==3) || (record.value5 ==5)" class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                    <span v-if="(record.projectStatus == 4) || (record.projectStatus == 3) || (record.projectStatus == 5)" class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                 </div>
+                <!-- <div class="operation-btn">
+                        <span class="operation-btn-item" @click.stop="download(record)">word下载</span>
+                        <span class="operation-btn-item" @click.stop="download(record)">PDF下载</span>
+                    <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                        <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
+                        <span class="operation-btn-item" @click.stop="reCalculate(record)">重新计算</span>
+                    <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                </div> -->
             </template>
         </table-list>
         <!-- 调整队列 -->
@@ -128,10 +158,10 @@
   import ProjectListSearchBar from './ProjectListSearchBar.vue';
   import TableList from '../../../components/tableList/TableList.vue';
   import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
-
   import {PROJECT_TABLE_LIST_CLOUMN} from '../projectList.js'
   import { message  } from 'ant-design-vue';
   import {useRouter} from "vue-router";
+  import { getProjectList,againProject,restartProject,stopProject,updateQueue  } from '../../../api/modules/projectManage';
   const props = defineProps({
     activeKey: {
         type: Number,
@@ -211,15 +241,12 @@
         },
     ];
     const page= ref({
-        current: 1,
+        pageNo: 1,
         size: 10,
-        totalNum: 10000
+        total: 0
     })
-    watch(()=>props.activeKey,(val,oldVal)=> {
-        if(val){
-            getTableData(projectListRef.value.searchKey)
-        }
-    })
+    let tableData = ref([])
+
     // 按钮操作
     const currentClickData = ref({});
     // 搜索
@@ -229,20 +256,43 @@
     }
     // 重置
     const resetSearch = (val) => {
-        page.value.current = 1;
+        page.value.pageNo = 1;
         page.value.size = 10;
         handleSearch(val);
     }
     // 获取表格数据
     const getTableData = (val) => {
         console.log('请求是数据',val);
+        getProjectList({
+            pageNo: page.value.pageNo,
+            pageSize: page.value.size,
+            projectStatus: props.activeKey
+        }).then((res) => {
+            console.log(res);
+            if (res.code == 200) {
+                page.value.total = res.data.total ? res.data.total : 0;
+                tableData.value = res.data.list || [];
+                console.log(page.value);
+            }
+        })
     }
+    watch(()=>props.activeKey,(val,oldVal)=> {
+        // if(val){
+            console.log(val);
+            page.value.pageNo = 1;
+            // getTableData(projectListRef.value.searchKey)
+            getTableData(val);
+        // }
+    }, {
+        immediate: true
+    })
      // 表格
      const getRowData = (row) =>{
+        sessionStorage.setItem('currentProject', JSON.stringify(row))
         router.push({
             path: '/projectContro/detail',
             query: {
-                id: row.value1, 
+                id: row.id, 
             }
         })
         console.log('点击行',row);
@@ -270,8 +320,10 @@
         sort:'',
         reason:'',
     })
+    const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
+        currentSelectData.value = val;
         tipModalType.value ='sortChange'
         tipTitle.value = "调整队列";
         openTipsProjectModal.value = !openTipsProjectModal.value
@@ -280,9 +332,17 @@
     // 重启计算
     const restart = (val) => {
         console.log('重启计算',val);
+        restartProject(val.id).then(res => {
+            console.log(res);
+            if (res.code == 200) {
+                message.success('重启成功');
+                getTableData(props.activeKey);
+            }
+        })
     }
     // 终止计算
     const terminate = (val) => {
+        currentSelectData.value = val;
         tipModalType.value ='terminate'
         tipTitle.value = "终止计算";
         openTipsProjectModal.value = !openTipsProjectModal.value
@@ -291,23 +351,50 @@
     // 重新计算
     const reCalculate = (val) => {
         console.log('重新计算',val);
+        againProject(val.id).then((res) => {
+            if (res.code == 200) {
+                message.success('重新计算成功');
+                getTableData(props.activeKey);
+            }
+        })
     }
     // word下载
     const download = (val) => {
         console.log('word下载',val);
     }
     // 提交调整队列
-    const submitSortChange = () => {
-        changeSortFormRef.value.resetFields()
-        openTipsProjectModal.value = !openTipsProjectModal.value;
+    const submitSortChange = (val) => {
+        // currentSelectData.value = val;
         console.log('提交调整队列');
-        
+        updateQueue({
+            projectId: currentSelectData.value.id,
+            reason: changeSortFormData.value.reason,
+            queueIndex: changeSortFormData.value.sort
+        }).then(res => {
+            console.log(res);
+            if (res.code == 200) {
+                message.success('调整队列成功！')
+                getTableData(props.activeKey);
+            }
+        }).finally(() => {
+            changeSortFormRef.value.resetFields();
+            openTipsProjectModal.value = !openTipsProjectModal.value;
+        })
     }
     // 提交终止计算
     const submitTerminate = () => {
-        changeSortFormRef.value.resetFields()
-        openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('提交终止计算');
+        stopProject({
+            projectId: currentSelectData.value.id,
+            reason: changeSortFormData.value.reason
+        }).then(res => {
+            if (res.code == 200) {
+                getTableData(props.activeKey);
+            }
+        }).finally(() => {
+            changeSortFormRef.value.resetFields()
+            openTipsProjectModal.value = !openTipsProjectModal.value;
+        })
     }
     // 获取调整队列
     const handleChangeSortModal = (val)=> {

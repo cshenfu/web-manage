@@ -45,12 +45,13 @@
                             >点击这里先 <a href="javascript:;">下载导入模板.xlsx</a></p
                         >
                         <Upload
-                            :isImmediatelyUpload="true"
-                            :defaultFiles="formState.rangeFile"
+                            ref="pointLocationRef"
+                            :isImmediatelyUpload="false"
+                            v-model:defaultFiles="formState.rangeFile"
                             :fileTypes="'xlsx'"
                             :maxCount="1"
                             fileTypeMessage="目前仅支持 xlsx 格式"
-                            @upFileList="getUploadRangeFile"
+                            @upFileList="(val) => getUploadRangeFile(val)"
                         >
                             <template #tip>
                                 <div class="tip">上传已填写模板数据</div>
@@ -67,13 +68,13 @@
                             <span class="self-label">地勘报告附件</span>
                         </template>
                         <Upload
-                            :defaultFiles="formState.geologyFileCondition"
+                            v-model:defaultFiles="formState.geologyFileCondition"
                             :fileTypes="fileTypes"
                             :fileSize="200"
                             :maxCount="1"
                             fileTypeMessage="目前仅支持 doc、docx、pdf 格式"
                             fileSizeMessage="文件最大200M"
-                            @upFileList="getUploadFile"
+                            @upFileList="(val) => getUploadFile(val, 3)"
                         >
                             <template #tip>
                                 <div class="tip"
@@ -229,10 +230,6 @@
                                     v-model:selectValue="formState.waterSoilErosion"
                                     :options="waterSoilErosionOption"
                                 ></select-search>
-                                <!-- <a-input
-                                    placeholder="请输入"
-                                    v-model:value="formState.corrosiveness"
-                                ></a-input> -->
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2"
@@ -351,9 +348,9 @@
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
-                        <a-button class="handle-button" type="primary" html-type="submit"
+                        <!-- <a-button class="handle-button" type="primary" html-type="submit"
                             >保存</a-button
-                        >
+                        > -->
                         <a-button class="handle-button" type="primary" @click="submitForm">保存</a-button>
                     </a-form-item>
                 </a-form>
@@ -371,8 +368,12 @@
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
+    import {submitFileGeology} from '@/api/modules/geology.js';
+    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
+    const pointLocationRef = ref(null);
     const soilPropertyRef = ref(null);
     const siteClassificationOption = [
         {
@@ -410,6 +411,10 @@
             label: '一般腐蚀',
         },
     ];
+    // 拐点坐标解析出来的数据
+    const pointFileData = ref([]);
+    // 拐点坐标解析错误的数据
+    const pointErrorInfos = ref([]);
     // 验证水土腐蚀性
     const validatorWaterSoilErosion = async (_rule, value) => {
         if (!value && value !== 0) {
@@ -457,31 +462,97 @@
         range: 1,
         rangeFile: [],
         geologyFileCondition: [],
-        regionalGeologyInfo: '',
-        regionalGeologyConditionEvaluation: '',
-        regionalHydrologyInfo: '',
-        conclusionEvaluation: '',
-        powerProblem: '',
-        epa: '',
-        siteClassification: null,
-        earthquakeGroup: null,
-        corrosiveness: '',
-        handleKeyword: '',
-        groundwaterDepth: '',
-        bearingStratumInfo: '',
-        waterSoilErosion: null,
+
+        regionalGeologyInfo: '', // 区域地址信息
+        regionalGeologyConditionEvaluation: '', // 场区地质条件与评价
+        regionalHydrologyInfo: '', // 区域水文情况
+        conclusionEvaluation: '', // 结论评价
+
+        epa: '', // 场址地震动峰值加速度 epa
+        Id: '', // 场址地震基本烈度
+        tg: '', // 地震动反应谱特征周期
+        siteClassification: null, // 场地类别
+        earthquakeGroup: null, // 地震分组
+
+        bearingStratumInfo: '', // 持力层描述
+        waterSoilErosion: null, // 水土腐蚀 0,1,2
+        handleKeyword: '', // 地基处理关键字
+        groundwaterDepth: '', // 地下水埋深
     });
     // 获取文件
-    const getUploadFile = (val) => {
-        formState.value.geologyFileCondition = val;
+    const getUploadFile = async(val, type) => {
+        if (type == 3) {
+            formState.value.geologyFileCondition = [val];
+            currentPowerFormRef.value.validateFields(['geologyFileCondition']);
+        } else if (type == 4) {
+            formState.value.rangeFile = [val];
+            currentPowerFormRef.value.validateFields(['rangeFile']);
+        }
+        
         console.log('--或缺文件--', val);
-        currentPowerFormRef.value.validateFields(['geologyFileCondition']);
+        
+        const formData = new FormData();
+        formData.append('fileType', type);
+        formData.append('fileName', val.fileName);
+        formData.append('filePath', val.filePath);
+        formData.append('suffix', val.suffix);
+        formData.append('geologyId', '');
+        try {
+            const data = await submitFileGeology(formData);
+            console.log(data);
+        } catch (error) {
+            
+        }
     };
     // 上传拐点坐标文件
-    const getUploadRangeFile = (val) => {
+    const getUploadRangeFile = async(val) => {
         console.log(val);
-        formState.value.rangeFile = val;
+        // 临时放着，等接口有的时候再删除掉
+        formState.value.rangeFile = [val];
         currentPowerFormRef.value.validateFields(['rangeFile']);
+        // 拿给后台验证格式
+        const formData = new FormData();
+        formData.append('file', val);
+        formData.append('uniqueIdentification', val.uid);
+        try {
+            // const data = await checkAreaPointData(formData);
+            const data = null;
+            if (data && data.code === 200) {
+                // pointAreaLoading.value = false;
+                // formState.value.rangeFile = [val];
+                pointErrorInfos.value = [];
+                // 腾讯地图经纬度数据格式处理
+                if (data.data && data.data.length) {
+                    pointFileData.value = data.data;
+                    // const pointDataObj = {};
+                    // data.data.map((ele) => {
+                    //     if (!pointDataObj[ele.regionCode]) {
+                    //         pointDataObj[ele.regionCode] = [];
+                    //     }
+                    //     pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
+                    // });
+                    // txMapPointData.value = Object.values(pointDataObj);
+                    // formState.value.pointFile.push(file);
+                    // 上传至华为云获取文件线上路径
+                    let uploadResult = await obsUpload.uploadFile(file);
+                    formState.value.rangeFile.push({
+                        fileName: file.name,
+                        filePath: uploadResult.obsPath,
+                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+                    });
+                }
+            } else {
+                // pointAreaLoading.value = false;
+                // 接口失败情况下
+                pointLocationRef.value.deleteItem();
+                // 存在校验信息情况下
+                if (data.data) {
+                    pointErrorInfos.value = data.data.split('/n');
+                }
+            }
+        } catch (error) {
+            pointAreaLoading.value = false;
+        }
     };
     const powerEditor = ref(null);
 
@@ -495,12 +566,12 @@
     // 提交表单
     const submitForm = () => {
         console.log('--提交表单--', formState.value);
+        soilPropertyRef.value.formatGetData();
         currentPowerFormRef.value.validateFields().then((values) => {
             console.log('Received values of form: ', values);
         });
     }
     const onFinish = () => {
-        soilPropertyRef.value.formatGetData();
         console.log('表单', formState.value);
     };
 

@@ -72,7 +72,7 @@
             添加行
         </span>
     </div>
-    <div @click="formatGetData">检验</div>
+    <!-- <div @click="formatGetData">检验</div> -->
     <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
 </template>
 <script setup>
@@ -106,31 +106,31 @@
         {
             title: '重力密度|ρ(kN/cm3)',
             width: 120,
-            dataIndex: 'value3',
+            dataIndex: 'gravityDensity',
             align: 'center',
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
-            dataIndex: 'dynamicCompression',
+            dataIndex: 'compressionModulus',
             align: 'center',
         },
         {
             title: '内聚力c|G(MPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'cohesion',
             align: 'center',
         },
         {
             title: '摩擦角|φ(°)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'angleFriction',
             align: 'center',
         },
         {
             title: '泊松比|υ',
             width: 120,
-            dataIndex: 'poisson',
+            dataIndex: 'poissonRatio',
             align: 'center',
         },
         // {
@@ -147,55 +147,55 @@
         {
             title: '桩侧阻力标准值|qsik(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'standardPileSideResistance',
             align: 'center',
         },
         {
             title: '桩端阻力标准值|qpk(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'standardPileEndResistance',
             align: 'center',
         },
         {
             title: '液化折减系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'liquefactionFactor',
             align: 'center',
         },
         {
             title: '水平抗力比例系数m(kN/m4)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'horizontalResistanceRatioCoefficient',
             align: 'center',
         },
         {
             title: '抗拔系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'pullOutCoefficient',
             align: 'center',
         },
         {
             title: '侧阻力尺寸效应系数',
             width: 130,
-            dataIndex: 'operation',
+            dataIndex: 'sizeEffectCoefficientLateralResistance',
             align: 'center',
         },
         {
             title: '端阻力尺寸效应系数',
             width: 130,
-            dataIndex: 'operation',
+            dataIndex: 'endEffectCoefficientLateralResistance',
             align: 'center',
         },
         {
             title: '负摩阻力系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'negativeFrictionResistanceCoefficient',
             align: 'center',
         },
         {
             title: '深度承载力修正系数|ηd',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'correctionFactorDeepBearCapacity',
             align: 'center',
         },
     ]);

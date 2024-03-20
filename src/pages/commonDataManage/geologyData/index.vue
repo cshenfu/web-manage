@@ -48,10 +48,20 @@
     };
     const getViewType = (value) => {
         viewTypes.value = value;
-        if (viewTypes.value == 2) {
+        // if (viewTypes.value == 2) {
+        //     onInitAreaListData()
+        // }
+    };
+    watch([() => viewTypes],([newType, oldType]) => {
+        console.log(newType);
+        if (newType.value == 2) {
+            // 加载列表
             onInitAreaListData()
         }
-    };
+    }, {
+        immediate: true,
+        deep: true
+    })
     onMounted(() => {
         // console.log();
         viewTypes.value = searchCommonRef.value.viewType;
@@ -63,11 +73,11 @@
         const params = {
             pageNo: 1,
             pageSize: 10,
-            source: 1, // 数据来源 1后台数据 2用户数据
-            status: 0, // 状态 1开 2关闭
-            rangeType: 0, // 数据范围 1省 2市 3区
-            gridCode: '', // 电网编号
-            projectCode: '', // 关联项目编号
+            // source: 2, // 数据来源 1后台数据 2用户数据
+            // status: 0, // 状态 1开 2关闭
+            // rangeType: 0, // 数据范围 1省 2市 3区
+            // gridCode: '', // 电网编号
+            // projectCode: '', // 关联项目编号
         }
         getGeologyList(params).then((res) => {
             console.log(res);
