@@ -3,7 +3,7 @@ import {ref} from 'vue';
 import ObsClient from 'esdk-obs-browserjs/src/obs.js';
 export function useObsUpLoadFile(){
     // const bucketname = 'test-dt';
-    const bucketname = 'henry-test1';
+    const bucketname = 'whln';
     const objectname = ref('');
     const PartSize = 5 * 1024 * 1024;
     const indexNum = ref(0);
@@ -32,7 +32,7 @@ export function useObsUpLoadFile(){
             SourceFile: localFile,
         }, function (err, result) {
             if(err){
-                
+
             }else{
                     if(result.CommonMsg.Status < 300 && result.InterfaceResult){
                         UploadId.value = result.InterfaceResult.UploadId;
@@ -41,61 +41,7 @@ export function useObsUpLoadFile(){
             }
         });
     }
-    // 上传第n段
-    const uploadPart = (n,count,UploadId,file) => {
-        obsClient.uploadPart({
-            Bucket: bucketname,
-            Key: objectname.value,
-            // 设置分段号，范围是1~10000
-            PartNumber: n +1,
-            // 设置Upload ID
-            UploadId,
-            // 设置将要上传的大文件
-            SourceFile: file,
-            // 设置分段大小
-            PartSize: count === n ? lastPartSize : PartSize,
-            // 设置分段的起始偏移大小
-            Offset: (n-1) * PartSize,
-        }).then((result)=> {
-            console.log('result',result);
-            if(result.CommonMsg.Status < 300 && result.InterfaceResult){
-                ETag.value.push(
-                    {
-                        PartNumber: n +1,
-                        ETag: result.InterfaceResult.ETag
-                    }
-                )
-                indexNum.value ++;
-                if (indexNum.value < count) {
-                    uploadPart(indexNum.value,count,UploadId,file)
-                }
-                if (indexNum.value == count) {
-                    completeMultipartUpload(file)
-                    console.log('完成');
-                }
-            }
-        }).catch((err)=>{
-            console.log('err',err);
-        })
-    }
-    // 合并分段
-    const completeMultipartUpload = ()=> {
-        obsClient.completeMultipartUpload({
-            Bucket:bucketname,
-            Key:objectname.value,
-            // 设置Upload ID
-            UploadId:UploadId.value,
-            Parts: ETag.value,
-
-        }, function (err, result) {
-            if(err){
-                console.log('Error-->' + err);
-            }else{
-                console.log('Status-->' + result.CommonMsg);
-                getFileUrl()
-            }
-        });
-    }
+    
     // 获取文件的url
     const getFileUrl = ()=>{
         obsClient.getObject({

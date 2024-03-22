@@ -1,7 +1,7 @@
 <template>
     <div class="geology-database-component">
         <div class="fixed-group">
-            <a-button type="primary" @click="add">
+            <a-button type="primary" @click="addGeology">
                 <iconpark-icon name="xinzeng"></iconpark-icon>
                 新增地质数据
             </a-button>
@@ -10,21 +10,21 @@
             <ul class="user-tabs-ul">
                 <li
                     class="user-tabs-li"
-                    @click="chooseTabs(1)"
-                    :class="activeKey == 1 ? 'active' : ''"
+                    @click="chooseTabs(2)"
+                    :class="activeKey == 2 ? 'active' : ''"
                     >用户数据</li
                 >
                 <li
                     class="user-tabs-li"
-                    @click="chooseTabs(2)"
-                    :class="activeKey == 2 ? 'active' : ''"
+                    @click="chooseTabs(1)"
+                    :class="activeKey == 1 ? 'active' : ''"
                     >公共数据</li
                 >
             </ul>
         </div>
-        <searchCommon ref="searchCommonRef" @viewType="getViewType"></searchCommon>
-        <geologyMap v-show="viewTypes == 1"></geologyMap>
-        <geologyList v-show="viewTypes == 2"></geologyList>
+        <searchCommon ref="searchCommonRef" @viewType="getViewType" @handleSearchCommon="handleSearchEvent" @resetSearchCommon="resetSearchEvent"></searchCommon>
+        <geologyMap :dataSource="dataForMap" v-if="viewTypes == 1"></geologyMap>
+        <geologyList :dataSource="dataForList" v-if="viewTypes == 2"></geologyList>
     </div>
 </template>
 <style scoped lang="scss">
@@ -40,18 +40,46 @@
     import { useRouter } from 'vue-router';
     import { getGeologyList } from '@/api/modules/geology';
     const router = useRouter();
-    let activeKey = ref(1);
-    let viewTypes = ref(1);
+    let activeKey = ref(2);
+    let viewTypes = ref(0);
     const searchCommonRef = ref();
     const chooseTabs = (value) => {
         activeKey.value = value;
     };
     const getViewType = (value) => {
         viewTypes.value = value;
-        if (viewTypes.value == 2) {
+        // if (viewTypes.value == 2) {
+        //     onInitAreaListData()
+        // }
+    };
+    // 地图数据变量
+    const dataForMap = ref([])
+    // 列表数据变量
+    const dataForList = ref([])
+    // 新增地质数据
+    const addGeology = () => {
+        router.push({
+            path: '/geology/edit',
+            query: {
+                source: activeKey.value,
+            },
+        });
+    };
+    // 搜索数据信息
+    const searchCont = ref()
+    onMounted(() => {
+        onInitAreaListData()
+    })
+    watch([() => viewTypes, activeKey],([newType, oldType]) => {
+        console.log(newType);
+        if (newType.value == 2) {
+            // 加载列表数据
             onInitAreaListData()
         }
-    };
+    }, {
+        immediate: true,
+        deep: true
+    })
     onMounted(() => {
         // console.log();
         viewTypes.value = searchCommonRef.value.viewType;
@@ -63,20 +91,24 @@
         const params = {
             pageNo: 1,
             pageSize: 10,
-            source: 1, // 数据来源 1后台数据 2用户数据
-            status: 0, // 状态 1开 2关闭
-            rangeType: 0, // 数据范围 1省 2市 3区
-            gridCode: '', // 电网编号
-            projectCode: '', // 关联项目编号
+            source: activeKey.value, // 数据来源 1后台数据 2用户数据
+            // status: 0, // 状态 1开 2关闭
+            // rangeType: 0, // 数据范围 1省 2市 3区
+            // gridCode: '', // 电网编号
+            // projectCode: '', // 关联项目编号
         }
         getGeologyList(params).then((res) => {
             console.log(res);
+
         });
     }
-    // 新增地质数据
-    const add = () => {
-        router.push({
-            path: '/geology/edit',
-        });
-    };
+    // 搜索事件
+    const handleSearchEvent = (searchInfo) => {
+        console.log(searchInfo);
+        searchCont.value = searchInfo;
+    }
+    // 重置搜索
+    const resetSearchEvent = () => {
+
+    }
 </script>

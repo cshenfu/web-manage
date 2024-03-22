@@ -61,16 +61,14 @@
     let fileName = '';
 
     const pushFile = (Uploadid) => {};
-
+    let obsClient = new ObsClient({
+        access_key_id: 'YGSPIDOSBOOSQOT8HKBV', // ak
+        secret_access_key: 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx', // sk
+        server: 'https://obs.cn-east-3.myhuaweicloud.com', // endPoint
+    });
     const onFile = (event) => {
         const file = event.target.files[0] || event.dataTransfer.files[0];
         console.log(file.name);
-
-        let obsClient = new ObsClient({
-            access_key_id: 'YGSPIDOSBOOSQOT8HKBV', // ak
-            secret_access_key: 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx', // sk
-            server: 'https://obs.cn-east-3.myhuaweicloud.com', // endPoint
-        });
         // let obsClient = new ObsClient({
         //     access_key_id: 'EYA9D2TW9EDTJSB76IKV', // ak
         //     secret_access_key: 'V4kgD3Y25MFFp0Br4YWT664MblyQOb9lb5Pd0X0D', // sk
@@ -97,39 +95,39 @@
         };
         fileName = file.name;
         // 获取对象属性
-        obsClient.getObject(
-            {
-                Bucket: 'henry-test1',
-                SaveByType: 'file',
-                Key: 'one-step/point-file/9.jpeg',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->' + result.CommonMsg.Status);
-                    console.log(result);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        console.log(result.InterfaceResult.Content.SignedUrl);
-                    }
-                }
-            },
-        );
+        // obsClient.getObject(
+        //     {
+        //         Bucket: 'henry-test1',
+        //         SaveByType: 'file',
+        //         Key: 'one-step/point-file/9.jpeg',
+        //     },
+        //     function (err, result) {
+        //         if (err) {
+        //             console.error('Error-->' + err);
+        //         } else {
+        //             console.log('Status-->' + result.CommonMsg.Status);
+        //             console.log(result);
+        //             if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+        //                 console.log(result.InterfaceResult.Content.SignedUrl);
+        //             }
+        //         }
+        //     },
+        // );
         // 复制对象
-        obsClient.copyObject(
-            {
-                Bucket: 'henry-test1',
-                Key: 'one-step/point-file/custom2/9.jpeg',
-                CopySource: 'henry-test1/one-step/point-file/9.jpeg',
-            },
-            function (err, result) {
-                if (err) {
-                    console.log(err);
-                } else {
-                    console.log('Status-->' + result.CommonMsg.Status);
-                }
-            },
-        );
+        // obsClient.copyObject(
+        //     {
+        //         Bucket: 'henry-test1',
+        //         Key: 'one-step/point-file/custom2/9.jpeg',
+        //         CopySource: 'henry-test1/one-step/point-file/9.jpeg',
+        //     },
+        //     function (err, result) {
+        //         if (err) {
+        //             console.log(err);
+        //         } else {
+        //             console.log('Status-->' + result.CommonMsg.Status);
+        //         }
+        //     },
+        // );
         // 上传
         // obsClient.putObject({
         //     Bucket: 'henry-test1',
@@ -214,97 +212,102 @@
         // );
         // 分段上传
         // 初始化分段
-        // const bucketname = 'henry-test1';
-        // const objectname = 'one-step/point-file/custom2/' +file.name;
-        // obsClient.initiateMultipartUpload(
-        //     {
-        //         Bucket: bucketname,
-        //         Key: objectname,
-        //         ContentType: 'text/plain',
-        //         Metadata: { property: 'property-value' },
-        //     },
-        //     function (err, result) {
-        //         if (err) {
-        //             console.error('Error-->' + err);
-        //         } else {
-        //             console.log('Status-->' + result.CommonMsg.Status);
-        //             if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-        //                 console.log('UploadId-->' + result.InterfaceResult.UploadId);
-        //                 const PartSize = 10 * 1024 * 1024;
-        //                 const lastPartSize = file.size % PartSize;
-        //                 const UploadId = result.InterfaceResult.UploadId;
-        //                 // 段数量
-        //                 const count = Math.ceil(file.size / PartSize);
-        //                 // 上传第N段
-        //                 // 段文件合集
-        //                 const Parts = [];
-        //                 const uploadPart = (n) => {
-        //                     obsClient.uploadPart(
-        //                         {
-        //                             Bucket: bucketname,
-        //                             Key: objectname,
-        //                             // 设置分段号，范围是1~10000
-        //                             PartNumber: n,
-        //                             // 设置Upload ID
-        //                             UploadId,
-        //                             // 设置将要上传的大文件
-        //                             SourceFile: file,
-        //                             // 设置分段大小
-        //                             PartSize: count === n ? lastPartSize : PartSize,
-        //                             // 设置分段的起始偏移大小
-        //                             Offset: (n - 1) * PartSize,
-        //                         },
-        //                         function (err, result) {
-        //                             if (err) {
-        //                                 console.log('Error-->' + err);
-        //                             } else {
-        //                                 console.log('Status-->' + result.CommonMsg.Status);
-        //                                 if (
-        //                                     result.CommonMsg.Status < 300 &&
-        //                                     result.InterfaceResult
-        //                                 ) {
-        //                                     console.log('ETag-->' + result.InterfaceResult.ETag);
-        //                                     if (n <= count) {
-        //                                         Parts.push({
-        //                                             PartNumber: n,
-        //                                             ETag: result.InterfaceResult.ETag,
-        //                                         });
-        //                                         console.log(n);
-        //                                         n++;
-        //                                         uploadPart(n);
-        //                                     } else {
-        //                                         console.log(Parts)
-        //                                         // 合并段
-        //                                         obsClient.completeMultipartUpload(
-        //                                             {
-        //                                                 Bucket: bucketname,
-        //                                                 Key: objectname,
-        //                                                 UploadId: UploadId,
-        //                                                 Parts: Parts,
-        //                                             },
-        //                                             function (err, result) {
-        //                                                 if (err) {
-        //                                                     console.log('Error-->' + err);
-        //                                                 } else {
-        //                                                     console.log(
-        //                                                         'Status-->' +
-        //                                                             result.CommonMsg.Status,
-        //                                                     );
-        //                                                 }
-        //                                             },
-        //                                         );
-        //                                     }
-        //                                 }
-        //                             }
-        //                         },
-        //                     );
-        //                 };
-        //                 // 上传第一段
-        //                 uploadPart(1);
-        //             }
-        //         }
-        //     },
-        // );
+        const bucketname = 'henry-test1';
+        const objectname = 'one-step/point-file/custom2/' + file.name;
+        obsClient.initiateMultipartUpload(
+            {
+                Bucket: bucketname,
+                Key: objectname,
+                ContentType: 'text/plain',
+                Metadata: { property: 'property-value' },
+            },
+            function (err, result) {
+                if (err) {
+                    console.error('Error-->' + err);
+                } else {
+                    console.log('Status-->' + result.CommonMsg.Status);
+                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                        console.log('UploadId-->' + result.InterfaceResult.UploadId);
+                        const PartSize = 10 * 1024 * 1024;
+                        const lastPartSize = file.size % PartSize;
+                        const UploadId = result.InterfaceResult.UploadId;
+                        // 段数量
+                        const count = Math.ceil(file.size / PartSize);
+                        // 上传第N段
+                        // 段文件合集
+                        const Parts = [];
+                        const uploadPart = (n) => {
+                            obsClient.uploadPart(
+                                {
+                                    Bucket: bucketname,
+                                    Key: objectname,
+                                    // 设置分段号，范围是1~10000
+                                    PartNumber: n,
+                                    // 设置Upload ID
+                                    UploadId,
+                                    // 设置将要上传的大文件
+                                    SourceFile: file,
+                                    // 设置分段大小
+                                    PartSize: count === n ? lastPartSize : PartSize,
+                                    // 设置分段的起始偏移大小
+                                    Offset: (n - 1) * PartSize,
+                                },
+                                function (err, result) {
+                                    if (err) {
+                                        console.log('Error-->' + err);
+                                    } else {
+                                        console.log('Status-->' + result.CommonMsg.Status);
+                                        if (
+                                            result.CommonMsg.Status < 300 &&
+                                            result.InterfaceResult
+                                        ) {
+                                            console.log('ETag-->' + result.InterfaceResult.ETag);
+                                            if (n <= count) {
+                                                Parts.push({
+                                                    PartNumber: n,
+                                                    ETag: result.InterfaceResult.ETag,
+                                                });
+                                                console.log(n);
+                                                if (n > 1) {
+                                                    abortUpload(UploadId, bucketname, objectname);
+                                                    return false;
+                                                }
+                                                n++;
+                                                uploadPart(n);
+                                            } else {
+                                                console.log(Parts);
+                                                // 合并段
+                                                obsClient.completeMultipartUpload(
+                                                    {
+                                                        Bucket: bucketname,
+                                                        Key: objectname,
+                                                        UploadId: UploadId,
+                                                        Parts: Parts,
+                                                    },
+                                                    function (err, result) {
+                                                        if (err) {
+                                                            console.log('Error-->' + err);
+                                                        } else {
+                                                            console.log(
+                                                                'Status-->' +
+                                                                    result.CommonMsg.Status,
+                                                            );
+                                                        }
+                                                    },
+                                                );
+                                            }
+                                        }
+                                    }
+                                },
+                            );
+                        };
+                        // 上传第一段
+                        uploadPart(1);
+                    }
+                }
+            },
+        );
+
         // 使用临时URL进行授权访问
         // const bucketName = 'henry-test1';
         // const objectKey = 'one-step/point-file/custom2/';
@@ -371,6 +374,25 @@
         // }).catch((err) => {
         //     console.log(err);
         // });
+    };
+    // 中断取消分段上传任务
+    const abortUpload = (UploadId, bucketname, objectname) => {
+        console.log(UploadId);
+        console.log(objectname);
+        // debugger
+        obsClient.abortMultipartUpload({
+            Bucket: bucketname,
+            Key: objectname,
+            // Key: 'one-step2/point-file/custom/地质勘察、接入系统报告.pdf',
+            UploadId: UploadId,
+            // UploadId: '0000018E55F388D2900C2943F4E7CD4A',
+        }, function(err, result) {
+            if (err) {
+                console.error('Error-->' + err);
+            } else {
+                console.log('Status-->' + result.CommonMsg.Status);
+            }
+        })
     };
 
     // 下载

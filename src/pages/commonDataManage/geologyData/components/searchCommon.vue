@@ -1,8 +1,8 @@
 <template>
     <SearchBar
         class="search-group-component"
-        @handleSearch="handleSearch"
-        @resetSearch="resetSearch"
+        @handleSearch="handleSearchEvent"
+        @resetSearch="resetSearchEvent"
     >
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <a-radio-group
@@ -31,6 +31,7 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+                :allowClear="false"
                 class="search-item-box"
                 v-model:selectValue="searchInfo.latitude"
                 :options="provideData"
@@ -148,7 +149,7 @@
             },
         ],
     });
-    const viewType = ref(2);
+    const viewType = ref(1);
     // 选择地区事件
     const onChangeGeo = () => {
         console.log(searchInfo.value.geo);
@@ -161,16 +162,17 @@
         emits('viewType', viewType.value);
     };
     // 搜索
-    const handleSearch = (infos) => {
-        console.log(infos);
+    const handleSearchEvent = (infos) => {
         console.log(searchInfo.value);
+        emits('handleSearchCommon', searchInfo.value);
     };
     // 重置
-    const resetSearch = (infos) => {
+    const resetSearchEvent = (infos) => {
         console.log(infos);
         searchInfo.value = {
             latitude: '1',
         };
+        emits('resetSearchCommon');
     };
     defineExpose({
         viewType,
