@@ -18,13 +18,13 @@
                     @finish="onFinish"
                 >
                     <a-form-item
-                        name="range"
+                        name="suitRange"
                         :rules="[{ required: true, message: '请选择范围指定' }]"
                     >
                         <template #label>
                             <span class="self-label">范围指定</span>
                         </template>
-                        <a-radio-group v-model:value="formState.range" name="radioGroup">
+                        <a-radio-group v-model:value="formState.suitRange" name="radioGroup">
                             <a-radio :value="1">全城通用</a-radio>
                             <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
@@ -38,7 +38,7 @@
                                 trigger: ['blur'],
                             },
                         ]"
-                        v-if="formState.range == 2"
+                        v-if="formState.suitRange == 2"
                         style="margin-top: -20px"
                     >
                         <p class="tip-download"
@@ -217,7 +217,7 @@
                                     {
                                         required: true,
                                         trigger: 'blur',
-                                        validator: validatorWaterSoilErosion
+                                        validator: validatorWaterSoilErosion,
                                     },
                                 ]"
                             >
@@ -277,7 +277,7 @@
                         </a-col>
                     </a-row>
                     <a-row>
-                        <a-col :span="23"
+                        <a-col :span="24"
                             ><a-form-item
                                 name="bearingStratumInfo"
                                 :rules="[
@@ -351,7 +351,9 @@
                         <!-- <a-button class="handle-button" type="primary" html-type="submit"
                             >保存</a-button
                         > -->
-                        <a-button class="handle-button" type="primary" @click="submitForm">保存</a-button>
+                        <a-button class="handle-button" type="primary" @click="submitForm"
+                            >保存</a-button
+                        >
                     </a-form-item>
                 </a-form>
             </div>
@@ -368,7 +370,7 @@
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
-    import {submitFileGeology} from '@/api/modules/geology.js';
+    import { submitFileGeology, createGeology } from '@/api/modules/geology.js';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     const obsUpload = useObsUpload();
     const route = useRoute();
@@ -418,11 +420,11 @@
     // 验证水土腐蚀性
     const validatorWaterSoilErosion = async (_rule, value) => {
         if (!value && value !== 0) {
-            return Promise.reject('请选择水土腐蚀性')
+            return Promise.reject('请选择水土腐蚀性');
         } else {
             return Promise.resolve();
         }
-    }
+    };
     const earthquakeOptions = [
         {
             value: '1',
@@ -459,7 +461,7 @@
     const fileTypes = 'pdf,doc,docx';
     const currentPowerFormRef = ref(null);
     const formState = ref({
-        range: 1,
+        suitRange: 1,
         rangeFile: [],
         geologyFileCondition: [],
 
@@ -480,7 +482,7 @@
         groundwaterDepth: '', // 地下水埋深
     });
     // 获取文件
-    const getUploadFile = async(val, type) => {
+    const getUploadFile = async (val, type) => {
         if (type == 3) {
             formState.value.geologyFileCondition = [val];
             currentPowerFormRef.value.validateFields(['geologyFileCondition']);
@@ -488,9 +490,9 @@
             formState.value.rangeFile = [val];
             currentPowerFormRef.value.validateFields(['rangeFile']);
         }
-        
+
         console.log('--或缺文件--', val);
-        
+
         const formData = new FormData();
         formData.append('fileType', type);
         formData.append('fileName', val.fileName);
@@ -500,12 +502,10 @@
         try {
             const data = await submitFileGeology(formData);
             console.log(data);
-        } catch (error) {
-            
-        }
+        } catch (error) {}
     };
     // 上传拐点坐标文件
-    const getUploadRangeFile = async(val) => {
+    const getUploadRangeFile = async (val) => {
         console.log(val);
         // 临时放着，等接口有的时候再删除掉
         formState.value.rangeFile = [val];
@@ -524,15 +524,6 @@
                 // 腾讯地图经纬度数据格式处理
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;
-                    // const pointDataObj = {};
-                    // data.data.map((ele) => {
-                    //     if (!pointDataObj[ele.regionCode]) {
-                    //         pointDataObj[ele.regionCode] = [];
-                    //     }
-                    //     pointDataObj[ele.regionCode].push([ele.latitude, ele.longitude]);
-                    // });
-                    // txMapPointData.value = Object.values(pointDataObj);
-                    // formState.value.pointFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file);
                     formState.value.rangeFile.push({
@@ -566,11 +557,56 @@
     // 提交表单
     const submitForm = () => {
         console.log('--提交表单--', formState.value);
-        soilPropertyRef.value.formatGetData();
+        console.log(soilPropertyRef.value.formatGetData());
         currentPowerFormRef.value.validateFields().then((values) => {
             console.log('Received values of form: ', values);
+            if (soilPropertyRef.value.formatGetData()) {
+                const params = {
+                    affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
+                    areaLevel: selectData.value.code.length, // 1省2市3区
+                    bearingStratumInfo: formState.value.bearingStratumInfo, // 持力层描述
+                    centerPoint: '', // 中心点经纬度
+                    conclusionEvaluation: formState.value.conclusionEvaluation, // 结论评价
+                    districtCode: selectData.value.code.length - 1, // 上级城市机构code 省级填写0
+                    earthquakeGroup: formState.value.earthquakeGroup, // 地震分组 第一组第二组第三组
+                    epa: formState.value.epa, // 场址地震动峰值加速度 epa
+                    geologyCode: '', // 地质数据标号
+                    geologyFileCondition: JSON.stringify([
+                        //     {
+                        //     fileName: '',
+                        //     filePath: '',
+                        //     suffix: '',
+                        //     fileType: '', // 1地形图2粗糙度3地勘报告4拐点坐标
+                        //     geologyId: '', // 地质ID
+                        // }
+                    ]),
+                    geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
+                    groundwaterDepth: formState.value.groundwaterDepth, // 地下水��深
+                    handleKeyword: formState.value.handleKeyword, // 地基处理关键字
+                    Id: formState.value.Id, // 场址地震基本烈
+                    id: '', // 主键id
+                    locations: '', // 拐点坐标
+                    regionalGeologyConditionEvaluation:
+                        formState.value.regionalGeologyConditionEvaluation, // 地质条件评价
+                    regionalGeologyInfo: formState.value.regionalGeologyInfo, // 区域地址信息
+                    regionalHydrologyInfo: formState.value.regionalHydrologyInfo, // 区域水文情况
+                    siteClassification: formState.value.siteClassification, // 场地类别
+                    source: route.query.source, // 数据来源 1后台数据2用户数据
+                    status: '', // 数据状态 1系统解析2已经核对
+                    suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
+                    tg: formState.value.tg, // 地��动反应��特征周期
+                    waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
+                };
+                console.log(params);
+                debugger;
+                createGeology(params)
+                    .then((res) => {
+                        console.log(res);
+                    })
+                    .catch((e) => {});
+            }
         });
-    }
+    };
     const onFinish = () => {
         console.log('表单', formState.value);
     };
@@ -588,6 +624,7 @@
             selectData.value.code.push(data[index]['regionCode']);
         }
         selectData.value.provice = str;
+        console.log(selectData.value);
     };
 </script>
 <style scoped lang="scss">

@@ -119,7 +119,7 @@
             <template #contentBody> 是否要删除该数据？ </template>
         </tips-modal>
     </div>
-    <obsClient></obsClient>
+    <!-- <obsClient></obsClient> -->
 </template>
 
 <script setup>
@@ -131,13 +131,14 @@
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
-    import { useObsUpLoadFile } from '../../../components/obsClient/obsPartUpload';
+    // import { useObsUpLoadFile } from '../../../components/obsClient/obsPartUpload';
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
+    let obsUpload = useObsUpload();
 
     const loading = ref(false);
     const router = useRouter();
@@ -208,30 +209,14 @@
         [() => props.activeKey],
         (val, oldVal) => {
             if (val) {
-                getTableData(projectListRef.value.searchKey);
+                console.log(props.activeKey);
             }
         },
         {
             deep: true,
         },
     );
-    // 按钮操作
-    const currentClickData = ref({});
-    // 搜索
-    const handleSearch = (val) => {
-        console.log('搜索', val, page.value);
-        getTableData(val);
-    };
-    // 重置
-    const resetSearch = (val) => {
-        page.value.current = 1;
-        page.value.size = 10;
-        handleSearch(val);
-    };
-    // 获取表格数据
-    const getTableData = (val) => {
-        console.log('请求是数据', val);
-    };
+
     // 表格
     const getRowData = (row) => {
         // router.push({
@@ -283,6 +268,7 @@
     // 删除文件
     const delFile = (index) => {
         fileList.value.splice(index, 1);
+        obsUpload.abortUpload();
     };
     const handleChange = (info) => {
         if (info.file.status == 'uploading') {
@@ -295,19 +281,17 @@
     // obs文件上传
     const uploadFileToObs = async (file) => {
         console.log(file);
-        // let obsUpload = useObsUpload();
-        let obsUpload = useObsUpLoadFile();
         processSelf.value = obsUpload.processSize;
         fileList.value.forEach((item) => {
             if (item.name === file.name) {
                 item.processSelf = processSelf.value;
             }
         });
-        let uploadResult = obsUpload.uploadFile(file);
-        // obsUpload.uploadFile(file).then((result) => {
-        //     console.log(result);
-        // })
-        console.log(uploadResult);
+        // let uploadResult = obsUpload.uploadFile(file);
+        obsUpload.uploadFile(file).then((result) => {
+            console.log(result);
+        })
+        // console.log(uploadResult);
         // const result = {
         //     filePath: uploadResult.obsPath,
         //     fileName: file.name,
@@ -344,6 +328,10 @@
         console.log(row);
         router.push({
             path: '/geology/edit',
+            query: {
+                type: 'edit',
+                sourceType: props.activeKey
+            }
         });
     };
     const detail = (row) => {

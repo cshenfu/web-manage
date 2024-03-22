@@ -212,14 +212,7 @@
         console.log(columns);
     };
     const dataSource = ref([
-        {
-            // key: '0',
-            // name: 'Edward King 0',
-            // age: 32,
-            // address: 'London, Park Lane no. 0',
-            // operation: 20,
-            // value1: 40,
-        },
+        {},
     ]);
     const count = computed(() => dataSource.value.length + 1);
     const editableData = reactive({});
@@ -259,23 +252,6 @@
     });
     const formatGetData = () => {
         const formatResult = [];
-        // dataSource.value = [
-        //     {
-        //         a: 1,
-        //         b: 2,
-        //         c: 3,
-        //     },
-        //     {
-        //         a: 0,
-        //         b: 2,
-        //         c: 3,
-        //     },
-        //     {
-        //         a: null,
-        //         b: null,
-        //         c: 3,
-        //     },
-        // ];
         dataSource.value.forEach((item) => {
             const isEffective = Object.values(item).every((ele) => ele || ele == 0);
             isEffective && formatResult.push(item);
