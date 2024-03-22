@@ -58,7 +58,7 @@
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
+    import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
     import mitt from '@/utils/eventBus';
     import { addWindTower } from '@/api/modules/commonDataManage';
@@ -68,6 +68,7 @@
     });
     const emit = defineEmits(['update:openModal', 'uploadList']);
     const openTipsGeologyModal = ref(props.openModal);
+    let obsUpload = useObsUpload();
     watch(
         () => props.openModal,
         (nl, ol) => {
@@ -114,7 +115,6 @@
     // 自定义上传逻辑
     const customRequest = async (file) => {
         console.log('自定义上传file', file);
-        let obsUpload = useObsUpload();
         fileList.value.forEach((item)=> {
             if(item.uid === file.file.uid) {
                 item.processTotal =  obsUpload.processSize
@@ -127,14 +127,11 @@
 
     // 获取上传的文件数据
     const handleChangeSortModal = (val) => {
-        console.log('获取上传的文件数据', val);
         if (val) {
             if (fileList.value.length > 0) {
                 let data = {
                     filePath: fileUploadResult.value[0].obsPath
                 };
-                console.log('sssss',data);
-                
                 addWindTower(data).then((res) => {
                     console.log(res);
                     if (res.code === 200) {

@@ -90,40 +90,7 @@ const USER_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
-// 用户数据状态
-const USER_STATUS =  [
-    {
-        label: '系统解析',
-        value: 1,
-        className: 'pending-icon'
-    },
-    {
-        label: '已核对',
-        value: 2,
-        className:'finish-icon'
-    },
-    {
-        label: '解析失败',
-        value: 3,
-        className:'bind-icon'
-    },
-];
-// 公共数据状态
-const PUBLIC_STATUS =  [
-    {
-        label: '已开放',
-        value: 1,
-        className: 'pending-icon'
-    },
-    {
-        label: '已禁用',
-        value: 2,
-        className:'finish-icon'
-    }
-];
 export{
     POWER_TABLE_LIST_CLOUMN,
     USER_DETAIL_LOG,
-    USER_STATUS,
-    PUBLIC_STATUS
 }

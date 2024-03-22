@@ -7,7 +7,7 @@
             <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">公共数据({{ arr.length  }})</li>
         </ul>
     </div>
-    <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" />
+    <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" :activeKey="activeKey" />
     <WindTowerMaps    v-if="modeType =='a'" :activeKey="activeKey"></WindTowerMaps>
     <AllWindTowerList  v-if="modeType =='b'" :activeKey="activeKey" ></AllWindTowerList>
     <!-- 新增数据 -->

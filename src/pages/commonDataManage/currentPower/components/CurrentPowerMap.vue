@@ -5,13 +5,11 @@
 </template>
 <script setup>
 import txMap from '../../../../components/txMap/txMap.vue';
-import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue';
+import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated,onBeforeMount } from 'vue';
 import mitt from '@/utils/eventBus';
 const searchKey = ref({});
-
 onMounted(()=> {
     console.log('onMounted');
-    
     initMitt()
 })
 onActivated(()=> {
@@ -25,19 +23,23 @@ onDeactivated(()=> {
     deletMitt()
 })
 const initMitt =()=> {
-    mitt.on('handleSearch',(val)=>{
+    mitt.on('*',(type,val)=>{
         searchKey.value = val
         getTableData(val);
-    });
-    mitt.on('resetSearch', (val) => {
-        searchKey.value = val
-        getTableData(val);
-    });
-    console.log('mitt',mitt);
+    })
+    // mitt.on('handleSearch',(val)=>{
+    //     searchKey.value = val
+    //     getTableData(val);
+    // });
+    // mitt.on('resetSearch', (val) => {
+    //     searchKey.value = val
+    //     getTableData(val);
+    // });
 }
-const deletMitt =()=> {
+const deletMitt = async()=> {
     mitt.off('handleSearch');
     mitt.off('resetSearch');
+    await mitt.all.clear()
 }
 // 获取地图数据
 const getTableData = (val) => {

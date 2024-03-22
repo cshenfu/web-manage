@@ -11,9 +11,13 @@ export async function addWindTower(data) {
 export async function deleteWindTower(id) {
     return await publicService.del(`/admin-api/system/wind-tower/delete/${id}`);
 }
-// 核对测风塔数据
-export async function checkWindTower(data) {
-    return await publicService.put(`/admin-api/system/wind-tower/update`,data);
+// 核对测风塔数据详情
+export async function checkWindTowerDetail(id) {
+    return await publicService.get(`/admin-api/system/wind-tower/collate-detail/${id}`);
+}
+//核对确认
+export async function submitCheckWindTower(data) {
+    return await publicService.put('/admin-api/system/wind-tower/update', data);
 }
 // 电网现状列表
 export async function getGridList(data) {

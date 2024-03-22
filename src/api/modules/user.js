@@ -3,7 +3,7 @@ import { publicService } from '@/api/base';
 export async function createUser(data) {
     return await publicService.post('/admin-api/system/user/create', data);
 }
-// 删除用户
-export async function createUser(data) {
-    return await publicService.delete('/admin-api/system/user/delete', data);
+// 用户列表
+export async function getUserList(data) {
+    return await publicService.get('/admin-api/system/user/page', data);
 }

@@ -136,15 +136,15 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated, onBeforeMount } from 'vue';
+    import { ref, reactive, toRefs, onUnmounted, onMounted, watch, onDeactivated,onActivated, onBeforeUnmount, onBeforeMount } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import mitt from '@/utils/eventBus';
-    import { POWER_TABLE_LIST_CLOUMN,USER_STATUS, PUBLIC_STATUS } from '../currentPower.js';
+    import { POWER_TABLE_LIST_CLOUMN } from '../currentPower.js';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import _ from 'lodash';
-    import { cityClomun } from '../../commonData';
+    import { cityClomun,USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS } from '../../commonData';
     import {getGridList,disableGrid} from '@/api/modules/commonDataManage.js'
     import {removeEmpty} from '../../commonData.js'
     const props = defineProps({
@@ -161,7 +161,7 @@
     const dataList =ref([])
     // 处理标签key对应关系
     const handleStatus = (val) => {
-        let dataArr = props.activeKey == 1 ? USER_STATUS : PUBLIC_STATUS;
+        let dataArr = props.activeKey == 1 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS
         let obj = {
             class:'',
             label:''
@@ -193,17 +193,8 @@
         pageSize: 10,
         total: 0,
     });
-    watch(
-        () => props.activeKey,
-        (val, oldVal) => {
-            if (val) {
-                handleSearch(searchKey.value);
-            }
-        },
-    );
     // 搜索
     const handleSearch = (val) => {
-        console.log('搜索', val, page.value);
         page.value.pageNo = 1;
         getTableData(val);
     };
@@ -238,7 +229,6 @@
         }catch(err) {
             console.log('err',err);
         }
-        console.log('dataList',dataList.value);
         
     };
     // 表格
@@ -362,6 +352,7 @@
                 clomun.value.splice(2, 1, cityClomun);
             }
         });
+        
     }
     const deletMitt =()=> {
         mitt.off('handleSearch');
@@ -369,20 +360,18 @@
         mitt.off('getAreaInfo');
     }
     onMounted(() => {
-        handleSearch(searchKey.value)
         initMitt()
     });
     onActivated(()=>{
-        handleSearch(searchKey.value)
         initMitt()
     })
     onDeactivated(()=> {
         deletMitt()
     })
-    onUnmounted(() => {
+    onBeforeUnmount(()=>{
         deletMitt()
-    });
-</script>
+    })
+   </script>
 <style scoped lang="scss">
 @import '@/assets/css/tabs.scss';
     .user-list {

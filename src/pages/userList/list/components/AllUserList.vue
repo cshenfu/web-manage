@@ -4,7 +4,7 @@
       <table-list
           class="user-table"
           :loading="loading"
-          :tableData="data" 
+          :tableData="dataList" 
           :tableColumn="USER_TABLE_LIST_CLOUMN"
           :page="page"
           @getRowData="getRowData"
@@ -195,6 +195,7 @@
   import {USER_TABLE_LIST_CLOUMN} from '../../user'
   import { message  } from 'ant-design-vue';
   import {useRouter} from "vue-router";
+  import  {getUserList} from '@/api/modules/user'
   const props = defineProps({
     activeKey: {
         type: Number,
@@ -202,60 +203,19 @@
     }
   })
     const router = useRouter();
-    const userListRef = ref()
-    const data = [
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"1",
-            value5:"1",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:3,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            status:1,
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"2",
-            value5:"2",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:0,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"3",
-            value5:"1",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:0,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        }
-    ];
+    const userListRef = ref({})
+    const dataList = ref([])
     const page= ref({
-        current: 1,
-        size: 10,
-        totalNum: 10000
+        pageNo: 1,
+        pageSize: 10,
+        total: 10000
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
         if(val){
             getTableData(userListRef.value.searchKey)
         }
     })
-    const loading = ref(false);
+    const loading = ref(true);
     const funArray = {
         'stopService':(val)=> submitStopService(val),
         'startService':(val)=> submitStartService(val),
@@ -272,13 +232,29 @@
     }
     // 重置
     const resetSearch = (val) => {
-        page.value.current = 1;
-        page.value.size = 10;
+        page.value.pageNo = 1;
+        page.value.pageSize = 10;
         handleSearch(val);
     }
     // 获取表格数据
-    const getTableData = (val) => {
+    const getTableData = async(val) => {
         console.log('请求是数据',val);
+        let data = {
+            ...val,
+            page: page.value.pageNo,
+            pageSize: page.value.pageSize
+        }
+        let res = await getUserList(data)
+        if(res.code == 200) {
+            dataList.value = res.data?.list;
+            page.value.total = res.data?.total;
+            console.log('获取数据',res.data);
+        }else {
+            dataList.value = []
+            page.value.total = 0
+
+        }
+        loading.value = false
     }
      // 表格
      const getRowData = (row) =>{
@@ -292,8 +268,8 @@
     }
     // 获取页面分页
     const changePage =(val)=>{
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
         getTableData(userListRef.value.searchKey)
     }
     // 打开弹窗
@@ -495,10 +471,9 @@
         
     }
     onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
+        getTableData(userListRef.value.searchKey)
     });
   </script>
   <style scoped lang='scss'>
