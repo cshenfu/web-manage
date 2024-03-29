@@ -147,7 +147,7 @@
 </template>
 <script setup>
 import soilProperty from './components/soilProperty.vue';
-import editorEle from '@/components/editor/editor.vue';
+import editorEle from '@/components/editor/Editor.vue';
 import LogEle from './components/Log/Log.vue';
 import {onMounted, reactive} from 'vue';
 import {getGeologyDetail} from '@/api/modules/geology.js';
