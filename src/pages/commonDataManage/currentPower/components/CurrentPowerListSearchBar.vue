@@ -79,12 +79,12 @@
     </SearchBar>
 </template>
 <script setup>
-    import SearchBar from '../../../../components/searchBar/SearchBar';
-    import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-    import { computed, reactive, ref,onMounted } from 'vue';
+    import SearchBar from '@/components/searchBar/SearchBar';
+    import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
+    import { computed, reactive, ref,onMounted,watch} from 'vue';
     import mitt from '@/utils/eventBus';
-    import { PUBLIC_STATUS, USER_STATUS } from '../currentPower';
-    import {filterAreaInfo} from '../../commonData'
+
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo} from '../../commonData'
     import { getProvince } from '@/api/modules/public';
     const emit = defineEmits(['getModeType']);
     const props = defineProps({
@@ -106,10 +106,6 @@
     ];
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
-    const statusData = computed(() => {
-        return props.activeKey == 1 ? USER_STATUS : PUBLIC_STATUS;
-    });
-    
     const searchKey = reactive({
         modeType: 'a',
         rangeType: 1,
@@ -117,14 +113,25 @@
         status: null,
         value5: '',
     });
+    watch(
+        () => props.activeKey,
+        (val, oldVal) => {
+            if (val) {
+              resetSearch()
+            }
+        },
+    );
+    const statusData = computed(() => {
+        searchKey.status = null;
+        return props.activeKey == 1 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS;
+    });
     const defaultModeType = ref('a');
     // 搜索
     const handleSearch = () => {
-        console.log(searchKey, 'searchKey');
-        mitt.emit('handleSearch', searchKey);
+        mitt.emit('handleSearch', searchKey)
     };
     // 重置
-    const resetSearch = () => {
+    const resetSearch = async() => {
         for (const key in searchKey) {
             if (Object.hasOwnProperty.call(searchKey, key)) {
                 searchKey[key] = null;
@@ -134,18 +141,17 @@
         searchKey.rangeType = 1;
         mitt.emit('resetSearch', searchKey);
     };
-    // Todo 获取省市区数据接口,同时需要掉filterAreaInfo方法，默认获取的是省的数据
-    // areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
-
     const isSelectOpen = ref({
         first: false,
     });
     const openDropDown = (open, type) => {
         isSelectOpen.value[type] = open;
     };
-    const changeMode = (e) => {
+    const changeMode = async(e) => {
         defaultModeType.value = e.target.value;
         emit('getModeType', e.target.value);
+        await mitt.all.clear()
+        resetSearch()
     };
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
@@ -162,7 +168,7 @@
         }catch (e) {
             console.log(e);
         }
-       
+        handleSearch()
     });
     defineExpose({
         searchKey,

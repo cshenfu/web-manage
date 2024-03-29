@@ -1,4 +1,35 @@
 import { getProvince } from '@/api/modules/public';
+// 用户数据状态
+const USER_COMMON_DATA_STATUS =  [
+    {
+        label: '系统解析',
+        value: 1,
+        className: 'pending-icon'
+    },
+    {
+        label: '已核对',
+        value: 2,
+        className:'finish-icon'
+    },
+    {
+        label: '解析失败',
+        value: 3,
+        className:'bind-icon'
+    },
+];
+// 公共数据状态
+const PUBLIC_COMMON_STATUS =  [
+    {
+        label: '已开放',
+        value: 1,
+        className: 'pending-icon'
+    },
+    {
+        label: '已禁用',
+        value: 2,
+        className:'finish-icon'
+    }
+];
 const cityClomun = {
     title: '所属',
     width: 120,
@@ -57,6 +88,8 @@ const getAreaInfo = async() => {
     return result;
 };
 export {
+    USER_COMMON_DATA_STATUS,
+    PUBLIC_COMMON_STATUS,
     cityClomun,
     removeEmpty,
     filterAreaInfo,

@@ -5,7 +5,7 @@
 </template>
 <script setup>
 import txMap from '../../../../components/txMap/txMap.vue';
-import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue';
+import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated, onBeforeMount, onUnmounted } from 'vue';
 import mitt from '@/utils/eventBus';
 const props = defineProps({
     activeKey: {
@@ -14,9 +14,7 @@ const props = defineProps({
     },
 })
 const searchKey = ref({});
-
-onMounted(()=> {
-
+onBeforeMount(()=> {
     initMitt()
 })
 onActivated(()=> {
@@ -28,23 +26,20 @@ onBeforeUnmount(() => {
 onDeactivated(()=> {
     deletMitt()
 })
-const initMitt =()=> {
-    mitt.on('handleSearch',(val)=>{
-        searchKey.value = val
+onUnmounted(() => {
+    
+})
+const initMitt =async ()=> {
+    await mitt.on('*',(type,val)=>{
+        searchKey.value = val? val: {}
         getTableData(val);
-    });
-    mitt.on('resetSearch', (val) => {
-        searchKey.value = val
-        getTableData(val);
-    });
-    mitt.on('uploadList',()=>{
-        getTableData(searchKey.value);
-    });
+    })
 }
-const deletMitt =()=> {
+const deletMitt =async()=> {
     mitt.off('handleSearch');
     mitt.off('resetSearch');
     mitt.off('uploadList');
+    await mitt.all.clear()
 }
 // 获取地图数据
 const getTableData = (val) => {

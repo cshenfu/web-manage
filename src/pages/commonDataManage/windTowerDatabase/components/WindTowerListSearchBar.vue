@@ -75,37 +75,45 @@
         </a-flex>
     </SearchBar>
 </template>
+
 <script setup>
     import SearchBar from '@/components/searchBar/SearchBar';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
+    import { computed, reactive, ref,onMounted,watch, nextTick, onBeforeMount} from 'vue';
     import mitt from '@/utils/eventBus';
-    import { onBeforeMount, reactive, ref } from 'vue';
-    import {getAreaInfo} from '../../commonData';
-    const emit = defineEmits(['getModeType']);
+
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,getAreaInfo} from '../../commonData'
+        const emit = defineEmits(['getModeType']);
+    const props = defineProps({
+        activeKey: Number,
+    });
+    const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
-    const analysisStatusOptons = ref([
-        {
-            label: '已分析',
-            value: '1',
-        },
-        {
-            label: '未分析',
-            value: '0',
-        },
-    ]);
     const searchKey = reactive({
         modeType: 'a',
         areaCode: [],
-        analysisStatus: null,
-        value4: null,
+        status: null,
+        value5: '',
     });
+    watch(
+        () => props.activeKey,
+        (val, oldVal) => {
+            if (val) {
+              resetSearch()
+            }
+        },
+    );
+    const analysisStatusOptons = computed(()=> {
+        searchKey.analysisStatus = null
+        return props.activeKey === 1 ? USER_COMMON_DATA_STATUS : PUBLIC_COMMON_STATUS
+    })
     const defaultModeType = ref('a');
     // 搜索
     const handleSearch = () => {
-        mitt.emit('handleSearch', searchKey);
+        mitt.emit('handleSearch', searchKey)
     };
     // 重置
-    const resetSearch = () => {
+    const resetSearch = async() => {
         for (const key in searchKey) {
             if (Object.hasOwnProperty.call(searchKey, key)) {
                 searchKey[key] = null;
@@ -120,16 +128,17 @@
     const openDropDown = (open, type) => {
         isSelectOpen.value[type] = open;
     };
-    const changeMode = (e) => {
+    const changeMode = async(e) => {
         defaultModeType.value = e.target.value;
         emit('getModeType', e.target.value);
+        await mitt.all.clear()
+        resetSearch()
     };
-    const changeAreaData = (val) => {
-        // mitt.emit('getAreaInfo', val);
-    };
-    onBeforeMount(()=> {
-        getAreaInfo().then((res)=> {
-            areaCodeOptions.value = res
+    onBeforeMount(async()=> {
+        let res = await getAreaInfo()
+        areaCodeOptions.value = res
+        nextTick(() => {
+            handleSearch()
         })
     })
     defineExpose({

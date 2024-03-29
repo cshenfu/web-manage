@@ -29,7 +29,8 @@
             <a-pagination
                 v-model:current="page.pageNo"
                 v-model:page-size="page.pageSize"
-                :total="page.total"
+                v-model:total="page.total"
+                show-size-changer
                 :show-total="(total) => `共 ${total} 条`"
                 @change="changePage"
             />
