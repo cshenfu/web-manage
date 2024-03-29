@@ -212,15 +212,6 @@
                 }
             }
         }
-        return null;
-    };
-    const handleResize = () => {
-        const { width, height } = useWindowSize();
-        if (width.value < 1280) {
-            collapsed.value = true;
-        } else {
-            collapsed.value = false;
-        }
     }
     onMounted( async () => {
         username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
