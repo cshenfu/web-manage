@@ -25,11 +25,11 @@
                 </template>
             </template>
         </a-table>
-        <div v-if="isShowPage && page.total > 10" class="table-pagination">
+        <div v-if="isShowPage && pageData.total > 10" class="table-pagination">
             <a-pagination
-                v-model:current="page.pageNo"
-                v-model:page-size="page.pageSize"
-                v-model:total="page.total"
+                v-model:current="pageData.pageNo"
+                v-model:page-size="pageData.pageSize"
+                v-model:total="pageData.total"
                 show-size-changer
                 :show-total="(total) => `共 ${total} 条`"
                 @change="changePage"
@@ -39,7 +39,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     const props = defineProps({
         loading: {
             type: Boolean,
@@ -73,6 +73,11 @@
         },
     });
     const emit = defineEmits(['changePage', 'getRowData']);
+    const pageData = ref({
+        pageNo: 1,
+        pageSize: 10,
+        total: 0,
+    });
     //改变页码
     const changePage = (page, pageSize) => {
         emit('changePage', { page, pageSize });
@@ -84,6 +89,14 @@
             },
         };
     };
+    onMounted(() => {
+        pageData.value = props.page;
+    })
+    watch(() => props.page, (nl) => {
+        if (nl) {
+            pageData.value = nl;
+        }
+    },{deep:true,immediate:true})
 </script>
 <style scoped lang="scss">
     .table-list {

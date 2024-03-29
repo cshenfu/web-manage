@@ -227,18 +227,17 @@
     const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
-        console.log('搜索',val,page.value);
+        page.value.pageNo = 1;
         getTableData(val)
     }
     // 重置
     const resetSearch = (val) => {
-        page.value.pageNo = 1;
         page.value.pageSize = 10;
         handleSearch(val);
     }
     // 获取表格数据
     const getTableData = async(val) => {
-        console.log('请求是数据',val);
+        console.log(page,'请求是数据',val);
         let data = {
             ...val,
             page: page.value.pageNo,
@@ -248,7 +247,7 @@
         if(res.code == 200) {
             dataList.value = res.data?.list;
             page.value.total = res.data?.total;
-            console.log('获取数据',res.data);
+            // console.log('获取数据',res.data);
         }else {
             dataList.value = []
             page.value.total = 0

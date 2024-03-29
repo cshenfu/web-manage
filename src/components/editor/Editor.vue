@@ -10,6 +10,7 @@
         />
         <Editor
             style="width: 100%; "
+            v-model:defaultContent="defaultContent"
             :style="{height:height}"
             v-model="valueHtml"
             :defaultConfig="editorConfig"
@@ -65,17 +66,37 @@
     const mode = ref('default');
     const valueHtml = ref(props.dataHtml);
     const toolbarConfig = {
-      excludeKeys: ['uploadVideo','insertVideo','emotion'],
+      excludeKeys: ['insertVideo', 'uploadVideo', 'editVideoSize','emotion'],
     };
+    const defaultContent = [ {
+      type: 'paragraph',
+      lineHeight: '1.5',
+      children: [
+        { text: '', fontFamily: '宋体', fontSize: '12px' }
+      ]
+    }]
     const editorConfig =ref({ 
       placeholder: '请输入描述',
       readOnly: props.readOnly,
       MENU_CONF: {
+        fontSize: {
+        fontSizeList: [
+            '12px',
+            '14px',
+            '18px',
+            '20px',
+            '22px',
+            '24px',
+            '26px',
+            '28px',
+            '30px',
+            '40px',
+          ]
+        },
         uploadImage:{
           async customUpload(file, insertFn) {
-            uploadImage(file).then((res)=>{
-              console.log('222222',res);
-              insertFn(res, '测试图片','')
+            await uploadImage(file).then((res)=>{
+              insertFn(res, file.name,'')
             })
             console.log('file',file);
           },
@@ -86,19 +107,24 @@
     const  uploadImage = async (file)=> {
       return new Promise(async(resolve, reject) => {
         let aa =  useObsUpload()
-         await aa.uploadFile(file)
-        resolve(aa.urlPath.value) 
+        let result = await aa.uploadFile(file)
+        console.log('上传结果',result);
+        resolve(result.obsPath) 
       })
       
       // return path
     }
     onMounted(()=>{
+      nextTick(() => {
+        // console.log('editor.getAllMenuKeys()',editorRef.value.getEditableContainer());
+      })
     })
   
     onBeforeUnmount(() => {
-      const editor = editorRef.value;
-      if (editor == null) return;
-      editor.destroy();
+      // const editor = editorRef.value;
+      if (editorRef.value == null) return;
+      editorRef.value.destroy();
+      // editorRef.destroy();
     });
     const handleCreated = (editor) => {
         editorRef.value = editor; // 记录 editor 实例，重要！
@@ -111,8 +137,6 @@
       } else {
         emit('update:dataHtml', '');
       }
-     
-      console.log(isEmpty,'---数据', text);
     };
     const blur = ()=> {
       const isEmpty = editorRef.value.isEmpty();
