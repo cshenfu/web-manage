@@ -4,6 +4,7 @@
 <script setup>
     import * as echarts from 'echarts';
     import { onMounted, reactive, ref, watch } from 'vue';
+    let myChart;
     const props = defineProps({
         id: {
             type: String,
@@ -59,7 +60,7 @@
 
     const onInitChart = () => {
         const chartDom = document.getElementById(props.id);
-        const myChart = echarts.init(chartDom);
+        myChart = echarts.init(chartDom);
         let option = ref();
         option = {
             // backgroundColor: '#0E1327',
@@ -101,7 +102,7 @@
                 onInitChart();
             } else {
                 const chartDom = document.getElementById(props.id);
-                const myChart = echarts.getInstanceByDom(chartDom);
+                myChart = echarts.getInstanceByDom(chartDom);
                 if (myChart) {
                     myChart.clear();
                 }
