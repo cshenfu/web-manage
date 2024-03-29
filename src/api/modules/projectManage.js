@@ -1,0 +1,25 @@
+import { publicService } from '@/api/base';
+// 项目列表
+export async function getProjectList(data) {
+    return await publicService.get('/admin-api/system/project/list/page', data);
+}
+// 项目详情
+export async function getProjectDetail(data) {
+    return await publicService.get('/admin-api/system/project/get/' + data);
+}
+// 重新计算
+export async function againProject(data) {
+    return await publicService.put('/admin-api/system/project/again/' + data);
+}
+// 重启计算
+export async function restartProject(data) {
+    return await publicService.put('/admin-api/system/project/restart/' + data);
+}
+// 终止计算
+export async function stopProject(data) {
+    return await publicService.put('/admin-api/system/project/stop' , data);
+}
+// 调整队列
+export async function updateQueue(data) {
+    return await publicService.put('/admin-api/system/project/update-queue', data);
+}

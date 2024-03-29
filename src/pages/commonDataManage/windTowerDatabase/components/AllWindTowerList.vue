@@ -1,65 +1,72 @@
 <template>
     <div class="wind-tower-list">
-        <!-- <wind-tower-list-search-bar ref="windTowerListRef" @handleSearch="handleSearch" @resetSearch="resetSearch"
-            @getModeType="getModeType" /> -->
-        <table-list class="user-table" :loading="loading" :tableData="data" :tableColumn="clomun"
+        <table-list class="user-table" :loading="loading" :tableData="dataList" :tableColumn="clomun"
             :page="page" @getRowData="getRowData" @changePage="changePage">
-            <template #value3="record">
+            <template #areaData="{record}">
+                <span>{{ record.provinceName }}/{{ record.cityName}}/{{record.districtName  }}</span>
+            </template>
+            <template #projectCode="{record}">
                 <div class="associated-num has-bind-clor">
-                    <span v-if="record.value3 && record.value3.length <= 1">{{ record.value3[0] }}</span>
-                    <template v-if="record.value3 && record.value3.length > 1">
+                    <span v-if="record.projectCode && record.projectCode.length <= 1">{{ record.projectCode[0] }}</span>
+                    <template v-if="record.projectCode && record.projectCode.length > 1">
                         <a-popover title="">
                             <template #content>
-                                <p v-for="(item, index) in record.value3" :key="index">{{
+                                <p v-for="(item, index) in record.projectCode" :key="index">{{
                                     item
                                 }}</p>
                             </template>
-                            <span>{{ record.value3[0] }}...共{{ record.value3.length }}个</span>
+                            <span>{{ record.projectCode[0] }}...共{{ record.projectCode.length }}个</span>
                         </a-popover>
                     </template>
                 </div>
             </template>
-            <template #value5="record">
+            <template #analysisStatus="{record}">
                 <template v-if="activeKey == 1">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 == 1">已核对</div>
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 == 2">解析失败</div>
-                    <div :key="activeKey" class="status-tag bind-icon" v-if="record.value5 == 4">系统解析</div>
+                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.analysisStatus == 1">已核对</div>
+                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.analysisStatus == 2">解析失败</div>
+                    <div :key="activeKey" class="status-tag bind-icon" v-if="record.analysisStatus == 4">系统解析</div>
                 </template>
                 <template v-if="activeKey == 2">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.value5 == 1">已开放</div>
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.value5 == 2">已禁用</div>
+                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.analysisStatus == 1">已开放</div>
+                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.analysisStatus == 2">已禁用</div>
                 </template>
             </template>
-            <template #value6="record">
-                <span v-if="record.value6">{{ record.value6 }}</span>
+            <template #latOrLng="{record}">
+                <span v-if="record.lng">{{ record.lng}},{{ record.lat }}</span>
                 <span v-else> -</span>
             </template>
-            <template #value7="record">
-                <span v-if="record.value7">{{ record.value7 }}</span>
+            <template #elevation="{record}">
+                <span v-if="record.elevation">{{ record.elevation }}</span>
                 <span v-else> -</span>
             </template>
-            <template #value11="record">
-                <iconpark-icon :name="record.value11 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #rawTime="{record}">
+                <span>{{ record.rawTime }}</span>
             </template>
-            <template #value12="record">
+            <template #tierOrTopHeight="{record}">
+                <span>{{ record.tier }}/{{ record.topHeight }}</span>
+            </template>
+            <template #isRepair="{record}">
+                <iconpark-icon :name="record.isRepair == 1 ? 'you' : 'wu'"></iconpark-icon>
+            </template>
+            <template #value12="{record}">
                 <iconpark-icon :name="record.value12 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value13="record">
-                <iconpark-icon :name="record.value13 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isSd="{record}">
+                <iconpark-icon :name="record.isSd == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value14="record">
-                <iconpark-icon :name="record.value14 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isTemperatureTier="{record}">
+                <iconpark-icon :name="record.isTemperatureTier == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value15="record">
-                <iconpark-icon :name="record.value15 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isPressureTier="{record}">
+                <iconpark-icon :name="record.isPressureTier == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value16="record">
-                <iconpark-icon :name="record.value16 == 1 ? 'you' : 'wu'"></iconpark-icon>
+            <template #isDirectionTier="{record}">
+                <iconpark-icon :name="record.isDirectionTier == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #value17="record">
+            <template #value17="{record}">
                 <iconpark-icon :name="record.value17 == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
-            <template #operation="record">
+            <template #operation="{record}">
                 <div class="operation-btn-column">
                     <template v-if="activeKey == 1">
                         <div class="cloumn-btn">
@@ -78,9 +85,9 @@
                         </div>
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
-                            <span class="operation-btn-item" v-if="record.value5 == 1"
+                            <span class="operation-btn-item" v-if="record.analysisStatus == 1"
                                 @click.stop="disableFile(record)">禁用</span>
-                            <span class="operation-btn-item" v-if="record.value5 == 2"
+                            <span class="operation-btn-item" v-if="record.analysisStatus == 2"
                                 @click.stop="openFile(record)">置为开放</span>
                         </div>
                     </template>
@@ -113,8 +120,8 @@
                     </a-form-item>
                     <template v-if="tipModalType == 'common'">
                         <div class="current-tower-no">当前塔号: <span>{{ openFormData.currentTowerNo }}</span></div>
-                        <a-form-item label="塔号" name="towerNo" :rules="[{ required: true, message: '请输入更高为公共的测风塔号' }]">
-                            <a-input style="width: 386px" v-model:value="openFormData.towerNo"
+                        <a-form-item label="塔号" name="windTowerSeq" :rules="[{ required: true, message: '请输入更高为公共的测风塔号' }]">
+                            <a-input style="width: 386px" v-model:value="openFormData.windTowerSeq"
                                 placeholder="请输入更高为公共的测风塔号" />
                         </a-form-item>
                     </template>
@@ -129,44 +136,44 @@
             <template #contentBody>
                 <a-form :colon="false" class="sort-form" ref="checkFormRef" :rules="rules" :model="checkFormData"
                     :labelCol="checkLabelCol" labelAlign="left">
-                    <a-form-item label="测风塔编号" name="towerNum">
-                        <a-input style="width: 344px" disabled v-model:value="checkFormData.towerNum"
+                    <a-form-item label="测风塔编号" name="windTowerCode">
+                        <a-input style="width: 344px" disabled v-model:value="checkFormData.windTowerCode"
                             placeholder="请输入测风塔编号" />
                     </a-form-item>
-                    <a-form-item label="测风塔号" name="towerNo">
-                        <a-input style="width: 344px" v-model:value.trim="checkFormData.towerNo" placeholder="请输入测风塔编号" />
+                    <a-form-item label="测风塔号" name="windTowerSeq">
+                        <a-input style="width: 344px" v-model:value.trim="checkFormData.windTowerSeq" placeholder="请输入测风塔编号" />
                     </a-form-item>
                     <a-row>
                         <a-col :span="15">
-                            <a-form-item label="经纬度" name="latitude">
+                            <a-form-item label="经纬度" name="lat">
                                 <a-input-number style="width: 162px;margin-right: 14px;" max="135.05" min="73.33"
-                                    :controls="false" v-model:value.trim="checkFormData.latitude" placeholder="请输入经度" />
+                                    :controls="false" v-model:value.trim="checkFormData.lat" placeholder="请输入经度" />
                             </a-form-item></a-col>
                         <a-col :span="9">
-                            <a-form-item label="" name="longitude">
+                            <a-form-item label="" name="lng">
                                 <a-input-number style="width: 162px" max="53.33" min="3.51" :controls="false"
-                                    v-model:value.trim="checkFormData.longitude" placeholder="请输入纬度" />
+                                    v-model:value.trim="checkFormData.lng" placeholder="请输入纬度" />
                             </a-form-item></a-col>
                     </a-row>
-                    <a-form-item label="海拔" name="altitude">
-                        <a-input style="width: 344px" :controls="false" v-model:value.trim="checkFormData.altitude"
+                    <a-form-item label="海拔" name="elevation">
+                        <a-input style="width: 344px" :controls="false" v-model:value.trim="checkFormData.elevation"
                             placeholder="请输入海拔" suffix="m">
                         </a-input>
                     </a-form-item>
-                    <a-form-item label="原始文件" name="originalFile">
-                        <Upload :defaultFiles="checkFormData.originalFile" :fileTypes="'txt'" :fileSize="500" :maxCount="1"
+                    <a-form-item label="原始文件" name="rawFile	">
+                        <Upload :defaultFiles="checkFormData.rawFile	" :fileTypes="'txt'" :fileSize="500" :maxCount="1"
                             fileTypeMessage="请选择正确的文件类型" fileSizeMessage="请选择大小限制的"
-                            @upFileList="(val) => getUploadFile(val, 'originalFile')">
+                            @upFileList="(val) => getUploadFile(val, 'rawFile')">
                             <template #tip>
                                 <div class="tip">目前支持 txt格式，<br />
                                     最多上传一个文件，单文件最大100M。</div>
                             </template>
                         </Upload>
                     </a-form-item>
-                    <a-form-item label="插补后文件" name="interpolatedFile">
-                        <Upload :defaultFiles="checkFormData.interpolatedFile" :fileTypes="'txt'" :fileSize="500"
+                    <a-form-item label="插补后文件" name="repairFile">
+                        <Upload :defaultFiles="checkFormData.repairFile" :fileTypes="'txt'" :fileSize="500"
                             :maxCount="1" fileTypeMessage="请选择正确的文件类型" fileSizeMessage="请选择大小限制的"
-                            @upFileList="(val) => getUploadFile(val, 'interpolatedFile')">
+                            @upFileList="(val) => getUploadFile(val, 'repairFile')">
                             <template #tip>
                                 <div class="tip">目前支持 txt格式，<br />
                                     最多上传一个文件，单文件最大100M。</div>
@@ -220,7 +227,7 @@
 
 <script setup>
 import { debounce } from 'lodash-es';
-import { ref, reactive, watch, onMounted, onBeforeUnmount, computed, onActivated, onDeactivated } from 'vue';
+import { ref, reactive, watch, onMounted, onBeforeUnmount, computed, onActivated, onDeactivated} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TableList from '../../../../components/tableList/TableList.vue';
 import { WIND_TOWER_TABLE_LIST_CLOUMN } from '../windTower';
@@ -229,7 +236,9 @@ import Upload from '../../../../components/upload/Upload.vue';
 import {isAltitude } from '@/utils/regular'
 import mitt from '@/utils/eventBus';
 import _ from 'lodash';
-import { cityClomun } from '../../commonData';
+import {getWindTowerList,checkWindTowerDetail,submitCheckWindTower} from '@/api/modules/commonDataManage'
+import  {removeEmpty} from '../../commonData'
+import {conversionTime} from '@/utils/conversionTime.js'
 const props = defineProps({
     activeKey: {
         type: Number,
@@ -242,73 +251,9 @@ const router = useRouter();
 const clomun = ref(_.cloneDeep(WIND_TOWER_TABLE_LIST_CLOUMN));
 const searchKey = ref({});
 const loading = ref(false);
+const dataList  = ref([])
 
-const data = [
-    {
-        value1: 'FDL0767899',
-        value2: '贵州省/毕节市/织金县',
-        value3: ['FD00767899'],
-        value4: '#0047',
-        value5: 1,
-        value6: '109.7241,38.3506',
-        value7: '1000',
-        value8: '2022-01-09～2023-10-11',
-        value9: '7/90m',
-        value10: '7265210',
-        value11: '2',
-        value12: '1',
-        value13: '1',
-        value14: '2',
-        value15: '1',
-        value16: '1',
-        value17: '1',
-        value18: '2',
-        value19: '2023-11-18 09:00',
-    },
-    {
-        value1: 'FDL0767899',
-        value2: '贵州省/毕节市/织金县',
-        value3: ['FD00767899'],
-        value4: '#0047',
-        value5: '2',
-        value6: '109.7241,38.3506',
-        value7: '1000',
-        value8: '2022-01-09～2023-10-11',
-        value9: '7/90m',
-        value10: '7265210',
-        value11: '1',
-        value12: '1',
-        value13: '1',
-        value14: '2',
-        value15: '2',
-        value16: '2',
-        value17: '2',
-        value18: '2',
-        value19: '2023-11-18 09:00',
-    },
-    {
-        value1: 'FDL0767899',
-        value2: '贵州省/毕节市/织金县',
-        value3: ['FD00767899'],
-        value4: '#0047',
-        value5: 2,
-        value6: '109.7241,38.3506',
-        value7: '1000',
-        value8: '2022-01-09～2023-10-11',
-        value9: '7/90m',
-        value10: '7265210',
-        value11: '1',
-        value12: '1',
-        value13: '1',
-        value14: '2',
-        value15: '1',
-        value16: '1',
-        value17: '1',
-        value18: '2',
-        value19: '2023-11-18 09:00',
-    },
-];
-onMounted(()=> {
+onMounted(async()=> {
     initMitt()
 })
 onActivated(()=> {
@@ -329,13 +274,6 @@ const initMitt =()=> {
         searchKey.value = val
        resetSearch(val);
     });
-    mitt.on('getAreaInfo', (val) => {
-    if (val == 1) {
-        clomun.value = [...WIND_TOWER_TABLE_LIST_CLOUMN];
-    } else {
-        clomun.value.splice(3, 1, cityClomun);
-    }
-    });
     mitt.on('uploadList',()=>{
         handleSearch(searchKey.value);
     });
@@ -343,36 +281,63 @@ const initMitt =()=> {
 const deletMitt =()=> {
     mitt.off('handleSearch');
     mitt.off('resetSearch');
-    mitt.off('getAreaInfo');
     mitt.off('uploadList');
 }
 const page = ref({
-    current: 1,
-    size: 10,
-    totalNum: 10000,
+    pageNo: 1,
+    pageSize: 10,
+    total: 0,
 });
-watch(
-    () => props.activeKey,
-    (val, oldVal) => {
-        if (val) {
-            getTableData(searchKey.value);
-        }
-    },
-);
+
 // 搜索
 const handleSearch = (val) => {
-    console.log('搜索', val, page.value);
+    page.value.pageNo = 1;
+    page.value.pageSize = 10;
     getTableData(val);
 };
 // 重置
 const resetSearch = (val) => {
-    page.value.current = 1;
-    page.value.size = 10;
+    page.value.pageNo = 1;
+    page.value.pageSize = 10;
     handleSearch(val);
 };
 // 获取表格数据
-const getTableData = (val) => {
-    console.log(page.value,'请求是数据', val);
+const getTableData = async (val) => {
+    loading.value = true;
+    let searchData = {
+        ...val,
+        provinceCode: val.areaCode?.length > 0 ? val.areaCode[0] : '',
+        cityCode: val.areaCode?.length > 1 ? val.areaCode[1] : '',
+        districtCode: val.areaCode?.length > 2 ? val.areaCode[2] : '',
+        pageNo: page.value.pageNo,
+        pageSize: page.value.pageSize,
+    }
+    searchData.modeType = ''
+    searchData.areaCode = ''
+    let data = removeEmpty(searchData)
+    try {
+        loading.value = false;
+        let res = await getWindTowerList(data)
+        console.log('测风塔列表',res);
+        if(res?.code === 200){
+            dataList.value = res.data.list.map((item, index) => {
+                return {
+                    ...item,
+                    rawTime: conversionTime(item.rawFirstTime) + '~' + conversionTime(item.rawLastTime),
+                    updateTime: conversionTime(item.updateTime),
+                    projectCode: item.projectCode?.split(','),
+                }
+            });
+            page.value.total = res.data.total
+        }
+    }
+    catch (error) {
+        loading.value = false;
+        dataList.value = [];
+        page.value.total = 0;
+    }
+    console.log('page',page.value);
+    
 };
 // 表格
 const getRowData = (row) => {
@@ -386,25 +351,26 @@ const getRowData = (row) => {
 };
 // 获取页面分页
 const changePage = (val) => {
-    page.value.current = val.page;
-    page.value.size = val.pageSize;
+    page.value.pageNo = val.page;
+    page.value.pageSize = val.pageSize;
     getTableData(searchKey.value);
 };
 // 核对、编辑
 const editFile = (val) => {
     tipTitle.value = '核对数据';
     checkTipsOpenModal.value = true;
+    getCheckDetail(val.windTowerId)
 };
 const checkTipsOpenModal = ref(false);
 const checkFormRef = ref(null);
 const checkFormData = ref({
-    towerNum: '1111',
-    towerNo: '',
-    latitude: '',
-    longitude: '',
-    altitude: '',
-    originalFile: [],
-    interpolatedFile: []
+    windTowerCode: '',
+    windTowerSeq: '',
+    lat: '',
+    lng: '',
+    elevation: '',
+    rawFile	: [],
+    repairFile: []
 });
 const checkLabelCol = {
     style: {
@@ -412,6 +378,16 @@ const checkLabelCol = {
         marginRight: '6px',
     },
 };
+// 获取核对详情数据
+const getCheckDetail = async (val) => {
+    let res = await checkWindTowerDetail(val)
+    if(res?.code === 200){
+        checkFormData.value = {
+            ...res.data
+        }
+    }
+    console.log('核对详情',res);
+}
 // 校验海拔高度
 const checkAltitude = (rule, value, callback) => {
     if (!value) {
@@ -424,22 +400,21 @@ const checkAltitude = (rule, value, callback) => {
     }
 }
 const rules = {
-    towerNum: [{ required: true, message: '请输入测风塔编号', trigger: 'blur' }],
-    towerNo: [{ required: true, message: '请输入测风塔号', trigger: 'blur' }],
-    latitude: [{ required: true, message: '请输入经度', trigger: 'blur' }],
-    longitude: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
-    altitude: [{ required: true, trigger: 'blur',validator: checkAltitude }],
-    originalFile: [{ required: true, message: '请上传原始文件', trigger: 'blur' }],
-    interpolatedFile: [{ required: false, message: '请上传插补后文件', trigger: 'blur' }],
+    windTowerCode: [{ required: true, message: '请输入测风塔编号', trigger: 'blur' }],
+    windTowerSeq: [{ required: true, message: '请输入测风塔号', trigger: 'blur' }],
+    lat: [{ required: true, message: '请输入经度', trigger: 'blur' }],
+    lng: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
+    elevation: [{ required: true, trigger: 'blur',validator: checkAltitude }],
+    rawFile	: [{ required: true, message: '请上传原始文件', trigger: 'blur' }],
+    repairFile: [{ required: false, message: '请上传插补后文件', trigger: 'blur' }],
     project: [{ required: true, message: '请选择关联项目', trigger: 'blur' }],
     windTowerData: [{ required: true, message: '请输入关联测风塔数据', trigger: 'blur' }],
     mesoscaleData: [{ required: true, message: '请输入关联中尺度数据', trigger: 'blur' }],
 };
 // 获取原始文件
 const getUploadFile = (val, type) => {
-    console.log(type, 'val', val);
-    type === 'originalFile' ? checkFormData.value.originalFile = val
-        : checkFormData.value.interpolatedFile = val;
+    type === 'rawFile' ? checkFormData.value.rawFile	 =[val]
+        : checkFormData.value.repairFile = [val];
     checkFormRef.value.validateFields([type])
 }
 // 校验数据的格式
@@ -459,9 +434,17 @@ const handleChangeCheckModal = (val) => {
     }
     console.log('核对、编辑', val);
 };
-const submitCheckFile = (type) => {
-    console.log('提交', type);
-    checkTipsOpenModal.value = !checkTipsOpenModal.value;
+const submitCheckFile = () => {
+    let data  = {
+        ...checkFormData.value,
+        rawFile: checkFormData.value.rawFile.length > 0 ? checkFormData.value.rawFile[0]['filePath']:'',
+        repairFile: checkFormData.value.repairFile.length > 0 ? checkFormData.value.repairFile[0]['filePath']: ''
+    }
+    let res = submitCheckWindTower(data)
+    if(res?.code === 200){
+        checkFormRef.value.resetFields();
+        checkTipsOpenModal.value = !checkTipsOpenModal.value;   
+    }
 };
 // 转化公共
 const getCommon = (val) => {
@@ -535,6 +518,7 @@ const handleChangeRecalculateModal = (val) => {
 }
 const submitRecalculateFile = () => {
     console.log('提交', recalculateFormData.value);
+    recalculateFormRef.value.resetFields();
     recalculateTipsOpenModal.value = !recalculateTipsOpenModal.value;
 }
 // 删除
@@ -561,7 +545,7 @@ const openTipsOpenModal = ref(false);
 const openFormRef = ref(null);
 const openFormData = ref({
     currentTowerNo: '0047#',
-    towerNo: '',
+    windTowerSeq: '',
     reason: '',
 });
 const labelCol = {
@@ -605,6 +589,7 @@ const handleChangeOpenModal = (val) => {
 };
 // 提交状态修改
 const submitOpenFile = (type) => {
+    openFormRef.value.resetFields();
     openTipsOpenModal.value = !openTipsOpenModal.value;
     console.log('submitOpenFile', type);
 };

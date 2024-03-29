@@ -3,10 +3,10 @@
 const requestConfig = {
     development: {
         // publicServiceUrl: 'http://jsonplaceholder.typicode.com/',
-        publicServiceUrl: 'https://testmapi.wh-ge.com',
+        publicServiceUrl: 'https://testmapi.wh-ge.com/',
     },
     test: {
-        publicServiceUrl: 'https://testmapi.wh-ge.com',
+        publicServiceUrl: 'https://testmapi.wh-ge.com/',
     },
     production: {
         publicServiceUrl: 'https://api.enableai-website',

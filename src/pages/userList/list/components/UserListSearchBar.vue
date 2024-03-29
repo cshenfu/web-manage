@@ -42,6 +42,7 @@
                 </a-date-picker>
             </div>
             <a-input
+                allowClear
                 class="site-input-right search-item-box"
                 v-model:value="searchKey.value6"
                 placeholder="客户名称、客户编码、客户经理"

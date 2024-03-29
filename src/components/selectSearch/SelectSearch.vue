@@ -1,7 +1,7 @@
 <template>
     <div class="select-search">
         <a-select
-            allowClear
+            :allowClear="props.allowClear"
             v-model:value="defaultSelect"
             :style="{ width: width }"
             v-bind="$attrs"
@@ -38,12 +38,19 @@
             type: Array,
             default: () => [],
         },
+        allowClear: {
+            type: Boolean,
+            default: true,
+        }
     });
     const defaultSelect = ref('');
     const isSelectOpen = ref(false);
     const openDropDown = (open) => {
         isSelectOpen.value = open;
     };
+    watchEffect(() => {
+        defaultSelect.value = props.selectValue;
+    });
     onMounted(() => {
         defaultSelect.value = props.selectValue;
     });

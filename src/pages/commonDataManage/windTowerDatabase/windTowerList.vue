@@ -7,9 +7,9 @@
             <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">公共数据({{ arr.length  }})</li>
         </ul>
     </div>
-    <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" />
+    <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" :activeKey="activeKey" />
     <WindTowerMaps    v-if="modeType =='a'" :activeKey="activeKey"></WindTowerMaps>
-    <AllWindTowerList  v-if="modeType =='b'" :activeKey="activeKey"></AllWindTowerList>
+    <AllWindTowerList  v-if="modeType =='b'" :activeKey="activeKey" ></AllWindTowerList>
     <!-- 新增数据 -->
     <add-wind-towe-data v-model:openModal="openAddModal"></add-wind-towe-data>
   </div>
@@ -33,10 +33,10 @@ const chooseTabs = (index) => {
 
 const windTowerListSearch = ref(null)
 onMounted(() => {
-  modeType.value = windTowerListSearch.value.searchKey.value1
+  modeType.value = windTowerListSearch.value.searchKey.modeType
 })
 onActivated(()=> {
-  modeType.value = windTowerListSearch.value.searchKey.value1
+  modeType.value = windTowerListSearch.value.searchKey.modeType
 })
 onDeactivated(()=> {
   modeType.value = ''

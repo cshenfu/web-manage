@@ -17,7 +17,7 @@
                     name="baisexiala"
                 ></iconpark-icon>
             </span>
-            <a-button type="primary" @click="emits('handleSearch', props.searchKey)">搜索</a-button>
+            <a-button type="primary" @click="emits('handleSearch')">搜索</a-button>
             <i @click="emits('resetSearch', {})">重置</i>
         </div>
     </div>

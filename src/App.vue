@@ -6,7 +6,7 @@
     import 'dayjs/locale/zh-cn';
     dayjs.locale('zh-cn');
     onMounted(() => {
-        checkLogIsOpen();
+        // checkLogIsOpen();
     });
 </script>
 

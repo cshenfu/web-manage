@@ -21,7 +21,7 @@
                     /> -->
                     <a-input
                         v-model:value="loginForm.username"
-                        maxlength="20"
+                        :maxlength="20"
                         placeholder="请输入用户名"
                         size="large"
                     />
@@ -91,31 +91,30 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
-        // login().then((res) => {
-        //     console.log('打印', res);
-        // });
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     watchEffect(() => {});
     const customLogin = () => {
-        loginFormRef.value.validateFields().then(async () => {
+        loginFormRef.value.validateFields().then(async() => {
             try {
                 const data = await login({
                     isUserSide: false,
-                    password: loginForm.password,
                     username: loginForm.username,
-                });
-                if (data && data.code === 200) {
-                    sessionStorage.setItem('username', loginForm.username);
-                    sessionStorage.setItem('accessToken', data.accessToken);
-                    sessionStorage.setItem('refreshToken', data.refreshToken);
-                    sessionStorage.setItem('userId', data.userId);
+                    password: loginForm.password,
+                })
+                if (data && data.code == 200) {
+                    sessionStorage.setItem('accessToken', data.data.accessToken)
+                    sessionStorage.setItem('refreshToken', data.data.refreshToken)
+                    sessionStorage.setItem('userId', data.data.userId)
+                    sessionStorage.setItem('username', loginForm.username)
                     router.push({
                         path: '/',
                     });
-                } else {
                 }
-            } catch (error) {}
+            } catch (error) {
+                
+            }
+            
         });
     };
 </script>

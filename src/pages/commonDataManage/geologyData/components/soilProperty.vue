@@ -72,6 +72,8 @@
             添加行
         </span>
     </div>
+    <!-- <div @click="formatGetData">检验</div> -->
+    <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
 </template>
 <script setup>
     import { computed, defineComponent, reactive, ref, onBeforeMount } from 'vue';
@@ -93,42 +95,42 @@
         {
             title: '厚度|(mm)',
             width: 120,
-            dataIndex: 'age',
+            dataIndex: 'thickness',
             align: 'center',
         },
         // {
         //     title: '深度|(mm)',
-        //     dataIndex: 'address',
+        //     dataIndex: 'depth',
         //     align: 'center'
         // },
         {
             title: '重力密度|ρ(kN/cm3)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'gravityDensity',
             align: 'center',
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'compressionModulus',
             align: 'center',
         },
         {
             title: '内聚力c|G(MPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'cohesion',
             align: 'center',
         },
         {
             title: '摩擦角|φ(°)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'angleFriction',
             align: 'center',
         },
         {
             title: '泊松比|υ',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'poissonRatio',
             align: 'center',
         },
         // {
@@ -136,68 +138,68 @@
         //     dataIndex: 'operation',
         //     align: 'center'
         // },
-
         {
             title: '承载力特征值|fak(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'bearingCapacity',
             align: 'center',
         },
         {
             title: '桩侧阻力标准值|qsik(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'standardPileSideResistance',
             align: 'center',
         },
         {
             title: '桩端阻力标准值|qpk(kPa)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'standardPileEndResistance',
             align: 'center',
         },
         {
             title: '液化折减系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'liquefactionFactor',
             align: 'center',
         },
         {
             title: '水平抗力比例系数m(kN/m4)',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'horizontalResistanceRatioCoefficient',
             align: 'center',
         },
         {
             title: '抗拔系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'pullOutCoefficient',
             align: 'center',
         },
         {
             title: '侧阻力尺寸效应系数',
             width: 130,
-            dataIndex: 'operation',
+            dataIndex: 'sizeEffectCoefficientLateralResistance',
             align: 'center',
         },
         {
             title: '端阻力尺寸效应系数',
             width: 130,
-            dataIndex: 'operation',
+            dataIndex: 'endEffectCoefficientLateralResistance',
             align: 'center',
         },
         {
             title: '负摩阻力系数',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'negativeFrictionResistanceCoefficient',
             align: 'center',
         },
         {
             title: '深度承载力修正系数|ηd',
             width: 120,
-            dataIndex: 'operation',
+            dataIndex: 'correctionFactorDeepBearCapacity',
             align: 'center',
         },
     ]);
+    const errorMsg = ref(false);
 
     const columnOperation = {
         title: '',
@@ -210,20 +212,7 @@
         console.log(columns);
     };
     const dataSource = ref([
-        {
-            key: '0',
-            name: 'Edward King 0',
-            age: 32,
-            address: 'London, Park Lane no. 0',
-            operation: 20,
-            value1: 40,
-        },
-        {
-            key: '1',
-            name: 'Edward King 1',
-            age: 32,
-            address: 'London, Park Lane no. 1',
-        },
+        {},
     ]);
     const count = computed(() => dataSource.value.length + 1);
     const editableData = reactive({});
@@ -246,12 +235,8 @@
     };
     const handleAdd = () => {
         // 生成一个随机数作为key
-        const key = Math.round(Math.random() * 1000000);
         const newData = {
-            key: `${key}`,
-            name: `Edward King ${count.value}`,
-            age: 32,
-            address: `London, Park Lane no. ${count.value}`,
+            name: '',
         };
         dataSource.value.push(newData);
         let isHasOperation = columns.value.filter((item) => item.dataIndex === 'operationDelete');
@@ -265,8 +250,18 @@
             columns.value.push(columnOperation);
         }
     });
+    const formatGetData = () => {
+        const formatResult = [];
+        dataSource.value.forEach((item) => {
+            const isEffective = Object.values(item).every((ele) => ele || ele == 0);
+            isEffective && formatResult.push(item);
+        });
+        errorMsg.value = formatResult.length == dataSource.value.length;
+        return formatResult;
+    };
     defineExpose({
         dataSource,
+        formatGetData,
     });
 </script>
 <style lang="scss" scoped>
@@ -312,5 +307,9 @@
                 }
             }
         }
+    }
+    .errorMsg{
+        font-size: 12px;
+        color: #ff4d4f;
     }
 </style>

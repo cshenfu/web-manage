@@ -6,7 +6,7 @@
             </div>
             <div class="info">
                 <h3>
-                    <span>北京五环临时登记方式的看法</span>
+                    <span>{{props.dataInfo.companyName ? props.dataInfo.companyName : '--'}}</span>
                     <p>
                         <iconpark-icon size="20" name="kehujingli"></iconpark-icon>
                         <span>客户经理：<i>张三/18399293949</i></span>
@@ -54,12 +54,23 @@
     @import './Information.scss';
 </style>
 <script setup>
+    import { watch } from 'vue';
     import { useRouter } from 'vue-router';
     const props = defineProps({
         showMore: {
             type: Boolean,
             default: true
+        },
+        dataInfo: {
+            type: Object,
+            default: () => {}
         }
+    })
+    watch(()=> props.dataInfo, (val) => {
+        console.log(val);
+    }, {
+        immediate: true,
+        deep: true
     })
     const router = useRouter();
     // 跳转到编辑账户页面
