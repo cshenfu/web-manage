@@ -81,9 +81,7 @@
                         >
                             <div class="ant-dropdown-link" @click.prevent>
                                 <span class="name">{{ username }}</span>
-                                <iconpark-icon
-                                    :name="!isShowDropdown ? 'sanjiaoxiala' : 'sanjiaoshouqi'"
-                                ></iconpark-icon>
+                                <iconpark-icon :name="!isShowDropdown?'sanjiaoxiala' :'sanjiaoshouqi'"></iconpark-icon>
                             </div>
                             <template #overlay>
                                 <a-menu class="account-management system-wrap">
@@ -126,7 +124,7 @@
     import useLoginStore from '@/pinia/modules/login';
     import { storeToRefs } from 'pinia';
     import { routes } from '@/router/config';
-    import { useWindowSize } from '@vueuse/core';
+    import { useWindowSize } from '@vueuse/core'
     const username = ref('');
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
@@ -223,10 +221,10 @@
         } else {
             collapsed.value = false;
         }
-    };
-    onMounted(async () => {
-        username.value = window.sessionStorage.getItem('username') || '';
-        await changeDataRoute(route.path);
+    }
+    onMounted( async () => {
+        username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
+        await changeDataRoute(route.path)
         window.addEventListener('resize', handleResize);
     });
     onBeforeUnmount(() => {
@@ -235,6 +233,7 @@
     });
     // 退出系统
     const logout = () => {
+        sessionStorage.clear();
         router.push({
             path: '/operate/login',
         });
@@ -359,10 +358,11 @@
         height: 30px;
         .name {
             max-width: 155px;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
+            padding-right: 5px;
+            overflow: hidden;  
+            display: -webkit-box;  
+            -webkit-line-clamp: 1;  
+            -webkit-box-orient: vertical;  
             text-overflow: ellipsis;
             cursor: pointer;
             padding-right: 5px;

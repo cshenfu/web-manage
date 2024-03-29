@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
+import vitePluginRequire from "vite-plugin-require";
 
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
@@ -59,6 +60,9 @@ module.exports = defineConfig({
         viteCompression({
             threshold: 50e3,
             deleteOriginFile: false,
+        }),
+        vitePluginRequire({
+            filters: '/.js$|.jsx$|.vue$'
         }),
     ],
     build: {

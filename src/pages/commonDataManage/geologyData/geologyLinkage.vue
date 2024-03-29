@@ -4,27 +4,29 @@
             <a-row>
                 <a-col :span="8">
                     <span>数据编号</span>
-                    <p>sd23429847</p>
+                    <p>{{params.geologyCode}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>所属区域</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.address}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>数据状态</span>
                     <p>
-                        <i class="tag-i-success">已核对</i>
+                        <i v-if="params.status" class="tag-i-success">
+                            {{ params.status == 1 ? '系统解析' : '已核对' }}
+                        </i>
                     </p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="8">
                     <span>数据来源</span>
-                    <p>sd23429847</p>
+                    <p>{{params.source}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>关联项目数</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.progressNumber}}</p>
                 </a-col>
             </a-row>
         </div>
@@ -35,56 +37,59 @@
             :tableData="tableDataLog"
             :tableColumn="tableColumnLog"
         >
+        <template #dataOwner="{record}">
+            {{ record.dataOwner == 1 ? '是' : '否' }}
+        </template>
         </TableList>
     </div>
 </template>
 <script setup>
-    import { reactive } from 'vue';
+    import { reactive, onMounted } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
+    onMounted(() => {
+        if (sessionStorage.getItem('linkProgressInfo')) {
+            const data = JSON.parse(sessionStorage.getItem('linkProgressInfo'));
+        }
+    })
+    // 关联信息
+    const params = {
+        geologyCode: 23423432,
+        address: 'address',
+        status: '状态',
+        source: 1,
+        progressNumber: 23,
+
+    }
     // 表格表头
     const tableColumnLog = [
         {
             title: '关联时间',
-            dataIndex: 'value1',
+            dataIndex: 'rleaTime',
         },
         {
             title: '关联项目编号',
-            dataIndex: 'value2',
+            dataIndex: 'projectCode',
         },
         {
             title: '关联项目名称',
-            dataIndex: 'value3',
+            dataIndex: 'projectName',
         },
         {
             title: '所属客户简称',
-            dataIndex: 'value4',
+            dataIndex: 'customerName',
         },
         {
             title: '是否数据上传方',
-            dataIndex: 'value5',
+            scopedSlots: 'dataOwner',
         },
     ];
     const tableDataLog = reactive([
         {
-            value1: '2023-09-09 20:00:00',
-            value2: 'FD348395489',
-            value3: 'SDK市XXXX风电场工程',
-            value4: '大唐集团',
-            value5: '是',
-        },
-        {
-            value1: '2023-09-09 20:00:00',
-            value2: 'FD348395489',
-            value3: 'SDK市XXXX风电场工程',
-            value4: '大唐集团',
-            value5: '是',
-        },
-        {
-            value1: '2023-09-09 20:00:00',
-            value2: 'FD348395489',
-            value3: 'SDK市XXXX风电场工程',
-            value4: '大唐集团',
-            value5: '是',
+            rleaTime: '2023-09-09 20:00:00',
+            projectCode: 'FD348395489',
+            projectName: 'SDK市XXXX风电场工程',
+            customerName: '大唐集团',
+            dataOwner: 0,
         },
     ]);
     // 表格页码信息

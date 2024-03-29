@@ -3,8 +3,12 @@
         <div class="tab-address">
             <a-radio-group @change="getRadioValue" v-model:value="radioValue" button-style="solid">
                 <a-radio-button :value="0">省</a-radio-button>
-                <a-radio-button :value="1" :disabled="!currentData[0]['code']">市</a-radio-button>
-                <a-radio-button :disabled="!currentData[1]['code']" :value="2">区</a-radio-button>
+                <a-radio-button :value="1" :disabled="!currentData[0]['regionCode']"
+                    >市</a-radio-button
+                >
+                <a-radio-button :disabled="!currentData[1]['regionCode']" :value="2"
+                    >区</a-radio-button
+                >
             </a-radio-group>
         </div>
         <a-select
@@ -19,87 +23,97 @@
         </a-select>
         <ul class="provice-list address-list" v-if="radioValue == 0">
             <li
-                :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
-                v-for="item in filterData(pcaData)"
-                :key="item['code']"
+                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
+                v-for="item in areaData.length ? filterData(areaData) : []"
+                :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
                 <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['name'] }}
+                {{ item['regionName'] }}
             </li>
         </ul>
-        <ul class="city-list address-list" v-if="currentData[0]['code'] && radioValue == 1">
+        <ul class="city-list address-list" v-if="currentData[0]['regionCode'] && radioValue == 1">
             <li
-                :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
-                v-for="item in filterData(pcaData[currentData[0]['index']]['children'])"
-                :key="item['code']"
+                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
+                v-for="item in filterData(areaData[currentData[0]['index']]['subList'])"
+                :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
                 <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['name'] }}
+                {{ item['regionName'] }}
             </li>
         </ul>
-        <ul class="county-list address-list" v-if="radioValue == 2 && currentData[1]['code']">
+        <ul class="county-list address-list" v-if="radioValue == 2 && currentData[1]['regionCode']">
             <li
-                :class="item['code'] == currentData[radioValue]['code'] ? 'active' : ''"
+                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
                 v-for="item in filterData(
-                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']][
-                        'children'
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
                     ],
                 )"
-                :key="item['code']"
+                :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
                 <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['name'] }}
+                {{ item['regionName'] }}
             </li>
         </ul>
     </div>
 </template>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
-    import pcaData from '@/assets/json/pca-code.json';
-    const emits = defineEmits(['selectAddress'])
+    import { getProvince } from '@/api/modules/public';
+    const emits = defineEmits(['selectAddress']);
     const radioValue = ref(0);
     const selectValue = ref(0);
+    let areaData = reactive([]);
     // 用户点选数据
     const currentData = reactive({
         0: {
             state: 0,
-            code: null,
+            regionCode: null,
             index: null,
-            name: null
+            regionName: null,
         },
         1: {
             state: 0,
-            code: null,
+            regionCode: null,
             index: null,
-            name: null
+            regionName: null,
         },
         2: {
             state: 0,
-            code: null,
+            regionCode: null,
             index: null,
-            name: null
+            regionName: null,
         },
     });
-
     onMounted(() => {
-        // pcaData[4]['mark'] = true;
-        // pcaData[7]['mark'] = true;
-        getCurrent(pcaData[0]);
+        onInitAreaData();
     });
+    const onInitAreaData = (isEchoValue) => {
+        getProvince().then((res) => {
+            if (res && res.code == 200) {
+                areaData = res.data.subList;
+                if (areaData.length) {
+                    getCurrent(areaData[0]);
+                    // 如果是回显来的，获取到省市区数据后再执行回显函数
+                    isEchoValue && echo(isEchoValue);
+                }
+            }
+        });
+    };
     // 切换省市区radio
     const getRadioValue = () => {
         selectValue.value = currentData[radioValue.value]['state'];
-        emits('selectAddress', {type: radioValue.value, data:currentData});
+        emits('selectAddress', { type: radioValue.value, data: currentData });
     };
     // 切换数据状态
     const getSelectValue = () => {
         currentData[radioValue.value]['state'] = selectValue.value;
-        currentData[radioValue.value]['code'] = null;
+        currentData[radioValue.value]['regionCode'] = null;
         currentData[radioValue.value]['index'] = null;
-        currentData[radioValue.value]['name'] = null;
+        currentData[radioValue.value]['regionName'] = null;
         switch (radioValue.value) {
             case 0:
                 resetCity();
@@ -114,8 +128,10 @@
     };
     // 数据根据状态进行过滤
     const filterData = (data) => {
+        console.log(selectValue.value);
+        console.log(data);
         let result = [];
-        if (selectValue.value) {
+        if (selectValue.value && data.length > 0) {
             result = data.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
         } else {
             result = data;
@@ -123,89 +139,119 @@
         return result;
     };
     // 获取数据的索引值或者对应的name
-    const getIndex = (data, code, isName) => {
-        const index = data.findIndex((ele) => ele['code'] === code);
-        return isName ? data[index]['name'] : index;
+    const getIndex = (data, regionCode, isName) => {
+        if (data.length) {
+            const index = data.findIndex((ele) => ele['regionCode'] === regionCode);
+            return isName ? data[index]['regionName'] : index;
+        }
     };
     // 重置市级数据状态
     const resetCity = () => {
         currentData[1]['state'] = 0;
-        currentData[1]['code'] = null;
+        currentData[1]['regionCode'] = null;
         currentData[1]['index'] = null;
-        currentData[1]['name'] = null;
+        currentData[1]['regionName'] = null;
     };
     // 重置区级数据状态
     const resetCounty = () => {
         currentData[2]['state'] = 0;
-        currentData[2]['code'] = null;
+        currentData[2]['regionCode'] = null;
         currentData[2]['index'] = null;
-        currentData[2]['name'] = null;
+        currentData[2]['regionName'] = null;
     };
     // 点击省、市、县
     const getCurrent = (item) => {
-        currentData[radioValue.value]['code'] = item['code'];
+        currentData[radioValue.value]['regionCode'] = item['regionCode'];
         switch (radioValue.value) {
             case 0:
-                currentData[0]['index'] = getIndex(pcaData, item['code']);
-                currentData[0]['name'] = getIndex(pcaData, item['code'], true);
+                currentData[0]['index'] = getIndex(areaData, item['regionCode']);
+                currentData[0]['regionName'] = getIndex(areaData, item['regionCode'], true);
                 resetCity();
                 resetCounty();
                 break;
             case 1:
                 currentData[1]['index'] = getIndex(
-                    pcaData[currentData[0]['index']]['children'],
-                    item['code'],
+                    areaData[currentData[0]['index']]['subList'],
+                    item['regionCode'],
                 );
-                currentData[1]['name'] = getIndex(
-                    pcaData[currentData[0]['index']]['children'],
-                    item['code'], true
+                currentData[1]['regionName'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'],
+                    item['regionCode'],
+                    true,
                 );
                 resetCounty();
                 break;
             default:
                 currentData[2]['index'] = getIndex(
-                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']]['children'],
-                    item['code'],
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
+                    ],
+                    item['regionCode'],
                 );
-                currentData[2]['name'] = getIndex(
-                    pcaData[currentData[0]['index']]['children'][currentData[1]['index']]['children'],
-                    item['code'], true
+                currentData[2]['regionName'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
+                    ],
+                    item['regionCode'],
+                    true,
                 );
                 break;
         }
-        emits('selectAddress', {type: radioValue.value, data:currentData});
+        emits('selectAddress', { type: radioValue.value, data: currentData });
     };
     // 编辑回显
     const echo = (value) => {
-        console.log(value);
-        // ['23', '2304', '230406']
-        radioValue.value = value.length - 1;
-        currentData['0'] = {
-            state: 0,
-            code: value[0],
-            index: getIndex(pcaData, value[0]),
-            name: getIndex(pcaData, value[0], true),
+        if (!areaData.length) {
+            onInitAreaData(value);
+        } else {
+            // ['23', '2304', '230406']
+            radioValue.value = value.length - 1;
+            currentData['0'] = {
+                state: 0,
+                regionCode: value[0],
+                index: getIndex(areaData, value[0]),
+                regionName: getIndex(areaData, value[0], true),
+            };
+            currentData['1'] = {
+                state: 0,
+                regionCode: value[1],
+                index: value[1]
+                    ? getIndex(areaData[currentData['0']['index']]['subList'], value[1])
+                    : null,
+                regionName: value[1]
+                    ? getIndex(areaData[currentData['0']['index']]['subList'], value[1], true)
+                    : null,
+            };
+            currentData['2'] = {
+                state: 0,
+                regionCode: value[2],
+                index: value[2]
+                    ? getIndex(
+                          areaData[currentData['0']['index']]['subList'][currentData['1']['index']][
+                              'subList'
+                          ],
+                          value[2],
+                      )
+                    : null,
+                regionName: value[2]
+                    ? getIndex(
+                          areaData[currentData['0']['index']]['subList'][currentData['1']['index']][
+                              'subList'
+                          ],
+                          value[2],
+                          true,
+                      )
+                    : null,
+            };
+            // 手动触发点击
+            getCurrent({
+                regionCode: value[value.length - 1],
+            });
         }
-        currentData['1'] = {
-            state: 0,
-            code: value[1],
-            index: value[1] ? getIndex(pcaData[currentData['0']['index']]['children'], value[1]) : null,
-            name: value[1] ? getIndex(pcaData[currentData['0']['index']]['children'], value[1], true) : null,
-        }
-        currentData['2'] = {
-            state: 0,
-            code: value[2],
-            index: value[2] ? getIndex(pcaData[currentData['0']['index']]['children'][currentData['1']['index']]['children'], value[2]) : null,
-            name: value[2] ? getIndex(pcaData[currentData['0']['index']]['children'][currentData['1']['index']]['children'], value[2], true) : null,
-        }
-        // 手动触发点击
-        getCurrent({
-            code: value[value.length - 1]
-        })
-    }
+    };
     defineExpose({
-        echo
-    })
+        echo,
+    });
 </script>
 <style scoped lang="scss">
     @import './linkage.scss';
