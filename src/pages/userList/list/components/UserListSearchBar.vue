@@ -1,37 +1,60 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex gap="12px" :vertical="false" wrap="wrap" class="my-project-list-search">
-            <select-search
+            <a-cascader
+                change-on-select
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                v-model:value="searchKey.areaCode"
+                style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                placeholder="所属区域"
+                allowClear
+                :fieldNames="{
+                    label: 'regionName',
+                    value: 'regionCode',
+                    children: 'subList',
+                }"
+                :options="areaCodeOptions"
+            >
+                <template #suffixIcon>
+                    <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
+                    <iconpark-icon
+                        name="shouqi"
+                        v-if="isSelectOpen.first"
+                        :class="isSelectOpen.first ? 'green' : ''"
+                    ></iconpark-icon>
+                </template>
+            </a-cascader>
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="客户名称"
-                v-model:selectValue="searchKey.value1"
+                v-model:selectValue="searchKey.companyname"
                 :options="provideData"
-            ></select-search>
-            <select-search
+            ></select-search> -->
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="服务状态"
-                v-model:selectValue="searchKey.value2"
-                :options="provideData"
-            ></select-search>
+                v-model:selectValue="searchKey.isStopUse"
+                :options="stopUseOptions"
+            ></select-search> -->
             <select-search
                 class="search-item-box"
                 placeholder="公司类别"
-                v-model:selectValue="searchKey.value3"
-                :options="provideData"
+                v-model:selectValue="searchKey.companyLevel"
+                :options="companyLevelOptions"
             ></select-search>
-            <select-search
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="套餐类型"
-                v-model:selectValue="searchKey.value4"
-                :options="provideData"
-            ></select-search>
+                v-model:selectValue="searchKey.packageType"
+                :options="packageTypeOptions"
+            ></select-search> -->
             <div class="search-item search-item-box">
-                <span class="search-label-self">创建时间</span>
+                <span class="search-label-self">套餐截止日期</span>
                 <a-date-picker
                     :locale="locale"
                     inputReadOnly
                     class="custom-time-picker"
-                    v-model:value="searchKey.value5"
+                    v-model:value="searchKey.packageEndTime"
                     :format="dateFormat"
                     :valueFormat="dateFormat"
                     show-time
@@ -44,14 +67,75 @@
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
-                v-model:value="searchKey.value6"
-                placeholder="客户名称、客户编码、客户经理"
+                v-model:value="searchKey.companyName"
+                placeholder="客户名称"
                 style="width: 220px; text-align: center"
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
             </a-input>
+              <!-- <select-search
+                show-search
+                class="search-item-box"
+                placeholder="客户名称"
+                v-model:selectValue="searchKey.companyName"
+                :options="companyNameOptonins"
+                :show-arrow="false"
+                :filter-option="false"
+                :not-found-content="null"
+                @search="handleSearchCompanyName"
+            ></select-search> -->
+            <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.companyCode"
+                placeholder="客户编码"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.accountManagerName"
+                placeholder="客户经理姓名、手机号码"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <!-- <select-search
+                class="search-item-box"
+                placeholder="使用方式"
+                v-model:selectValue="searchKey.useType"
+                :options="useTypeOptions"
+            ></select-search> -->
+            <!-- <select-search
+                class="search-item-box"
+                placeholder="客户类型"
+                v-model:selectValue="searchKey.companyType"
+                :options="companyTypeOptions"
+            ></select-search> -->
+            <!-- <div class="search-item search-item-box">
+                <span class="search-label-self">创建时间</span>
+                <a-range-picker
+                    :locale="locale"
+                    inputReadOnly
+                    class="custom-time-picker"
+                    v-model:value="searchKey.dateTime"
+                    :format="dateFormat"
+                    :valueFormat="dateFormat"
+                    show-time
+                >
+                    <template #suffixIcon>
+                        <iconpark-icon name="riqi"></iconpark-icon>
+                    </template>
+                </a-range-picker>
+            </div> -->
         </a-flex>
     </SearchBar>
 </template>
@@ -59,30 +143,45 @@
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-    import { reactive } from 'vue';
+    import { reactive,ref,onMounted } from 'vue';
+    import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
+    import { getProvince, } from '@/api/modules/public';
     const emit = defineEmits(['handleSearch', 'resetSearch']);
-    const provideData = [
-        {
-            label: '客户名称',
-            value: 'CHN',
-        },
-        {
-            label: '客户名称2',
-            value: 'CHN2',
-        },
-        {
-            label: '客户名称3',
-            value: 'CHN3',
-        },
-    ];
+    // 用户状态
+    const stopUseOptions = STOP_USER_STATUS_OPTIONS;
+    // 公司类别
+    const companyLevelOptions = COMPANY_LEVEL_OPTIONS;
+    // 套餐类别
+    const packageTypeOptions =  PACKAGE_TYPE_OPTIONS;
+    // 所属区域
+    const areaCodeOptions = ref([]);
+    // 公司类型
+    const companyTypeOptions = COMPANY_TYPE_OPTIONS
+    // 使用方式
+    const useTypeOptions = USE_TYPE_OPTIONS
+    // 用户列表
+    const companyNameOptonins = ref([])
     const searchKey = reactive({
-        value1: 'CHN',
-        value2: null,
-        value3: null,
-        value4: null,
-        value5: '',
+        areaCode: [],
+        companyname: null,
+        isStopUse: null,
+        companyLevel: null,
+        companyType: null,
+        packageType: null,
+        dateTime: [],
+        packageEndTime:null,
+        useType:null,
+        companyName: null,
+        companyCode: '',
+        accountManagerName: '',
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+    const isSelectOpen = ref({
+        first: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
+    };
     // 搜索
     const handleSearch = () => {
         console.log(searchKey, 'searchKey');
@@ -95,10 +194,36 @@
                 searchKey[key] = null;
             }
         }
+        searchKey.dateTime = []
         emit('resetSearch', searchKey);
     };
+    const handleSearchCompanyName = (val)=> {
+        console.log('search',val);
+        companyNameOptonins.value = [
+            {
+                label:11,
+                value:11
+            },
+            {
+                label:223244,
+                value: 333
+            }
+        ]
+        
+    }
     defineExpose({
         searchKey,
+    });
+    onMounted(async() => {
+        try {
+            const res = await getProvince();
+            if(res.code === 200){
+                // areaCodeData.value = res.data?.subList;
+                areaCodeOptions.value =  res.data?.subList;
+            }
+        }catch (e) {
+            console.log(e);
+        }
     });
 </script>
 <style lang="scss" scoped>

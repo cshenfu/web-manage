@@ -10,53 +10,57 @@
           @getRowData="getRowData"
           @changePage="changePage"
       >
-        <template #value2="{record}">
+        <template #companyName="{record}">
             <a-popover overlay-class-name="name-popover-self">
                 <template #content>
-                    {{ record.value2 }}
+                    {{ record.companyName}}
                 </template>
-                <div class="ellipsis-text-name">{{ record.value2 }}</div>
+                <div class="ellipsis-text-name">{{ record.companyName}}</div>
             </a-popover>
         </template>
-        <template #value4="{record}">
-            <div v-if="record.value4 ==1" class="status-content">
+        <template #isFreeze="{record}">
+            <div v-if="record.isFreeze == 0" class="status-content">
                 <div class="status-tag pending-icon">正常</div>
             </div>
-            <div class="status-tag finish-icon" v-if="record.value4 ==2">已冻结</div>
-            <div class="status-tag stop-icon" v-if="record.value4 ==3">已停用</div>
+            <div class="status-tag finish-icon" v-if="record.isFreeze ==1">已冻结</div>
+           
         </template>
-        <template #value5="{record}">
-            <div class="status-tag bind-icon" v-if="record.value4 ==1">待绑定</div>
-            <div class="status-tag has-bind-icon"    v-if="record.value4 ==2">已绑定</div>
+        <template #isStopUse="{record}">
+            <div v-if="record.isStopUse == 0" class="status-content">
+                <div class="status-tag pending-icon">正常</div>
+            </div>
+            <div class="status-tag stop-icon" v-if="record.isStopUse ==1">已停用</div>
+           
         </template>
-        <template #value6="{record}">
-            <div >{{ record.value6 }}</div>
-            <span v-if="!record.value6">--</span>
+        <template #deviceBind="{record}">
+            <div class="status-tag bind-icon" v-if="!record.deviceBind">待绑定</div>
+            <div class="status-tag has-bind-icon"   v-if="record.deviceBind">{{ record.deviceBind }}</div>
         </template>
-        <template #value7="{record}">
-            <div >{{ record.value7 }}</div>
-            <span v-if="!record.value7">--</span>
+        <template #accountManagerName="{record}">
+            <p>{{ record.accountManagerName }}</p>
+            <p>{{ record.accountManagerTel}}</p>
         </template>
-        <template #value8="{record}">
-            <div >{{ record.value8 }}</div>
-            <span v-if="!record.value8">--</span>
-        </template>
-        <template #value9="{record}">
-            <div class="history-num"> {{ record.value9 }} <iconpark-icon name="chakan" size="12" v-if="record.value9 > 0" class="num-icon"></iconpark-icon></div>
+        <template #packageInfo="{record}">
+            <a-popover overlay-class-name="name-popover-self">
+                <template #content>
+                    {{ record.packageInfo}}
+                </template>
+                <div class="ellipsis-text-name">{{ record.packageInfo}}</div>
+            </a-popover>
         </template>
         <template #operation="{record}">
             <div class="operation-btn">
                 <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
                 <span class="operation-btn-item" @click.stop="setPackage(record)">套餐设置</span>
-                <span class="operation-btn-item" @click.stop="stopService(record)" v-if="record.status !== 1">停用服务</span>
-                <span class="operation-btn-item" @click.stop="startService(record)" v-if="record.status == 1">启用服务</span>
+                <span class="operation-btn-item" @click.stop="stopService(record)" v-if="record.isStopUse == 0">停用服务</span>
+                <span class="operation-btn-item" @click.stop="startService(record)" v-if="record.isStopUse == 1">启用服务</span>
                 <DropDownList class="operation-btn-item">
                     <template #dropDownContent>
                         <ul class="operation-btn-more">
                             <li class="operation-btn-more-li"  @click.stop="bindDevice(record)">设备绑定</li>
                             <li class="operation-btn-more-li"  @click.stop="resetPassword(record)">重置密码</li>
-                            <li class="operation-btn-more-li"  @click.stop="freezeAccount(record)">冻结账号</li>
-                            <li class="operation-btn-more-li"  @click.stop="unfreezeAccount(record)">解冻账号</li>
+                            <li class="operation-btn-more-li"  v-if="record.isFreeze == 0" @click.stop="stopAccount(record)">冻结账号</li>
+                            <li class="operation-btn-more-li"  v-if="record.isFreeze == 1" @click.stop="unStopAccount(record)">解冻账号</li>
                         </ul>
                     </template>
                 </DropDownList>
@@ -136,7 +140,14 @@
         </template>
     </tips-modal>
     <!-- 管理员设置 -->
-    <tips-modal tipType="success" class="tip-content-modal" :okText="'保存'"  :openTipsModal.sync="openManageSetModal" @handleChangeFileModal="handleManageModal" :width="'490px'">
+    <tips-modal 
+        tipType="success" 
+        class="tip-content-modal" 
+        :okText="'保存'" 
+        :openTipsModal.sync="openManageSetModal"
+        @handleChangeFileModal="handleManageModal" 
+        :width="'490px'"
+    >
        <template #customTitle>{{ tipMangeTitle }}</template>
        <template #contentBody>
             <a-form
@@ -194,8 +205,10 @@
   import TipsModal from './TipsModal.vue';
   import {USER_TABLE_LIST_CLOUMN} from '../../user'
   import { message  } from 'ant-design-vue';
+  import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
-  import  {getUserList} from '@/api/modules/user'
+  import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user'
+  import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
   const props = defineProps({
     activeKey: {
         type: Number,
@@ -211,17 +224,15 @@
         total: 10000
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
-        if(val){
-            getTableData(userListRef.value.searchKey)
-        }
+        getTableData(userListRef.value.searchKey)
     })
     const loading = ref(true);
     const funArray = {
         'stopService':(val)=> submitStopService(val),
         'startService':(val)=> submitStartService(val),
         'resetPassword':(val)=> submitResetPassword(val),
-        'freezeAccount':(val)=> submitFreezeAccount(val),
-        'unfreezeAccount':(val)=> submitUnfreezeAccount(val),
+        'stopAccount':(val)=> submitStopAccount(val),
+        'unStopAccount':(val)=> submitUnstopAccount(val),
     }
     // 按钮操作
     const currentClickData = ref({});
@@ -240,12 +251,26 @@
         console.log(page,'请求是数据',val);
         let data = {
             ...val,
+            createStartTime: val.dateTime ? val.dateTime[0] : '',
+            createEndTime: val.dateTime ? val.dateTime[1] : '',
+            areaCode: val.areaCode[val.areaCode.length - 1],
             page: page.value.pageNo,
-            pageSize: page.value.pageSize
+            pageSize: page.value.pageSize,
+            isFreeze: props.activeKey == -1? '': props.activeKey
         }
-        let res = await getUserList(data)
+        data.dateTime = undefined
+        console.log('aaaaa',data);
+        let res = await getCompanyPage(data)
         if(res.code == 200) {
-            dataList.value = res.data?.list;
+            dataList.value = res.data?.list.map((item,index)=> {
+               return {
+                    ...item,
+                    'companyTypeName':filterData(item.companyType,COMPANY_TYPE_OPTIONS),
+                    'useTypeName':filterData(item.useType,USE_TYPE_OPTIONS),
+                    'companyLevelName':filterData(item.companyType,COMPANY_LEVEL_OPTIONS),
+                    'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
+               }
+            })
             page.value.total = res.data?.total;
             // console.log('获取数据',res.data);
         }else {
@@ -304,13 +329,28 @@
         currentClickData.value.type='stopService'
         okText.value = '确认停用'
         tipTitle.value = '停用提示'
-        contentTitle.value = '确定停用【公司主体名称】该账号么？停用后用户将无法使用创建报告功能'
+        contentTitle.value = `确定停用【${file.companyName}】该账号么？停用后用户将无法使用创建报告功能`
         openTipsModal.value = !openTipsModal.value;
         console.log('停用服务',file);
     }
     // 提交停用服务数据
-    const submitStopService = (val) => {
+    const submitStopService = async(val) => {
         console.log(val,'提交停用服务数据',currentClickData.value);
+        let data = {
+            reason:val.formState.adjustingEarning,
+            attachmentList: val.formState.annex,
+            companyId: currentClickData.value.companyId,
+            status: 1
+        }
+        try {
+            let res = await stopCompanyFreeze(data)
+            if(res.code == 200) {
+                message.success('停用服务成功')
+                getTableData(userListRef.value.searchKey)
+            }
+        }catch(err) {
+            console.log(err);
+        }
     }
     // 启用服务
     const startService = (file) => {
@@ -320,11 +360,24 @@
         tipTitle.value = '启用提示'
         contentTitle.value = '确定启用该客户的账号么？'
         openTipsModal.value = !openTipsModal.value;
-        console.log('启用服务',file);
     }
     // 提交启用服务数据
-    const submitStartService = () => {
-        console.log('提交启用服务数据',currentClickData.value);
+    const submitStartService = async(val) => {
+        let data = {
+            reason:val.formState.adjustingEarning,
+            attachmentList: val.formState.annex,
+            companyId: currentClickData.value.companyId,
+            status: 0
+        }
+        try {
+            let res = await stopCompanyFreeze(data)
+            if(res.code == 200) {
+                message.success('启用服务成功')
+                getTableData(userListRef.value.searchKey)
+            }
+        }catch(err) {
+            console.log(err);
+        }
     }
     // 设备绑定
     const bindDevice = (file) => {
@@ -392,39 +445,75 @@
         tipTitle.value = '重置密码提示'
         contentTitle.value = '确定重置该客户的密码么，重置成功后密码会以短信方式发送到该账号管理员'
         openTipsModal.value = !openTipsModal.value;
-        console.log('重置密码',file);
     }
     // 提交重置密码
-    const submitResetPassword = () => {
-        console.log('提交重置密码',currentClickData.value);
+    const submitResetPassword = async(val) => {
+        let data = {
+            reason:val.formState.adjustingEarning,
+            attachmentList: val.formState.annex,
+            companyId: currentClickData.value.companyId,
+        }
+        try {
+            const res = await resetCompanyPassword(data)
+            if(res.code == 200) {
+                message.success('重置密码成功')
+            }
+        }catch(err) {}
     }
     // 冻结账户
-    const freezeAccount = (file) => {
+    const stopAccount = (file) => {
         currentClickData.value = {...file}
-        currentClickData.value.type='freezeAccount'
+        currentClickData.value.type='stopAccount'
         okText.value = '确认冻结'
         tipTitle.value = '冻结提示'
-        contentTitle.value = '确定冻结【公司主体名称】该账号么？冻结后用户将无法登录系统'
+        contentTitle.value = `确定冻结【${file.companyName}】该账号么？冻结后用户将无法登录系统`
         openTipsModal.value = !openTipsModal.value;
-        console.log('冻结账户',file);
     }
     // 提交冻结账户
-    const submitFreezeAccount = () => {
-        console.log('提交冻结账户',currentClickData.value);
+    const submitStopAccount = async(val) => {
+        let data = {
+            reason:val.formState.adjustingEarning,
+            attachmentList: val.formState.annex,
+            companyId: currentClickData.value.companyId,
+            status: 1
+        }
+        try {
+            let res = await stopCompanyStatus(data)
+            if(res.code == 200) {
+                message.success('账户冻结成功')
+                getTableData(userListRef.value.searchKey)
+            }
+        }catch(err) {
+            console.log(err);
+        }
     }
     // 解冻账号
-    const unfreezeAccount = (file) => {
+    const unStopAccount = (file) => {
         currentClickData.value = {...file}
-        currentClickData.value.type='unfreezeAccount'
+        currentClickData.value.type='unStopAccount'
         okText.value = '确认解冻'
         tipTitle.value = '解冻提示'
-        contentTitle.value = '确定解冻该客户的账号么'
+        contentTitle.value = '确定解冻该客户的账号么？'
         openTipsModal.value = !openTipsModal.value;
-        console.log('解冻账号',file);
     }
     // 提交解冻账号
-    const submitUnfreezeAccount = () => {
+    const submitUnstopAccount = async(val) => {
         console.log('提交解冻账号',currentClickData.value);
+        let data = {
+            reason:val.formState.adjustingEarning,
+            attachmentList: val.formState.annex,
+            companyId: currentClickData.value.companyId,
+            status: 0
+        }
+        try {
+            let res = await stopCompanyStatus(data)
+            if(res.code == 200) {
+                message.success('账户解冻成功')
+                getTableData(userListRef.value.searchKey)
+            }
+        }catch(err) {
+            console.log(err);
+        }
     }
     // 管理员设置
     const openManageSetModal = ref(false)
@@ -468,6 +557,11 @@
         }
         console.log('管理员设置',val);
         
+    }
+    // 根据传入的key与数据源，筛选出对应的数据
+    const filterData = (key, data) => {
+        let result  = data.filter(item => item.value.includes(key))
+        return  result.length > 0 ?result[0].label : '--'
     }
     onBeforeMount(() => {
     });

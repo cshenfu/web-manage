@@ -23,18 +23,18 @@ onDeactivated(()=> {
     deletMitt()
 })
 const initMitt =()=> {
-    mitt.on('*',(type,val)=>{
+    // mitt.on('*',(type,val)=>{
+    //     searchKey.value = val
+    //     getTableData(val);
+    // })
+    mitt.on('handleSearch',(val)=>{
         searchKey.value = val
         getTableData(val);
-    })
-    // mitt.on('handleSearch',(val)=>{
-    //     searchKey.value = val
-    //     getTableData(val);
-    // });
-    // mitt.on('resetSearch', (val) => {
-    //     searchKey.value = val
-    //     getTableData(val);
-    // });
+    });
+    mitt.on('resetSearch', (val) => {
+        searchKey.value = val
+        getTableData(val);
+    });
 }
 const deletMitt = async()=> {
     mitt.off('handleSearch');

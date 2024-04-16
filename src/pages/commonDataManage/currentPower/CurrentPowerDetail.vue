@@ -13,14 +13,14 @@
                     </a-col>
                     <a-col :span="8">
                         <span>所属区域</span>
-                        <p>{{ dataDetail.cityCode }}</p>
+                        <p>{{ dataDetail.cityCode}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>数据范围</span>
                         <p>{{ dataDetail.rangeType }}</p>
                     </a-col>
                 </a-row>
-                <a-row>
+                <!-- <a-row>
                     <a-col :span="8">
                         <span>省数据</span>
                         <p>sd23429847</p>
@@ -33,11 +33,11 @@
                         <span>区总量/覆盖量/覆盖率</span>
                         <p>sldkjfsljf</p>
                     </a-col>
-                </a-row>
+                </a-row> -->
                 <a-row>
                     <a-col :span="24">
                         <span>地勘报告</span>
-                        <p class="active-item">sldkjfsljf</p>
+                        <p class="active-item">{{dataDetail.fileName}}</p>
                     </a-col>
                 </a-row>
             </div>
@@ -256,6 +256,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { USER_DETAIL_LOG } from './currentPower';
 import TableList from '../../../components/tableList/TableList.vue';
 import { getGridDetail } from '@/api/modules/commonDataManage'
+import {RANGE_TYPE_PROVINCE} from './currentPower'
 const route = useRoute();
 
 const router = useRouter();
@@ -362,10 +363,13 @@ const submitEdit = (val, type) => {
 };
 // 初始化详情接口
 const initDetail = async () => {
-    const res = await getGridDetail(route.query.id || 13)
+    const res = await getGridDetail(route.query.id)
     console.log('res', res);
     if (res.code == 200) {
         dataDetail.value = { ...res.data }
+        // Todo 确认是否需要自己匹配数据范围
+        // RANGE_TYPE_PROVINCE
+        dataDetail.value.rangeType = RANGE_TYPE_PROVINCE.filter(item => item.value == dataDetail.value.rangeType)[0].label
     }
     console.log('详情', dataDetail.value)
 

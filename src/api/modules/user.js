@@ -4,6 +4,18 @@ export async function createUser(data) {
     return await publicService.post('/admin-api/system/user/create', data);
 }
 // 用户列表
-export async function getUserList(data) {
-    return await publicService.get('/admin-api/system/user/page', data);
+export async function getCompanyPage(data) {
+    return await publicService.get('/admin-api/company/page', data);
+}
+// 重置密码
+export async function resetCompanyPassword(data) {
+    return await publicService.put('/admin-api/company/reset/password', data);
+}
+// 冻结-解冻用户服务状态 
+export async function stopCompanyFreeze(data) {
+    return await publicService.put('/admin-api/company/status/stop', data);
+}
+// 停用-启用账户状态
+export async function stopCompanyStatus(data) {
+    return await publicService.put('/admin-api/company/status/freeze', data);
 }

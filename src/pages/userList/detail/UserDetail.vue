@@ -1,6 +1,6 @@
 <template>
     <div class="user-list-detail">
-        <Information></Information>
+        <!-- <Information></Information> -->
         <div class="detail-content">
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />

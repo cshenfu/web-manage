@@ -23,28 +23,33 @@
                         <template #label>
                             <span class="self-label">范围指定</span>
                         </template>
-                        <a-radio-group v-model:value="formState.suitRange" name="radioGroup">
+                        <a-radio-group v-model:value="formState.suitRange" name="radioGroup" @change="changeAreaPoint">
                             <a-radio :value="1">全城通用</a-radio>
                             <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
                     </a-form-item>
-                    <!-- Todo 确认拐点坐标的文件字段 -->
                     <a-form-item
                         name="rangeFile"
                         :rules="[
                             {
-                                required: true,
+                                required: formState.suitRange ==2? true: false,
                                 message: '请上传已填写的模板数据',
-                                trigger: ['blur'],
+                                trigger: ['change'],
                             },
                         ]"
-                        v-if="formState.suitRange == 2"
+                        v-show="formState.suitRange == 2"
                         style="margin-top: -20px"
                     >
                         <p class="tip-download"
-                            >点击这里先 <a href="https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf" download>下载导入模板.xlsx</a></p
+                            >点击这里先
+                            <a
+                                href="https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf"
+                                download
+                                >下载导入模板.xlsx</a
+                            ></p
                         >
                         <Upload
+                            :isImmediatelyUpload="false"
                             :defaultFiles="formState.rangeFile"
                             :fileTypes="'xlsx'"
                             :maxCount="1"
@@ -58,11 +63,13 @@
                     </a-form-item>
                     <a-form-item
                         name="filePath"
-                        label="电网报告附件"
                         :rules="[
-                            { required: false, message: '请上传电网报告附件', trigger: ['blur'] },
+                            { required: false, message: '请上传电网报告附件', trigger: ['change'] },
                         ]"
                     >
+                        <template #label>
+                            <span class="self-label-no-require">电网报告附件</span>
+                        </template>
                         <Upload
                             v-model:defaultFiles="formState.filePath"
                             :fileTypes="fileTypes"
@@ -99,7 +106,8 @@
                         <ckeditor
                             @blur="(val) => checkRequire(val, 'currentPowerGrid')"
                             v-model:dataHtml="formState.currentPowerGrid"
-                        ></ckeditor>
+                        >
+                        </ckeditor>
                     </a-form-item>
                     <h4 class="content-title require-item">
                         <span>电源现状</span>
@@ -190,8 +198,10 @@
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
-    import { addGrid } from '@/api/modules/commonDataManage';
+    import { addGrid, checkPointsExcel } from '@/api/modules/commonDataManage';
     import { message } from 'ant-design-vue';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    const obsUpload = useObsUpload();
     const route = useRoute();
 
     const router = useRouter();
@@ -218,10 +228,37 @@
         developPlan: '',
         powerPlan: '',
     });
+    const changeAreaPoint = (e)=> {
+        console.log('changeAreaPoint', e.target.value);
+        if(e.target.value == 1){
+            formState.locations = '';
+            formState.rangeFile = [];
+        }else {
+            currentPowerFormRef.value.validateFields(['rangeFile']);
+        }
+    } 
     // 获取文件
-    const getUploadFile = (val, type) => {
-        formState[type] = [val];
-        console.log('--上传文件--', val);
+    const getUploadFile = async (file, type) => {
+        if (type == 'rangeFile') {
+            const formData = new FormData();
+            formData.append('file', file);
+            const res = await checkPointsExcel(formData);
+            if (res.code == 200) {
+                formState.locations = JSON.stringify(res.data);
+                let uploadResult = await obsUpload.uploadFile(file);
+                formState[type] = [
+                    {
+                        fileName: file.name,
+                        filePath: uploadResult.obsPath,
+                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+                    },
+                ];
+            } else {
+                message.error(res.msg);
+            }
+        } else {
+            formState[type] = [file];
+        }
         currentPowerFormRef.value.validateFields([type]);
     };
     const validatorSupply = (rule, value, callback) => {
@@ -254,21 +291,22 @@
             .validate()
             .then(async () => {
                 let data = {
-                    rangeType: selectData.value.code.length + 1, // 选择地址范围
+                    rangeType: selectData.value.code.length, // 选择地址范围
                     status: 1,
-                    source: 1,
                     ...formState,
                     cityCode: selectData.value.code[selectData.value.code.length - 1],
+                    parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0
                 };
                 data.fileName =
                     formState.filePath.length > 0 ? formState.filePath[0]['fileName'] : '';
-                data.filePath = JSON.stringify(data.filePath);
+                data.filePath = formState.filePath.length > 0 ? formState.filePath[0]['filePath'] : '';
                 delete data.rangeFile;
+                console.log('我看看数据',data);
                 try {
                     let res = await addGrid(data);
                     console.log('新增数据', res);
                     if (res.code == 200) {
-                        message.success('新增成功')
+                        message.success('新增成功');
                         router.push({
                             path: '/currentPower',
                         });
@@ -311,10 +349,11 @@
 
         .add-power-right {
             margin-left: 26px;
-
+            flex: 1;
             .add-power-right-content {
                 height: calc(100vh - 190px);
                 overflow: auto;
+
                 .content-title {
                     color: #3d435d;
                     display: flex;
@@ -355,6 +394,7 @@
                     margin-bottom: 5px;
                     color: #3d435d;
                 }
+
                 .no-require-label {
                     margin-left: 10px;
                 }
@@ -374,12 +414,23 @@
                         content: '*';
                     }
                 }
+                .self-label-no-require {
+                    font-size: 14px;
+                    color: #5c6170;
+                    line-height: 12px;
+                    margin-left: 10px;
+                }
             }
 
             .handle-button {
                 margin: 0 16px;
                 width: 80px;
             }
+        }
+
+        .tip {
+            color: #7c8294;
+            font-size: 12px;
         }
 
         .tip-download {
