@@ -3,53 +3,78 @@
         <table-list
             class="geology-table"
             :loading="loading"
-            :tableData="data"
-            :tableColumn="GEOLOGY_TABLE_LIST_CLOUMN"
+            :tableData="dataSource"
+            :tableColumn="thArr"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-            <template #progressNumber="{record}">
-                <div style="cursor: pointer;" @click.stop="correlationProgress(record)">
+            <template #provinceName="{ record }">
+                {{ record.provinceName }}
+                <span v-if="record.cityName">/ {{ record.cityName }}</span>
+                <span v-if="record.districtName"> / {{ record.districtName }}</span>
+            </template>
+
+            <template #progressNumber="{ record }">
+                <div style="cursor: pointer" @click.stop="correlationProgress(record)">
                     <p> FD738393943 </p>
                     <span> ...共几个 </span>
                 </div>
             </template>
-            <template #dataState="record"> 各种状态 </template>
-            <template #point="record">
-                <iconpark-icon name="wu"></iconpark-icon>
+            <template #status="{ record }">
+                {{ record.status == 1 ? '系统解析' : record.status == 2 ? '已经核对' : '' }}
             </template>
-            <template #mapFile="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveLocationFile="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveLocationFile) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #roughFile="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveTopographicFile="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveTopographicFile) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value1="record">
-                <iconpark-icon name="wu"></iconpark-icon>
+            <template #isHaveRoughnessFile="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveRoughnessFile) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value2="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveGeologyRockSoils="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveGeologyRockSoils) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value3="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveRegionalGeologyConditionEvaluation="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveRegionalGeologyConditionEvaluation) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value4="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveRegionalGeologyInfo="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveRegionalGeologyInfo) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value5="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveSeismicInfo="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveSeismicInfo) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value6="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveRegionalHydrologyInfo="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveRegionalHydrologyInfo) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
-            <template #value7="record">
-                <iconpark-icon name="you"></iconpark-icon>
+            <template #isHaveConclusionEvaluation="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveConclusionEvaluation) ? 'you' : 'wu'"
+                ></iconpark-icon>
             </template>
 
-            <template #operation="record">
+            <template #operation="{ record }">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" @click.stop="edit(record)">编辑、核对</span>
+                    <span class="operation-btn-item" @click.stop="edit(record)">{{
+                        record.status == 1 ? '核对' : '编辑'
+                    }}</span>
                     <span class="operation-btn-item" @click.stop="del(record)">删除</span>
                     <span class="operation-btn-item" @click.stop="fileManage(0, record)"
                         >地形图管理</span
@@ -123,82 +148,34 @@
 </template>
 
 <script setup>
-    import obsClient from '@/components/obsClient/obsClient.vue';
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, toRefs, onMounted, watch, computed, defineExpose } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
-    // import { useObsUpLoadFile } from '../../../components/obsClient/obsPartUpload';
+    import { submitFileGeology } from '@/api/modules/geology.js';
+    const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
+        dataSource: {
+            type: Array,
+            default: () => {
+                return [];
+            },
+        },
     });
+    const emits = defineEmits(['reGetListData'])
     let obsUpload = useObsUpload();
 
     const loading = ref(false);
     const router = useRouter();
     const projectListRef = ref();
     const fileList = ref([]);
-    const data = [
-        {
-            codeNumber: 'FDL0767899',
-            address: '贵州省/毕节市/织金县',
-            progressNumber: 'FDEKJFKSJFK',
-            updateTime: '2023-09-09 18:00:00',
-            value5: '1',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 3,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-        {
-            status: 1,
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '2',
-            value5: '2',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 0,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '4',
-            value5: '4',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 3,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '5',
-            value5: '5',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 3,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-    ];
     const page = ref({
         current: 1,
         size: 10,
@@ -235,9 +212,13 @@
     };
     const openTipsGeologyModal = ref(false);
     const tipTitle = ref('');
-
+    const currentData = ref(null);
+    const obsResult = ref(null);
     // 地形图管理、粗糙度管理
     const fileManage = (typeValue, row) => {
+        obsResult.value = null;
+        console.log(row);
+        currentData.value = row;
         if (typeValue) {
             // 粗糙度管理
             tipTitle.value = '粗糙度管理';
@@ -258,12 +239,18 @@
             } else {
                 fileList.value = fileList;
                 console.log(fileList.value);
-                uploadFileToObs(fileList.value[0]);
+                // uploadFileToObs(fileList.value[0]);
             }
         } else {
             message.error('请上传tif、shp格式文件');
             return false || Upload.LIST_IGNORE;
         }
+    };
+    // 自定义上传逻辑
+    const customRequest = (file) => {
+        console.log(file);
+        console.log('自定义上传');
+        uploadFileToObs(file.file);
     };
     // 删除文件
     const delFile = (index) => {
@@ -287,16 +274,14 @@
                 item.processSelf = processSelf.value;
             }
         });
-        // let uploadResult = obsUpload.uploadFile(file);
-        obsUpload.uploadFile(file).then((result) => {
-            console.log(result);
-        })
-        // console.log(uploadResult);
-        // const result = {
-        //     filePath: uploadResult.obsPath,
-        //     fileName: file.name,
-        //     suffix: file.name.split('.')[1]
-        // }
+        let uploadResult = await obsUpload.uploadFile(file);
+        const result = {
+            filePath: uploadResult.obsPath,
+            fileName: file.name,
+            suffix: file.name.split('.')[1],
+        };
+        obsResult.value = result;
+        console.log(result, '---结果');
         // result后续传给后台
     };
     // 进度格式处理
@@ -308,17 +293,31 @@
             return 0;
         }
     };
-    // 自定义上传逻辑
-    const customRequest = (file) => {
-        console.log(file);
-        console.log('自定义上传');
-    };
 
     // 获取上传的文件数据
-    const handleChangeSortModal = (val) => {
+    const handleChangeSortModal = async (val) => {
         if (val) {
             console.log(fileList.value);
-            openTipsGeologyModal.value = !openTipsGeologyModal.value;
+            const formData = new FormData();
+            formData.append('fileType', tipTitle.value == '粗糙度管理' ? 2 : 1);
+            formData.append('fileName', obsResult.value.fileName);
+            formData.append('filePath', obsResult.value.filePath || '');
+            formData.append('suffix', obsResult.value.suffix || 'tif');
+            formData.append('geologyId', currentData.value?.id);
+            try {
+                const data = await submitFileGeology(formData);
+                console.log(data);
+                if (data.code == 200) {
+                    message.success('上传成功');
+                    emits.reGetListData();
+                    openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                } else {
+                    message.error(data.msg);
+                }
+            } catch (error) {
+                message.error(error);
+                openTipsGeologyModal.value = !openTipsGeologyModal.value;
+            }
         } else {
             openTipsGeologyModal.value = !openTipsGeologyModal.value;
         }
@@ -330,8 +329,8 @@
             path: '/geology/edit',
             query: {
                 type: 'edit',
-                sourceType: props.activeKey
-            }
+                sourceType: props.activeKey,
+            },
         });
     };
     const detail = (row) => {
@@ -355,11 +354,11 @@
     // 关联项目
     const correlationProgress = (row) => {
         console.log(row);
-        sessionStorage.setItem('linkProgressInfo', JSON.stringify(row))
+        sessionStorage.setItem('linkProgressInfo', JSON.stringify(row));
         router.push({
             path: '/geology/linkage',
         });
-    }
+    };
 
     const closeOrOpen = (type, row) => {
         if (type) {
@@ -369,11 +368,15 @@
         }
     };
 
-    onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
-    });
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
+    });
+    const getPageInfo = () => {
+        return page.value;
+    };
+    defineExpose({
+        page,
+        getPageInfo,
     });
 </script>
 <style scoped lang="scss">

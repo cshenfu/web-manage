@@ -238,7 +238,7 @@
                                 :rules="[
                                     {
                                         required: true,
-                                        message: '请输入地基处理关键字',
+                                        message: '请选择地基处理关键字',
                                         trigger: 'blur',
                                     },
                                 ]"
@@ -246,10 +246,18 @@
                                 <template #label>
                                     <span class="self-label">地基处理关键字</span>
                                 </template>
-                                <a-input
-                                    placeholder="请输入"
-                                    v-model:value="formState.handleKeyword"
-                                ></a-input>
+                                <select-search
+                                    :width="'100%'"
+                                    placeholder="请选择"
+                                    v-model:selectValue="formState.handleKeyword"
+                                    :options="[{
+                                        label: '岩溶',
+                                        value: 1
+                                    }, {
+                                        label: '湿陷性黄土',
+                                        value: 2
+                                    }]"
+                                ></select-search>
                             </a-form-item>
                         </a-col>
                     </a-row>
@@ -313,7 +321,6 @@
                             v-model:dataHtml="formState.regionalGeologyInfo"
                         ></ckeditor>
                     </a-form-item>
-                    <!-- <span @click="getHtml">获取内容</span> -->
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>场区地质条件与评价</span>
@@ -495,9 +502,9 @@
 
         const formData = new FormData();
         formData.append('fileType', type);
-        formData.append('fileName', val.fileName);
-        formData.append('filePath', val.filePath);
-        formData.append('suffix', val.suffix);
+        formData.append('fileName', val.fileName || val.name);
+        formData.append('filePath', val.filePath || '');
+        formData.append('suffix', val.suffix || 'xlsx');
         formData.append('geologyId', '');
         try {
             const data = await submitFileGeology(formData);
@@ -514,36 +521,37 @@
         const formData = new FormData();
         formData.append('file', val);
         formData.append('uniqueIdentification', val.uid);
-        try {
-            // const data = await checkAreaPointData(formData);
-            const data = null;
-            if (data && data.code === 200) {
-                // pointAreaLoading.value = false;
-                // formState.value.rangeFile = [val];
-                pointErrorInfos.value = [];
-                // 腾讯地图经纬度数据格式处理
-                if (data.data && data.data.length) {
-                    pointFileData.value = data.data;
-                    // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file);
-                    formState.value.rangeFile.push({
-                        fileName: file.name,
-                        filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
-                    });
-                }
-            } else {
-                // pointAreaLoading.value = false;
-                // 接口失败情况下
-                pointLocationRef.value.deleteItem();
-                // 存在校验信息情况下
-                if (data.data) {
-                    pointErrorInfos.value = data.data.split('/n');
-                }
-            }
-        } catch (error) {
-            pointAreaLoading.value = false;
-        }
+        getUploadFile(val, 4)
+        // try {
+        //     const data = await getUploadFile(formData);
+        //     // const data = null;
+        //     if (data && data.code === 200) {
+        //         // pointAreaLoading.value = false;
+        //         // formState.value.rangeFile = [val];
+        //         pointErrorInfos.value = [];
+        //         // 腾讯地图经纬度数据格式处理
+        //         if (data.data && data.data.length) {
+        //             pointFileData.value = data.data;
+        //             // 上传至华为云获取文件线上路径
+        //             let uploadResult = await obsUpload.uploadFile(file);
+        //             formState.value.rangeFile.push({
+        //                 fileName: file.name,
+        //                 filePath: uploadResult.obsPath,
+        //                 suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+        //             });
+        //         }
+        //     } else {
+        //         // pointAreaLoading.value = false;
+        //         // 接口失败情况下
+        //         pointLocationRef.value.deleteItem();
+        //         // 存在校验信息情况下
+        //         if (data.data) {
+        //             pointErrorInfos.value = data.data.split('/n');
+        //         }
+        //     }
+        // } catch (error) {
+        //     // pointAreaLoading.value = false;
+        // }
     };
     const powerEditor = ref(null);
 

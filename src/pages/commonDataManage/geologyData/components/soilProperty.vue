@@ -76,7 +76,7 @@
     <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
 </template>
 <script setup>
-    import { computed, defineComponent, reactive, ref, onBeforeMount } from 'vue';
+    import { computed, defineComponent, reactive, ref, onBeforeMount, watch } from 'vue';
     import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue';
     import { cloneDeep } from 'lodash-es';
     const props = defineProps({
@@ -84,6 +84,10 @@
             type: Boolean,
             default: true,
         },
+        detailData: {
+            type: Array,
+            default: () => [{}],
+        }
     });
     const columns = ref([
         {
@@ -214,6 +218,12 @@
     const dataSource = ref([
         {},
     ]);
+    watch(()=> {props.detailData}, () => {
+        dataSource.value = cloneDeep(props.detailData);
+    }, {
+        deep: true,
+        immediate: true
+    })
     const count = computed(() => dataSource.value.length + 1);
     const editableData = reactive({});
     const edit = (key) => {
@@ -256,7 +266,7 @@
             const isEffective = Object.values(item).every((ele) => ele || ele == 0);
             isEffective && formatResult.push(item);
         });
-        errorMsg.value = formatResult.length == dataSource.value.length;
+        errorMsg.value = formatResult.length !== dataSource.value.length;
         return formatResult;
     };
     defineExpose({

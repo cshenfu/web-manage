@@ -22,9 +22,19 @@
                 >
             </ul>
         </div>
-        <searchCommon ref="searchCommonRef" @viewType="getViewType" @handleSearchCommon="handleSearchEvent" @resetSearchCommon="resetSearchEvent"></searchCommon>
+        <searchCommon
+            ref="searchCommonRef"
+            @viewType="getViewType"
+            @handleSearchCommon="handleSearchEvent"
+            @resetSearchCommon="resetSearchEvent"
+        ></searchCommon>
         <geologyMap :dataSource="dataForMap" v-if="viewTypes == 1"></geologyMap>
-        <geologyList :dataSource="dataForList" v-if="viewTypes == 2"></geologyList>
+        <geologyList
+            ref="geologyListRef"
+            :dataSource="dataForList"
+            @reGetListData = "onInitAreaListData"
+            v-if="viewTypes == 2"
+        ></geologyList>
     </div>
 </template>
 <style scoped lang="scss">
@@ -33,7 +43,7 @@
     @import '../../../assets/css/fixedGroup.scss';
 </style>
 <script setup>
-    import { ref, onMounted, watch } from 'vue';
+    import { ref, onMounted, watch, nextTick } from 'vue';
     import searchCommon from './components/searchCommon.vue';
     import geologyList from './geologyList.vue';
     import geologyMap from './geologyMap.vue';
@@ -43,6 +53,7 @@
     let activeKey = ref(2);
     let viewTypes = ref(0);
     const searchCommonRef = ref();
+    const geologyListRef = ref();
     const chooseTabs = (value) => {
         activeKey.value = value;
     };
@@ -53,9 +64,9 @@
         // }
     };
     // 地图数据变量
-    const dataForMap = ref([])
+    const dataForMap = ref([]);
     // 列表数据变量
-    const dataForList = ref([])
+    const dataForList = ref([]);
     // 新增地质数据
     const addGeology = () => {
         router.push({
@@ -66,49 +77,65 @@
         });
     };
     // 搜索数据信息
-    const searchCont = ref()
+    const searchCont = ref();
     onMounted(() => {
-        onInitAreaListData()
-    })
-    watch([() => viewTypes, activeKey],([newType, oldType]) => {
-        console.log(newType);
-        if (newType.value == 2) {
-            // 加载列表数据
-            onInitAreaListData()
-        }
-    }, {
-        immediate: true,
-        deep: true
-    })
+        onInitAreaListData();
+    });
+    watch(
+        [() => viewTypes, activeKey],
+        ([newType, oldType]) => {
+            console.log(newType);
+            if (newType.value == 2) {
+                // 加载列表数据
+                onInitAreaListData();
+            }
+        },
+        {
+            immediate: true,
+            deep: true,
+        },
+    );
     onMounted(() => {
         // console.log();
         viewTypes.value = searchCommonRef.value.viewType;
         console.log(viewTypes.value);
-        
     });
     // 获取地质列表数据
     const onInitAreaListData = () => {
-        const params = {
-            pageNo: 1,
-            pageSize: 10,
+        console.log(geologyListRef);
+
+        let params = {
+            pageNo: geologyListRef.value?.page.pageNo,
+            pageSize: geologyListRef.value?.page.pageSize,
             source: activeKey.value, // 数据来源 1后台数据 2用户数据
             // status: 0, // 状态 1开 2关闭
-            // rangeType: 0, // 数据范围 1省 2市 3区
+            rangeType: searchCont.value?.rangeType, // 数据范围 1省 2市 3区
             // gridCode: '', // 电网编号
             // projectCode: '', // 关联项目编号
-        }
+        };
+        params = Object.assign(params, {
+            status: searchCont.value?.status,
+            cityCode:
+                searchCont.value && searchCont.value.geo
+                    ? searchCont.value.geo[searchCont.value.geo.length - 1]
+                    : '',
+        });
         getGeologyList(params).then((res) => {
             console.log(res);
-
+            if (res.code == 200) {
+                dataForList.value = res.data.list;
+                if (geologyListRef.value) {
+                    geologyListRef.value.page.totalNum = res.data.total;
+                }
+            }
         });
-    }
+    };
     // 搜索事件
     const handleSearchEvent = (searchInfo) => {
         console.log(searchInfo);
         searchCont.value = searchInfo;
-    }
+        onInitAreaListData();
+    };
     // 重置搜索
-    const resetSearchEvent = () => {
-
-    }
+    const resetSearchEvent = () => {};
 </script>

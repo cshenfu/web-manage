@@ -8,18 +8,20 @@
             <a-row>
                 <a-col :span="8">
                     <span>数据编号</span>
-                    <p>sd23429847</p>
+                    <p>{{params.geologyCode}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>所属区域</span>
-                    <p>sldkjfsljf</p>
+                    <p>
+                        <template v-if="params.affiliationCodeName">{{ params.affiliationCodeName }}</template>
+                    </p>
                 </a-col>
                 <a-col :span="8">
                     <span>数据范围</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.suitRange == 1 ? '全域通用' : params.suitRange == 2 ? '拐点坐标' : '--'}}</p>
                 </a-col>
             </a-row>
-            <a-row>
+            <!-- <a-row>
                 <a-col :span="8">
                     <span>省数据</span>
                     <p>sd23429847</p>
@@ -32,7 +34,7 @@
                     <span>区总量/覆盖量/覆盖率</span>
                     <p>sldkjfsljf</p>
                 </a-col>
-            </a-row>
+            </a-row> -->
             <a-row>
                 <a-col :span="24">
                     <span>地勘报告</span>
@@ -62,7 +64,7 @@
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             岩土层厚度及承载力特征
         </h4>
-        <soilProperty style="margin-bottom: 20px;" :isEdit="false"></soilProperty>
+        <soilProperty :detailData="params.geologyRockSoilRespList" style="margin-bottom: 20px;" :isEdit="false"></soilProperty>
         <h4 class="content-title" style="margin-top: 20px">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             地震参数信息
@@ -71,23 +73,23 @@
             <a-row>
                 <a-col :span="8">
                     <span>场址地震动峰值加速度</span>
-                    <p>sd23429847</p>
+                    <p>{{params.epa}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>场址地震基本烈度</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.Id}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>地震动反应谱特征周期</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.tg}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>场地类别</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.siteClassification}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>设计地震分组</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.earthquakeGroup}}</p>
                 </a-col>
             </a-row>
         </div>
@@ -99,19 +101,19 @@
             <a-row>
                 <a-col :span="8">
                     <span>水土腐蚀性</span>
-                    <p>sd23429847</p>
+                    <p>{{params.waterSoilErosion == 0 ? '微腐蚀': params.waterSoilErosion == 1 ? '弱腐蚀' : '一般腐蚀'}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>地基处理关键字</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.handleKeyword == 1 ? '岩溶': '湿陷性黄土'}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>地下水埋深</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{params.groundwaterDepth}}</p>
                 </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>
-                    <p>90fcgiunbcgiuvzxcvzxbxjxxcbxcbnxcvbnfg</p>
+                    <p>{{params.bearingStratumInfo}}</p>
                 </a-col>
             </a-row>
         </div>
@@ -119,25 +121,25 @@
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             区域地质信息
         </h4>
-        <editorEle class="text-field" :readOnly="true"></editorEle>
+        <editorEle :dataHtml="params.regionalGeologyInfo" class="text-field" :readOnly="true"></editorEle>
 
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             场区地质条件与评价
         </h4>
-        <editorEle class="text-field" :readOnly="true"></editorEle>
+        <editorEle :dataHtml="params.regionalGeologyConditionEvaluation" class="text-field" :readOnly="true"></editorEle>
 
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             区域水文情况
         </h4>
-        <editorEle class="text-field" :readOnly="true"></editorEle>
+        <editorEle :dataHtml="params.regionalHydrologyInfo" class="text-field" :readOnly="true"></editorEle>
 
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             结论与评价
         </h4>
-        <editorEle class="text-field" :dataHtml="`<p>第一段</p><p>第二段</p>`" :readOnly="true"></editorEle>
+        <editorEle :dataHtml="params.conclusionEvaluation" class="text-field" :readOnly="true"></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要日志
@@ -149,9 +151,9 @@
 import soilProperty from './components/soilProperty.vue';
 import editorEle from '@/components/editor/Editor.vue';
 import LogEle from './components/Log/Log.vue';
-import {onMounted, reactive} from 'vue';
+import {onMounted, ref} from 'vue';
 import {getGeologyDetail} from '@/api/modules/geology.js';
-const params = reactive({
+const params = ref({
     affiliationCodeName: '', // 所属区域name
     affiliationCode: '', // 所属区域code
     geologyCode: '', // 地质数据编号
@@ -187,10 +189,10 @@ onMounted(() => {
 })
 // 初始化地质详情数据
 const onInitGeologyDetail = () => {
-    getGeologyDetail({
-        geologyId: 0
-    }).then(res => {
-
+    getGeologyDetail(5).then(res => {
+        if (res.code == 200) {
+            params.value = Object.assign(params.value, res.data);
+        }
     })
 }
 </script>
