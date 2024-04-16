@@ -168,6 +168,10 @@
                 return [];
             },
         },
+        totalNum: {
+            type: Number,
+            default: 0,
+        }
     });
     const emits = defineEmits(['reGetListData'])
     let obsUpload = useObsUpload();
@@ -179,18 +183,20 @@
     const page = ref({
         current: 1,
         size: 10,
-        totalNum: 10000,
+        total: 0,
     });
     const processSelf = ref(0);
     watch(
-        [() => props.activeKey],
-        (val, oldVal) => {
+        [() => props.activeKey, () => props.totalNum],
+        ([val, oldVal], [totalVal, oldTotalVal]) => {
             if (val) {
                 console.log(props.activeKey);
             }
+            page.value.total = props.totalNum;
         },
         {
             deep: true,
+            immediate: true,
         },
     );
 
@@ -309,7 +315,9 @@
                 console.log(data);
                 if (data.code == 200) {
                     message.success('上传成功');
-                    emits.reGetListData();
+                    emits('reGetListData');
+                    fileList.value = [];
+                    processSelf.value = 0;
                     openTipsGeologyModal.value = !openTipsGeologyModal.value;
                 } else {
                     message.error(data.msg);
@@ -337,6 +345,9 @@
         console.log(row);
         router.push({
             path: '/geology/detail',
+            query: {
+                id: row.id,
+            },
         });
     };
     // 删除、禁用操作提示窗

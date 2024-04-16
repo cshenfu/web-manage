@@ -21,10 +21,21 @@
             <a-select-option :value="1">已配置</a-select-option>
             <a-select-option :value="2">未配置</a-select-option>
         </a-select>
-        <ul class="provice-list address-list" v-if="radioValue == 0">
+        <ul class="provice-list address-list">
             <li
                 :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in areaData.length ? filterData(areaData) : []"
+                v-for="item in filterFormatData"
+                :key="item['regionCode']"
+                @click="getCurrent(item)"
+            >
+                <i :class="item['mark'] ? 'active' : ''"></i>
+                {{ item['regionName'] }}
+            </li>
+        </ul>
+        <!-- <ul class="provice-list address-list" v-if="radioValue == 0">
+            <li
+                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
+                v-for="item in areaData.length ? filterFormatData : []"
                 :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
@@ -35,7 +46,7 @@
         <ul class="city-list address-list" v-if="currentData[0]['regionCode'] && radioValue == 1">
             <li
                 :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in filterData(areaData[currentData[0]['index']]['subList'])"
+                v-for="item in filterFormatData"
                 :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
@@ -46,18 +57,14 @@
         <ul class="county-list address-list" v-if="radioValue == 2 && currentData[1]['regionCode']">
             <li
                 :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in filterData(
-                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
-                        'subList'
-                    ],
-                )"
+                v-for="item in filterFormatData"
                 :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
                 <i :class="item['mark'] ? 'active' : ''"></i>
                 {{ item['regionName'] }}
             </li>
-        </ul>
+        </ul> -->
     </div>
 </template>
 <script setup>
@@ -65,9 +72,16 @@
     import { getProvince } from '@/api/modules/public';
     import { isHaveDataByAreaLevel } from '@/api/modules/geology.js';
     const emits = defineEmits(['selectAddress']);
+    const props = defineProps({
+        interfaceType: {
+            type: Number,
+            default: 1, // 1代表地质  2代表电网
+        },
+    });
     const radioValue = ref(0);
     const selectValue = ref(0);
     let areaData = reactive([]);
+    const filterFormatData = ref([]);
     // 用户点选数据
     const currentData = reactive({
         0: {
@@ -98,24 +112,52 @@
                 areaData = res.data.subList;
                 if (areaData.length) {
                     getCurrent(areaData[0]);
+                    filterData(areaData);
+                    console.log(isEchoValue);
                     // 如果是回显来的，获取到省市区数据后再执行回显函数
                     isEchoValue && echo(isEchoValue);
                 }
-                filterIsHave()
             }
         });
     };
-    const filterIsHave = () => {
-        isHaveDataByAreaLevel({
-            areaLevel: 1,
-            parentAreaId: 0
-        }).then(res => {
-            console.log(res);
-        })
-    }
+    const filterIsHave = async (areaLevel, parentAreaId, originData) => {
+        let formatData = [...originData];
+        const result = await isHaveDataByAreaLevel({
+            areaLevel: areaLevel ? areaLevel : 1,
+            parentAreaId: parentAreaId ? parentAreaId : 0,
+            interfaceType: props.interfaceType,
+        });
+        if (result && result.code == 200) {
+            const datas = result.data || [];
+            formatData.forEach((ele) => {
+                const index = datas.findIndex((item) => item.areaCode == ele.regionCode);
+                if (index > -1) {
+                    ele.mark = datas[index]['isHave'];
+                }
+            });
+        }
+        return formatData;
+    };
     // 切换省市区radio
-    const getRadioValue = () => {
+    const getRadioValue = (val) => {
         selectValue.value = currentData[radioValue.value]['state'];
+        switch (radioValue.value) {
+            case 0:
+                filterData(areaData);
+                break;
+            case 1:
+                filterData(areaData[currentData[0]['index']]['subList']);
+                break;
+            case 2:
+                filterData(
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
+                    ],
+                );
+                break;
+            default:
+                break;
+        }
         emits('selectAddress', { type: radioValue.value, data: currentData });
     };
     // 切换数据状态
@@ -137,16 +179,29 @@
         }
     };
     // 数据根据状态进行过滤
-    const filterData = (data) => {
-        console.log(selectValue.value);
-        console.log(data);
-        let result = [];
-        if (selectValue.value && data.length > 0) {
-            result = data.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
-        } else {
-            result = data;
+    const filterData = async (data) => {
+        let parentAreaIdValue = 0;
+        // 根据接口获取地区是否有数据
+        switch (radioValue.value) {
+            case 1:
+                parentAreaIdValue = currentData[0]['regionCode'];
+                break;
+            case 2:
+                parentAreaIdValue = currentData[1]['regionCode'];
+                break;
+            default:
+                break;
         }
-        return result;
+        const datas = await filterIsHave(radioValue.value + 1, parentAreaIdValue, data);
+        // 根据接口返回的数据，过滤对应的状态数据
+        let result = [];
+        if (selectValue.value && datas.length > 0) {
+            result = datas.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
+        } else {
+            result = datas;
+        }
+        filterFormatData.value = result;
+        console.log(filterFormatData.value);
     };
     // 获取数据的索引值或者对应的name
     const getIndex = (data, regionCode, isName) => {
@@ -253,6 +308,23 @@
                       )
                     : null,
             };
+            switch (radioValue.value) {
+                case 0:
+                    filterData(areaData);
+                    break;
+                case 1:
+                    filterData(areaData[currentData[0]['index']]['subList']);
+                    break;
+                case 2:
+                    filterData(
+                        areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                            'subList'
+                        ],
+                    );
+                    break;
+                default:
+                    break;
+            }
             // 手动触发点击
             getCurrent({
                 regionCode: value[value.length - 1],

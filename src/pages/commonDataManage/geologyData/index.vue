@@ -32,7 +32,8 @@
         <geologyList
             ref="geologyListRef"
             :dataSource="dataForList"
-            @reGetListData = "onInitAreaListData"
+            :totalNum="totalNum"
+            @reGetListData = "onInitAreaListData()"
             v-if="viewTypes == 2"
         ></geologyList>
     </div>
@@ -52,6 +53,7 @@
     const router = useRouter();
     let activeKey = ref(2);
     let viewTypes = ref(0);
+    let totalNum = ref(0);
     const searchCommonRef = ref();
     const geologyListRef = ref();
     const chooseTabs = (value) => {
@@ -124,9 +126,8 @@
             console.log(res);
             if (res.code == 200) {
                 dataForList.value = res.data.list;
-                if (geologyListRef.value) {
-                    geologyListRef.value.page.totalNum = res.data.total;
-                }
+                totalNum.value = res.data.total;
+                console.log(totalNum.value);
             }
         });
     };

@@ -21,4 +21,7 @@ export async function submitFileGeology(data) {
 export async function isHaveDataByAreaLevel(data) {
     return await publicService.get('/admin-api/system/geology/isHaveDataByAreaLevel', data);
 }
-// 验证坐标文件
+// 验证拐点坐标文件
+export async function checkAreaPointData(data) {
+    return await publicService.post('/web/project/importPointsExcel', data, {__isModifyHeader:true});
+}
