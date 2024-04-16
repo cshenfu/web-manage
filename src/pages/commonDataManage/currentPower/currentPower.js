@@ -5,14 +5,9 @@ const POWER_TABLE_LIST_CLOUMN= [
         dataIndex: 'powerGridCode',
     },
     {
-        title: '所属区域',
+        title: '区域',
         width: 180,
         scopedSlots: 'areaData',
-    },
-    {
-        title: '省数据',
-        width: 180,
-        dataIndex: 'value111', // Todo 需要确认一下字段
     },
     {
         title: '关联项目编号',
@@ -62,7 +57,7 @@ const POWER_TABLE_LIST_CLOUMN= [
     {
         title: '更新时间',
         width: 160,
-        dataIndex: 'value13',
+        dataIndex: 'createTime',
     },
     {
         title: '操作',
@@ -90,7 +85,23 @@ const USER_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
+// 数据范围
+const RANGE_TYPE_PROVINCE = [
+    {
+        label: '省数据',
+        value: 1,
+    },
+    {
+        label: '市数据',
+        value: 2,
+    },
+    {
+        label: '区数据',
+        value: 3,
+    },
+];
 export{
     POWER_TABLE_LIST_CLOUMN,
     USER_DETAIL_LOG,
+    RANGE_TYPE_PROVINCE
 }

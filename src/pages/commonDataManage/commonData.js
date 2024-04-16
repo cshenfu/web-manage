@@ -33,7 +33,7 @@ const PUBLIC_COMMON_STATUS =  [
 const cityClomun = {
     title: '所属',
     width: 120,
-    dataIndex: 'value1',
+    scopedSlots: 'provinceName',
 };
 // 去掉对象中值为空的属性
 const removeEmpty = (obj) => {

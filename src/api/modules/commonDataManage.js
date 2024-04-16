@@ -27,6 +27,10 @@ export async function getGridList(data) {
 export async function addGrid(data) {
     return await publicService.post('/admin-api/system/power-grid-current/saveCurrentGrid', data);
 }
+// 新增电网现状-校验拐点坐标
+export async function checkPointsExcel(data) {
+    return await publicService.post('/admin-api/system/geology/checkPointsExcel', data, {__isModifyHeader:true});
+}
 // 禁用电网
 export async function disableGrid(data) {
     return await publicService.post(`/admin-api/system/power-grid-current/updateGridStatus`,data);

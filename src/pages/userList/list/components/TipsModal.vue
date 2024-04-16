@@ -122,7 +122,7 @@ const formState = ref({
     annex: []
 })
 const getUploadFile = (val)=> {
-    formState.value.annex = val
+    formState.value.annex = [val]
     console.log('--或缺文件--',val);
 }
 
