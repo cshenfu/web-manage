@@ -240,10 +240,14 @@
         console.log(page,'请求是数据',val);
         let data = {
             ...val,
-            page: page.value.pageNo,
+            pageNo: page.value.pageNo,
             pageSize: page.value.pageSize
         }
-        let res = await getUserList(data)
+        // let res = await getUserList(data)
+        let res = await getUserList({
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        })
         if(res.code == 200) {
             dataList.value = res.data?.list;
             page.value.total = res.data?.total;

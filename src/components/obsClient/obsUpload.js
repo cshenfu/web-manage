@@ -97,8 +97,9 @@ export function useObsUpload(storePath) {
                         cp.value = uploadCheckpoint;
                     },
                 },
-                function(err, result) {
-                    uploadEvent(err, result)
+                function (err, result) {
+                    const resultInfo = uploadEvent(err, result)
+                    resultInfo ? resolve(resultInfo) : reject();
                 },
             );
 
@@ -170,7 +171,8 @@ export function useObsUpload(storePath) {
             if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
                 console.log(result);
                 console.log('RequestId-->' + result.InterfaceResult.RequestId);
-                resolve(result);
+                // resolve(result);
+                return result;
             }
         }
     }

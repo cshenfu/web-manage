@@ -63,6 +63,7 @@
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
     import { getProvince } from '@/api/modules/public';
+    import { isHaveDataByAreaLevel } from '@/api/modules/geology.js';
     const emits = defineEmits(['selectAddress']);
     const radioValue = ref(0);
     const selectValue = ref(0);
@@ -100,9 +101,18 @@
                     // 如果是回显来的，获取到省市区数据后再执行回显函数
                     isEchoValue && echo(isEchoValue);
                 }
+                filterIsHave()
             }
         });
     };
+    const filterIsHave = () => {
+        isHaveDataByAreaLevel({
+            areaLevel: 1,
+            parentAreaId: 0
+        }).then(res => {
+            console.log(res);
+        })
+    }
     // 切换省市区radio
     const getRadioValue = () => {
         selectValue.value = currentData[radioValue.value]['state'];

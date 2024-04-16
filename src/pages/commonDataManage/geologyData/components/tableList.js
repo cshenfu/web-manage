@@ -7,7 +7,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
 }, {
     title: '所属区域',
     width: 120,
-    dataIndex: 'address'
+    scopedSlots: 'provinceName'
 }, {
     title: '关联项目编号',
     width: 120,
@@ -19,7 +19,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
 }, {
     title: '拐点坐标',
     width: 120,
-    scopedSlots: 'suitRange'
+    scopedSlots: 'isHaveLocationFile'
 }, {
     title: '地形图文件',
     width: 120,
