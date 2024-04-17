@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage :interfaceType="2" @selectAddress="getSelectAddress" class="linkage"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">

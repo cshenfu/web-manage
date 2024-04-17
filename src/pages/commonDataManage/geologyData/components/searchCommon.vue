@@ -84,12 +84,18 @@
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.params"
-                placeholder="数据编号、关联项目编号、省市区"
+                v-model="searchInfo.geologyCode"
+                placeholder="数据编号"
+                allowClear
             >
-                <template #suffix>
-                    <iconpark-icon name="sousuo"></iconpark-icon>
-                </template>
+            </a-input>
+            <a-input
+                class="search-item-box"
+                style="width: 240px"
+                v-model="searchInfo.progressNumber"
+                placeholder="关联项目编号"
+                allowClear
+            >
             </a-input>
         </a-flex>
     </SearchBar>
@@ -107,8 +113,8 @@
             default: 0,
         },
     });
-    const areaCodeData = ref([])
-    const areaCodeOptions = ref([])
+    const areaCodeData = ref([]);
+    const areaCodeOptions = ref([]);
     onMounted(() => {
         getProvince().then((res) => {
             if (res.code == 200) {
@@ -116,8 +122,8 @@
                 areaCodeOptions.value = filterAreaInfo(1, res.data.subList);
                 console.log(areaCodeOptions.value);
             }
-        })
-    })
+        });
+    });
     const provideData = [
         {
             label: '省纬度',
@@ -141,7 +147,7 @@
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
         console.log(areaCodeOptions.value);
-        searchInfo.areaCode =[]
+        searchInfo.areaCode = [];
     };
     const dataState = reactive({
         0: [
@@ -152,6 +158,10 @@
             {
                 label: '已核对',
                 value: 2,
+            },
+            {
+                label: '解析错误',
+                value: 3,
             },
         ],
         1: [
@@ -165,7 +175,7 @@
             },
         ],
     });
-    const viewType = ref(1);
+    const viewType = ref(2);
     // 选择地区事件
     const onChangeGeo = () => {
         console.log(searchInfo.value.geo);

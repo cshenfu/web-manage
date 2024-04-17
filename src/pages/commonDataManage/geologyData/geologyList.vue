@@ -22,7 +22,9 @@
                 </div>
             </template>
             <template #status="{ record }">
-                {{ record.status == 1 ? '系统解析' : record.status == 2 ? '已经核对' : '' }}
+                <a-tag v-if="record.status == 2" color="success">已核对</a-tag>
+                <a-tag v-if="record.status == 3" color="error">解析错误</a-tag>
+                <a-tag v-if="record.status == 1" color="default">系统解析</a-tag>
             </template>
             <template #isHaveLocationFile="{ record }">
                 <iconpark-icon
@@ -69,17 +71,25 @@
                     :name="Boolean(record.isHaveConclusionEvaluation) ? 'you' : 'wu'"
                 ></iconpark-icon>
             </template>
-
+            <template #isHaveExplorationFile="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveExplorationFile) ? 'you' : 'wu'"
+                ></iconpark-icon>
+            </template>
+            <template #updateTime="{ record }">
+                {{ dayjs(record.updateTime).format('YYYY-MM-DD HH:mm:ss') }}
+            </template>
+            updateTime
             <template #operation="{ record }">
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="edit(record)">{{
-                        record.status == 1 ? '核对' : '编辑'
+                        record.status == 1 ? '核对' : props.activeKey == 1 ? '编辑' : ''
                     }}</span>
                     <span class="operation-btn-item" @click.stop="del(record)">删除</span>
-                    <span class="operation-btn-item" @click.stop="fileManage(0, record)"
+                    <span class="operation-btn-item" @click.stop="fileManage(1, record)"
                         >地形图管理</span
                     >
-                    <span class="operation-btn-item" @click.stop="fileManage(1, record)"
+                    <span class="operation-btn-item" @click.stop="fileManage(2, record)"
                         >粗糙度管理</span
                     >
                 </div>
@@ -115,7 +125,7 @@
                 <ul v-if="fileList.length">
                     <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
                         <iconpark-icon name="qitawenjian"></iconpark-icon>
-                        <span>{{ file['name'] }}</span>
+                        <span>{{ file['name'] || file['fileName'] }}</span>
                         <iconpark-icon
                             @click="delFile(fileIndex)"
                             class="file-del-icon"
@@ -123,6 +133,7 @@
                         ></iconpark-icon>
                     </li>
                     <a-progress
+                        v-if="processSelf !== 100"
                         :stroke-color="{
                             '0%': '#108ee9',
                             '100%': '#87d068',
@@ -148,14 +159,15 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onMounted, watch, computed, defineExpose } from 'vue';
+    import { ref, reactive, toRefs, onMounted, watch, defineExpose } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
-    import { submitFileGeology } from '@/api/modules/geology.js';
+    import { submitFileGeology, getGeologyDetail, deleteGeology } from '@/api/modules/geology.js';
+    import dayjs from 'dayjs';
     const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
     const props = defineProps({
         activeKey: {
@@ -171,9 +183,9 @@
         totalNum: {
             type: Number,
             default: 0,
-        }
+        },
     });
-    const emits = defineEmits(['reGetListData'])
+    const emits = defineEmits(['reGetListData']);
     let obsUpload = useObsUpload();
 
     const loading = ref(false);
@@ -221,18 +233,31 @@
     const currentData = ref(null);
     const obsResult = ref(null);
     // 地形图管理、粗糙度管理
+    const fileId = ref(null);
     const fileManage = (typeValue, row) => {
         obsResult.value = null;
         console.log(row);
-        currentData.value = row;
-        if (typeValue) {
-            // 粗糙度管理
-            tipTitle.value = '粗糙度管理';
-        } else {
-            // 地形图管理
-            tipTitle.value = '地形图管理';
-        }
-        openTipsGeologyModal.value = !openTipsGeologyModal.value;
+        getGeologyDetail(row.id).then((res) => {
+            console.log(res);
+            currentData.value = row;
+            if (typeValue == 2) {
+                // 粗糙度管理
+                tipTitle.value = '粗糙度管理';
+            } else {
+                // 地形图管理
+                tipTitle.value = '地形图管理';
+            }
+            if (res && res.code == 200) {
+                res.data.geologyFileRespList && (fileList.value = res.data.geologyFileRespList.filter(ele => ele.fileType == typeValue))
+                openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                if (fileList.value.length) {
+                    processSelf.value = 100;
+                    fileId.value = fileList.value[0]['id']
+                    console.log(fileId.value);
+                } 
+            }
+            
+        });
     };
     // 上传前拦截
     const beforeUpload = (file, fileList) => {
@@ -310,6 +335,9 @@
             formData.append('filePath', obsResult.value.filePath || '');
             formData.append('suffix', obsResult.value.suffix || 'tif');
             formData.append('geologyId', currentData.value?.id);
+            if (fileId.value) {
+                formData.append('id', fileId.value);
+            }
             try {
                 const data = await submitFileGeology(formData);
                 console.log(data);
@@ -338,6 +366,7 @@
             query: {
                 type: 'edit',
                 sourceType: props.activeKey,
+                id: row.id,
             },
         });
     };
@@ -353,13 +382,26 @@
     // 删除、禁用操作提示窗
     const openTipsDelete = ref(false);
     const handleChangeDelete = (value) => {
-        console.log(value);
         if (value) {
             // 直接删除
+            deleteGeology({geologyId: currentData.value.id}).then(res => {
+                if (res && res.code == 200) {
+                    message.success('删除成功');
+                    emits('reGetListData');
+                    openTipsDelete.value = false;
+                } else {
+                    message.error(res.msg);
+                    openTipsDelete.value = false;
+                }
+            }).catch(err => {
+                message.error(res.msg);
+                openTipsDelete.value = false;     
+            });
         }
-        openTipsDelete.value = false;
+        
     };
     const del = (row) => {
+        currentData.value = row
         openTipsDelete.value = true;
     };
     // 关联项目

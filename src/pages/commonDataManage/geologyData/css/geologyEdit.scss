@@ -82,3 +82,23 @@ $primary-color: #036B64;
         }
     }
 }
+.pointErrorInfosBox{
+    >span{
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        iconpark-icon{
+            color: #FE830F;
+            margin-right: 6px;
+        }
+    }
+    li{
+        border: 1px solid #E4E6EE;
+        padding: 8px 12px;
+        font-size: 12px;
+        width: 500px;
+        &:last-child{
+            border: none;
+        }
+    }
+}

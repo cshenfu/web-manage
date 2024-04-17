@@ -88,18 +88,21 @@
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
         1: {
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
         2: {
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
     });
@@ -133,6 +136,7 @@
                 const index = datas.findIndex((item) => item.areaCode == ele.regionCode);
                 if (index > -1) {
                     ele.mark = datas[index]['isHave'];
+                    ele.id = datas[index]['areaId'];
                 }
             });
         }
@@ -166,6 +170,7 @@
         currentData[radioValue.value]['regionCode'] = null;
         currentData[radioValue.value]['index'] = null;
         currentData[radioValue.value]['regionName'] = null;
+        currentData[radioValue.value]['id'] = null;
         switch (radioValue.value) {
             case 0:
                 resetCity();
@@ -184,10 +189,10 @@
         // 根据接口获取地区是否有数据
         switch (radioValue.value) {
             case 1:
-                parentAreaIdValue = currentData[0]['regionCode'];
+                parentAreaIdValue = currentData[0]['id'];
                 break;
             case 2:
-                parentAreaIdValue = currentData[1]['regionCode'];
+                parentAreaIdValue = currentData[1]['id'];
                 break;
             default:
                 break;
@@ -201,13 +206,16 @@
             result = datas;
         }
         filterFormatData.value = result;
-        console.log(filterFormatData.value);
     };
     // 获取数据的索引值或者对应的name
-    const getIndex = (data, regionCode, isName) => {
+    const getIndex = (data, regionCode, isName, isId) => {
         if (data.length) {
             const index = data.findIndex((ele) => ele['regionCode'] === regionCode);
-            return isName ? data[index]['regionName'] : index;
+            if (isId) {
+                return data[index]['id'];
+            } else {
+                return isName ? data[index]['regionName'] : index;
+            }
         }
     };
     // 重置市级数据状态
@@ -216,6 +224,7 @@
         currentData[1]['regionCode'] = null;
         currentData[1]['index'] = null;
         currentData[1]['regionName'] = null;
+        currentData[1]['id'] = null;
     };
     // 重置区级数据状态
     const resetCounty = () => {
@@ -223,6 +232,7 @@
         currentData[2]['regionCode'] = null;
         currentData[2]['index'] = null;
         currentData[2]['regionName'] = null;
+        currentData[2]['id'] = null;
     };
     // 点击省、市、县
     const getCurrent = (item) => {
@@ -231,6 +241,7 @@
             case 0:
                 currentData[0]['index'] = getIndex(areaData, item['regionCode']);
                 currentData[0]['regionName'] = getIndex(areaData, item['regionCode'], true);
+                currentData[0]['id'] = getIndex(areaData, item['regionCode'], false, true);
                 resetCity();
                 resetCounty();
                 break;
@@ -243,6 +254,12 @@
                     areaData[currentData[0]['index']]['subList'],
                     item['regionCode'],
                     true,
+                );
+                currentData[1]['id'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'],
+                    item['regionCode'],
+                    false,
+                    true
                 );
                 resetCounty();
                 break;
@@ -259,6 +276,14 @@
                     ],
                     item['regionCode'],
                     true,
+                );
+                currentData[2]['id'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
+                    ],
+                    item['regionCode'],
+                    false,
+                    true
                 );
                 break;
         }
