@@ -631,6 +631,9 @@
         router.go(-1);
         console.log('--重置表单--', formState.value);
     };
+    const scrollToFirstError = () => {
+        document.querySelector('.ant-form-item-has-error')?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    };
     // 提交表单
     const submitForm = () => {
         console.log('--提交表单--', formState.value);
@@ -715,6 +718,10 @@
                         .catch((e) => {});
                 }
             }
+        }).catch((e) => {
+            console.log(e);
+            scrollToFirstError();
+            // currentPowerFormRef.value.scrollToField(e.errorFields[0]['name'])
         });
     };
     const onFinish = () => {

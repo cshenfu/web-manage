@@ -263,9 +263,13 @@
     const formatGetData = () => {
         const formatResult = [];
         dataSource.value.forEach((item) => {
-            const isEffective = Object.values(item).every((ele) => ele || ele == 0);
+            const isEffective = columns.value.every(ele => {
+                return ele.dataIndex !== 'operationDelete' && (item[ele.dataIndex] || item[ele.dataIndex] == 0) || ele.dataIndex == 'operationDelete'
+            })
             isEffective && formatResult.push(item);
         });
+        console.log(dataSource.value);
+        console.log(formatResult);
         errorMsg.value = formatResult.length !== dataSource.value.length;
         return formatResult;
     };
