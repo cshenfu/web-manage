@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-geology">
-        <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage v-show="!route.query.type" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">

@@ -90,7 +90,10 @@
                     <span class="operation-btn-item" @click.stop="edit(record)">{{
                         record.status == 1 ? '核对' : props.activeKey == 1 ? '编辑' : ''
                     }}</span>
-                    <span class="operation-btn-item" v-if="props.activeKey == 1" :class="record.isDisable ? '' : 'operation-btn-item-error'"
+                    <span
+                        class="operation-btn-item"
+                        v-if="props.activeKey == 1"
+                        :class="record.isDisable ? '' : 'operation-btn-item-error'"
                         @click.stop="updateStatus(record, false, record.isDisable ? 0 : 1)"
                     >
                         {{ record.isDisable ? '置为开放' : '禁用' }}
@@ -128,6 +131,7 @@
                     :before-upload="beforeUpload"
                     @change="handleChange"
                     list-type="picture-card"
+                    :accept="'.tif,.shp'"
                 >
                     <div>
                         <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
@@ -515,14 +519,6 @@
         });
     };
 
-    const closeOrOpen = (type, row) => {
-        if (type) {
-            // 置为开放
-        } else {
-            // 禁用
-        }
-    };
-
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
@@ -541,14 +537,14 @@
         align-items: center;
         margin-bottom: 16px;
         iconpark-icon {
-            color: #FF8411;
+            color: #ff8411;
             margin-right: 6px;
         }
     }
     .operation-btn-item-error {
-        color: #FF3E3E;
-        &:hover{
-            color: #FA7E7E;
+        color: #ff3e3e;
+        &:hover {
+            color: #fa7e7e;
         }
     }
 </style>

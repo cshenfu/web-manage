@@ -5,10 +5,11 @@ $primary-color: #036B64;
     display: flex;
     .linkage{
         flex: none;
+        margin-right: 26px;
     }
     .add-geology-right {
         flex: 1;
-        margin-left: 26px;
+        // margin-left: 26px;
         // width: 100%;
         overflow-x: auto;
         .add-geology-right-content {
