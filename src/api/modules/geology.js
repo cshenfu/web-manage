@@ -29,3 +29,7 @@ export async function isHaveDataByAreaLevel(data) {
 export async function deleteGeology(data) {
     return await publicService.get('/admin-api/system/geology/deleteGeology', data);
 }
+// 更新地质现状态
+export async function updateGeologyStatus(data) {
+    return await publicService.post('/admin-api/system/geology/updateGeologyStatus', data);
+}

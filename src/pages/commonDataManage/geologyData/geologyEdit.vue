@@ -379,9 +379,6 @@
                     </a-form-item>
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
-                        <!-- <a-button class="handle-button" type="primary" html-type="submit"
-                            >保存</a-button
-                        > -->
                         <a-button class="handle-button" type="primary" @click="submitForm"
                             >保存</a-button
                         >
@@ -393,7 +390,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, onMounted } from 'vue';
     import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
@@ -401,10 +398,9 @@
     import Upload from '@/components/upload/Upload';
     import ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
-    import { submitFileGeology, createGeology, getGeologyDetail, updateGeology } from '@/api/modules/geology.js';
+    import { createGeology, getGeologyDetail, updateGeology } from '@/api/modules/geology.js';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import { message } from 'ant-design-vue';
-    import { uniqueIdentification } from '@/api/modules/public.js';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
     const obsUpload = useObsUpload();
     const route = useRoute();
@@ -449,7 +445,6 @@
     ];
     // 岩土层厚度表格数据
     const geologyRockSoilRespList = ref([{}]);
-    const uniqueIdentificationVal = ref('');
     // 拐点坐标解析出来的数据
     const pointFileData = ref([]);
     // 拐点坐标解析错误的数据
@@ -482,12 +477,14 @@
         num: 12,
         noNum: 0,
     });
+    const rangeFileId = ref(''); // 用于修改时候拐点坐标文件ID存储
+    const geologyFileId = ref(''); // 用于修改时候地勘报告文件ID存储
     // 省市区联动元素
     const linkageRef = ref(null);
     onMounted(() => {
         if (route.query.type !== 'edit') {
-            uniqueIdentificationVal.value = uniqueIdentification();
-            console.log(uniqueIdentificationVal.value);
+            // uniqueIdentificationVal.value = uniqueIdentification();
+            // console.log(uniqueIdentificationVal.value);
         } else {
             // 编辑逻辑，先请求详情接口回显
             getGeologyDetail(route.query.id).then((res) => {
@@ -511,8 +508,7 @@
                     res.data.suitRange == 2 &&
                         (formState.value.locations = JSON.parse(res.data.locations));
                     geologyRockSoilRespList.value = res.data.geologyRockSoilRespList || [];
-                    console.log(formState.value);
-
+                    // 文件过滤函数
                     const filterFile = (fileType) => {
                         if (
                             res.data.geologyFileRespList &&
@@ -529,29 +525,14 @@
                     formState.value.rangeFile = filterFile(4);
                     // 回显地勘报告
                     formState.value.geologyFileCondition = filterFile(3);
-                    console.log(formState.value.rangeFile);
-                    // const formState = ref({
-                    //     suitRange: 1,
-                    //     rangeFile: [],
-                    //     geologyFileCondition: [],
 
-                    //     regionalGeologyInfo: '', // 区域地址信息
-                    //     regionalGeologyConditionEvaluation: '', // 场区地质条件与评价
-                    //     regionalHydrologyInfo: '', // 区域水文情况
-                    //     conclusionEvaluation: '', // 结论评价
-
-                    //     epa: '', // 场址地震动峰值加速度 epa
-                    //     ld: '', // 场址地震基本烈度
-                    //     tg: '', // 地震动反应谱特征周期
-                    //     siteClassification: null, // 场地类别
-                    //     earthquakeGroup: null, // 地震分组
-
-                    //     bearingStratumInfo: '', // 持力层描述
-                    //     waterSoilErosion: null, // 水土腐蚀 0,1,2
-                    //     handleKeyword: '', // 地基处理关键字
-                    //     groundwaterDepth: '', // 地下水埋深
-                    //     locations: [], // 拐点坐标文件解析出来的数据
-                    // });
+                    if (formState.value.rangeFile.length) {
+                        rangeFileId.value = formState.value.rangeFile[0].id;
+                    }
+                    if (formState.value.geologyFileCondition.length) {
+                        geologyFileId.value = formState.value.geologyFileCondition[0].id;
+                    }
+                    console.log(formState.value);
                 }
             });
         }
@@ -559,7 +540,7 @@
 
     const powerEditors = ref(null);
     const getHtml = (value) => {
-        console.log(value);
+        // console.log(value);
         // const text = powerEditors.value.editorRef.value.getText();
         // console.log(text);
     };
@@ -603,10 +584,6 @@
         formData.append('filePath', val.filePath || '');
         formData.append('suffix', val.suffix || 'xlsx');
         formData.append('geologyId', '');
-        // try {
-        //     const data = await submitFileGeology(formData);
-        //     console.log(data);
-        // } catch (error) {}
     };
     // 上传拐点坐标文件
     const getUploadRangeFile = async (val) => {
@@ -617,27 +594,22 @@
         try {
             const data = await checkPointsExcel(formData);
             if (data && data.code === 200) {
-                // pointAreaLoading.value = false;
-                // pointFileList.value = [file];
                 pointErrorInfos.value = [];
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;
-                    // formState.value.pointFile.push(file);
                     // 上传至华为云获取文件线上路径
                     let uploadResult = await obsUpload.uploadFile(file);
                     const fileInfos = {
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+                        suffix: file.name.split('.')[file.name.split('.').length - 1],
                         fileType: 4,
                     };
                     formState.value.locations = data.data;
                     formState.value.rangeFile = [fileInfos];
                     currentPowerFormRef.value.validateFields(['rangeFile']);
-                    console.log(formState.value.rangeFile);
                 }
             } else {
-                // pointAreaLoading.value = false;
                 // 接口失败情况下
                 pointLocationRef.value.deleteItem();
                 // 存在校验信息情况下
@@ -667,13 +639,20 @@
         console.log(formState.value.rangeFile);
         const geologyFileCondition = { ...formState.value.geologyFileCondition[0] };
         geologyFileCondition.fileType = 3;
+        if (route.query.type == 'edit') {
+            geologyFileCondition.id = geologyFileId.value;
+        }
         const filesData = [geologyFileCondition];
         if (formState.value.suitRange == 2) {
+            if (route.query.type == 'edit') {
+                formState.value.rangeFile[0].id = rangeFileId.value;
+            }
             filesData.push(...formState.value.rangeFile);
+        } else {
+            formState.value.locations = [];
         }
         currentPowerFormRef.value.validateFields().then((values) => {
             console.log('Received values of form: ', values);
-            console.log(selectData.value);
             if (soilPropertyRef.value.formatGetData()) {
                 const params = {
                     affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
@@ -694,7 +673,10 @@
                     handleKeyword: formState.value.handleKeyword, // 地基处理关键字
                     ld: formState.value.ld, // 场址地震基本烈
                     id: route.query.type == 'edit' ? route.query.id : '', // 主键id
-                    locations: typeof(formState.value.locations) == 'string' ? formState.value.locations : JSON.stringify(formState.value.locations), // 拐点坐标
+                    locations:
+                        typeof formState.value.locations == 'string'
+                            ? formState.value.locations
+                            : JSON.stringify(formState.value.locations), // 拐点坐标
                     regionalGeologyConditionEvaluation:
                         formState.value.regionalGeologyConditionEvaluation, // 地质条件评价
                     regionalGeologyInfo: formState.value.regionalGeologyInfo, // 区域地址信息
@@ -707,24 +689,27 @@
                     waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
                 };
                 console.log(params);
-                debugger;
+                // debugger;
                 if (route.query.type == 'edit') {
                     // 更新编辑操作
-                    updateGeology(params).then(res => {
-                        console.log(res);
+                    updateGeology(params).then((res) => {
                         if (res && res.code == 200) {
+                            message.success('操作成功!');
                             resetForm();
-                            router.go(-1);
+                            geologyRockSoilRespList.value = [{}];
+                            router.push({
+                                path: '/geology/list'
+                            })
                         }
-                    })
+                    });
                 } else {
                     // 新增操作
                     createGeology(params)
                         .then((res) => {
-                            console.log(res);
                             if (res && res.code === 200) {
                                 message.success('操作成功!');
                                 resetForm();
+                                geologyRockSoilRespList.value = [{}];
                             }
                         })
                         .catch((e) => {});
@@ -738,7 +723,6 @@
 
     // 获取左侧省市区选中数据
     const getSelectAddress = (value) => {
-        console.log(value);
         const data = value.data;
         let str = '';
         selectData.value.code = [];
@@ -749,7 +733,6 @@
             selectData.value.code.push(data[index]['regionCode']);
         }
         selectData.value.provice = str;
-        console.log(selectData.value);
     };
     // 下载文件
     const downLoadFile = (path) => {

@@ -16,7 +16,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '数据状态',
     width: 120,
     scopedSlots: 'status'
-}, {
+},{
     title: '拐点坐标',
     width: 120,
     scopedSlots: 'isHaveLocationFile'
