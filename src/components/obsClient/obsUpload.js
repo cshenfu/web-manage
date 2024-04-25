@@ -39,7 +39,7 @@ export function useObsUpload(storePath) {
             }
         })
     }
-    if (!sessionStorage.getItem('')) {
+    if (!sessionStorage.getItem('obsInfo')) {
         getObsClient();
     } else {
         const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
@@ -100,6 +100,7 @@ export function useObsUpload(storePath) {
         // let cp;
         // let hook;
         // 断点续传
+        console.log(obsClient);
         return new Promise((resolve, reject) => {
             obsClient.uploadFile({
                     Bucket: bucketname,
