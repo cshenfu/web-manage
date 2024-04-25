@@ -19,6 +19,7 @@
                 <div style="cursor: pointer;color: #036B64;font-weight: bold;" @click.stop="correlationProgress(record)">
                     <p> FD738393943 </p>
                     <span> ...共几个 </span>
+                    {{ record.progressNumber }}
                 </div>
             </template>
             <template #status="{ record }">

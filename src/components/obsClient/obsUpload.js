@@ -4,6 +4,9 @@ import {
 import {
     obsClientInfo
 } from '@/assets/js/static';
+import {
+    getCertificate
+} from '@/api/modules/public.js';
 import ObsClient from 'esdk-obs-browserjs';
 export function useObsUpload(storePath) {
     // const bucketname = 'test-dt';
@@ -15,14 +18,38 @@ export function useObsUpload(storePath) {
     const isEnd = ref(false);
     let cp = ref();
     let hook = ref();
-    let obsClient = new ObsClient({
-        // access_key_id: 'TIMPO1DXC0N8Z0OUSVKP', // ak
-        access_key_id: obsClientInfo.ak, // ak
-        // secret_access_key: 'YM69aFcpXYtp0XGXPmvRZqXxtqT9aVZ3Eq9NkSvK', // sk
-        secret_access_key: obsClientInfo.sk, // sk
-        // security_token: 'gQpjbi1ub3J0aC00iHh4CCj8D4gctn2zV6AJ3VNJSQ4gsRKP63Oumdzcnkr-yfXOHoTXAzdrUwtp42E06C5IWbW6SHmhj4_0nzElHIurHq4SIgonVt4vASF8GwV28-c0OQ0KX3si8vR-JoGNl3g84qmIXX9mxOPgPepMBWtas0FMiB557y4c9WMSUyKKpcrUVRNYd3iYeMqDWGZPjumcf3c7u0LIe25eGexoIL1NImq3wWExIQL-xMnkhzmozfKBuddtT1MGZcFnZ2KIe5Eavn41jDCLJcbfNem1jsnYLoc4E7NHPZ0nma9Zl-3k6E3PaZlijSKHAfY8Ynvk1yNtoTxl0MQDJfzrDHTO9kfir1Y3RNrtIgedbjM-pOWiK3tYdDu6M559sZ5pcs_AWagwW-m8tzabVncUCTD27AzxyQ82ZsiLdUJIUL52xuI381vQbrQTOMzU2xFI3mz4lw09HXCzgRU69tzdgWivbM1NVc7VVnCWBNZLIGW50TxvL3dNGO5kE-iMC5tb9gjxU6fpyu8IqBjC2xb7oYlArnnXJG5R6qzs97f4ebNvXsGr7yYKDSdxPDBQu2XKeB8YV928cpR01qabNL042HujJMDbQwf7pZpfkNl6fx0gJve3RkQhwn_0pzEY7UJNoNrjd22aBB9ZFnCznXWY5v1jV49uLyITjblYjJVok1D2rbRWrkIChxxvxVTHrrJki_m811neJH4GaRs0h4CElH6HTRzkM7dFC2BPDtCW1o9JSQl55UJ6llts8_S7xPpD5fe4uRMbucXdupc4Kom61NyoDpNmWrqw2_qSC76bQzmy9Nk0HPw8EUUr-jbExZV19diqhBz3i-SQVCRIZFhJ9b3QPco=',
-        server: obsClientInfo.endPoint, // endPoint
-    });
+    let obsClient = null;
+
+    const getObsClient = async () => {
+        await getCertificate().then(res => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                }
+                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            }
+        })
+    }
+    if (!sessionStorage.getItem('')) {
+        getObsClient();
+    } else {
+        const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+        obsClient = new ObsClient({
+            access_key_id: infos['ak'], // ak
+            secret_access_key: infos['sk'], // sk
+            security_token: infos['securityToken'],
+            server: infos['endPoint'], // endPoint
+        });
+    }
     const uploadFile = async (files) => {
         const file = files;
         objectname.value = (storePath ? storePath : 'one-step2/point-file/custom/') + file.name;
@@ -177,27 +204,45 @@ export function useObsUpload(storePath) {
         }
     }
     // 获取文件的url
-    const getFileUrl = async (filePath) => {
-        return obsClient.getObject({
-                Bucket: bucketname,
-                Key: filePath ? filePath : objectname.value, // 路径+文件名
-                SaveByType: 'file',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->', result.InterfaceResult);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        // 获取下载对象的路径
-                        console.log(result.InterfaceResult.Content.SignedUrl);
-                        urlPath.value = result.InterfaceResult.Content.SignedUrl;
+    const getFileUrl = async(filePath) => {
+        if (!sessionStorage.getItem('obsInfo')) {
+            await getObsClient();
+        } else {
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            obsClient = new ObsClient({
+                access_key_id: infos['ak'], // ak
+                secret_access_key: infos['sk'], // sk
+                security_token: infos['securityToken'],
+                server: infos['endPoint'], // endPoint
+            });
+            console.log(obsClientInfo);
+        }
+        return new Promise((resolve, reject) => {
+            obsClient.getObject({
+                    Bucket: bucketname,
+                    Key: filePath ? filePath : objectname.value, // 路径+文件名
+                    SaveByType: 'file',
+                },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
                     } else {
-                        urlPath.value = '';
+                        console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            // 获取下载对象的路径
+                            console.log(result.InterfaceResult.Content.SignedUrl);
+                            urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                            resolve(result.InterfaceResult.Content.SignedUrl)
+                        } else {
+                            urlPath.value = '';
+                        }
                     }
-                }
-            },
-        );
+                },
+            );
+        }).then((res) => {
+            console.log('注意出结果',res);
+            return res
+        })
     };
     // 手动取消上传任务
     const abortUpload = () => {

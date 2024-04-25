@@ -29,7 +29,6 @@
     @import './uploadImg.scss';
 </style>
 <script setup>
-    import { toUnicode } from 'punycode';
     import { ref } from 'vue';
     import { useObsUpload } from '../obsClient/obsUpload';
     let obsUpload = useObsUpload();
@@ -88,9 +87,9 @@
             data.map(async (ele, eleIndex) => {
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+                const filePath = formatPath.split(':443/')[1];
                 console.log(filePath);
-                const result = await obsUpload.getFileUrl(decodeURIComponent(filePath));
+                const result = await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
                 setTimeout(() => {
                     infos.value.push({
                         suffix: ele.suff,
@@ -117,7 +116,7 @@
         fileInfos.map(async (ele, eleIndex) => {
             const path = ele.filePath;
             const formatPath = decodeURIComponent(path.split('?')[0]);
-            const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+            const filePath = formatPath.split(':443/')[1];
             console.log(filePath);
             await obsUpload.getFileUrl(decodeURIComponent(filePath));
             const resultPath = obsUpload.urlPath;
