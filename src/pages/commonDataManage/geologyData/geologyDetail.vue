@@ -110,7 +110,7 @@
                 </a-col>
                 <a-col :span="8">
                     <span>场址地震基本烈度(级)</span>
-                    <p>{{ params.ld }}</p>
+                    <p>{{ params.ld ? lieObj[params.ld] : '--' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>地震动反应谱特征周期(s)</span>
@@ -243,6 +243,20 @@
         conclusionEvaluation: '', // 结论评价
         geologyFileRespList: [], // 文件对象
     });
+    const lieObj = {
+        1: 'Ⅰ',
+        2: 'Ⅱ',
+        3: 'Ⅲ',
+        4: 'Ⅳ',
+        5: 'Ⅴ',
+        6: 'Ⅵ',
+        7: 'Ⅶ',
+        8: 'Ⅷ',
+        9: 'Ⅸ',
+        10: 'Ⅹ',
+        11: 'Ⅺ',
+        12: 'Ⅻ',
+    }
     onMounted(() => {
         onInitGeologyDetail();
     });

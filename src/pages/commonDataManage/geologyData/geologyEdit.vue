@@ -154,6 +154,52 @@
                                     v-model:value="formState.ld"
                                     suffix="级"
                                 ></a-input>
+                                <select-search
+                                    :width="'100%'"
+                                    placeholder="请选择"
+                                    v-model:selectValue="formState.ld"
+                                    :options="[{
+                                        value: 1,
+                                        label: 'Ⅰ',
+                                    },
+                                    {
+                                        value: 2,
+                                        label: 'Ⅱ',
+                                    },
+                                    {
+                                        value: 3,
+                                        label: 'Ⅲ',
+                                    },
+                                    {
+                                        value: 4,
+                                        label: 'Ⅳ',
+                                    },
+                                    {
+                                        value: 5,
+                                        label: 'Ⅴ',
+                                    },{
+                                        value: 6,
+                                        label: 'Ⅵ',
+                                    },{
+                                        value: 7,
+                                        label: 'Ⅶ',
+                                    },{
+                                        value: 8,
+                                        label: 'Ⅷ',
+                                    },{
+                                        value: 9,
+                                        label: 'Ⅸ',
+                                    },{
+                                        value: 10,
+                                        label: 'Ⅹ',
+                                    },{
+                                        value: 11,
+                                        label: 'Ⅺ',
+                                    },{
+                                        value: 12,
+                                        label: 'Ⅻ',
+                                    },]"
+                                ></select-search>
                             </a-form-item>
                         </a-col>
                     </a-row>
