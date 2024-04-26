@@ -55,6 +55,9 @@
             <template #totalProjectCapacity="{record}">
                 <div >{{ record.totalProjectCapacity ? record.totalProjectCapacity : '--' }} / {{ record.currentProjectCapacity ? record.currentProjectCapacity : '--' }}</div>
             </template>
+            <template #createTime="{record}">
+                <div >{{ record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
+            </template>
             <template #operation="{record}">
                 
                 <div class="operation-btn">
@@ -161,6 +164,7 @@
   import {PROJECT_TABLE_LIST_CLOUMN} from '../projectList.js'
   import { message  } from 'ant-design-vue';
   import {useRouter} from "vue-router";
+  import dayjs from 'dayjs'
   import { getProjectList,againProject,restartProject,stopProject,updateQueue  } from '../../../api/modules/projectManage';
   const props = defineProps({
     activeKey: {

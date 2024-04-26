@@ -13,9 +13,15 @@
                 <a-col :span="8">
                     <span>所属区域</span>
                     <p>
-                        <template v-if="params.affiliationCodeName">{{
-                            params.affiliationCodeName
-                        }}</template>
+                        <template v-if="params.addressCode">
+                            {{ params.addressCode.provinceName }}
+                            <template v-if="params.addressCode.cityName"> / {{
+                                params.addressCode.cityName
+                            }}</template>
+                            <template v-if="params.addressCode.districtName"> / {{
+                                params.addressCode.districtName
+                            }}</template>
+                        </template>
                     </p>
                 </a-col>
                 <a-col :span="8">
@@ -99,15 +105,15 @@
         <div class="content-body">
             <a-row>
                 <a-col :span="8">
-                    <span>场址地震动峰值加速度</span>
+                    <span>场址地震动峰值加速度(g)</span>
                     <p>{{ params.epa }}</p>
                 </a-col>
                 <a-col :span="8">
-                    <span>场址地震基本烈度</span>
+                    <span>场址地震基本烈度(级)</span>
                     <p>{{ params.ld }}</p>
                 </a-col>
                 <a-col :span="8">
-                    <span>地震动反应谱特征周期</span>
+                    <span>地震动反应谱特征周期(s)</span>
                     <p>{{ params.tg }}</p>
                 </a-col>
                 <a-col :span="8">
@@ -141,7 +147,7 @@
                     <p>{{ params.handleKeyword == 1 ? '岩溶' : '湿陷性黄土' }}</p>
                 </a-col>
                 <a-col :span="8">
-                    <span>地下水埋深</span>
+                    <span>地下水埋深(m)</span>
                     <p>{{ params.groundwaterDepth }}</p>
                 </a-col>
                 <a-col :span="24">

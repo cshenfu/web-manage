@@ -5,10 +5,11 @@ $primary-color: #036B64;
     display: flex;
     .linkage{
         flex: none;
+        margin-right: 26px;
     }
     .add-geology-right {
         flex: 1;
-        margin-left: 26px;
+        // margin-left: 26px;
         // width: 100%;
         overflow-x: auto;
         .add-geology-right-content {
@@ -79,6 +80,26 @@ $primary-color: #036B64;
         margin:6px 0 16px 0;
         a{
             color: $primary-color;
+        }
+    }
+}
+.pointErrorInfosBox{
+    >span{
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        iconpark-icon{
+            color: #FE830F;
+            margin-right: 6px;
+        }
+    }
+    li{
+        border: 1px solid #E4E6EE;
+        padding: 8px 12px;
+        font-size: 12px;
+        width: 500px;
+        &:last-child{
+            border: none;
         }
     }
 }

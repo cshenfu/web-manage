@@ -10,39 +10,20 @@
             <template v-slot:headerCell="{ title, column }">
                 <template v-if="title.split('|').length > 1">
                     <p class="custom-table-head">
-                        <span>{{ title.split('|')[0] }}</span>
-                        <span>{{ title.split('|')[1] }}</span>
+                        <span><i style="color: #FF3E3E; margin-right: 3px; font-weight: lighter" v-if="title && column.required">
+                    *
+                    </i>{{ title.split('|')[0] }}</span>
+                        <span style="margin-top: -8px">{{ title.split('|')[1] }}</span>
                     </p>
                 </template>
-                <template v-else
-                    ><i style="color: red; margin-right: 3px; font-weight: lighter" v-if="title"
-                        >*</i
-                    >{{ title }}</template
-                >
+                <template v-else>
+                    <i style="color: #FF3E3E; margin-right: 3px; font-weight: lighter" v-if="title && column.required">
+                    *
+                    </i>
+                    {{ title }}
+                </template>
             </template>
             <template #bodyCell="{ column, text, record }">
-                <template v-if="column.dataIndex === 'value1'">
-                    <div class="position-relative-cell">
-                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                            <a-input-number
-                                style="width: 100%; font-size: 12px"
-                                :controls="false"
-                                v-model:value="record['value1']"
-                                @pressEnter="save(record.key)"
-                            />
-                        </div>
-                        <div v-else class="editable-cell-text-wrapper">
-                            {{ record[column.dataIndex] }}
-                        </div>
-                        <!-- <iconpark-icon
-                                v-if="props.isEdit && dataSource.length > 1"
-                                @click="onDelete(record.key)"
-                                :size="16"
-                                class="del-cell"
-                                name="shanjian"
-                            ></iconpark-icon> -->
-                    </div>
-                </template>
                 <template v-if="column.dataIndex === 'operationDelete'">
                     <iconpark-icon
                         v-if="props.isEdit && dataSource.length > 1"
@@ -56,9 +37,11 @@
                     <div class="editable-cell">
                         <div v-if="props.isEdit" class="editable-cell-input-wrapper">
                             <a-input
+                                v-if="column.isText"
                                 v-model:value="record[column.dataIndex]"
                                 @pressEnter="save(record.key)"
                             />
+                            <a-input-number v-else @pressEnter="save(record.key)" :controls="false" v-model:value="record[column.dataIndex]"></a-input-number>
                         </div>
                         <div v-else class="editable-cell-text-wrapper">
                             {{ record[column.dataIndex] }}
@@ -95,12 +78,15 @@
             width: 120,
             dataIndex: 'name',
             align: 'center',
+            required: true,
+            isText: true,
         },
         {
             title: '厚度|(mm)',
             width: 120,
             dataIndex: 'thickness',
             align: 'center',
+            required: true,
         },
         // {
         //     title: '深度|(mm)',
@@ -112,24 +98,28 @@
             width: 120,
             dataIndex: 'gravityDensity',
             align: 'center',
+            required: true,
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
             dataIndex: 'compressionModulus',
             align: 'center',
+            required: true,
         },
         {
             title: '内聚力c|G(MPa)',
             width: 120,
             dataIndex: 'cohesion',
             align: 'center',
+            required: true,
         },
         {
             title: '摩擦角|φ(°)',
             width: 120,
             dataIndex: 'angleFriction',
             align: 'center',
+            required: true,
         },
         {
             title: '泊松比|υ',
@@ -147,6 +137,7 @@
             width: 120,
             dataIndex: 'bearingCapacity',
             align: 'center',
+            required: true,
         },
         {
             title: '桩侧阻力标准值|qsik(kPa)',
@@ -263,9 +254,18 @@
     const formatGetData = () => {
         const formatResult = [];
         dataSource.value.forEach((item) => {
-            const isEffective = Object.values(item).every((ele) => ele || ele == 0);
+            const isEffective = columns.value.every(ele => {
+                if (ele.required) {
+                    console.log(ele.required, item[ele.dataIndex]);
+                    return ele.required && (item[ele.dataIndex] || item[ele.dataIndex] == 0)
+                } else {
+                    return true;
+                }
+            })
             isEffective && formatResult.push(item);
         });
+        console.log(dataSource.value);
+        console.log(formatResult);
         errorMsg.value = formatResult.length !== dataSource.value.length;
         return formatResult;
     };
@@ -299,8 +299,12 @@
             }
         }
         :deep(.ant-input-number-input) {
-            font-size: 12px;
+            font-size: 14px;
         }
+        :deep(.ant-input-number) {
+            width: 100%;
+        }
+
     }
     .custom-table-head {
         display: flex;
@@ -308,14 +312,14 @@
         align-items: center;
         span {
             position: relative;
-            &:first-child {
-                &::after {
-                    content: '*';
-                    color: red;
-                    position: absolute;
-                    left: -10px;
-                }
-            }
+            // &:first-child {
+            //     &::after {
+            //         content: '*';
+            //         color: red;
+            //         position: absolute;
+            //         left: -10px;
+            //     }
+            // }
         }
     }
     .errorMsg{

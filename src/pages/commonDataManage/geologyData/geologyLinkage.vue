@@ -4,29 +4,48 @@
             <a-row>
                 <a-col :span="8">
                     <span>数据编号</span>
-                    <p>{{params.geologyCode}}</p>
+                    <p>{{ params?.geologyCode }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>所属区域</span>
-                    <p>{{params.address}}</p>
+                    <p>
+                        {{ params?.provinceName }}
+                        <template v-if="params?.cityName"> / {{ params?.cityName }} </template>
+                        <template v-if="params?.districtName">
+                            / {{ params?.districtName }}
+                        </template>
+                    </p>
                 </a-col>
                 <a-col :span="8">
                     <span>数据状态</span>
                     <p>
-                        <i v-if="params.status" class="tag-i-success">
-                            {{ params.status == 1 ? '系统解析' : '已核对' }}
-                        </i>
+                        <template v-if="params?.source == 2">
+                            <i v-if="params?.status" class="tag-i-success">
+                                {{
+                                    params?.status == 1
+                                        ? '系统解析'
+                                        : params?.status == 2
+                                          ? '已核对'
+                                          : params?.status == 3
+                                            ? '解析错误'
+                                            : ''
+                                }}
+                            </i>
+                        </template>
+                        <template v-else>
+                            {{ params?.isDisable ? '已禁用' : '已开放' }}
+                        </template>
                     </p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="8">
                     <span>数据来源</span>
-                    <p>{{params.source}}</p>
+                    <p>{{ params?.source == 1 ? '公共数据' : '用户数据' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>关联项目数</span>
-                    <p>{{params.progressNumber}}</p>
+                    <p>{{ params?.progressNumber }}</p>
                 </a-col>
             </a-row>
         </div>
@@ -37,29 +56,24 @@
             :tableData="tableDataLog"
             :tableColumn="tableColumnLog"
         >
-        <template #dataOwner="{record}">
-            {{ record.dataOwner == 1 ? '是' : '否' }}
-        </template>
+            <template #dataOwner="{ record }">
+                {{ record?.dataOwner == 1 ? '是' : '否' }}
+            </template>
         </TableList>
     </div>
 </template>
 <script setup>
-    import { reactive, onMounted } from 'vue';
+    import { reactive, onMounted, ref } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
+    // 关联信息
+    const params = ref(null);
     onMounted(() => {
         if (sessionStorage.getItem('linkProgressInfo')) {
-            const data = JSON.parse(sessionStorage.getItem('linkProgressInfo'));
+            params.value = JSON.parse(sessionStorage.getItem('linkProgressInfo'));
+            console.log(params.value);
         }
-    })
-    // 关联信息
-    const params = {
-        geologyCode: 23423432,
-        address: 'address',
-        status: '状态',
-        source: 1,
-        progressNumber: 23,
+    });
 
-    }
     // 表格表头
     const tableColumnLog = [
         {

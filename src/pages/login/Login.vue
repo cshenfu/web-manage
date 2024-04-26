@@ -52,6 +52,7 @@
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { login } from '@/api/modules/login';
+    import { getCertificate } from '@/api/modules/public.js';
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
@@ -107,6 +108,17 @@
                     sessionStorage.setItem('refreshToken', data.data.refreshToken)
                     sessionStorage.setItem('userId', data.data.userId)
                     sessionStorage.setItem('username', loginForm.username)
+                    getCertificate().then(res => {
+                        if (res && res.code == 200) {
+                            const infos = {
+                                    ak: res.data.access,
+                                    sk: res.data.secret,
+                                    securityToken: res.data.securityToken,
+                                    endPoint: obsClientInfo.endPoint,
+                                };
+                            sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+                        }
+                    })
                     router.push({
                         path: '/',
                     });

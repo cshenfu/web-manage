@@ -32,6 +32,7 @@
         <geologyList
             ref="geologyListRef"
             :dataSource="dataForList"
+            :activeKey="activeKey"
             :totalNum="totalNum"
             @reGetListData = "onInitAreaListData()"
             v-if="viewTypes == 2"
@@ -113,7 +114,7 @@
             // status: 0, // 状态 1开 2关闭
             rangeType: searchCont.value?.rangeType, // 数据范围 1省 2市 3区
             // gridCode: '', // 电网编号
-            // projectCode: '', // 关联项目编号
+            progressNumber: searchCont.value?.progressNumber, // 关联项目编号
         };
         params = Object.assign(params, {
             status: searchCont.value?.status,

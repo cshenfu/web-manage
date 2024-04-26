@@ -16,13 +16,22 @@
             </template>
 
             <template #progressNumber="{ record }">
-                <div style="cursor: pointer" @click.stop="correlationProgress(record)">
+                <div style="cursor: pointer;color: #036B64;font-weight: bold;" @click.stop="correlationProgress(record)">
                     <p> FD738393943 </p>
                     <span> ...共几个 </span>
+                    {{ record.progressNumber }}
                 </div>
             </template>
             <template #status="{ record }">
-                {{ record.status == 1 ? '系统解析' : record.status == 2 ? '已经核对' : '' }}
+                <template v-if="props.activeKey == 2">
+                    <a-tag v-if="record.status == 3" color="error">解析错误</a-tag>
+                    <a-tag v-if="record.status == 2" color="success">已核对</a-tag>
+                    <a-tag v-if="record.status == 1" color="default">系统解析</a-tag>
+                </template>
+                <template v-else>
+                    <a-tag v-if="record.isDisable" color="error">已禁用</a-tag>
+                    <a-tag v-else color="success">已开放</a-tag>
+                </template>
             </template>
             <template #isHaveLocationFile="{ record }">
                 <iconpark-icon
@@ -69,17 +78,34 @@
                     :name="Boolean(record.isHaveConclusionEvaluation) ? 'you' : 'wu'"
                 ></iconpark-icon>
             </template>
-
+            <template #isHaveExplorationFile="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.isHaveExplorationFile) ? 'you' : 'wu'"
+                ></iconpark-icon>
+            </template>
+            <template #updateTime="{ record }">
+                {{ dayjs(record.updateTime).format('YYYY-MM-DD HH:mm:ss') }}
+            </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="edit(record)">{{
-                        record.status == 1 ? '核对' : '编辑'
+                        record.status == 1 ? '核对' : props.activeKey == 1 ? '编辑' : ''
                     }}</span>
-                    <span class="operation-btn-item" @click.stop="del(record)">删除</span>
-                    <span class="operation-btn-item" @click.stop="fileManage(0, record)"
-                        >地形图管理</span
+                    <span
+                        class="operation-btn-item"
+                        v-if="props.activeKey == 1"
+                        :class="record.isDisable ? '' : 'operation-btn-item-error'"
+                        @click.stop="updateStatus(record, false, record.isDisable ? 0 : 1)"
+                    >
+                        {{ record.isDisable ? '置为开放' : '禁用' }}
+                    </span>
+                    <span class="operation-btn-item" @click.stop="updateStatus(record, true)"
+                        >删除</span
                     >
                     <span class="operation-btn-item" @click.stop="fileManage(1, record)"
+                        >地形图管理</span
+                    >
+                    <span class="operation-btn-item" @click.stop="fileManage(2, record)"
                         >粗糙度管理</span
                     >
                 </div>
@@ -106,6 +132,7 @@
                     :before-upload="beforeUpload"
                     @change="handleChange"
                     list-type="picture-card"
+                    :accept="'.tif,.shp'"
                 >
                     <div>
                         <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
@@ -115,7 +142,7 @@
                 <ul v-if="fileList.length">
                     <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
                         <iconpark-icon name="qitawenjian"></iconpark-icon>
-                        <span>{{ file['name'] }}</span>
+                        <span>{{ file['name'] || file['fileName'] }}</span>
                         <iconpark-icon
                             @click="delFile(fileIndex)"
                             class="file-del-icon"
@@ -123,6 +150,7 @@
                         ></iconpark-icon>
                     </li>
                     <a-progress
+                        v-if="processSelf !== 100"
                         :stroke-color="{
                             '0%': '#108ee9',
                             '100%': '#87d068',
@@ -137,25 +165,60 @@
             :width="'490px'"
             class="tip-content-modal"
             :okText="'确定'"
-            :openTipsModal.sync="openTipsDelete"
+            :openTipsModal.sync="openTipsUpdateStatus"
             @handleChangeFileModal="handleChangeDelete"
         >
-            <template #customTitle>提示</template>
-            <template #contentBody> 是否要删除该数据？ </template>
+            <template #customTitle>
+                <div class="openTitle">
+                    <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
+                    提示
+                </div>
+            </template>
+            <template #contentBody>
+                <div class="openTitle">
+                    {{ openTipsTitle }}
+                </div>
+                <a-form
+                    :colon="false"
+                    class="sort-form"
+                    ref="openFormRef"
+                    :model="openFormData"
+                    :labelCol="labelCol"
+                    labelAlign="left"
+                >
+                    <a-form-item
+                        label="原因"
+                        name="reason"
+                        :rules="[{ required: true, message: '请输入原因' }]"
+                    >
+                        <a-textarea
+                            style="width: 358px"
+                            :auto-size="{ minRows: 2, maxRows: 5 }"
+                            v-model:value="openFormData.reason"
+                            placeholder="请输入原因"
+                        />
+                    </a-form-item>
+                </a-form>
+            </template>
         </tips-modal>
     </div>
-    <!-- <obsClient></obsClient> -->
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onMounted, watch, computed, defineExpose } from 'vue';
+    import { ref, reactive, toRefs, onMounted, watch, defineExpose } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
-    import { submitFileGeology } from '@/api/modules/geology.js';
+    import {
+        submitFileGeology,
+        getGeologyDetail,
+        deleteGeology,
+        updateGeologyStatus,
+    } from '@/api/modules/geology.js';
+    import dayjs from 'dayjs';
     const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
     const props = defineProps({
         activeKey: {
@@ -171,11 +234,20 @@
         totalNum: {
             type: Number,
             default: 0,
-        }
+        },
     });
-    const emits = defineEmits(['reGetListData'])
+    const openFormRef = ref(null);
+    const openFormData = ref({
+        reason: '',
+    });
+    const emits = defineEmits(['reGetListData']);
     let obsUpload = useObsUpload();
-
+    const labelCol = {
+        style: {
+            width: '70px',
+            marginRight: '6px',
+        },
+    };
     const loading = ref(false);
     const router = useRouter();
     const projectListRef = ref();
@@ -221,18 +293,33 @@
     const currentData = ref(null);
     const obsResult = ref(null);
     // 地形图管理、粗糙度管理
+    const fileId = ref(null);
     const fileManage = (typeValue, row) => {
         obsResult.value = null;
         console.log(row);
-        currentData.value = row;
-        if (typeValue) {
-            // 粗糙度管理
-            tipTitle.value = '粗糙度管理';
-        } else {
-            // 地形图管理
-            tipTitle.value = '地形图管理';
-        }
-        openTipsGeologyModal.value = !openTipsGeologyModal.value;
+        getGeologyDetail(row.id).then((res) => {
+            console.log(res);
+            currentData.value = row;
+            if (typeValue == 2) {
+                // 粗糙度管理
+                tipTitle.value = '粗糙度管理';
+            } else {
+                // 地形图管理
+                tipTitle.value = '地形图管理';
+            }
+            if (res && res.code == 200) {
+                res.data.geologyFileRespList &&
+                    (fileList.value = res.data.geologyFileRespList.filter(
+                        (ele) => ele.fileType == typeValue,
+                    ));
+                openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                if (fileList.value.length) {
+                    processSelf.value = 100;
+                    fileId.value = fileList.value[0]['id'];
+                    console.log(fileId.value);
+                }
+            }
+        });
     };
     // 上传前拦截
     const beforeUpload = (file, fileList) => {
@@ -310,6 +397,9 @@
             formData.append('filePath', obsResult.value.filePath || '');
             formData.append('suffix', obsResult.value.suffix || 'tif');
             formData.append('geologyId', currentData.value?.id);
+            if (fileId.value) {
+                formData.append('id', fileId.value);
+            }
             try {
                 const data = await submitFileGeology(formData);
                 console.log(data);
@@ -338,6 +428,7 @@
             query: {
                 type: 'edit',
                 sourceType: props.activeKey,
+                id: row.id,
             },
         });
     };
@@ -351,16 +442,74 @@
         });
     };
     // 删除、禁用操作提示窗
-    const openTipsDelete = ref(false);
+    const openTipsUpdateStatus = ref(false);
+    const openTipsTitle = ref('');
+    const openTipsType = ref(0);
     const handleChangeDelete = (value) => {
-        console.log(value);
         if (value) {
-            // 直接删除
+            if (openTipsType.value < 0) {
+                // 删除操作
+                deleteGeology({ geologyId: currentData.value.id })
+                    .then((res) => {
+                        if (res && res.code == 200) {
+                            message.success('删除成功');
+                            emits('reGetListData');
+                            openTipsUpdateStatus.value = false;
+                        } else {
+                            message.error(res.msg);
+                            openTipsUpdateStatus.value = false;
+                        }
+                    })
+                    .catch((err) => {
+                        message.error(res.msg);
+                        openTipsUpdateStatus.value = false;
+                    });
+            } else {
+                openFormRef.value
+                    .validateFields()
+                    .then(() => {
+                        // 置为开放、禁用
+                        updateGeologyStatus({
+                            id: currentData.value.id,
+                            isDisable: openTipsType.value,
+                            reason: openFormData.value.reason,
+                        })
+                            .then((res) => {
+                                if (res && res.code == 200) {
+                                    message.success('操作成功');
+                                    emits('reGetListData');
+                                    openFormRef.value.resetFields();
+                                    openTipsUpdateStatus.value = false;
+                                }
+                            })
+                            .catch((err) => {
+                                message.error(err);
+                                openFormRef.value.resetFields();
+                                openTipsUpdateStatus.value = false;
+                            });
+                    })
+                    .catch((error) => {
+                        console.log('错误', error);
+                    });
+            }
+        } else {
+            openTipsUpdateStatus.value = false;
         }
-        openTipsDelete.value = false;
     };
-    const del = (row) => {
-        openTipsDelete.value = true;
+    const updateStatus = (row, isDel, type) => {
+        currentData.value = row;
+        openTipsUpdateStatus.value = true;
+        if (isDel) {
+            openTipsTitle.value = '是否要删除该数据？';
+            openTipsType.value = -1;
+        } else {
+            openTipsType.value = type;
+            if (type) {
+                openTipsTitle.value = '是否要禁用该数据？';
+            } else {
+                openTipsTitle.value = '是否要将该数据置为开放？';
+            }
+        }
     };
     // 关联项目
     const correlationProgress = (row) => {
@@ -369,14 +518,6 @@
         router.push({
             path: '/geology/linkage',
         });
-    };
-
-    const closeOrOpen = (type, row) => {
-        if (type) {
-            // 置为开放
-        } else {
-            // 禁用
-        }
     };
 
     onMounted(() => {
@@ -392,4 +533,19 @@
 </script>
 <style scoped lang="scss">
     @import './css/tableList.scss';
+    .openTitle {
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+        iconpark-icon {
+            color: #ff8411;
+            margin-right: 6px;
+        }
+    }
+    .operation-btn-item-error {
+        color: #ff3e3e;
+        &:hover {
+            color: #fa7e7e;
+        }
+    }
 </style>

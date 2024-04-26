@@ -24,7 +24,7 @@
         <ul class="provice-list address-list">
             <li
                 :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in filterFormatData"
+                v-for="item in filterStatusData(filterFormatData)"
                 :key="item['regionCode']"
                 @click="getCurrent(item)"
             >
@@ -32,39 +32,6 @@
                 {{ item['regionName'] }}
             </li>
         </ul>
-        <!-- <ul class="provice-list address-list" v-if="radioValue == 0">
-            <li
-                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in areaData.length ? filterFormatData : []"
-                :key="item['regionCode']"
-                @click="getCurrent(item)"
-            >
-                <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['regionName'] }}
-            </li>
-        </ul>
-        <ul class="city-list address-list" v-if="currentData[0]['regionCode'] && radioValue == 1">
-            <li
-                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in filterFormatData"
-                :key="item['regionCode']"
-                @click="getCurrent(item)"
-            >
-                <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['regionName'] }}
-            </li>
-        </ul>
-        <ul class="county-list address-list" v-if="radioValue == 2 && currentData[1]['regionCode']">
-            <li
-                :class="item['regionCode'] == currentData[radioValue]['regionCode'] ? 'active' : ''"
-                v-for="item in filterFormatData"
-                :key="item['regionCode']"
-                @click="getCurrent(item)"
-            >
-                <i :class="item['mark'] ? 'active' : ''"></i>
-                {{ item['regionName'] }}
-            </li>
-        </ul> -->
     </div>
 </template>
 <script setup>
@@ -88,18 +55,21 @@
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
         1: {
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
         2: {
             state: 0,
             regionCode: null,
             index: null,
+            id: null,
             regionName: null,
         },
     });
@@ -113,7 +83,6 @@
                 if (areaData.length) {
                     getCurrent(areaData[0]);
                     filterData(areaData);
-                    console.log(isEchoValue);
                     // 如果是回显来的，获取到省市区数据后再执行回显函数
                     isEchoValue && echo(isEchoValue);
                 }
@@ -133,6 +102,7 @@
                 const index = datas.findIndex((item) => item.areaCode == ele.regionCode);
                 if (index > -1) {
                     ele.mark = datas[index]['isHave'];
+                    ele.id = datas[index]['areaId'];
                 }
             });
         }
@@ -166,6 +136,7 @@
         currentData[radioValue.value]['regionCode'] = null;
         currentData[radioValue.value]['index'] = null;
         currentData[radioValue.value]['regionName'] = null;
+        currentData[radioValue.value]['id'] = null;
         switch (radioValue.value) {
             case 0:
                 resetCity();
@@ -178,36 +149,39 @@
                 break;
         }
     };
+    const parentAreaIdValue = ref(0);
     // 数据根据状态进行过滤
     const filterData = async (data) => {
-        let parentAreaIdValue = 0;
         // 根据接口获取地区是否有数据
         switch (radioValue.value) {
             case 1:
-                parentAreaIdValue = currentData[0]['regionCode'];
+                parentAreaIdValue.value = currentData[0]['id'];
                 break;
             case 2:
-                parentAreaIdValue = currentData[1]['regionCode'];
+                parentAreaIdValue.value = currentData[1]['id'];
                 break;
             default:
                 break;
         }
-        const datas = await filterIsHave(radioValue.value + 1, parentAreaIdValue, data);
-        // 根据接口返回的数据，过滤对应的状态数据
-        let result = [];
-        if (selectValue.value && datas.length > 0) {
-            result = datas.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
-        } else {
-            result = datas;
-        }
-        filterFormatData.value = result;
-        console.log(filterFormatData.value);
+        filterFormatData.value = await filterIsHave(radioValue.value + 1, parentAreaIdValue.value, data);
     };
+    // 数据根据状态过滤
+    const filterStatusData = (datas) => {
+        if (selectValue.value && datas.length > 0) {
+            return datas.filter((item) => (selectValue.value == 1 ? item.mark : !item.mark));
+        } else {
+            return datas;
+        }
+    }
     // 获取数据的索引值或者对应的name
-    const getIndex = (data, regionCode, isName) => {
+    const getIndex = (data, regionCode, isName, isId) => {
         if (data.length) {
             const index = data.findIndex((ele) => ele['regionCode'] === regionCode);
-            return isName ? data[index]['regionName'] : index;
+            if (isId) {
+                return data[index]['id'];
+            } else {
+                return isName ? data[index]['regionName'] : index;
+            }
         }
     };
     // 重置市级数据状态
@@ -216,6 +190,7 @@
         currentData[1]['regionCode'] = null;
         currentData[1]['index'] = null;
         currentData[1]['regionName'] = null;
+        currentData[1]['id'] = null;
     };
     // 重置区级数据状态
     const resetCounty = () => {
@@ -223,6 +198,7 @@
         currentData[2]['regionCode'] = null;
         currentData[2]['index'] = null;
         currentData[2]['regionName'] = null;
+        currentData[2]['id'] = null;
     };
     // 点击省、市、县
     const getCurrent = (item) => {
@@ -231,6 +207,7 @@
             case 0:
                 currentData[0]['index'] = getIndex(areaData, item['regionCode']);
                 currentData[0]['regionName'] = getIndex(areaData, item['regionCode'], true);
+                currentData[0]['id'] = getIndex(areaData, item['regionCode'], false, true);
                 resetCity();
                 resetCounty();
                 break;
@@ -242,6 +219,12 @@
                 currentData[1]['regionName'] = getIndex(
                     areaData[currentData[0]['index']]['subList'],
                     item['regionCode'],
+                    true,
+                );
+                currentData[1]['id'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'],
+                    item['regionCode'],
+                    false,
                     true,
                 );
                 resetCounty();
@@ -260,6 +243,14 @@
                     item['regionCode'],
                     true,
                 );
+                currentData[2]['id'] = getIndex(
+                    areaData[currentData[0]['index']]['subList'][currentData[1]['index']][
+                        'subList'
+                    ],
+                    item['regionCode'],
+                    false,
+                    true,
+                );
                 break;
         }
         emits('selectAddress', { type: radioValue.value, data: currentData });
@@ -276,6 +267,7 @@
                 regionCode: value[0],
                 index: getIndex(areaData, value[0]),
                 regionName: getIndex(areaData, value[0], true),
+                id: getIndex(areaData, value[0], false, true),
             };
             currentData['1'] = {
                 state: 0,
@@ -285,6 +277,14 @@
                     : null,
                 regionName: value[1]
                     ? getIndex(areaData[currentData['0']['index']]['subList'], value[1], true)
+                    : null,
+                id: value[1]
+                    ? getIndex(
+                          areaData[currentData['0']['index']]['subList'],
+                          value[1],
+                          false,
+                          true,
+                      )
                     : null,
             };
             currentData['2'] = {
@@ -307,7 +307,19 @@
                           true,
                       )
                     : null,
+                id: value[2]
+                    ? getIndex(
+                          areaData[currentData['0']['index']]['subList'][currentData['1']['index']][
+                              'subList'
+                          ],
+                          value[2],
+                          false,
+                          true,
+                      )
+                    : null,
             };
+            console.log(currentData);
+
             switch (radioValue.value) {
                 case 0:
                     filterData(areaData);
@@ -325,6 +337,7 @@
                 default:
                     break;
             }
+
             // 手动触发点击
             getCurrent({
                 regionCode: value[value.length - 1],
