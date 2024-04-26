@@ -140,6 +140,24 @@
             required: true,
         },
         {
+            title: '宽度承载力修正系数|ηb',
+            width: 120,
+            dataIndex: 'widthBearCapacityCorrectionFactor',
+            align: 'center',
+        },
+        {
+            title: '深度承载力修正系数|ηd',
+            width: 120,
+            dataIndex: 'correctionFactorDeepBearCapacity',
+            align: 'center',
+        },
+        {
+            title: '地基抗震承载力修正系数ζa',
+            width: 120,
+            dataIndex: 'correctionSeismicBearCapacityFoundation',
+            align: 'center',
+        },
+        {
             title: '桩侧阻力标准值|qsik(kPa)',
             width: 120,
             dataIndex: 'standardPileSideResistance',
@@ -151,7 +169,7 @@
             dataIndex: 'standardPileEndResistance',
             align: 'center',
         },
-        {
+        { 
             title: '液化折减系数',
             width: 120,
             dataIndex: 'liquefactionFactor',
@@ -167,7 +185,7 @@
             title: '抗拔系数',
             width: 120,
             dataIndex: 'pullOutCoefficient',
-            align: 'center',
+            align: 'center', 
         },
         {
             title: '侧阻力尺寸效应系数',
@@ -187,12 +205,7 @@
             dataIndex: 'negativeFrictionResistanceCoefficient',
             align: 'center',
         },
-        {
-            title: '深度承载力修正系数|ηd',
-            width: 120,
-            dataIndex: 'correctionFactorDeepBearCapacity',
-            align: 'center',
-        },
+   
     ]);
     const errorMsg = ref(false);
 
