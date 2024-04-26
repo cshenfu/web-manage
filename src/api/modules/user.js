@@ -1,7 +1,7 @@
 import { publicService } from '@/api/base';
 // 新增用户
 export async function createUser(data) {
-    return await publicService.post('/admin-api/system/user/create', data);
+    return await publicService.post('/admin-api/company/create', data);
 }
 // 用户列表
 export async function getCompanyPage(data) {
@@ -18,4 +18,8 @@ export async function stopCompanyFreeze(data) {
 // 停用-启用账户状态
 export async function stopCompanyStatus(data) {
     return await publicService.put('/admin-api/company/status/freeze', data);
+}
+// 获取客户详情
+export async function getCompanyDetail(data) {
+    return await publicService.get(`/admin-api/company/detail/${data}`);
 }

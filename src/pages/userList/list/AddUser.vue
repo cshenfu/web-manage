@@ -23,23 +23,23 @@
                 </a-col>
                 <a-col :span="10">
                     <a-form-item
-                        :name="`name`"
+                        :name="`companyName`"
                         label="客户主体名称"
                         :rules="[{ required: true, message: '请输入客户主体名称' }]"
                     >
                         <a-input
-                            v-model:value="formState['name']"
+                            v-model:value="formState['companyName']"
                             placeholder="请输入客户主体名称"
                         ></a-input>
                     </a-form-item>
                     <a-form-item
-                        :name="`classify`"
+                        :name="`companyType`"
                         label="客户类型"
                         :rules="[{ required: true, trigger: 'change', message: '请选择客户类型' }]"
                     >
                         <a-select
                             ref="select"
-                            v-model:value="formState['classify']"
+                            v-model:value="formState['companyType']"
                             style="width: 100%; box-shadow: none !important"
                             placeholder="请选择客户类型"
                         >
@@ -49,33 +49,38 @@
                                 >{{ item.label }}</a-select-option
                             >
                         </a-select>
+                        <p class="illustrate" style="visibility:hidden">纯属是占位</p>
                     </a-form-item>
-                    <!-- <a-form-item
-                        :name="`field`"
+                    <a-form-item
+                        :name="`useType`"
                         label="使用方式"
                         :rules="[{ required: true, message: 'input something' }]"
                     >
-                        <a-input
-                            v-model:value="formState['a']"
-                            placeholder="请输入客户主体名称"
-                        ></a-input>
-                    </a-form-item> -->
-                    <a-form-item :name="`administrator`" label="系统管理员">
+                        <a-radio-group
+                            v-model:value="formState['useType']"
+                            :options="customerUseOptions"
+                        />
+                    </a-form-item>
+                    <a-form-item :name="`systemContact`" label="系统管理员">
                         <a-input-group>
                             <a-row :gutter="16">
                                 <a-col :span="10">
                                     <a-input
                                         placeholder="姓名"
-                                        v-model:value="formState['administrator']['name']"
+                                        v-model:value="formState['systemContact']['contactName']"
                                     />
                                 </a-col>
-                                <a-col :span="14">
-                                    <a-input
-                                        style="width: 100%"
-                                        placeholder="联系电话"
-                                        v-model:value="formState['administrator']['tel']"
-                                    />
-                                </a-col>
+                               <a-form-item-rest>
+                                    <a-col :span="14">
+                                        <a-input
+                                            @blur="(e)=>{validateContent(e,'systemContact')}"
+                                            maxLength="11"
+                                            style="width: 100%"
+                                            placeholder="联系电话"
+                                            v-model:value="formState['systemContact']['contactPhone']"
+                                        />
+                                    </a-col>
+                               </a-form-item-rest>
                             </a-row>
                         </a-input-group>
                     </a-form-item>
@@ -84,72 +89,96 @@
                             <a-row :gutter="16">
                                 <a-col :span="8">
                                     <a-cascader
+                                        :fieldNames="{
+                                            label: 'regionName',
+                                            value: 'regionCode',
+                                            children: 'subList',
+                                        }"
                                         style="width: 100%"
-                                        :fieldNames="{ label: 'name', value: 'code' }"
-                                        fiel
-                                        v-model:value="formState['address']['region']"
+                                        v-model:value="formState['address']['areaCode']"
                                         :options="customerAddressOptions"
                                         placeholder="请选择省市区"
+
+                                        
                                     />
                                 </a-col>
-                                <a-col :span="16">
-                                    <a-input
-                                        placeholder="请输入详细地址"
-                                        v-model:value="formState['address']['position']"
-                                    />
-                                </a-col>
+                                <a-form-item-rest>
+                                    <a-col :span="16">
+                                        <a-input
+                                            @blur="(e)=>{validateContent(e,'address')}"
+                                            placeholder="请输入详细地址"
+                                            v-model:value="formState['address']['companyAddress']"
+                                        />
+                                    </a-col>
+                                </a-form-item-rest>
                             </a-row>
                         </a-input-group>
                     </a-form-item>
-                    <a-form-item :name="`intro`" label="客户简介">
+                    <a-form-item :name="`companyProfile`" label="客户简介">
                         <a-textarea
-                            v-model:value="formState['a']"
+                            v-model:value="formState['companyProfile']"
                             placeholder="请输入客户简介"
                             :rows="4"
                         />
                     </a-form-item>
                 </a-col>
                 <a-col :span="10" :offset="1">
-                    <a-form-item :name="`abbreviation`" label="英文简称">
+                    <a-form-item :name="`companyEnName`" label="英文简称">
                         <a-input
-                            v-model:value="formState['abbreviation']"
+                            v-model:value="formState['companyEnName']"
                             placeholder="请输入英文简称-省份简称，如，HD-JX"
                         ></a-input>
                     </a-form-item>
-                    <a-form-item :name="`account`" label="用户账号">
+                    <a-form-item :name="`companyAccount`" label="用户账号">
                         <a-input
-                            v-model:value="formState['account']"
+                            v-model:value="formState['companyAccount']"
                             placeholder="请输入客户账号，使用英文字母字符区分大小写"
                         ></a-input>
                         <p class="illustrate">保存成功系统会自动生成密码，以短信发送至管理员</p>
                     </a-form-item>
                     <a-form-item
-                        :name="`enterpriseType`"
+                        :name="`companyLevel`"
                         label="公司类别"
                         :rules="[{ required: true, trigger: 'change', message: '请选择公司类别' }]"
                     >
                         <a-radio-group
-                            v-model:value="formState['enterpriseType']"
+                            v-model:value="formState['companyLevel']"
                             :options="enterpriseTypeOptions"
                         />
                     </a-form-item>
-                    <div v-for="(item, itemIndex) in formState.contact">
+                    <a-form-item :name="`parentId`" label="所属上级公司"
+                      v-if="formState.companyLevel !==1"
+                      :rules="[{ required: formState.companyLevel ==1? false:true, trigger: 'change', message: '请选择所属上级公司' }]"
+                    >
+                        <a-select
+                            v-model:value="formState['parentId']"
+                            style="width: 100%; box-shadow: none !important"
+                            placeholder="请选择所属上级公司"
+                        >
+                            <a-select-option
+                                v-for="item in customerTypeOptions"
+                                :value="item.value"
+                                >{{ item.label }}</a-select-option
+                            >
+                        </a-select>
+                    </a-form-item>    
+                    <div v-for="(item, itemIndex) in formState.companyContactList">
                         <a-row :gutter="16">
                             <a-col :span="10">
                                 <a-form-item
-                                    :name="['contact', itemIndex, 'name']"
+                                    :name="['companyContactList', itemIndex, 'contactName']"
                                     :label="itemIndex == 0 ? '企业联系人' : ''"
                                     :rules="[
                                         { required: true, trigger: 'blur', message: '请输入姓名' },
                                     ]"
                                 >
-                                    <a-input placeholder="姓名" v-model:value="item.name" />
+                                    <a-input placeholder="姓名" v-model:value="item.contactName" />
                                 </a-form-item>
                             </a-col>
                             <a-col :span="14">
                                 <a-form-item
                                     class="contact-tel"
-                                    :name="['contact', itemIndex, 'tel']"
+                                    :name="['companyContactList', itemIndex, 'contactPhone']"
                                     :rules="[
                                         {
                                             required: true,
@@ -162,21 +191,22 @@
                                     <a-input
                                         style="width: 100%"
                                         placeholder="联系电话"
-                                        v-model:value="item.tel"
+                                        maxLength="11"
+                                        v-model:value="item.contactPhone"
                                     />
                                 </a-form-item>
                             </a-col>
                             <a-col class="right-group" :style="{'margin-top': itemIndex == 0 ? '30px' : '0'}">
                                 <iconpark-icon
-                                    v-show="formState.contact.length > 1"
+                                    v-show="formState.companyContactList.length > 1"
                                     @click="delContact(itemIndex)"
                                     :size="16"
                                     name="shanjian"
                                 ></iconpark-icon>
                                 <iconpark-icon
                                     v-show="
-                                        itemIndex == formState.contact.length - 1 &&
-                                        formState.contact.length < 5
+                                        itemIndex == formState.companyContactList.length - 1 &&
+                                        formState.companyContactList.length < 5
                                     "
                                     @click="addContact"
                                     :size="16"
@@ -191,16 +221,20 @@
                                 <a-col :span="10">
                                     <a-input
                                         placeholder="姓名"
-                                        v-model:value="formState['customer']['name']"
+                                        v-model:value="formState['customer']['accountManagerName']"
                                     />
                                 </a-col>
-                                <a-col :span="14">
-                                    <a-input
-                                        style="width: 100%"
-                                        placeholder="联系电话"
-                                        v-model:value="formState['customer']['tel']"
-                                    />
-                                </a-col>
+                                <a-form-item-rest>
+                                     <a-col :span="14">
+                                        <a-input
+                                            @blur="(e)=>{validateContent(e,'customer')}"
+                                            maxLength="11"
+                                            style="width: 100%"
+                                            placeholder="联系电话"
+                                            v-model:value="formState['customer']['accountManagerTel']"
+                                        />
+                                    </a-col>
+                                </a-form-item-rest>
                             </a-row>
                         </a-input-group>
                     </a-form-item>
@@ -224,7 +258,7 @@
 </template>
 <script setup>
     import { useRouter, useRoute } from 'vue-router';
-    import { onMounted } from 'vue';
+    import { onMounted,onBeforeMount} from 'vue';
     // const Jump = () => {
     //    router.push({
     //     path: '/userList'
@@ -235,14 +269,42 @@
     import { DownOutlined, UpOutlined } from '@ant-design/icons-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
     import pcaCode from '@/assets/json/pca-code.json';
+    import{createUser,getCompanyDetail} from '@/api/modules/user';
+    import { message } from 'ant-design-vue';
+    import { COMPANY_TYPE_OPTIONS} from '../user'
     const router = useRouter();
     const route = useRoute();
     const uploadImgEle = ref();
-    onMounted( async() => {
+    onBeforeMount(async() => {
         await getProvince().then(res => {
             console.log(res);
+            if(res.code === 200) {
+                console.log(res.data);
+                customerAddressOptions.value =  res.data?.subList;
+            }
         }).catch(err => {});
-        // console.log(router);
+        if(route.query.id) {
+            await getCompanyDetail(route.query.id).then(res => {
+                console.log(res);
+                if(res.code === 200) {
+                    formState.value = res.data;
+                    formState.value.customer = {
+                        accountManagerName: res.data.accountManagerName,
+                        accountManagerTel: res.data.accountManagerTel
+                    };
+                    formState.value.address = {
+                        areaCode: res.data.areaCode,
+                        companyAddress: res.data.companyAddress,
+                    }
+                    formState.value.systemContact = res.data.administrator;
+                    uploadImgEle.value.updateFileData([res.data.logo]);
+                    formState.value.companyContactList = res.data.contactList;
+                    console.log('详情',formState.value);
+                }
+            }).catch(err => {});
+        }
+    }),
+    onMounted( async() => {
         // console.log(route);
         // console.log(pcaCode);
         // console.log(uploadImgEle.value.fileList);
@@ -267,7 +329,7 @@
     };
     // 验证客户地址
     const validateAddress = async (_rult, value) => {
-        if (value['region'] && value['position']) {
+        if (value['areaCode'] && value['companyAddress']) {
             return Promise.resolve();
         } else {
             return Promise.reject('请完整填写客户地址');
@@ -299,10 +361,11 @@
     };
     // 客户经理信息、管理员信息
     const validateCommonInfo = async (_rult, value) => {
-    
-        if (value.name) {
-            if (value.tel) {
-                if (reg3.test(value.tel)) {
+        console.log('aaaaa');
+        
+        if (formState.value[_rult.field][_rult.mappingData.name]) {
+            if (formState.value[_rult.field][_rult.mappingData.tel]) {
+                if (reg3.test(formState.value[_rult.field][_rult.mappingData.tel])) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('请输入正确格式的联系电话');
@@ -317,9 +380,9 @@
     // 验证企业联系人信息
     const validateContact = async (_rult, value) => {
         console.log(enterpriseContact);
-        if (value.name) {
-            if (value.tel) {
-                if (reg3.test(value.tel)) {
+        if (value.contactName) {
+            if (value.contactPhone) {
+                if (reg3.test(value.contactPhone)) {
                     return Promise.resolve();
                 } else {
                     return Promise.reject('请输入正确格式的联系电话');
@@ -354,35 +417,40 @@
                 trigger: 'change',
             },
         ],
-        administrator: [
+        systemContact: [
             {
                 required: true,
                 validator: validateCommonInfo,
-                trigger: 'blur',
+                // 映射字段
+                mappingData:{
+                    name:'contactName',
+                    tel:'contactPhone'
+                },
+                trigger: [ 'change','blur'],
             },
         ],
         address: [
             {
                 required: true,
                 validator: validateAddress,
-                trigger: 'blur',
+                trigger: 'change',
             },
         ],
-        abbreviation: [
+        companyEnName: [
             {
                 required: true,
                 validator: validateAbbreviation,
                 trigger: 'blur',
             },
         ],
-        account: [
+        companyAccount: [
             {
                 required: true,
                 validator: validateAccount,
                 trigger: 'blur',
             },
         ],
-        contact: [
+        companyContactList: [
             {
                 required: true,
                 validator: validateContact,
@@ -400,13 +468,19 @@
             {
                 required: true,
                 validator: validateCommonInfo,
+                mappingData:{
+                    name:'accountManagerName',
+                    tel:'accountManagerTel'
+                },
                 trigger: 'blur',
             },
         ],
     };
     // 客户类型选项常量
-    const customerTypeOptions = reactive([
-        {
+    const customerTypeOptions = COMPANY_TYPE_OPTIONS;
+    // 客户使用方式选项常量
+    const customerUseOptions = reactive([
+    {
             label: '公有云',
             value: 1,
         },
@@ -416,7 +490,7 @@
         },
     ]);
     // 客户地址省级联动常量
-    const customerAddressOptions = reactive(pcaCode);
+    const customerAddressOptions = ref([]);
     // 公司类别选项常量
     const enterpriseTypeOptions = reactive([
         {
@@ -443,55 +517,114 @@
             tel: '',
         },
     ]);
+    // 上级企业查询常量
+    
     // 添加企业联系人
     const addContact = () => {
-        formState.value.contact.push({
-            name: '',
-            tel: '',
+        formState.value.companyContactList.push({
+            contactName: '',
+            contactPhone: '',
+            type:2
         });
     };
     // 删除企业联系人
     const delContact = (index) => {
-        formState.value.contact.splice(index, 1);
+        formState.value.companyContactList.splice(index, 1);
     };
     // 表单元素
     const formRef = ref();
     // 表单初始化
     const formState = ref({
-        contact: [
-            {
-                name: '',
-                tel: '',
-            },
-        ],
-        contactTel: [{ name: '', tel: '' }],
-        customer: {
-            name: '',
-            tel: '',
-        },
-        administrator: {
-            name: '',
-            tel: '',
+        companyName:'', // 公司名称
+        useType: 1, // 客户类型
+        systemContact: {
+            contactName: '',
+            contactPhone: '',
+            type:1
         },
         address: {
-            region: '',
-            position: '',
+            areaCode: '',
+            companyAddress: '',
         },
+        companyProfile: '', // 公司简介
+        companyEnName:'', // 公司英文简称
+        companyAccount: '', // 公司账号
+        companyType: 1, // 公司类型
+        companyLevel: 1, // 公司级别
+        parentId:0, // 上级公司 
+        companyContactList: [
+            {
+                contactName: '',
+                contactPhone: '',
+                type:2
+            },
+        ],
+        // contactTel: [{ name: '', tel: '' }],
+        customer: {
+            customerName: '',
+            customerTel: '',
+        },
+        
     });
-    const onFinish = (values) => {
+    const onFinish = async(values) => {
         console.log(uploadImgEle.value.fileList);
         console.log('Received values of form: ', values);
         console.log('formState: ', formState);
-        const params = {
-            avatar: '', // 用户头像
-            username: '', // 用户账号
-            password: '', // 用户密码
+        const regex = /:443\/(.*?)\?/;
+        const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
+        let {
+            accountManagerName,
+            accountManagerTel,
+            companyAccount,
+            companyContactList,
+            companyEnName,
+            companyLevel,
+            companyType,
+            parentId,
+            companyName,
+            companyProfile,
+            useType,
+            systemContact
+        } = {...formState.value.customer, ...formState.value};
+        let data = {
+            accountManagerName,
+            accountManagerTel,
+            areaCode: JSON.stringify(formState.value.address.areaCode),
+            companyAddress: formState.value.address.companyAddress,
+            companyAccount,
+            companyContactList,
+            companyEnName,
+            companyLevel,
+            companyType,
+            parentId,
+            companyName,
+            companyProfile,
+            logo: matchResult && matchResult[1]||'',
+            useType,
+            systemContact
         }
+        console.log('----打印',data);
+        try {
+            const res = await createUser(data);
+            if(res.code === 200) {
+                message.success('添加成功');
+                router.go(-1);
+            }
+        }catch(err) {
+            console.log(err);
+        }
+        console.log('data: ', data);
+        
     };
     // 取消表单操作
     const cancel = () => {
         formRef.value.resetFields();
         router.go(-1);
+    }
+    // 校验部分字段
+    const validateContent = (e,type)=>{
+        formRef.value.validateFields([`${type}`]);
+    
     }
 </script>
 <style lang="scss" scoped>

@@ -286,7 +286,7 @@
         router.push({
             path: '/user/userDetail',
             query: {
-                id: row.id
+                id: row.companyId
             }
         })
     }
@@ -312,9 +312,15 @@
         console.log('获取弹窗的',val.formState);
     }
     // 编辑文件
-    const editFile = (file) => {
+    const editFile = (row) => {
         openManageSetModal.value = !openManageSetModal.value;
-        console.log('编辑',file);
+        console.log('编辑',row);
+        router.push({
+            path: '/user/add',
+            query: {
+                id: row.companyId
+            }
+        })
     }
     // 套餐设置
     const setPackage = (file) => {
@@ -560,7 +566,7 @@
     }
     // 根据传入的key与数据源，筛选出对应的数据
     const filterData = (key, data) => {
-        let result  = data.filter(item => item.value.includes(key))
+        let result  = data.filter(item => item.value == key)
         return  result.length > 0 ?result[0].label : '--'
     }
     onBeforeMount(() => {

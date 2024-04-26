@@ -222,7 +222,7 @@
             console.log(Math.floor(aaa.value),'sssss',processSelf.value);
             fileList.value.forEach((item) => {
                 console.log(item);
-                if (item.name === file.file.name) {
+                if (item.uid === file.file.uid) {
                     item.processSelf =  processSelf.value
                 }
             });

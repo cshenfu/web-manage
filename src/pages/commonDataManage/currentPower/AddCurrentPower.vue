@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">
@@ -198,9 +198,10 @@
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
-    import { addGrid, checkPointsExcel } from '@/api/modules/commonDataManage';
+    import { addGrid, checkPointsExcel,getGridDetail,updateGrid } from '@/api/modules/commonDataManage';
     import { message } from 'ant-design-vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
+    const currentPowerLink = ref(null)
     const obsUpload = useObsUpload();
     const route = useRoute();
 
@@ -214,7 +215,7 @@
     });
     const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
     const currentPowerFormRef = ref(null);
-    const formState = reactive({
+    let formState = reactive({
         suitRange: 1,
         rangeFile: [],
         locations: '',
@@ -250,14 +251,22 @@
                     {
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
-                        suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
+                        suffix: file.name.split('.')[file.name.split('.').length - 1],
+                        fileType:2
                     },
                 ];
             } else {
                 message.error(res.msg);
             }
         } else {
-            formState[type] = [file];
+            formState[type] = [
+                    {
+                        fileName: file.fileName,
+                        filePath: file.filePath,
+                        suffix:  file.suffix,
+                        fileType: 1
+                    },
+                ];
         }
         currentPowerFormRef.value.validateFields([type]);
     };
@@ -285,28 +294,34 @@
             path: '/currentPower',
         });
     };
-    const saveData = () => {
-        console.log('表单', formState);
+    // 新增保存
+    const saveData = async() => {
         currentPowerFormRef.value
             .validate()
             .then(async () => {
                 let data = {
                     rangeType: selectData.value.code.length, // 选择地址范围
-                    status: 1,
+                    status: 2,
+                    source:1,
+                    isDisable: 0,
                     ...formState,
                     cityCode: selectData.value.code[selectData.value.code.length - 1],
-                    parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0
+                    parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0,
+                    powerGridCurrentFiles: []
                 };
-                data.fileName =
-                    formState.filePath.length > 0 ? formState.filePath[0]['fileName'] : '';
-                data.filePath = formState.filePath.length > 0 ? formState.filePath[0]['filePath'] : '';
+                if(data.suitRange == 2) {
+                    data.powerGridCurrentFiles.push(...formState.rangeFile)
+                }
+                formState.filePath? data.powerGridCurrentFiles.push(...formState.filePath): '';
                 delete data.rangeFile;
-                console.log('我看看数据',data);
+                delete data.filePath;
+                console.log('data', data);
                 try {
-                    let res = await addGrid(data);
+                    let res = route.query.id ? await updateGrid(data): await addGrid(data);
                     console.log('新增数据', res);
                     if (res.code == 200) {
-                        message.success('新增成功');
+                        let msg = route.query.id ? '修改成功' : '新增成功';
+                        message.success(msg);
                         router.push({
                             path: '/currentPower',
                         });
@@ -317,7 +332,7 @@
             })
             .catch((err) => {
                 // 表单验证没通过
-                currentPowerFormRef.value.scrollToField(err.errorFields[0].name);
+                // currentPowerFormRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
     };
@@ -334,12 +349,47 @@
             selectData.value.code.push(data[index]['regionCode']);
         }
         selectData.value.provice = str;
-        console.log('选择中', selectData.value);
     };
-    onMounted(() => {});
     const checkRequire = (vla, name) => {
         currentPowerFormRef.value.validateFields([name]);
     };
+    // 初始化详情
+    const initDetail = async () => {
+        const res = await getGridDetail(route.query.id)
+        console.log('res', res);
+        if (res.code == 200) {
+            let allKey = [
+                'id',
+                'suitRange',
+                'locations',
+                'currentPowerGrid',
+                'currentPowerSupply',
+                'electricityConsumptionDevLevel',
+                'powerGridSurroundRela',
+                'v500PowerGridProblem',
+                'needPrediction',
+                'developPlan',
+                'powerPlan'
+            ]
+                allKey.forEach(key => {  
+                    formState[key] = res.data[key]; 
+                });  
+            formState.rangeFile = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 2)
+            formState.filePath = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 1)
+            let provinceCode = res.data?.addressCode.provinceCode
+            let  linkAreaCode = res.data.addressCode?.areaLevel == 1 ?[provinceCode]:
+                res.data.addressCode?.areaLevel == 2? [provinceCode,res.data.addressCode.cityCode]:
+                [provinceCode,res.data.addressCode.cityCode,res.data.addressCode.districtCode]
+            currentPowerLink.value.echo(linkAreaCode);
+        }
+        console.log('详情', formState)
+
+    };
+    onMounted(() => {
+        if(route.query.id) {
+            initDetail()
+        }
+    });
 </script>
 <style scoped lang="scss">
     .add-current-power {
@@ -348,6 +398,7 @@
         display: flex;
 
         .add-power-right {
+            width: 95%;
             margin-left: 26px;
             flex: 1;
             .add-power-right-content {

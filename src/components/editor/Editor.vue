@@ -133,7 +133,7 @@
       const text = editorRef.value.getText();
       const isEmpty = editorRef.value.isEmpty();    
       if (text ||!isEmpty) {
-        emit('update:dataHtml', valueHtml.value);
+        emit('update:dataHtml', escape2Html(valueHtml.value));
       } else {
         emit('update:dataHtml', '');
       }
@@ -141,12 +141,18 @@
     const blur = ()=> {
       const isEmpty = editorRef.value.isEmpty();
       if (!isEmpty) {
-        emit('blur', valueHtml.value);
+        emit('blur',  escape2Html(valueHtml.value));
       } else {
         emit('blur', '');
       }
      
     }
+    const escape2Html = (str)=> {
+      let arrEntities={'lt':'<','gt':'>','nbsp':' ','amp':'&','quot':'"'};
+      return str.replace(/&(lt|gt|nbsp|amp|quot);/ig, function(all,t){
+        return arrEntities[t];
+      });
+}
     defineExpose({
         editorRef,
     });

@@ -30,8 +30,28 @@
 </style>
 <script setup>
     import { toUnicode } from 'punycode';
-    import { ref } from 'vue';
+    import ObsClient from 'esdk-obs-browserjs';
+    import { ref, onMounted } from 'vue';
     import { useObsUpload } from '../obsClient/obsUpload';
+    import { getCertificate } from '@/api/modules/public';
+    import { obsClientInfo } from '@/assets/js/static.js';
+    // let obsClient = null;
+
+    // const getObsClient = async () => {
+    //     await getCertificate().then((res) => {
+    //         if (res && res.data) {
+    //             obsClient = new ObsClient({
+    //                 access_key_id: res.data.access, // ak
+    //                 secret_access_key: res.data.secret, // sk
+    //                 security_token: res.data.securityToken,
+    //                 server: obsClientInfo.endPoint, // endPoint
+    //             });
+    //         }
+    //     });
+    // };
+    // onMounted(() => {
+    //     getObsClient();
+    // });
     let obsUpload = useObsUpload();
     const props = defineProps({
         fileType: {
@@ -78,53 +98,100 @@
         return fileListInfo.value;
     };
     // 根据项目ID回显图片信息
-    const updateFileData = (data) => {
+    const updateFileData = async (data) => {
+        console.log('data',data);
+        // if (!obsClient) {
+        //     await getObsClient();
+        // }
         fileList.value = [];
         fileListInfo.value = [];
         if (data && data.length) {
-            // resetFileUrl(data);
             const files = ref([]);
             const infos = ref([]);
-            data.map(async (ele, eleIndex) => {
+            for (let index = 0; index < data.length; index++) {
+                const ele = data[index];
                 const path = ele.filePath;
-                const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
-                console.log(filePath);
-                const result = await obsUpload.getFileUrl(decodeURIComponent(filePath));
-                setTimeout(() => {
-                    infos.value.push({
-                        suffix: ele.suff,
-                        fileName: ele.fileName,
-                        filePath: obsUpload.urlPath.value,
-                    });
-                    files.value.push({
-                        file: null,
-                        url: obsUpload.urlPath.value,
-                    });
-                    if (eleIndex === data.length - 1) {
-                        fileList.value = files.value;
-                        fileListInfo.value = infos.value;
-                        console.log(fileList.value);
-                    }
-                }, 2000);
-            });
+                await obsUpload.getFileUrl(data);
+                infos.value.push({
+                    suffix: ele.suff,
+                    fileName: ele.fileName,
+                    filePath: obsUpload.urlPath,
+                });
+                files.value.push({
+                    file: null,
+                    url: obsUpload.urlPath,
+                });
+                if (index === data.length - 1) {
+                    fileList.value = files.value;
+                    fileListInfo.value = infos.value;
+                }
+            }
         }
+        console.log('文件',fileList.value);
+        // if (data && data.length) {
+        //     const files = ref([]);
+        //     const infos = ref([]);
+        //     for (let index = 0; index < data.length; index++) {
+        //         const ele = data[index];
+        //         const path = ele.filePath;
+        //         const formatPath = decodeURIComponent(path.split('?')[0]);
+        //         const filePath = formatPath.split(obsClientInfo.domain + ':443/')[1];
+        //         obsClient.getObject(
+        //             {
+        //                 Bucket: obsClientInfo.bucketname,
+        //                 Key: decodeURIComponent(filePath ? filePath : path), // 路径+文件名
+        //                 SaveByType: 'file',
+        //             },
+        //             function (err, result) {
+        //                 if (err) {
+        //                     console.error('Error-->' + err);
+        //                 } else {
+        //                     // console.log('Status-->', result.InterfaceResult);
+        //                     if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+        //                         // 获取下载对象的路径
+        //                         // urlPath.value = result.InterfaceResult.Content.SignedUrl;
+        //                         infos.value.push({
+        //                             suffix: ele.suff,
+        //                             fileName: ele.fileName,
+        //                             filePath: result.InterfaceResult.Content.SignedUrl,
+        //                         });
+        //                         files.value.push({
+        //                             file: null,
+        //                             url: result.InterfaceResult.Content.SignedUrl,
+        //                         });
+        //                         if (index === data.length - 1) {
+        //                             fileList.value = files.value;
+        //                             fileListInfo.value = infos.value;
+        //                         }
+        //                     } else {
+        //                         // urlPath.value = '';
+        //                     }
+        //                 }
+        //             },
+        //         );
+        //     }
+        // }
     };
     // 回显图片路径逻辑处理
     const resetFileUrl = (fileInfos) => {
         fileListInfo.value = [];
         fileList.value = [];
-        fileInfos.map(async (ele, eleIndex) => {
-            const path = ele.filePath;
-            const formatPath = decodeURIComponent(path.split('?')[0]);
-            const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
-            console.log(filePath);
-            await obsUpload.getFileUrl(decodeURIComponent(filePath));
-            const resultPath = obsUpload.urlPath;
-            console.log(resultPath);
-            fileInfos.value[eleIndex]['filePath'] = resultPath.value;
-            fileList.value[eleIndex]['url'] = resultPath.value;
-        });
+        fileInfos.length &&
+            fileInfos.map(async (ele, eleIndex) => {
+                const path = ele.filePath;
+                const formatPath = decodeURIComponent(path.split('?')[0]);
+                const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
+                console.log(filePath);
+                await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
+                const resultPath = obsUpload.urlPath;
+                console.log(resultPath);
+                fileListInfo.value[eleIndex] = {};
+                fileListInfo.value[eleIndex]['filePath'] = resultPath.value
+                    .split(':443/')[1]
+                    .split('?')[0];
+                fileList.value[eleIndex] = {};
+                fileList.value[eleIndex]['url'] = resultPath.value;
+            });
         console.log(fileList);
     };
     defineExpose({

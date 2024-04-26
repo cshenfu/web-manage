@@ -39,3 +39,8 @@ export async function disableGrid(data) {
 export async function getGridDetail(id) {
     return await publicService.get(`/admin-api/system/power-grid-current/info/${id}`);
 }
+
+// 更新电网现状
+export async function updateGrid(data) {
+    return await publicService.post('/admin-api/system/power-grid-current/updateCurrentGrid', data);
+}

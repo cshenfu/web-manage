@@ -178,7 +178,8 @@ export function useObsUpload(storePath) {
     }
     // 获取文件的url
     const getFileUrl = async (filePath) => {
-        return obsClient.getObject({
+        return  new Promise((resolve, reject) => {
+            obsClient.getObject({
                 Bucket: bucketname,
                 Key: filePath ? filePath : objectname.value, // 路径+文件名
                 SaveByType: 'file',
@@ -192,12 +193,15 @@ export function useObsUpload(storePath) {
                         // 获取下载对象的路径
                         console.log(result.InterfaceResult.Content.SignedUrl);
                         urlPath.value = result.InterfaceResult.Content.SignedUrl;
+                        resolve(result.InterfaceResult.Content.SignedUrl)
                     } else {
                         urlPath.value = '';
                     }
                 }
             },
-        );
+        )}).then((res) => {
+            return res
+        })
     };
     // 手动取消上传任务
     const abortUpload = () => {

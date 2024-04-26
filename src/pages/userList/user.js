@@ -151,20 +151,20 @@ const HISTORY_TABLE_LIST_CLOUMN = [
     },
 ]
 const STOP_USER_STATUS_OPTIONS= [
-    { value: '0', label: '正常' },
-    { value: '1', label: '已停用' },
+    { value: 0, label: '正常' },
+    { value: 1, label: '已停用' },
 ]
 // 账号状态
 const USER_STATUS_OPTIONS= [
-    { value: '0', label: '正常' },
-    { value: '1', label: '已冻结' },
+    { value: 0, label: '正常' },
+    { value: 1, label: '已冻结' },
 ]
 // 公司类别
 const COMPANY_LEVEL_OPTIONS= [
-    { value: '1', label: '总公司' },
-    { value: '2', label: '二级公司' },
-    { value: '3', label: '三级公司' },
-    { value: '4', label: '四级公司' },
+    { value: 1, label: '总公司' },
+    { value: 2, label: '二级公司' },
+    { value: 3, label: '三级公司' },
+    { value: 4, label: '四级公司' },
 ]
 // 套餐类型
 const PACKAGE_TYPE_OPTIONS= [
@@ -176,13 +176,13 @@ const PACKAGE_TYPE_OPTIONS= [
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
-    { value: '1', label: '国企' },
-    { value: '2', label: '私企' },
+    { value: 1, label: '国企' },
+    { value: 2, label: '私企' },
 ]
 // 使用方式
 const USE_TYPE_OPTIONS= [
-    { value: '1', label: '公有云' },
-    { value: '2', label: '私有部署' },
+    { value: 1, label: '公有云' },
+    { value: 2, label: '私有部署' },
 ]
 export{
     USER_TABLE_LIST_CLOUMN,

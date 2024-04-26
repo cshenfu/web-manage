@@ -20,7 +20,8 @@
                 </div>
             </template>
             <template #statusName="{ record }">
-                <div class="status-tag" :class="record.statusClassName">{{ record.statusName, record }}</div>
+                <div v-if="searchKey.source ==2" class="status-tag" :class="record.statusClassName">{{ record.statusName }}</div>
+                <div v-if="searchKey.source ==1" class="status-tag" :class="record.disabledClassName">{{ record.isDisabledName}}</div>
             </template>
             <template #isLocations="{ record }">
                 <iconpark-icon :name="record.isLocations == 1 ? 'you' : 'wu'"></iconpark-icon>
@@ -50,15 +51,15 @@
                 <div class="operation-btn">
                     <template v-if="searchKey.source == 2">
                         <span class="operation-btn-item" @click.stop="editFile(record)">{{
-            record.status == 1 ? '核对' : '编辑'
+            record.status != 2? '核对' : '编辑'
         }}</span>
                         <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
                     </template>
                     <template v-if="searchKey.source == 1">
                         <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
                         <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
-                        <span class="operation-btn-item" @click.stop="disableFile(record)">禁用</span>
-                        <span class="operation-btn-item" @click.stop="openFile(record)">置为开放</span>
+                        <span class="operation-btn-item" v-if="record.isDisable == 0" @click.stop="disableFile(record)">禁用</span>
+                        <span class="operation-btn-item" v-if="record.isDisable == 1" @click.stop="openFile(record)">置为开放</span>
                     </template>
                 </div>
             </template>
@@ -121,13 +122,14 @@ const handleStatus = (val) => {
         label: ''
     }
     dataArr.filter((item) => {
-        if (item.value == val) {
+        if (item.value == (val)) {
             obj.class = item.className;
             obj.label = item.label;
         }
     });
     return obj;
 };
+
 // 开放、禁用
 const tipModalType = ref('')
 const contentTip = ref('')
@@ -160,6 +162,7 @@ const resetSearch = (val) => {
 };
 // 获取表格数据
 const getTableData = async (val) => {
+    dataList.value = []
     try {
         let data = {
             pageNo: page.value.pageNo,
@@ -172,15 +175,17 @@ const getTableData = async (val) => {
         const res = await getGridList(removeEmpty(data))
         if (res.code === 200) {
             dataList.value = res.data.list?.map((item) => {
-                let statusObj = handleStatus(item.status);
                 return {
                     ...item,
-                    'statusName': statusObj.label,
-                    'statusClassName': statusObj.class,
+                    'statusName': handleStatus(item.status).label,
+                    'isDisabledName': handleStatus(item.isDisable).label,
+                    'statusClassName': handleStatus(item.status).class,
+                    'disabledClassName': handleStatus(item.isDisable).class,
                     'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
                 };
             });
             page.value.total = res.total;
+            console.log('----',dataList.value);
         }else {
             dataList.value = []
             page.value.total = 0
@@ -213,15 +218,18 @@ const editFile = (val) => {
     router.push({
         path: '/currentPower/add',
         query: {
-            id: val.value1,
+            id: val.id,
         },
     });
 };
 // 删除
 const deleteFile = (val) => {
-    console.log('删除', val);
+    chooseFileDetail.value = val;
     openTipsPowerModal.value = !openTipsPowerModal.value;
+    console.log('删除');
+    
 };
+// 当前选中的
 const chooseFileDetail = ref({});
 // 禁用
 const disableFile = (val) => {
@@ -258,31 +266,37 @@ const handleChangeOpenModal = (val) => {
     console.log('handleChangeOpenModal', val);
 }
 // 提交状态修改
-const submitOpenFile = (type) => {
+const submitOpenFile = async(type) => {
     let data = {
         id: chooseFileDetail.value.id,
     }
     switch (type) {
         case 'open':
-            data.isDisable = false;
+            data.isDisable = 0;
             data.reason = openFormData.value.reason;
             break;
         case 'disable':
-            data.isDisable = true;
+            data.isDisable = 1;
             data.reason = openFormData.value.reason;
             break;
         case 'delete':
-            data.isDelete = true;
+            data.isDelete = 1;
             break;
     }
     try {
-        let res = disableGrid(data)
+        let res = await disableGrid(data)
         console.log('res', res);
-
+        if(res.code == 200) {
+           if(type !=='delete') {
+            openFormRef.value.resetFields()
+           }
+            type == 'delete' ? openTipsPowerModal.value = !openTipsPowerModal.value : openTipsOpenModal.value = !openTipsOpenModal.value;
+            getTableData(searchKey.value);
+        }
     } catch (err) {
         console.log('err', err);
     }
-    type == 'delete' ? openTipsPowerModal.value = !openTipsPowerModal.value : openTipsOpenModal.value = !openTipsOpenModal.value;
+
     console.log('submitOpenFile', type);
 };
 // 关闭弹窗

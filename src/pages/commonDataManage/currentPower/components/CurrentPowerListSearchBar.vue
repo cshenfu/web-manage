@@ -37,6 +37,7 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+                :allowClear="false"
                 class="search-item-box"
                 placeholder="省市区"
                 v-model:selectValue="searchKey.rangeType"

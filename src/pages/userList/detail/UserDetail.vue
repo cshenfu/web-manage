@@ -1,9 +1,9 @@
 <template>
     <div class="user-list-detail">
-        <!-- <Information></Information> -->
+        <Information :dataInfo="detailInfo"></Information>
         <div class="detail-content">
             <h4 class="content-title">
-                <img src="../../../assets/img/user/detail-title.png" alt="" />
+                <img src="../../../assets/img/user/detail-title.png" alt=""/>
                 账号信息
             </h4>
             <TableList
@@ -12,18 +12,18 @@
                 :tableData="tableDataAccount"
                 :tableColumn="tableColumnAccount"
             >
-                <template #accountState="{record}">
+                <template #isFreeze="{record}">
                     <a-tag
-                        :color="accountStateData[record['accountState']]['bg']"
-                        :style="{ color: accountStateData[record['accountState']]['color'] }"
-                        >{{ accountStateData[record['accountState']]['name'] }}</a-tag
+                        :color="isFreezeStateData[record['isFreeze']]['bg']"
+                        :style="{ color: isFreezeStateData[record['isFreeze']]['color'] }"
+                        >{{ isFreezeStateData[record['isFreeze']]['name'] }}</a-tag
                     >
                 </template>
-                <template #serverState="{record}">
+                <template #isStopUse="{record}">
                     <a-tag
-                        :color="serverStateData[record['serverState']]['bg']"
-                        :style="{ color: serverStateData[record['serverState']]['color'] }"
-                        >{{ serverStateData[record['serverState']]['name'] }}</a-tag
+                        :color="isStopUseStateData[record['isStopUse']]['bg']"
+                        :style="{ color: isStopUseStateData[record['isStopUse']]['color'] }"
+                        >{{ isStopUseStateData[record['isStopUse']]['name'] }}</a-tag
                     >
                 </template>
                 <template #deviceState="{record}">
@@ -53,7 +53,7 @@
                     新增套餐
                 </a-button>
             </h4>
-            <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage"></Package>
+            <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage" :detailInfo="detailInfo"></Package>
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
                 关联公司
@@ -71,18 +71,18 @@
                         >{{ companyTypeData[record['type']]['name'] }}</a-tag
                     >
                 </template>
-                <template #accountState="{record}">
+                <template #isFreeze="{record}">
                     <a-tag
-                        :color="accountStateData[record['accountState']]['bg']"
-                        :style="{ color: accountStateData[record['accountState']]['color'] }"
-                        >{{ accountStateData[record['accountState']]['name'] }}</a-tag
+                        :color="isFreezeStateData[record['isFreeze']]['bg']"
+                        :style="{ color: isFreezeStateData[record['isFreeze']]['color'] }"
+                        >{{ isFreezeStateData[record['isFreeze']]['name'] }}</a-tag
                     >
                 </template>
-                <template #serverState="{record}">
+                <template #isStopUse="{record}">
                     <a-tag
-                        :color="serverStateData[record['serverState']]['bg']"
-                        :style="{ color: serverStateData[record['serverState']]['color'] }"
-                        >{{ serverStateData[record['serverState']]['name'] }}</a-tag
+                        :color="isStopUseStateData[record['isStopUse']]['bg']"
+                        :style="{ color: isStopUseStateData[record['isStopUse']]['color'] }"
+                        >{{ isStopUseStateData[record['isStopUse']]['name'] }}</a-tag
                     >
                 </template>
                 <template #deviceState="{record}">
@@ -149,18 +149,22 @@
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter,useRoute } from 'vue-router';
     import Package from './components/Package.vue';
     import Information from './components/Information.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '../list/components/TipsModal.vue';
+    import {getCompanyDetail} from '@/api/modules/user';
+    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    let obsUpload = useObsUpload();
     import {
         USER_DETAIL_ACCOUNT_CLOUMN,
         USER_DETAIL_COMPANY_CLOUMN,
         USER_DETAIL_LOG,
     } from './UserDatail';
+    const detailInfo = ref({});
     const router = useRouter();
-    // 弹窗变量集合
+    const route = useRoute();
     const openTipsModal = ref(false);
     const handleChangeModal = (value) => {
         // 验证通过后提交
@@ -178,8 +182,8 @@
     const tableDataAccount = reactive([
         {
             account: 'MC38299553',
-            accountState: 1,
-            serverState: 1,
+            isFreeze: 1,
+            isStopUse: 1,
             bindDevice: 'D294392',
             deviceState: 1,
             manageName: '张三',
@@ -187,7 +191,7 @@
         },
     ]);
     // 账号状态常量
-    const accountStateData = reactive({
+    const isFreezeStateData = reactive({
         1: {
             name: '正常',
             bg: '#E8F7E3',
@@ -205,7 +209,7 @@
         },
     });
     // 服务状态常量
-    const serverStateData = reactive({
+    const isStopUseStateData = reactive({
         1: {
             name: '正常',
             bg: '#E8F7E3',
@@ -240,7 +244,7 @@
             name: '北京大唐科技有限公司',
             type: 1,
             account: 'ZGH382834',
-            accountState: 1,
+            isFreeze: 1,
             bindDevice: 'D438923',
             deviceState: 1,
             business: '按年付费，风电可研-陆上，截止2024-09-10',
@@ -251,7 +255,7 @@
             name: '北京大唐科技有限公司',
             type: 1,
             account: 'ZGH382834',
-            accountState: 1,
+            isFreeze: 1,
             bindDevice: 'D438923',
             deviceState: 1,
             business: '按年付费，风电可研-陆上，截止2024-09-10',
@@ -262,7 +266,7 @@
             name: '北京大唐科技有限公司',
             type: 1,
             account: 'ZGH382834',
-            accountState: 1,
+            isFreeze: 1,
             bindDevice: 'D438923',
             deviceState: 1,
             business: '按年付费，风电可研-陆上，截止2024-09-10',
@@ -273,7 +277,7 @@
             name: '北京大唐科技有限公司',
             type: 1,
             account: 'ZGH382834',
-            accountState: 1,
+            isFreeze: 1,
             bindDevice: 'D438923',
             deviceState: 1,
             business: '按年付费，风电可研-陆上，截止2024-09-10',
@@ -387,4 +391,24 @@
             });
         }
     };
+    // 获取详情
+    const getCompanyDetailData = async () => {
+        await getCompanyDetail(route.query.id).then(res => {
+            console.log(res);
+            if (res.code === 200) {
+                detailInfo.value = res.data;
+                getLogoUrl(res.data.logo);
+            }
+            
+        }).catch(err => {});
+    };
+    // 获取公司logo
+    const getLogoUrl = async(url) => {
+        await obsUpload.getFileUrl(url).then((res) => {
+            detailInfo.value.logoUrl = res;
+        });
+    };
+    onMounted(() => {
+        getCompanyDetailData()
+    });
 </script>
