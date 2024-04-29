@@ -23,11 +23,11 @@
                     {{ title }}
                 </template>
             </template>
-            <template #bodyCell="{ column, text, record }">
+            <template #bodyCell="{ column, text, record, index }">
                 <template v-if="column.dataIndex === 'operationDelete'">
                     <iconpark-icon
                         v-if="props.isEdit && dataSource.length > 1"
-                        @click="onDelete(record.key)"
+                        @click="onDelete(index)"
                         :size="16"
                         class="del-cell"
                         name="shanjian"
@@ -111,8 +111,7 @@
             title: '内聚力c|G(MPa)',
             width: 120,
             dataIndex: 'cohesion',
-            align: 'center',
-            required: true,
+            align: 'center'
         },
         {
             title: '摩擦角|φ(°)',
@@ -237,11 +236,8 @@
         Object.assign(dataSource.value.filter((item) => key === item.key)[0], editableData[key]);
         delete editableData[key];
     };
-    const onDelete = (key) => {
-        console.log(dataSource.value, 'key', key);
-
-        dataSource.value = dataSource.value.filter((item) => item.key !== key);
-        // dataSource.value.slice(0, dataSource.value.length - 1);
+    const onDelete = (index) => {
+        dataSource.value.splice(index, 1);
         // 删除最后一项
         if (dataSource.value.length === 1) {
             columns.value.pop();

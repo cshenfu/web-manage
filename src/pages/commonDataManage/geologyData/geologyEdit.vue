@@ -149,11 +149,6 @@
                                 <template #label>
                                     <span class="self-label">场址地震基本烈度</span>
                                 </template>
-                                <a-input
-                                    placeholder="请输入"
-                                    v-model:value="formState.ld"
-                                    suffix="级"
-                                ></a-input>
                                 <select-search
                                     :width="'100%'"
                                     placeholder="请选择"
@@ -477,15 +472,15 @@
     ];
     const waterSoilErosionOption = [
         {
-            value: '0',
+            value: 0,
             label: '微腐蚀',
         },
         {
-            value: '1',
+            value: 1,
             label: '弱腐蚀',
         },
         {
-            value: '2',
+            value: 2,
             label: '一般腐蚀',
         },
     ];

@@ -286,7 +286,7 @@
     const changePage = (val) => {
         page.value.current = val.page;
         page.value.size = val.pageSize;
-        getTableData(geologyListRef.value.searchKey);
+        emits('reGetListData');
     };
     const openTipsGeologyModal = ref(false);
     const tipTitle = ref('');
