@@ -75,7 +75,7 @@ export function useObsUpload(storePath) {
                             console.log(err);
                         }
                         resolve(result);
-                        console.log(url, '结果', result);
+                        // console.log(url, '结果', result);
                     },
                 );
             }).then(async (res) => {
