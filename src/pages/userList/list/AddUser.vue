@@ -293,7 +293,7 @@
                         accountManagerTel: res.data.accountManagerTel
                     };
                     formState.value.address = {
-                        areaCode: res.data.areaCode,
+                        areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
                     }
                     formState.value.systemContact = res.data.administrator;
@@ -572,6 +572,7 @@
         console.log('formState: ', formState);
         const regex = /:443\/(.*?)\?/;
         const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
+        let  [provinceCode, cityCode, districtCode,] = [...formState.value.address.areaCode];
         let {
             accountManagerName,
             accountManagerTel,
@@ -587,9 +588,11 @@
             systemContact
         } = {...formState.value.customer, ...formState.value};
         let data = {
+            provinceCode,
+            cityCode,
+            districtCode,
             accountManagerName,
             accountManagerTel,
-            areaCode: JSON.stringify(formState.value.address.areaCode),
             companyAddress: formState.value.address.companyAddress,
             companyAccount,
             companyContactList,
