@@ -3,6 +3,7 @@
         <a-select
             :allowClear="props.allowClear"
             v-model:value="defaultSelect"
+            placeholder="请选择"
             :style="{ width: width }"
             @change="handleChange"
             @dropdownVisibleChange="openDropDown"
