@@ -1,14 +1,14 @@
 const USER_DETAIL_ACCOUNT_CLOUMN = [
     {
         title: '用户账号',
-        dataIndex: 'account'
+        dataIndex: 'companyCode'
     },
     {
         title: '账号状态',
-        scopedSlots: 'accountState'
+        scopedSlots: 'isFreeze'
     },{
         title: '服务状态',
-        scopedSlots: 'serverState'
+        scopedSlots: 'isStopUse'
     },{
         title: '设备绑定',
         dataIndex: 'bindDevice'

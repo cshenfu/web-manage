@@ -7,7 +7,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
 }, {
     title: '所属区域',
     width: 120,
-    dataIndex: 'address'
+    scopedSlots: 'provinceName'
 }, {
     title: '关联项目编号',
     width: 120,
@@ -16,10 +16,10 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '数据状态',
     width: 120,
     scopedSlots: 'status'
-}, {
+},{
     title: '拐点坐标',
     width: 120,
-    scopedSlots: 'suitRange'
+    scopedSlots: 'isHaveLocationFile'
 }, {
     title: '地形图文件',
     width: 120,
@@ -53,13 +53,13 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     width: 120,
     scopedSlots: 'isHaveConclusionEvaluation'
 }, {
-    title: '附件',
+    title: '地勘报告附件',
     width: 120,
-    scopedSlots: 'value7'
+    scopedSlots: 'isHaveExplorationFile'
 }, {
     title: '更新时间',
-    width: 120,
-    dataIndex: 'updateTime'
+    width: 150,
+    scopedSlots: 'updateTime'
 }, {
     title: '操作',
     width: 120,

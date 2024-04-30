@@ -4,11 +4,11 @@
       <div class="header-left-bg"><iconpark-icon name="gongsi" class="header-icon" size="20"></iconpark-icon> </div>
      
       {{ selectData.provice }}</div>
-    <ul class="header-right">
+    <!-- <ul class="header-right">
       <li>省 ({{selectData.num}}/{{selectData.noNum}})</li>
       <li>市 ({{selectData.num}}/{{selectData.noNum}})</li>
       <li>县 ({{selectData.num}}/{{selectData.noNum}})</li>
-    </ul>
+    </ul> -->
   </div>
 </template>
 

@@ -4,36 +4,36 @@ const USER_COMMON_DATA_STATUS =  [
     {
         label: '系统解析',
         value: 1,
-        className: 'pending-icon'
+        className: 'bind-icon'
     },
     {
         label: '已核对',
         value: 2,
-        className:'finish-icon'
+        className:'pending-icon'
     },
     {
         label: '解析失败',
         value: 3,
-        className:'bind-icon'
+        className:'finish-icon'
     },
 ];
 // 公共数据状态
 const PUBLIC_COMMON_STATUS =  [
     {
         label: '已开放',
-        value: 1,
+        value: 0,
         className: 'pending-icon'
     },
     {
         label: '已禁用',
-        value: 2,
+        value: 1,
         className:'finish-icon'
     }
 ];
 const cityClomun = {
     title: '所属',
     width: 120,
-    dataIndex: 'value1',
+    scopedSlots: 'provinceName',
 };
 // 去掉对象中值为空的属性
 const removeEmpty = (obj) => {

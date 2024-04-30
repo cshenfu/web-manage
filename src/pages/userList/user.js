@@ -2,73 +2,73 @@ const USER_TABLE_LIST_CLOUMN= [
     {
         title: '客户编码', 
         width:120,
-        dataIndex: 'value1',
+        dataIndex: 'companyCode',
         selfHeader:'selfName'
     },
     {
         title: '客户主体名称',
         width:300,
-        scopedSlots: 'value2',
+        scopedSlots: 'companyName',
     },
     {
         title: '区域',
-        width: 400,
-        dataIndex: 'value3',
+        width: 200,
+        dataIndex: 'areaName',
     },
-    {
-        title: '状态',
-        width: 140,
-        scopedSlots: 'value4',
-    },
+    // {
+    //     title: '状态',
+    //     width: 140,
+    //     scopedSlots: 'value4',
+    // },
     {
         title: '客户类型',
         width:160,
-        scopedSlots: 'value5',
+        dataIndex: 'companyTypeName',
     },
     {
         title: '使用方式',
         width: 150,
-        dataIndex: 'value6',
+        dataIndex: 'useTypeName',
     },
     {
         title: '公司类别',
         width:200,
-        scopedSlots: 'value7',
+        dataIndex: 'companyLevelName',
     },
     {
         title: '账号状态',
         width:100,
-        scopedSlots: 'value8',
+        scopedSlots: 'isFreeze',
     },
     {
         title: '服务状态',
         width:100,
-        scopedSlots: 'value9',
+        scopedSlots: 'isStopUse',
     },
     {
         title: '分公司数',
         width:146,
-        dataIndex: 'value10',
+        dataIndex: 'sonCount',
     },
     {
         title: '套餐信息',
         width:146,
-        dataIndex: 'value11',
+        scopedSlots: 'packageInfo',
     },
     {
         title: '设备绑定',
         width:146,
-        dataIndex: 'value11',
+        scopedSlots: 'deviceBind',
     },
     {
         title: '客户经理',
         width:146,
-        dataIndex: 'value11',
+        scopedSlots: 'accountManagerName',
     },
     {
         title: '创建时间',
         width:146,
-        dataIndex: 'value11',
+        dataIndex: 'createTime',
     },
     {
         title: '操作',
@@ -150,8 +150,48 @@ const HISTORY_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ]
+const STOP_USER_STATUS_OPTIONS= [
+    { value: 0, label: '正常' },
+    { value: 1, label: '已停用' },
+]
+// 账号状态
+const USER_STATUS_OPTIONS= [
+    { value: 0, label: '正常' },
+    { value: 1, label: '已冻结' },
+]
+// 公司类别
+const COMPANY_LEVEL_OPTIONS= [
+    { value: 1, label: '总公司' },
+    { value: 2, label: '二级公司' },
+    { value: 3, label: '三级公司' },
+    { value: 4, label: '四级公司' },
+]
+// 套餐类型
+const PACKAGE_TYPE_OPTIONS= [
+    { value: '1', label: '按年付费' },
+    { value: '2', label: '2半年付费' },
+    { value: '3', label: '季度付费' },
+    { value: '4', label: '按次付费' },
+    { value: '5', label: '适用1个月' },
+]
+// 公司类型
+const COMPANY_TYPE_OPTIONS= [
+    { value: 1, label: '国企' },
+    { value: 2, label: '私企' },
+]
+// 使用方式
+const USE_TYPE_OPTIONS= [
+    { value: 1, label: '公有云' },
+    { value: 2, label: '私有部署' },
+]
 export{
     USER_TABLE_LIST_CLOUMN,
     DRAFT_TABLE_LIST_CLOUMN,
-    HISTORY_TABLE_LIST_CLOUMN
+    HISTORY_TABLE_LIST_CLOUMN,
+    STOP_USER_STATUS_OPTIONS,
+    COMPANY_LEVEL_OPTIONS,
+    COMPANY_TYPE_OPTIONS,
+    PACKAGE_TYPE_OPTIONS,
+    USE_TYPE_OPTIONS,
+    USER_STATUS_OPTIONS
 }

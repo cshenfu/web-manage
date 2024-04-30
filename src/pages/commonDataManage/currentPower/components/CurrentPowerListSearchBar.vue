@@ -1,4 +1,12 @@
 <template>
+
+     <div class="user-tabs">
+        <ul class="user-tabs-ul">
+            <li class="user-tabs-li" @click="chooseTabs(2)" :class="searchKey.source==2?'active':''">用户数据</li>
+            <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.source==1?'active':''">公共数据</li>
+        </ul>
+        <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div>
+    </div>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <a-radio-group
@@ -29,6 +37,7 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+                :allowClear="false"
                 class="search-item-box"
                 placeholder="省市区"
                 v-model:selectValue="searchKey.rangeType"
@@ -63,10 +72,20 @@
                 v-model:selectValue="searchKey.status"
                 :options="statusData"
             ></select-search>
-            <!-- Todo需要重新确认字段 -->
             <a-input
-                v-model:value="searchKey.value5"
-                placeholder="数据编号、关联项目编号"
+                v-model:value="searchKey.gridCode"
+                placeholder="数据编号"
+                class="site-input-right search-item-box"
+                style="width: 240px; text-align: center"
+                allowClear
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                v-model:value="searchKey.projectCode"
+                placeholder="关联项目编号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
                 allowClear
@@ -83,48 +102,38 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { computed, reactive, ref,onMounted,watch} from 'vue';
     import mitt from '@/utils/eventBus';
-
+    import {useRouter} from 'vue-router';
     import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo} from '../../commonData'
     import { getProvince } from '@/api/modules/public';
+    import {RANGE_TYPE_PROVINCE} from '../currentPower'
     const emit = defineEmits(['getModeType']);
-    const props = defineProps({
-        activeKey: Number,
-    });
-    const rangeTypeOptions = [
-        {
-            label: '省数据',
-            value: 1,
-        },
-        {
-            label: '市数据',
-            value: 2,
-        },
-        {
-            label: '区数据',
-            value: 3,
-        },
-    ];
+    const router = useRouter()
+    const arr = [1,2,3,4,4,4,4,4,4,4,4]
+    const rangeTypeOptions = RANGE_TYPE_PROVINCE;
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const searchKey = reactive({
+        source:2,
         modeType: 'a',
         rangeType: 1,
         areaCode: [],
         status: null,
-        value5: '',
+        projectCode: '',
+        gridCode:''
     });
-    watch(
-        () => props.activeKey,
-        (val, oldVal) => {
-            if (val) {
-              resetSearch()
-            }
-        },
-    );
+    const goPath = () => {
+        router.push({
+            path: '/currentPower/add',
+        })
+    }
     const statusData = computed(() => {
         searchKey.status = null;
-        return props.activeKey == 1 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS;
+        return searchKey.source == 2 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS;
     });
+    const chooseTabs = (index) => {
+        searchKey.source = index
+        resetSearch()
+    }
     const defaultModeType = ref('a');
     // 搜索
     const handleSearch = () => {
@@ -132,6 +141,7 @@
     };
     // 重置
     const resetSearch = async() => {
+        let source = searchKey.source
         for (const key in searchKey) {
             if (Object.hasOwnProperty.call(searchKey, key)) {
                 searchKey[key] = null;
@@ -139,6 +149,7 @@
         }
         searchKey.modeType = defaultModeType.value;
         searchKey.rangeType = 1;
+        searchKey.source = source;
         mitt.emit('resetSearch', searchKey);
     };
     const isSelectOpen = ref({
@@ -151,11 +162,11 @@
         defaultModeType.value = e.target.value;
         emit('getModeType', e.target.value);
         await mitt.all.clear()
-        resetSearch()
+        mitt.emit('handleSearch', searchKey)
     };
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
-        mitt.emit('getAreaInfo', val);
+        // mitt.emit('getAreaInfo', val);
         searchKey.areaCode =[]
     };
     onMounted(async() => {
@@ -175,6 +186,10 @@
     });
 </script>
 <style lang="scss" scoped>
+@import '@/assets/css/tabs.scss';
+.user-tabs {
+    margin-bottom: 12px
+}
     .search-item-box {
         margin-right: 12px;
         margin-bottom: 16px;

@@ -3,10 +3,11 @@
         <a-select
             :allowClear="props.allowClear"
             v-model:value="defaultSelect"
+            placeholder="请选择"
             :style="{ width: width }"
-            v-bind="$attrs"
             @change="handleChange"
             @dropdownVisibleChange="openDropDown"
+            v-bind="$attrs"
         >
             <template #suffixIcon>
                 <iconpark-icon name="xiala" v-if="!isSelectOpen"></iconpark-icon>

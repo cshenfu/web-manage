@@ -63,7 +63,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '创建时间',
         width:146,
-        dataIndex: 'createTime',
+        scopedSlots: 'createTime',
     },
     {
         title: '操作',

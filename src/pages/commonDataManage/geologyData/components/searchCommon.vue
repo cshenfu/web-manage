@@ -33,26 +33,27 @@
             <select-search
                 :allowClear="false"
                 class="search-item-box"
-                v-model:selectValue="searchInfo.latitude"
+                v-model:selectValue="searchInfo.rangeType"
                 :options="provideData"
-                placeholder="数据维度"
+                placeholder="省市区"
+                @changeAreaData="changeAreaData"
             ></select-search>
 
             <a-cascader
                 class="search-item-box"
-                @change="onChangeGeo"
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                 change-on-select
                 :fieldNames="{ label: 'regionName', value: 'regionCode', children: 'subList' }"
                 v-model:value="searchInfo.geo"
-                :options="areaData"
+                :options="areaCodeOptions"
                 placeholder="省市区"
             />
-            <select-search
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="数据来源"
                 v-model:selectValue="searchInfo.dataOrigin"
                 :options="dataState[props.activeKey]"
-            ></select-search>
+            ></select-search> -->
             <!-- <a-select v-model:value="searchInfo.dataOrigin" placeholder="数据来源">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
@@ -61,7 +62,7 @@
             <select-search
                 class="search-item-box"
                 placeholder="数据状态"
-                v-model:selectValue="searchInfo.dataState"
+                v-model:selectValue="searchInfo.status"
                 :options="dataState[props.activeKey]"
             ></select-search>
             <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
@@ -69,12 +70,12 @@
                 item['label']
             }}</a-select-option>
         </a-select> -->
-            <select-search
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="数据项完整度"
                 v-model:selectValue="searchInfo.dataState"
                 :options="dataState[props.activeKey]"
-            ></select-search>
+            ></select-search> -->
             <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据项完整度">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
@@ -83,12 +84,18 @@
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.params"
-                placeholder="数据编号、关联项目编号、省市区"
+                v-model="searchInfo.geologyCode"
+                placeholder="数据编号"
+                allowClear
             >
-                <template #suffix>
-                    <iconpark-icon name="sousuo"></iconpark-icon>
-                </template>
+            </a-input>
+            <a-input
+                class="search-item-box"
+                style="width: 240px"
+                v-model="searchInfo.progressNumber"
+                placeholder="关联项目编号"
+                allowClear
+            >
             </a-input>
         </a-flex>
     </SearchBar>
@@ -98,6 +105,7 @@
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { getProvince } from '@/api/modules/public';
+    import { filterAreaInfo } from '../../commonData';
     const emits = defineEmits(['viewType']);
     const props = defineProps({
         activeKey: {
@@ -105,14 +113,17 @@
             default: 0,
         },
     });
-    const areaData = ref([])
+    const areaCodeData = ref([]);
+    const areaCodeOptions = ref([]);
     onMounted(() => {
         getProvince().then((res) => {
             if (res.code == 200) {
-                areaData.value = res.data.subList;
+                areaCodeData.value = res.data.subList;
+                areaCodeOptions.value = filterAreaInfo(1, res.data.subList);
+                console.log(areaCodeOptions.value);
             }
-        })
-    })
+        });
+    });
     const provideData = [
         {
             label: '省纬度',
@@ -127,6 +138,17 @@
             value: '3',
         },
     ];
+    const isSelectOpen = ref({
+        first: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
+    };
+    const changeAreaData = (val) => {
+        areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
+        console.log(areaCodeOptions.value);
+        searchInfo.areaCode = [];
+    };
     const dataState = reactive({
         0: [
             {
@@ -136,6 +158,10 @@
             {
                 label: '已核对',
                 value: 2,
+            },
+            {
+                label: '解析错误',
+                value: 3,
             },
         ],
         1: [
@@ -149,13 +175,14 @@
             },
         ],
     });
-    const viewType = ref(1);
+    const viewType = ref(2);
     // 选择地区事件
     const onChangeGeo = () => {
         console.log(searchInfo.value.geo);
     };
     const searchInfo = ref({
-        latitude: '1',
+        rangeType: '1',
+        areaCode: [],
     });
     // 切换视图类型
     const onChangeViewType = () => {
@@ -170,7 +197,8 @@
     const resetSearchEvent = (infos) => {
         console.log(infos);
         searchInfo.value = {
-            latitude: '1',
+            rangeType: '1',
+            areaCode: [],
         };
         emits('resetSearchCommon');
     };

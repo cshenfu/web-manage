@@ -47,20 +47,28 @@
             </div>
         </template>
     </div>
-    <div class="show-more" v-if="showMoreKey" @click="showMoreKey = false"
-        >查看更多套餐（{{ data.length - 4 }}）
-        <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
-    ></div>
-    <div class="show-more" v-else @click="showMoreKey = true"
-        >收起
-        <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
-    ></div>
+    <template v-if="data.length > 4">
+        <div class="show-more" v-if="showMoreKey" @click="showMoreKey = false"
+            >查看更多套餐（{{ data.length - 4 }}）
+            <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
+        ></div>
+        <div class="show-more" v-else @click="showMoreKey = true"
+            >收起
+            <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
+        ></div>
+    </template>
 </template>
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
-
+import { onMounted, reactive, ref,watch } from 'vue';
+    const emit = defineEmits(['cancelPackage', 'goJumpPackage']);
+    const props = defineProps({
+        detailInfo: {
+            type: Object,
+            default: () => {},
+        }
+    });
     // 用户套餐数据
-    const data = reactive([
+    const data = ref([
         {
             createTime: '2023-09-10',
             type: 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
@@ -146,6 +154,13 @@ import { onMounted, reactive, ref } from 'vue';
     onMounted(() => {
         showMoreKey.value = data.length > 4;
     })
+    watch(()=>props.detailInfo,(newVal)=>{
+        // Todo 需要重置一下数据
+        if(newVal){
+            // data.value = newVal
+            data.value = []
+        }
+    },{immediate:true,deep:true})
 </script>
 <style scoped lang="scss">
     @import './Package.scss';

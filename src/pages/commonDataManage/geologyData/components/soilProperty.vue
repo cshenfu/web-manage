@@ -10,43 +10,24 @@
             <template v-slot:headerCell="{ title, column }">
                 <template v-if="title.split('|').length > 1">
                     <p class="custom-table-head">
-                        <span>{{ title.split('|')[0] }}</span>
-                        <span>{{ title.split('|')[1] }}</span>
+                        <span><i style="color: #FF3E3E; margin-right: 3px; font-weight: lighter" v-if="title && column.required">
+                    *
+                    </i>{{ title.split('|')[0] }}</span>
+                        <span style="margin-top: -8px">{{ title.split('|')[1] }}</span>
                     </p>
                 </template>
-                <template v-else
-                    ><i style="color: red; margin-right: 3px; font-weight: lighter" v-if="title"
-                        >*</i
-                    >{{ title }}</template
-                >
-            </template>
-            <template #bodyCell="{ column, text, record }">
-                <template v-if="column.dataIndex === 'value1'">
-                    <div class="position-relative-cell">
-                        <div v-if="props.isEdit" class="editable-cell-input-wrapper">
-                            <a-input-number
-                                style="width: 100%; font-size: 12px"
-                                :controls="false"
-                                v-model:value="record['value1']"
-                                @pressEnter="save(record.key)"
-                            />
-                        </div>
-                        <div v-else class="editable-cell-text-wrapper">
-                            {{ record[column.dataIndex] }}
-                        </div>
-                        <!-- <iconpark-icon
-                                v-if="props.isEdit && dataSource.length > 1"
-                                @click="onDelete(record.key)"
-                                :size="16"
-                                class="del-cell"
-                                name="shanjian"
-                            ></iconpark-icon> -->
-                    </div>
+                <template v-else>
+                    <i style="color: #FF3E3E; margin-right: 3px; font-weight: lighter" v-if="title && column.required">
+                    *
+                    </i>
+                    {{ title }}
                 </template>
+            </template>
+            <template #bodyCell="{ column, text, record, index }">
                 <template v-if="column.dataIndex === 'operationDelete'">
                     <iconpark-icon
                         v-if="props.isEdit && dataSource.length > 1"
-                        @click="onDelete(record.key)"
+                        @click="onDelete(index)"
                         :size="16"
                         class="del-cell"
                         name="shanjian"
@@ -56,9 +37,11 @@
                     <div class="editable-cell">
                         <div v-if="props.isEdit" class="editable-cell-input-wrapper">
                             <a-input
+                                v-if="column.isText"
                                 v-model:value="record[column.dataIndex]"
                                 @pressEnter="save(record.key)"
                             />
+                            <a-input-number v-else @pressEnter="save(record.key)" :controls="false" v-model:value="record[column.dataIndex]"></a-input-number>
                         </div>
                         <div v-else class="editable-cell-text-wrapper">
                             {{ record[column.dataIndex] }}
@@ -76,7 +59,7 @@
     <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
 </template>
 <script setup>
-    import { computed, defineComponent, reactive, ref, onBeforeMount } from 'vue';
+    import { computed, defineComponent, reactive, ref, onBeforeMount, watch } from 'vue';
     import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue';
     import { cloneDeep } from 'lodash-es';
     const props = defineProps({
@@ -84,6 +67,10 @@
             type: Boolean,
             default: true,
         },
+        detailData: {
+            type: Array,
+            default: () => [{}],
+        }
     });
     const columns = ref([
         {
@@ -91,12 +78,15 @@
             width: 120,
             dataIndex: 'name',
             align: 'center',
+            required: true,
+            isText: true,
         },
         {
-            title: '厚度|(mm)',
+            title: '厚度|(m)',
             width: 120,
             dataIndex: 'thickness',
             align: 'center',
+            required: true,
         },
         // {
         //     title: '深度|(mm)',
@@ -108,24 +98,27 @@
             width: 120,
             dataIndex: 'gravityDensity',
             align: 'center',
+            required: true,
         },
         {
             title: '压缩模量|Es(MPa)',
             width: 120,
             dataIndex: 'compressionModulus',
             align: 'center',
+            required: true,
         },
         {
             title: '内聚力c|G(MPa)',
             width: 120,
             dataIndex: 'cohesion',
-            align: 'center',
+            align: 'center'
         },
         {
             title: '摩擦角|φ(°)',
             width: 120,
             dataIndex: 'angleFriction',
             align: 'center',
+            required: true,
         },
         {
             title: '泊松比|υ',
@@ -143,6 +136,25 @@
             width: 120,
             dataIndex: 'bearingCapacity',
             align: 'center',
+            required: true,
+        },
+        {
+            title: '宽度承载力修正系数|ηb',
+            width: 120,
+            dataIndex: 'widthBearCapacityCorrectionFactor',
+            align: 'center',
+        },
+        {
+            title: '深度承载力修正系数|ηd',
+            width: 120,
+            dataIndex: 'correctionFactorDeepBearCapacity',
+            align: 'center',
+        },
+        {
+            title: '地基抗震承载力修正系数ζa',
+            width: 120,
+            dataIndex: 'correctionSeismicBearCapacityFoundation',
+            align: 'center',
         },
         {
             title: '桩侧阻力标准值|qsik(kPa)',
@@ -156,7 +168,7 @@
             dataIndex: 'standardPileEndResistance',
             align: 'center',
         },
-        {
+        { 
             title: '液化折减系数',
             width: 120,
             dataIndex: 'liquefactionFactor',
@@ -172,7 +184,7 @@
             title: '抗拔系数',
             width: 120,
             dataIndex: 'pullOutCoefficient',
-            align: 'center',
+            align: 'center', 
         },
         {
             title: '侧阻力尺寸效应系数',
@@ -192,12 +204,7 @@
             dataIndex: 'negativeFrictionResistanceCoefficient',
             align: 'center',
         },
-        {
-            title: '深度承载力修正系数|ηd',
-            width: 120,
-            dataIndex: 'correctionFactorDeepBearCapacity',
-            align: 'center',
-        },
+   
     ]);
     const errorMsg = ref(false);
 
@@ -214,6 +221,12 @@
     const dataSource = ref([
         {},
     ]);
+    watch(()=> {props.detailData}, () => {
+        dataSource.value = cloneDeep(props.detailData);
+    }, {
+        deep: true,
+        immediate: true
+    })
     const count = computed(() => dataSource.value.length + 1);
     const editableData = reactive({});
     const edit = (key) => {
@@ -223,11 +236,8 @@
         Object.assign(dataSource.value.filter((item) => key === item.key)[0], editableData[key]);
         delete editableData[key];
     };
-    const onDelete = (key) => {
-        console.log(dataSource.value, 'key', key);
-
-        dataSource.value = dataSource.value.filter((item) => item.key !== key);
-        // dataSource.value.slice(0, dataSource.value.length - 1);
+    const onDelete = (index) => {
+        dataSource.value.splice(index, 1);
         // 删除最后一项
         if (dataSource.value.length === 1) {
             columns.value.pop();
@@ -253,10 +263,19 @@
     const formatGetData = () => {
         const formatResult = [];
         dataSource.value.forEach((item) => {
-            const isEffective = Object.values(item).every((ele) => ele || ele == 0);
+            const isEffective = columns.value.every(ele => {
+                if (ele.required) {
+                    console.log(ele.required, item[ele.dataIndex]);
+                    return ele.required && (item[ele.dataIndex] || item[ele.dataIndex] == 0)
+                } else {
+                    return true;
+                }
+            })
             isEffective && formatResult.push(item);
         });
-        errorMsg.value = formatResult.length == dataSource.value.length;
+        console.log(dataSource.value);
+        console.log(formatResult);
+        errorMsg.value = formatResult.length !== dataSource.value.length;
         return formatResult;
     };
     defineExpose({
@@ -289,8 +308,12 @@
             }
         }
         :deep(.ant-input-number-input) {
-            font-size: 12px;
+            font-size: 14px;
         }
+        :deep(.ant-input-number) {
+            width: 100%;
+        }
+
     }
     .custom-table-head {
         display: flex;
@@ -298,14 +321,14 @@
         align-items: center;
         span {
             position: relative;
-            &:first-child {
-                &::after {
-                    content: '*';
-                    color: red;
-                    position: absolute;
-                    left: -10px;
-                }
-            }
+            // &:first-child {
+            //     &::after {
+            //         content: '*';
+            //         color: red;
+            //         position: absolute;
+            //         left: -10px;
+            //     }
+            // }
         }
     }
     .errorMsg{

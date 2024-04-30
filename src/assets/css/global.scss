@@ -155,6 +155,9 @@ $primary-color:#036B64;
       color: #036B64;
       font-weight: bold;
     }
+    &:last-child {
+      padding-right: 0;
+    }
   }
 }
 .operation-btn-more{

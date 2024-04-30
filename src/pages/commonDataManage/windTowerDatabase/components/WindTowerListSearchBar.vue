@@ -1,4 +1,10 @@
 <template>
+     <div class="user-tabs">
+        <ul class="user-tabs-ul">
+            <li class="user-tabs-li" @click="chooseTabs(2)" :class="searchKey.source==2?'active':''">用户数据()</li>
+            <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.source==1?'active':''">公共数据()</li>
+        </ul>
+    </div>
     <SearchBar
         :searchKey="searchKey"
         @handleSearch="handleSearch"
@@ -89,7 +95,8 @@
     });
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
-    const searchKey = reactive({
+    const searchKey = ref({
+        source:2,
         modeType: 'a',
         areaCode: [],
         status: null,
@@ -103,24 +110,28 @@
             }
         },
     );
+    const chooseTabs = (index) => {
+        searchKey.value.source = index
+    }
+
     const analysisStatusOptons = computed(()=> {
-        searchKey.analysisStatus = null
+        searchKey.value.analysisStatus = null
         return props.activeKey === 1 ? USER_COMMON_DATA_STATUS : PUBLIC_COMMON_STATUS
     })
     const defaultModeType = ref('a');
     // 搜索
     const handleSearch = () => {
-        mitt.emit('handleSearch', searchKey)
+        mitt.emit('handleSearch', searchKey.value)
     };
     // 重置
     const resetSearch = async() => {
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = null;
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
             }
         }
-        searchKey.modeType = defaultModeType.value;
-        mitt.emit('resetSearch', searchKey);
+        searchKey.value.modeType = defaultModeType.value;
+        mitt.emit('resetSearch', searchKey.value);
     };
     const isSelectOpen = ref({
         first: false,
@@ -146,6 +157,7 @@
     });
 </script>
 <style lang="scss" scoped>
+@import '@/assets/css/tabs.scss';
     .wind-tower-search {
         margin-top: 16px;
         // padding-left: 24px;
