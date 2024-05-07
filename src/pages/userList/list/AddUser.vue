@@ -131,6 +131,7 @@
                     </a-form-item>
                     <a-form-item :name="`companyAccount`" label="用户账号">
                         <a-input
+                            :disabled="route.query.id?true:false"
                             v-model:value="formState['companyAccount']"
                             placeholder="请输入客户账号，使用英文字母字符区分大小写"
                         ></a-input>
@@ -156,9 +157,9 @@
                             placeholder="请选择所属上级公司"
                         >
                             <a-select-option
-                                v-for="item in customerTypeOptions"
-                                :value="item.value"
-                                >{{ item.label }}</a-select-option
+                                v-for="item in parentCompanyOptions"
+                                :value="item.id"
+                                >{{ item.companyName }}</a-select-option
                             >
                         </a-select>
                     </a-form-item>    
@@ -269,7 +270,7 @@
     import { DownOutlined, UpOutlined } from '@ant-design/icons-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
     import pcaCode from '@/assets/json/pca-code.json';
-    import{createUser,getCompanyDetail} from '@/api/modules/user';
+    import{createUser,getCompanyDetail,getCompanySimpleList,updateCompany} from '@/api/modules/user';
     import { message } from 'ant-design-vue';
     import { COMPANY_TYPE_OPTIONS} from '../user'
     const router = useRouter();
@@ -277,15 +278,19 @@
     const uploadImgEle = ref();
     onBeforeMount(async() => {
         await getProvince().then(res => {
-            console.log(res);
             if(res.code === 200) {
-                console.log(res.data);
                 customerAddressOptions.value =  res.data?.subList;
+            }
+        }).catch(err => {});
+        await getCompanySimpleList().then(res => {
+            if(res.code === 200) {
+                parentCompanyOptions.value = res.data;
+            }else {
+                parentCompanyOptions.value = [];
             }
         }).catch(err => {});
         if(route.query.id) {
             await getCompanyDetail(route.query.id).then(res => {
-                console.log(res);
                 if(res.code === 200) {
                     formState.value = res.data;
                     formState.value.customer = {
@@ -296,19 +301,25 @@
                         areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
                     }
-                    formState.value.systemContact = res.data.administrator;
+                    formState.value.id = res.data.companyId
+                    formState.value.systemContact = res.data.administrator? res.data.administrator:{contactName: '',contactPhone: '',type:1};
                     uploadImgEle.value.updateFileData([res.data.logo]);
-                    formState.value.companyContactList = res.data.contactList;
+                    formState.value.companyContactList = res.data.contactList.length? res.data.contactList: [{contactName: '',contactPhone: '',type:2}];
                     console.log('详情',formState.value);
                 }
             }).catch(err => {});
         }
     }),
     onMounted( async() => {
-        // console.log(route);
-        // console.log(pcaCode);
-        // console.log(uploadImgEle.value.fileList);
+        // let str =`<p><span style="color: rgb(0, 0, 0); font-family: Arial;">220kV </span><span style="color: rgb(0, 0, 0); font-family: 宋体;">升压站总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">220mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，围墙内占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">20900m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">。华电金山 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">风电项目占升压站总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">164mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">15580m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">；本项目占升压站 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">的总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">56mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">5320m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">。</span></p><p>
+        //     <img src="https://whln.obs.cn-north-4.myhuaweicloud.com:443/one-step2/point-file/custom/%E5%90%95%E6%A2%81%E5%B8%82-2025%E5%B9%B4%E5%85%A8%E7%A4%BE%E4%BC%9A%E7%94%A8%E7%94%B5%E9%87%8F%E9%A2%84%E6%B5%8B%E8%A1%A8.png?AccessKeyId=SS39I306QS7VQY6L45Z8&Expires=1715072694&x-obs-security-token=ggpjbi1ub3J0aC00TYp7ImFjY2VzcyI6IlNTMzlJMzA2UVM3VlFZNkw0NVo4IiwibWV0aG9kcyI6WyJ0b2tlbiJdLCJyb2xlIjpbXSwicm9sZXRhZ2VzIjpbXSwidGltZW91dF9hdCI6MTcxNTA3MDA4ODM5MCwidXNlciI6eyJkb21haW4iOnsiaWQiOiI4YWE3MDQzNGYyYzI0M2RhYTY1Y2M2OWU3YWU3ZWM3YSIsIm5hbWUiOiJ3dWh1YW5sdm5lbmcifSwiaWQiOiI0ZDNhYTQ5YmQwODk0MDhmOTcxOWZlMzkzNTg4OGVkOSIsIm5hbWUiOiJoaWRfcmlfMWYxbjNsMTQ5NF9jIiwicGFzc3dvcmRfZXhwaXJlc19hdCI6IiIsInVzZXJfdHlwZSI6MTZ9fUppCuSpWNfuiPWW8IHE01NyLt1aMVstrjcE8_UCY9j26xKMjTuPTy22OqTSpE-ibrhAViMuNO8b-U30HRoA0DM37PHy2iax0NUNEbFJy58rHE5RuwLyqdYAdooG_7D5orc8jAhfzi-nxLjQfHbYfIwa7bckv58_QaqnBKA82SZQZhd5-1lLOzEApHknFd1nVgIayg7fh2zSkhEvYJ522zhlsmPkDxNRLceUvS8sdzeD7TBaZbUwILcfnis3PzVfRNcxEPvaPvIBLBBM0LYQuNSi698lYJW8_0REgBhGi4DJuWcFWXvjY6gUvJyKKprMuxbZlVD-FyV_2PUrcXS7Ldc%3D&Signature=NTv8LYULG9ZC1QlblmAtGZChXZw%3D" alt="吕梁市-2025年全社会用电量预测表.png" data-href="" style=""/></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">风电场项目场址距离苏尼特左旗直线距离约 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">30km</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，场址南侧有省道 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">S301 </span><span style="color: rgb(0, 0, 0); font-family: 宋体;">通过， </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">西侧有县道 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">X921 </span><span style="color: rgb(0, 0, 0); font-family: 宋体;">通过，交通运输较为便利。 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">华电金山风电项目在升压站附近布置施工临时场地。本项目在每台风电机组周围布 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">置 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">40X50m </span><span style="color: rgb(0, 0, 0); font-family: 宋体;">的风机吊装平台</span></p><p>
+        //     <img src="https://whln.obs.cn-north-4.myhuaweicloud.com:443/one-step2/point-file/custom/%E5%B1%B1%E8%A5%BF%E7%9C%81%E7%94%B5%E5%8A%9B%E7%BC%BA%E5%8F%A3-1.png?AccessKeyId=SS39I306QS7VQY6L45Z8&Expires=1715072721&x-obs-security-token=ggpjbi1ub3J0aC00TYp7ImFjY2VzcyI6IlNTMzlJMzA2UVM3VlFZNkw0NVo4IiwibWV0aG9kcyI6WyJ0b2tlbiJdLCJyb2xlIjpbXSwicm9sZXRhZ2VzIjpbXSwidGltZW91dF9hdCI6MTcxNTA3MDA4ODM5MCwidXNlciI6eyJkb21haW4iOnsiaWQiOiI4YWE3MDQzNGYyYzI0M2RhYTY1Y2M2OWU3YWU3ZWM3YSIsIm5hbWUiOiJ3dWh1YW5sdm5lbmcifSwiaWQiOiI0ZDNhYTQ5YmQwODk0MDhmOTcxOWZlMzkzNTg4OGVkOSIsIm5hbWUiOiJoaWRfcmlfMWYxbjNsMTQ5NF9jIiwicGFzc3dvcmRfZXhwaXJlc19hdCI6IiIsInVzZXJfdHlwZSI6MTZ9fUppCuSpWNfuiPWW8IHE01NyLt1aMVstrjcE8_UCY9j26xKMjTuPTy22OqTSpE-ibrhAViMuNO8b-U30HRoA0DM37PHy2iax0NUNEbFJy58rHE5RuwLyqdYAdooG_7D5orc8jAhfzi-nxLjQfHbYfIwa7bckv58_QaqnBKA82SZQZhd5-1lLOzEApHknFd1nVgIayg7fh2zSkhEvYJ522zhlsmPkDxNRLceUvS8sdzeD7TBaZbUwILcfnis3PzVfRNcxEPvaPvIBLBBM0LYQuNSi698lYJW8_0REgBhGi4DJuWcFWXvjY6gUvJyKKprMuxbZlVD-FyV_2PUrcXS7Ldc%3D&Signature=g3MqVpGO11qHqMbIEO6dAk290so%3D" alt="山西省电力缺口-1.png" data-href="" style=""/></p>`
+        // // let str =`<p><span style="color: rgb(0, 0, 0); font-family: Arial;">220kV </span><span style="color: rgb(0, 0, 0); font-family: 宋体;">升压站总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">220mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，围墙内占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">20900m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">。华电金山 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">风电项目占升压站总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">164mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">15580m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">；本项目占升压站 </span></p><p><span style="color: rgb(0, 0, 0); font-family: 宋体;">的总平面布置为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">56mX95m</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">，占地面积为 </span><span style="color: rgb(0, 0, 0); font-family: Arial;">5320m2</span><span style="color: rgb(0, 0, 0); font-family: 宋体;">。</span></p><p></p>`
+        // let result =processRichText(str)
+        // console.log('result',result);
+        
     });
+
     // 正则
     // 1.只包含英文字母和中划线
     const reg1 = /^[a-zA-Z-]+$/;
@@ -320,7 +331,7 @@
     // const reg4 = /^(\+\d{1,3}[-. ]?)?\d{1,3}[-. ]?\d{4,5}[-. ]?\d{3}[-. ]?\d{4}$/;
     // 验证logo文件是否上传
     const validateLogo = async (_rult, value) => {
-        console.log(uploadImgEle.value.getData());
+        // console.log(uploadImgEle.value.getData());
         if (uploadImgEle.value.getData().length) {
             return Promise.resolve();
         } else {
@@ -361,8 +372,6 @@
     };
     // 客户经理信息、管理员信息
     const validateCommonInfo = async (_rult, value) => {
-        console.log('aaaaa');
-        
         if (formState.value[_rult.field][_rult.mappingData.name]) {
             if (formState.value[_rult.field][_rult.mappingData.tel]) {
                 if (reg3.test(formState.value[_rult.field][_rult.mappingData.tel])) {
@@ -379,7 +388,6 @@
     };
     // 验证企业联系人信息
     const validateContact = async (_rult, value) => {
-        console.log(enterpriseContact);
         if (value.contactName) {
             if (value.contactPhone) {
                 if (reg3.test(value.contactPhone)) {
@@ -489,6 +497,8 @@
             value: 2,
         },
     ]);
+    // 所属上级公司
+    const parentCompanyOptions = ref([]);
     // 客户地址省级联动常量
     const customerAddressOptions = ref([]);
     // 公司类别选项常量
@@ -551,7 +561,7 @@
         companyAccount: '', // 公司账号
         companyType: 1, // 公司类型
         companyLevel: 1, // 公司级别
-        parentId:0, // 上级公司 
+        parentId:null, // 上级公司 
         companyContactList: [
             {
                 contactName: '',
@@ -567,9 +577,9 @@
         
     });
     const onFinish = async(values) => {
-        console.log(uploadImgEle.value.fileList);
-        console.log('Received values of form: ', values);
-        console.log('formState: ', formState);
+        // console.log(uploadImgEle.value.fileList);
+        // console.log('Received values of form: ', values);
+        // console.log('formState: ', formState);
         const regex = /:443\/(.*?)\?/;
         const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         let  [provinceCode, cityCode, districtCode,] = [...formState.value.address.areaCode];
@@ -606,17 +616,19 @@
             useType,
             systemContact
         }
-        console.log('----打印',data);
+        if(route.query.id) {
+            data.id = formState.value.companyId;
+        }
         try {
-            const res = await createUser(data);
+            const res = route.query.id? await updateCompany(data) : await createUser(data);
             if(res.code === 200) {
-                message.success('添加成功');
+                let msg = route.query.id? '修改成功' : '添加成功';
+                message.success(msg);
                 router.go(-1);
             }
         }catch(err) {
-            console.log(err);
+            // console.log(err);
         }
-        console.log('data: ', data);
         
     };
     // 取消表单操作
