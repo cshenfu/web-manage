@@ -11,7 +11,7 @@ import vitePluginRequire from "vite-plugin-require";
 const env = process.env.NODE_ENV;
 
 module.exports = defineConfig({
-    // base: './whln-admin/',
+    base: './',
     server: {
         // open: 'http://localhost:3201',
         port: 3201,

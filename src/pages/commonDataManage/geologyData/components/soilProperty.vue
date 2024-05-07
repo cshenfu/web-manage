@@ -82,7 +82,7 @@
             isText: true,
         },
         {
-            title: '厚度|(mm)',
+            title: '厚度|(m)',
             width: 120,
             dataIndex: 'thickness',
             align: 'center',
