@@ -8,7 +8,7 @@ import {
     getCertificate
 } from '@/api/modules/public.js';
 import ObsClient from 'esdk-obs-browserjs';
-export function useObsUpload(storePath) {
+export function useObsUpload() {
     // const bucketname = 'test-dt';
     const bucketname = obsClientInfo.bucketname;
     const objectname = ref('');
@@ -43,16 +43,24 @@ export function useObsUpload(storePath) {
         getObsClient();
     } else {
         const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-        obsClient = new ObsClient({
-            access_key_id: infos['ak'], // ak
-            secret_access_key: infos['sk'], // sk
-            security_token: infos['securityToken'],
-            server: infos['endPoint'], // endPoint
-        });
+        if (new Date().getTime() < infos.expiresAt) {
+            // 临时token还在有效期
+            obsClient = new ObsClient({
+                access_key_id: infos['ak'], // ak
+                secret_access_key: infos['sk'], // sk
+                security_token: infos['securityToken'],
+                server: infos['endPoint'], // endPoint
+            });
+        } else {
+            getObsClient();
+        }
     }
-    const uploadFile = async (files) => {
+    const uploadFile = async (files, storePath) => {
         const file = files;
-        objectname.value = (storePath ? storePath : 'one-step2/point-file/custom/') + file.name;
+        // objectname.value = (storePath ? storePath : 'one-step2/point-file/custom/') + file.name;
+        objectname.value = (sessionStorage.getItem('obsPath')
+        ? sessionStorage.getItem('obsPath')  : 'one-step2/point-file/custom/') + file.name;
+        console.log(objectname.value);
         // 判断文件的大小选择合适的上传方式
         if (file.size < 1024 * 1024 * 5) {
             console.log('小于5MB，使用简单上传', obsClient);
@@ -206,7 +214,22 @@ export function useObsUpload(storePath) {
     }
     // 获取文件的url
     const getFileUrl = async (filePath) => {
-        return  new Promise((resolve, reject) => {
+        if (!sessionStorage.getItem('obsInfo')) {
+            await getObsClient();
+        } else {
+            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+            if (new Date().getTime() < infos.expiresAt) {
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+            } else {
+                await getObsClient();
+            }
+        }
+        return new Promise((resolve, reject) => {
             obsClient.getObject({
                 Bucket: bucketname,
                 Key: filePath ? filePath : objectname.value, // 路径+文件名

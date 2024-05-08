@@ -367,7 +367,7 @@
                 item.processSelf = processSelf.value;
             }
         });
-        let uploadResult = await obsUpload.uploadFile(file);
+        let uploadResult = await obsUpload.uploadFile(file, 'dz/');
         const result = {
             filePath: uploadResult.obsPath,
             fileName: file.name,
