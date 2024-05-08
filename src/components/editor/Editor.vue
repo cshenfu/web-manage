@@ -140,7 +140,7 @@
     };
     const blur = ()=> {
       const isEmpty = editorRef.value.isEmpty();
-      if (!isEmpty) {
+      if (!isEmpty) {    
         emit('blur',  escape2Html(valueHtml.value));
       } else {
         emit('blur', '');
@@ -152,7 +152,7 @@
       return str.replace(/&(lt|gt|nbsp|amp|quot);/ig, function(all,t){
         return arrEntities[t];
       });
-}
+    }
     defineExpose({
         editorRef,
     });

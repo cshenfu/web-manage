@@ -313,7 +313,7 @@
     }
     // 编辑文件
     const editFile = (row) => {
-        openManageSetModal.value = !openManageSetModal.value;
+        // openManageSetModal.value = !openManageSetModal.value;
         console.log('编辑',row);
         router.push({
             path: '/user/add',

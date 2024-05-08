@@ -87,11 +87,26 @@ const getAreaInfo = async() => {
     }
     return result;
 };
+// 处理富文本编辑其中的图片路径
+const  processRichText = (html) => {
+    const regex = /:443\/(.*?)\?/;
+    const parser = new DOMParser();  
+    const doc = parser.parseFromString(html, "text/html");  
+    const images = doc.querySelectorAll("img");
+    images.forEach((img) => {  
+      const originalUrl = img.getAttribute("src");  
+      const matchResult = originalUrl.match(regex);
+      const newUrl = matchResult && matchResult[1]||''; // 替换后的 URL 或路径  
+      img.setAttribute("src", newUrl);  
+    });  
+    return doc.body.innerHTML;  
+  }
 export {
     USER_COMMON_DATA_STATUS,
     PUBLIC_COMMON_STATUS,
     cityClomun,
     removeEmpty,
     filterAreaInfo,
-    getAreaInfo
+    getAreaInfo,
+    processRichText
 }

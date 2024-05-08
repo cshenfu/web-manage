@@ -23,3 +23,11 @@ export async function stopCompanyStatus(data) {
 export async function getCompanyDetail(data) {
     return await publicService.get(`/admin-api/company/detail/${data}`);
 }
+// 所有公司列表
+export async function getCompanySimpleList(data) {
+    return await publicService.get('/admin-api/company/simple-list', data);
+}
+// 编辑客户
+export async function updateCompany(data) {
+    return await publicService.put('/admin-api/company/update', data);
+}
