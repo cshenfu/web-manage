@@ -443,6 +443,7 @@
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import { message } from 'ant-design-vue';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
+    import { editorFormatPath } from '@/utils/editorFormatPath';
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -523,6 +524,7 @@
     // 省市区联动元素
     const linkageRef = ref(null);
     onMounted(() => {
+        editorFormatPath();
         if (route.query.type !== 'edit') {
             // uniqueIdentificationVal.value = uniqueIdentification();
             // console.log(uniqueIdentificationVal.value);
@@ -733,7 +735,7 @@
                     waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
                 };
                 console.log(params);
-                // debugger;
+                debugger;
                 if (route.query.type == 'edit') {
                     // 更新编辑操作
                     updateGeology(params).then((res) => {
