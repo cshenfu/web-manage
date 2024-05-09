@@ -222,11 +222,11 @@
     onMounted( async () => {
         username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
         await changeDataRoute(route.path)
-        window.addEventListener('resize', handleResize);
+        // window.addEventListener('resize', handleResize);
     });
     onBeforeUnmount(() => {
         // 移除窗口大小变化的监听器
-        window.removeEventListener('resize', handleResize);
+        // window.removeEventListener('resize', handleResize);
     });
     // 退出系统
     const logout = () => {

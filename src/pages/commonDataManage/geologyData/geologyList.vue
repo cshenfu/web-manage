@@ -205,7 +205,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onMounted, watch, defineExpose } from 'vue';
+    import { ref, reactive, toRefs, onMounted, watch } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
@@ -367,7 +367,7 @@
                 item.processSelf = processSelf.value;
             }
         });
-        let uploadResult = await obsUpload.uploadFile(file);
+        let uploadResult = await obsUpload.uploadFile(file, 'dz/');
         const result = {
             filePath: uploadResult.obsPath,
             fileName: file.name,

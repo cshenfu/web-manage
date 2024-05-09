@@ -56,6 +56,7 @@
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
+    import { obsClientInfo } from '@/assets/js/static.js';
     const loginFormRef = ref(null);
     /**
      * 登录信息
@@ -115,7 +116,15 @@
                                     sk: res.data.secret,
                                     securityToken: res.data.securityToken,
                                     endPoint: obsClientInfo.endPoint,
+                                    expiresAt: res.data.expiresAt
                                 };
+                                // const infos = {
+                                //     ak: obsClientInfo.ak,
+                                //     sk: obsClientInfo.sk,
+                                //     securityToken: res.data.securityToken,
+                                //     endPoint: obsClientInfo.endPoint,
+                                //     expiresAt: res.data.expiresAt
+                                // };
                             sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                         }
                     })

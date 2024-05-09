@@ -431,7 +431,7 @@
 </template>
 
 <script setup>
-    import { ref, onMounted } from 'vue';
+    import { ref, onMounted, onUnmounted } from 'vue';
     import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
@@ -443,6 +443,7 @@
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import { message } from 'ant-design-vue';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
+    import { editorFormatPath } from '@/utils/editorFormatPath';
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -523,6 +524,9 @@
     // 省市区联动元素
     const linkageRef = ref(null);
     onMounted(() => {
+        // 设置obs文件上传路径
+        sessionStorage.setItem('obsPath', 'dz/');
+        editorFormatPath();
         if (route.query.type !== 'edit') {
             // uniqueIdentificationVal.value = uniqueIdentification();
             // console.log(uniqueIdentificationVal.value);
@@ -578,6 +582,10 @@
             });
         }
     });
+    onUnmounted(() => {
+        // 设置obs文件上传路径
+        sessionStorage.removeItem('obsPath');
+    })
 
     const powerEditors = ref(null);
     const getHtml = (value) => {
@@ -639,7 +647,7 @@
                 if (data.data && data.data.length) {
                     pointFileData.value = data.data;
                     // 上传至华为云获取文件线上路径
-                    let uploadResult = await obsUpload.uploadFile(file);
+                    let uploadResult = await obsUpload.uploadFile(file, 'dz/');
                     const fileInfos = {
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
@@ -733,7 +741,7 @@
                     waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
                 };
                 console.log(params);
-                // debugger;
+                debugger;
                 if (route.query.type == 'edit') {
                     // 更新编辑操作
                     updateGeology(params).then((res) => {

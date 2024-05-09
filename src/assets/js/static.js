@@ -196,7 +196,7 @@ const menumData = {
 const obsClientInfo = {
   'ak': 'XBZBISJOUET2SPCEAU2M',
   'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
-  'bucketname': 'whln',
+  'bucketname': 'whln-test',
   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
 
