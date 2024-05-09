@@ -267,7 +267,7 @@
                     ...item,
                     'companyTypeName':filterData(item.companyType,COMPANY_TYPE_OPTIONS),
                     'useTypeName':filterData(item.useType,USE_TYPE_OPTIONS),
-                    'companyLevelName':filterData(item.companyType,COMPANY_LEVEL_OPTIONS),
+                    'companyLevelName':filterData(item.companyLevel,COMPANY_LEVEL_OPTIONS),
                     'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
                }
             })

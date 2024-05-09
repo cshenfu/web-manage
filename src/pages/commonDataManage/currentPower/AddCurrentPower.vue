@@ -201,6 +201,7 @@
     import { addGrid, checkPointsExcel,getGridDetail,updateGrid } from '@/api/modules/commonDataManage';
     import { message } from 'ant-design-vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import {processRichText,changeEditorUrl} from '../commonData'
     const currentPowerLink = ref(null)
     const obsUpload = useObsUpload();
     const route = useRoute();
@@ -229,6 +230,7 @@
         developPlan: '',
         powerPlan: '',
     });
+    const needHandleField = ['currentPowerGrid', 'currentPowerSupply', 'electricityConsumptionDevLevel', 'powerGridSurroundRela', 'v500PowerGridProblem', 'needPrediction', 'developPlan', 'powerPlan'];
     const changeAreaPoint = (e)=> {
         console.log('changeAreaPoint', e.target.value);
         if(e.target.value == 1){
@@ -299,20 +301,31 @@
         currentPowerFormRef.value
             .validate()
             .then(async () => {
+                // Todo 处理富文本数据
+                let handleData = changeEditorUrl(needHandleField, formState);
                 let data = {
                     rangeType: selectData.value.code.length, // 选择地址范围
                     status: 2,
                     source:1,
                     isDisable: 0,
+                    // ...handleData,
                     ...formState,
                     cityCode: selectData.value.code[selectData.value.code.length - 1],
                     parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0,
                     powerGridCurrentFiles: []
                 };
+                const regex = /:443\/(.*?)\?/;
                 if(data.suitRange == 2) {
                     data.powerGridCurrentFiles.push(...formState.rangeFile)
                 }
-                formState.filePath? data.powerGridCurrentFiles.push(...formState.filePath): '';
+                if( formState.filePath.length) {
+                    data.powerGridCurrentFiles.push(...formState.filePath)
+                }
+                // Todo 将数据中的url处理成相对路径
+                // data.powerGridCurrentFiles.forEach(item => {                    
+                //     let matchResult = item.filePath.match(regex);
+                //     item.filePath = matchResult && matchResult[1] || item.filePath;
+                // });
                 delete data.rangeFile;
                 delete data.filePath;
                 console.log('data', data);
@@ -353,6 +366,16 @@
     const checkRequire = (vla, name) => {
         currentPowerFormRef.value.validateFields([name]);
     };
+    // 转化富文本中的url
+    // const changeEditorUrl = () => {
+    //     let data = {...formState};
+    //     needHandleField.forEach((item) => {
+    //        if(formState[item]){
+    //         data[item] = processRichText(formState[item]);
+    //        }
+    //     });
+    //     return data
+    // };
     // 初始化详情
     const initDetail = async () => {
         const res = await getGridDetail(route.query.id)
