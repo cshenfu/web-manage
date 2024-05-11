@@ -116,7 +116,7 @@
                 <a-form-item
                     label="选择设备"
                     name="ukeyId"
-                    :rules="[{ required: true, message: '请选择设备', trigger: 'blur',validator: validateUkeyId,}]"
+                    :rules="[{ required: true, trigger: 'blur',validator: validateUkeyId,}]"
                     >
                     <a-select
                         v-model:value="bindDeviceformState.ukeyId"
@@ -222,7 +222,7 @@
         if (!value) {
             return Promise.reject('请选择设备');
         } else {
-            if(bindDeviceformState.isBind){
+            if(bindDeviceformState.value.isBind){
                 return Promise.reject('该设备已绑定其他账号，请重新选择');
             }else{
                 return Promise.resolve();
@@ -407,7 +407,7 @@
         tipOtherTitle.value = '绑定设备'
         openTipsManageModal.value = !openTipsManageModal.value;
         console.log('设备绑定',file);
-        getCompanyDeviceResult(file.companyId)
+        getCompanyDeviceResult({companyId:file.companyId})
     }
     const bindDeviceFormRef = ref(null)
     // 绑定设备表单
@@ -601,11 +601,12 @@
     // 查询设备是否被绑定
     const getDeviceIDIsBind = async(id) => {
         try {
-            const res = await getDeviceIsBind(id)
+            const res = await getDeviceIsBind({ukey_id:id})
             if(res.code == 200) {
-                console.log('设备是否被绑定',res.data);
+                // console.log('设备是否被绑定',res.data);
                if(res.data) {
                 bindDeviceformState.value.isBind = res.data
+                bindDeviceFormRef.value.validateFields(['ukeyId'])
                }
             }
         }catch(err) {
