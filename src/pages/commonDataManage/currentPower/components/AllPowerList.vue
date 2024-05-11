@@ -184,7 +184,7 @@ const getTableData = async (val) => {
                     'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
                 };
             });
-            page.value.total = res.total;
+            page.value.total = res.data.total;
             console.log('----',dataList.value);
         }else {
             dataList.value = []

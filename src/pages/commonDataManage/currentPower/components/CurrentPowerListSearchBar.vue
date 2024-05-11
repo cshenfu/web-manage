@@ -113,8 +113,8 @@
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const searchKey = reactive({
-        source:2,
-        modeType: 'a',
+        source:1,
+        modeType: 'b',
         rangeType: 1,
         areaCode: [],
         status: null,
