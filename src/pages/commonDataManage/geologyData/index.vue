@@ -52,8 +52,8 @@
     import { useRouter } from 'vue-router';
     import { getGeologyList } from '@/api/modules/geology';
     const router = useRouter();
-    let activeKey = ref(2);
-    let viewTypes = ref(0);
+    let activeKey = ref(1);
+    let viewTypes = ref(1);
     let totalNum = ref(0);
     const searchCommonRef = ref();
     const geologyListRef = ref();

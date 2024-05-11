@@ -111,20 +111,20 @@
                     sessionStorage.setItem('username', loginForm.username)
                     getCertificate().then(res => {
                         if (res && res.code == 200) {
-                            const infos = {
-                                    ak: res.data.access,
-                                    sk: res.data.secret,
-                                    securityToken: res.data.securityToken,
+                            // const infos = {
+                            //         ak: res.data.access,
+                            //         sk: res.data.secret,
+                            //         securityToken: res.data.securityToken,
+                            //         endPoint: obsClientInfo.endPoint,
+                            //         expiresAt: res.data.expiresAt
+                            //     };
+                                const infos = {
+                                    ak: obsClientInfo.ak,
+                                    sk: obsClientInfo.sk,
+                                    securityToken: '',
                                     endPoint: obsClientInfo.endPoint,
                                     expiresAt: res.data.expiresAt
                                 };
-                                // const infos = {
-                                //     ak: obsClientInfo.ak,
-                                //     sk: obsClientInfo.sk,
-                                //     securityToken: res.data.securityToken,
-                                //     endPoint: obsClientInfo.endPoint,
-                                //     expiresAt: res.data.expiresAt
-                                // };
                             sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                         }
                     })

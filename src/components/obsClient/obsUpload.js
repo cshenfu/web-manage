@@ -27,12 +27,29 @@ export function useObsUpload() {
     });
 
     const getObsClient = async () => {
-        await getCertificate().then(res => {
-            if (res && res.data) {
+        // 临时token逻辑
+        // await getCertificate().then(res => {
+        //     if (res && res.data) {
+        //         const infos = {
+        //             ak: res.data.access,
+        //             sk: res.data.secret,
+        //             securityToken: res.data.securityToken,
+        //             endPoint: obsClientInfo.endPoint,
+        //         }
+        //         sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+        //         obsClient = new ObsClient({
+        //             access_key_id: infos['ak'], // ak
+        //             secret_access_key: infos['sk'], // sk
+        //             security_token: infos['securityToken'],
+        //             server: infos['endPoint'], // endPoint
+        //         });
+        //     }
+        // })
+        // 永久token逻辑
                 const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
+                    ak: obsClientInfo['ak'],
+                    sk: obsClientInfo['sk'],
+                    securityToken: '',
                     endPoint: obsClientInfo.endPoint,
                 }
                 sessionStorage.setItem('obsInfo', JSON.stringify(infos));
@@ -42,8 +59,6 @@ export function useObsUpload() {
                     // security_token: infos['securityToken'],
                     server: infos['endPoint'], // endPoint
                 });
-            }
-        })
     }
     // if (!sessionStorage.getItem('obsInfo')) {
     //     getObsClient();
