@@ -102,21 +102,20 @@
                         <p>{{ bindDeviceformState.companyName }}</p>
                         <p>账号：{{ bindDeviceformState.companyCode }}</p>
                     </div>
-                    <div class="name-tip" v-if="!bindDeviceformState.operationType">当前主体无绑定设备</div>
+                    <div class="name-tip" v-if="bindDeviceformState.operationType =='add'">当前主体无绑定设备</div>
                     <div class="name-tip has-bind-clor" v-else>当前主体已绑定设备</div>
                 </a-form-item>
                 <a-form-item
                     label="操作类型"
-                    name="operationType"
                     >
                     <div class="operation-type">
-                        <p>{{ !bindDeviceformState.operationType?'初次绑定':'更换设备' }}</p>
+                        <p>{{ bindDeviceformState.operationType =='add'?'初次绑定':'更换设备' }}</p>
                     </div>
                 </a-form-item>
                 <a-form-item
                     label="选择设备"
                     name="ukeyId"
-                    :rules="[{ required: true, trigger: 'blur',validator: validateUkeyId,}]"
+                    :rules="[{ required: true, trigger: 'blur',validator: validateUkeyId}]"
                     >
                     <a-select
                         v-model:value="bindDeviceformState.ukeyId"
@@ -124,7 +123,7 @@
                         @change="changeDevice"
                         placeholder="请选择设备"
                         >
-                        <a-select-option :value="item.value" v-for="(item, index ) in deviceList" :key="index"  :channel="item">{{ item.label }}</a-select-option>
+                        <a-select-option :value="item.pubKey" v-for="(item, index ) in deviceList" :key="index"  :channel="item">{{ item.label }}</a-select-option>
                     </a-select>
                 </a-form-item>
                 <a-form-item
@@ -222,7 +221,8 @@
         if (!value) {
             return Promise.reject('请选择设备');
         } else {
-            if(bindDeviceformState.value.isBind){
+            if(!bindDeviceformState.value.isBind){
+                console.log('bindDeviceformState.value.isBind',bindDeviceformState.value.isBind)
                 return Promise.reject('该设备已绑定其他账号，请重新选择');
             }else{
                 return Promise.resolve();
@@ -415,7 +415,7 @@
         companyId:'',
         companyName:'',
         companyCode:'',
-        operationType:'',
+        operationType:'add',
         isBind:false,
         ukeyId:null,
         pubKey:null,
@@ -587,7 +587,9 @@
         try {
             const res = await getCompanyDevice(id)
             if(res.code == 200) {
-                bindDeviceformState.value.operationType = res.data.ukeyId
+                bindDeviceformState.value.operationType = res.data.ukeyId ? 'update' : 'add' 
+                bindDeviceformState.value.ukeyId = res.data.ukeyId
+                bindDeviceformState.value.pubKey = res.data.pubKey
             }
         }catch(err) {
             console.log(err);
@@ -595,7 +597,7 @@
     }
     // 选择的设备进行校验是否被绑定
     const changeDevice = (val,options) => {
-        bindDeviceformState.value.pubKey =  options.channel.pubKey
+        bindDeviceformState.value.pubKey =  options.channel.value
         getDeviceIDIsBind(val)
     }
     // 查询设备是否被绑定
@@ -603,11 +605,8 @@
         try {
             const res = await getDeviceIsBind({ukey_id:id})
             if(res.code == 200) {
-                // console.log('设备是否被绑定',res.data);
-               if(res.data) {
                 bindDeviceformState.value.isBind = res.data
                 bindDeviceFormRef.value.validateFields(['ukeyId'])
-               }
             }
         }catch(err) {
             console.log(err);
@@ -618,8 +617,8 @@
         let data = {
             companyId: bindDeviceformState.value.companyId,
             pubKey: bindDeviceformState.value.pubKey,
-            type: bindDeviceformState.value.operationType? 0 : 1,
-            ukeyId: bindDeviceformState.value.operationType,
+            type: bindDeviceformState.value.operationType ==='update'? 2 : 1,
+            ukeyId: bindDeviceformState.value.ukeyId,
             reason: bindDeviceformState.value.reason,
         }
         try {
