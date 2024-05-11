@@ -213,6 +213,12 @@
             }
         }
     }
+    const loginBgLeft = ref(0);
+    const handleResize = () => {
+        if (window.innerWidth < 1400) {
+            loginBgLeft.value = window.innerWidth - 1400;
+        }
+    };
     onMounted( async () => {
         username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
         await changeDataRoute(route.path)

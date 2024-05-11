@@ -100,7 +100,17 @@ const  processRichText = (html) => {
       img.setAttribute("src", newUrl);  
     });  
     return doc.body.innerHTML;  
-  }
+}
+// 转化上传文件中的url
+const changeEditorUrl = (type,obj) => {
+    let data = {...obj};
+    type.forEach((item) => {
+        if(obj[item]){
+        data[item] = processRichText(obj[item]);
+        }
+    });
+    return data
+};
 export {
     USER_COMMON_DATA_STATUS,
     PUBLIC_COMMON_STATUS,
@@ -108,5 +118,6 @@ export {
     removeEmpty,
     filterAreaInfo,
     getAreaInfo,
-    processRichText
+    processRichText,
+    changeEditorUrl
 }
