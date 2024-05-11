@@ -1,6 +1,7 @@
 <template>
     <div class="add-current-geology">
-        <linkage v-show="!route.query.type" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <!-- <linkage v-show="!route.query.type" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage> -->
+        <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">
@@ -741,7 +742,7 @@
                     waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
                 };
                 console.log(params);
-                debugger;
+                // debugger;
                 if (route.query.type == 'edit') {
                     // 更新编辑操作
                     updateGeology(params).then((res) => {
