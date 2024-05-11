@@ -545,8 +545,10 @@
                             addressCode.push(res.data.addressCode.cityCode);
                         res.data.addressCode.districtCode &&
                             addressCode.push(res.data.addressCode.districtCode);
-                        console.log(addressCode);
                         linkageRef.value.echo(addressCode);
+                    } else {
+                        // 省数据没有addressCode情况
+                        linkageRef.value.echo([res.data.affiliationCode])
                     }
                     // 回显数据
                     formState.value = { ...res.data };
