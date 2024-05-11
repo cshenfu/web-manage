@@ -19,6 +19,12 @@ export function useObsUpload() {
     let cp = ref();
     let hook = ref();
     let obsClient = null;
+    obsClient = new ObsClient({
+        access_key_id: obsClientInfo.ak ||  infos['ak'], // ak
+        secret_access_key: obsClientInfo.sk || infos['sk'], // sk
+        // security_token: infos['securityToken'],
+        server: obsClientInfo['endPoint'], // endPoint
+    });
 
     const getObsClient = async () => {
         await getCertificate().then(res => {
@@ -31,30 +37,30 @@ export function useObsUpload() {
                 }
                 sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                 obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
+                    access_key_id: obsClientInfo.ak ||  infos['ak'], // ak
+                    secret_access_key: obsClientInfo.sk || infos['sk'], // sk
+                    // security_token: infos['securityToken'],
                     server: infos['endPoint'], // endPoint
                 });
             }
         })
     }
-    if (!sessionStorage.getItem('obsInfo')) {
-        getObsClient();
-    } else {
-        const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-        if (new Date().getTime() < infos.expiresAt) {
-            // 临时token还在有效期
-            obsClient = new ObsClient({
-                access_key_id: infos['ak'], // ak
-                secret_access_key: infos['sk'], // sk
-                security_token: infos['securityToken'],
-                server: infos['endPoint'], // endPoint
-            });
-        } else {
-            getObsClient();
-        }
-    }
+    // if (!sessionStorage.getItem('obsInfo')) {
+    //     getObsClient();
+    // } else {
+    //     const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+    //     if (new Date().getTime() < infos.expiresAt) {
+    //         // 临时token还在有效期
+    //         obsClient = new ObsClient({
+    //             access_key_id: obsClientInfo.ak ||  infos['ak'], // ak
+    //             secret_access_key: obsClientInfo.sk || infos['sk'], // sk
+    //             // security_token: infos['securityToken'],
+    //             server: infos['endPoint'], // endPoint
+    //         });
+    //     } else {
+    //         getObsClient();
+    //     }
+    // }
     const uploadFile = async (files, storePath) => {
         const file = files;
         // objectname.value = (storePath ? storePath : 'one-step2/point-file/custom/') + file.name;
@@ -87,11 +93,13 @@ export function useObsUpload() {
                     },
                 );
             }).then(async (res) => {
-                console.log('res', res);
                 return new Promise(async (resolve, reject) => {
                     await getFileUrl();
                     let file = res;
-                    file.obsPath = urlPath.value;
+                    // file.obsPath = urlPath.value;
+                    // 公共桶拼接返回永久路径
+                    file.obsPath = `https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}/${objectname.value}`;
+                    console.log('res---+++', file);
                     resolve(file);
                 });
             }).catch((err) => {
@@ -141,7 +149,7 @@ export function useObsUpload() {
 
         }).then((res) => {
             return new Promise(async (resolve, reject) => {
-                await getFileUrl();
+                // await getFileUrl();
                 let file = res;
                 file.obsPath = urlPath.value;
                 resolve(file);
@@ -214,22 +222,23 @@ export function useObsUpload() {
     }
     // 获取文件的url
     const getFileUrl = async (filePath) => {
-        if (!sessionStorage.getItem('obsInfo')) {
-            await getObsClient();
-        } else {
-            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            if (new Date().getTime() < infos.expiresAt) {
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-            } else {
-                await getObsClient();
-            }
-        }
+        // if (!sessionStorage.getItem('obsInfo')) {
+        //     await getObsClient();
+        // } else {
+        //     const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
+        //     if (new Date().getTime() < infos.expiresAt) {
+        //         obsClient = new ObsClient({
+        //             access_key_id: obsClientInfo.ak ||  infos['ak'], // ak
+        //             secret_access_key: obsClientInfo.sk || infos['sk'], // sk
+        //             // security_token: infos['securityToken'],
+        //             server: infos['endPoint'], // endPoint
+        //         });
+        //     } else {
+        //         await getObsClient();
+        //     }
+        // }
         return new Promise((resolve, reject) => {
+            console.log('filePath======obsClient', obsClient);
             obsClient.getObject({
                 Bucket: bucketname,
                 Key: filePath ? filePath : objectname.value, // 路径+文件名

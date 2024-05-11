@@ -194,10 +194,11 @@ const menumData = {
 //   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 // }
 const obsClientInfo = {
-  'ak': 'XBZBISJOUET2SPCEAU2M',
-  'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
-  'bucketname': 'whln-test',
-  'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
+  'ak': 'WOGGKSOY0GZHUPNQIRFI',
+  'sk': 'DqvvV3kRrrK6aESxZQWabO45ufXuOkdz7B3iYB2W',
+  'bucketname': 'whln-public',
+  'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
+  'endPointShort': 'obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
 
 

@@ -99,30 +99,32 @@
                     name="customer"
                     >
                     <div class="name-detail">
-                        <p>{{ bindDeviceformState.customer }}</p>
-                        <p>账号：{{ bindDeviceformState.account }}</p>
+                        <p>{{ bindDeviceformState.companyName }}</p>
+                        <p>账号：{{ bindDeviceformState.companyCode }}</p>
                     </div>
-                    <div class="name-tip">当前主体无绑定设备</div>
-                    <div class="name-tip has-bind-clor">当前主体已绑定设备</div>
+                    <div class="name-tip" v-if="!bindDeviceformState.operationType">当前主体无绑定设备</div>
+                    <div class="name-tip has-bind-clor" v-else>当前主体已绑定设备</div>
                 </a-form-item>
                 <a-form-item
                     label="操作类型"
                     name="operationType"
                     >
                     <div class="operation-type">
-                        <p>{{ bindDeviceformState.operationType=='1'?'初次绑定':'更换设备' }}</p>
+                        <p>{{ !bindDeviceformState.operationType?'初次绑定':'更换设备' }}</p>
                     </div>
                 </a-form-item>
                 <a-form-item
                     label="选择设备"
-                    name="deviceName"
-                    :rules="[{ required: true, message: '请选择设备', trigger: 'blur'}]"
+                    name="ukeyId"
+                    :rules="[{ required: true, message: '请选择设备', trigger: 'blur',validator: validateUkeyId,}]"
                     >
                     <a-select
-                        v-model:value="bindDeviceformState.deviceName"
+                        v-model:value="bindDeviceformState.ukeyId"
                         style="width: 358px"
+                        @change="changeDevice"
+                        placeholder="请选择设备"
                         >
-                        <a-select-option :value="item.value" v-for="(item, index ) in deviceList" :key="index">{{ item.label }}</a-select-option>
+                        <a-select-option :value="item.value" v-for="(item, index ) in deviceList" :key="index"  :channel="item">{{ item.label }}</a-select-option>
                     </a-select>
                 </a-form-item>
                 <a-form-item
@@ -207,14 +209,26 @@
   import { message  } from 'ant-design-vue';
   import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
-  import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user'
+  import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze,getCompanyDevice,getDeviceIsBind,companyBindDevice} from '@/api/modules/user'
   import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
-  const props = defineProps({
-    activeKey: {
-        type: Number,
-        default: 1
-    }
-  })
+    const props = defineProps({
+        activeKey: {
+            type: Number,
+            default: 1
+        }
+    })
+  // 校验
+    const validateUkeyId = (rule, value, callback) => {
+        if (!value) {
+            return Promise.reject('请选择设备');
+        } else {
+            if(bindDeviceformState.isBind){
+                return Promise.reject('该设备已绑定其他账号，请重新选择');
+            }else{
+                return Promise.resolve();
+            }
+        }
+    };
     const router = useRouter();
     const userListRef = ref({})
     const dataList = ref([])
@@ -387,23 +401,24 @@
     }
     // 设备绑定
     const bindDevice = (file) => {
-        currentClickData.value = {...file}
+        bindDeviceformState.value.companyCode = file.companyCode
+        bindDeviceformState.value.companyName = file.companyName
+        bindDeviceformState.value.companyId = file.companyId
         tipOtherTitle.value = '绑定设备'
         openTipsManageModal.value = !openTipsManageModal.value;
         console.log('设备绑定',file);
-    }
-    // 提交设备绑定数据
-    const submitBindDevice = () => {
-        openTipsManageModal.value = !openTipsManageModal.value;
-        console.log('提交设备绑定数据',currentClickData.value);
+        getCompanyDeviceResult(file.companyId)
     }
     const bindDeviceFormRef = ref(null)
     // 绑定设备表单
     const bindDeviceformState =ref({
-        customer:'中国大唐集团有限公司',
-        account:'AC456789678',
-        operationType:'1',
-        deviceName:'',
+        companyId:'',
+        companyName:'',
+        companyCode:'',
+        operationType:'',
+        isBind:false,
+        ukeyId:null,
+        pubKey:null,
         reason:'',
     })
     const labelCol = {
@@ -415,22 +430,25 @@
     const deviceList = ref([
         {
             value:'1',
-            label:'设备1'
+            label:'设备1',
+            pubKey:'12313'
         },
         {
             value:'2',
-            label:'设备2'
+            label:'设备2',
+            pubKey:'123132'
         },
         {
             value:'3',
-            label:'设备3'
+            label:'设备3',
+            pubKey:'44444'
         }
     ])
     // 获取绑定设备数据
     const handleBindDeviceModal = (val)=> {
         if(val) {
             bindDeviceFormRef.value.validateFields().then(()=> {
-                submitBindDevice()
+                companyBindDeviceSubmit()
                 console.log('检验成功',bindDeviceformState.value);
             }).catch((error)=> {
                 console.log('错误',error);
@@ -563,6 +581,56 @@
         }
         console.log('管理员设置',val);
         
+    }
+    // 查询绑定设备
+    const getCompanyDeviceResult = async(id) => {
+        try {
+            const res = await getCompanyDevice(id)
+            if(res.code == 200) {
+                bindDeviceformState.value.operationType = res.data.ukeyId
+            }
+        }catch(err) {
+            console.log(err);
+        }
+    }
+    // 选择的设备进行校验是否被绑定
+    const changeDevice = (val,options) => {
+        bindDeviceformState.value.pubKey =  options.channel.pubKey
+        getDeviceIDIsBind(val)
+    }
+    // 查询设备是否被绑定
+    const getDeviceIDIsBind = async(id) => {
+        try {
+            const res = await getDeviceIsBind(id)
+            if(res.code == 200) {
+                console.log('设备是否被绑定',res.data);
+               if(res.data) {
+                bindDeviceformState.value.isBind = res.data
+               }
+            }
+        }catch(err) {
+            console.log(err);
+        }
+    }
+    // 客户添加绑定设备
+    const companyBindDeviceSubmit = async ()=> {
+        let data = {
+            companyId: bindDeviceformState.value.companyId,
+            pubKey: bindDeviceformState.value.pubKey,
+            type: bindDeviceformState.value.operationType? 0 : 1,
+            ukeyId: bindDeviceformState.value.operationType,
+            reason: bindDeviceformState.value.reason,
+        }
+        try {
+            const res = await companyBindDevice(data)
+            if(res.code == 200) {
+                bindDeviceFormRef.value.resetFields()
+                openTipsManageModal.value = !openTipsManageModal.value;
+                message.success('绑定设备成功')
+            }
+        }catch(err) {
+            console.log(err);
+        }
     }
     // 根据传入的key与数据源，筛选出对应的数据
     const filterData = (key, data) => {

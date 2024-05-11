@@ -192,7 +192,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted,onUnmounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
@@ -318,7 +318,8 @@
                 if(data.suitRange == 2) {
                     data.powerGridCurrentFiles.push(...formState.rangeFile)
                 }
-                if( formState.filePath.length) {
+                console.log('formState.filePath', formState.filePath);
+                if( formState.filePath&&formState.filePath.length) {
                     data.powerGridCurrentFiles.push(...formState.filePath)
                 }
                 // Todo 将数据中的url处理成相对路径
@@ -400,18 +401,24 @@
             formState.rangeFile = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 2)
             formState.filePath = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 1)
             let provinceCode = res.data?.addressCode.provinceCode
-            let  linkAreaCode = res.data.addressCode?.areaLevel == 1 ?[provinceCode]:
-                res.data.addressCode?.areaLevel == 2? [provinceCode,res.data.addressCode.cityCode]:
+            let  linkAreaCode = res.data.rangeType == 1 ?[provinceCode]:
+                res.data.rangeType == 2? [provinceCode,res.data.addressCode.cityCode]:
                 [provinceCode,res.data.addressCode.cityCode,res.data.addressCode.districtCode]
             currentPowerLink.value.echo(linkAreaCode);
         }
         console.log('详情', formState)
 
     };
+    onBeforeMount(() => {
+        sessionStorage.setItem('obsPath', 'dw/');
+    });
     onMounted(() => {
         if(route.query.id) {
             initDetail()
         }
+    });
+    onUnmounted(() => {
+        sessionStorage.removeItem('obsPath');
     });
 </script>
 <style scoped lang="scss">

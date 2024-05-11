@@ -31,3 +31,15 @@ export async function getCompanySimpleList(data) {
 export async function updateCompany(data) {
     return await publicService.put('/admin-api/company/update', data);
 }
+// 查询绑定设备
+export async function getCompanyDevice(data) {
+    return await publicService.get(`/admin-api/company/get/company-ukey/${data}`);
+}
+// 查询设备是否被绑定
+export async function getDeviceIsBind(data) {
+    return await publicService.get(`/admin-api/company/query/company-ukey/status/${data}`);
+}
+// 客户添加绑定设备
+export async function companyBindDevice(data) {
+    return await publicService.post('/admin-api/company/rela/company-ukey', data);
+}
