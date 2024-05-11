@@ -1,9 +1,10 @@
 // 引入obs库
 import {ref} from 'vue';
 import ObsClient from 'esdk-obs-browserjs/src/obs.js';
+import {obsClientInfo} from '@/assets/js/static.js';
 export function useObsUpLoadFile(){
     // const bucketname = 'test-dt';
-    const bucketname = 'whln';
+    const bucketname = obsClientInfo.bucketname;
     const objectname = ref('');
     const PartSize = 5 * 1024 * 1024;
     const indexNum = ref(0);
