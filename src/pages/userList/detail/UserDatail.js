@@ -1,7 +1,7 @@
 const USER_DETAIL_ACCOUNT_CLOUMN = [
     {
         title: '用户账号',
-        dataIndex: 'companyCode'
+        dataIndex: 'companyAccount'
     },
     {
         title: '账号状态',
@@ -14,10 +14,10 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [
         dataIndex: 'bindDevice'
     },{
         title: '设备状态',
-        scopedSlots: 'deviceState'
+        scopedSlots: 'deviceState' // Todo需要确认的字段
     },{
         title: '管理员',
-        scopedSlots: 'manage'
+        scopedSlots: 'administrator'
     }, {
         title: '操作',
         scopedSlots: 'operation'

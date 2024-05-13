@@ -91,7 +91,7 @@
                   : 'footer-btn-normal';
         return result;
     });
-    const emit = defineEmits(['handleChangeFileModal',"updata:openTipsModal"]);
+    const emit = defineEmits(['handleChangeFileModal',"update:openTipsModal"]);
     // 关闭
     const handleOk = (val) => {
         emit('handleChangeFileModal', val);

@@ -158,7 +158,6 @@ const handleOk = (val) => {
             onFormSubmit(val)
         }else{
             handleCancelRest()
-            console.log('--重置--',tuningFormRef.value);
             emit('handleChangeFileModal',val)
         }
     }else {
