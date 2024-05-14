@@ -122,8 +122,7 @@
                                     ak: obsClientInfo.ak,
                                     sk: obsClientInfo.sk,
                                     securityToken: '',
-                                    endPoint: obsClientInfo.endPoint,
-                                    expiresAt: res.data.expiresAt
+                                    endPoint: obsClientInfo.endPoint
                                 };
                             sessionStorage.setItem('obsInfo', JSON.stringify(infos));
                         }

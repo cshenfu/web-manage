@@ -62,8 +62,8 @@
                 
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 7">
-                        <span class="operation-btn-item" @click.stop="download(record)">word下载</span>
-                        <span class="operation-btn-item" @click.stop="download(record)">PDF下载</span>
+                        <span class="operation-btn-item" @click.stop="download(record, 1)">word下载</span>
+                        <span class="operation-btn-item" @click.stop="download(record, 2)">PDF下载</span>
                     </template>
                     <span v-if="(record.projectStatus == 5)||(record.projectStatus == 6)" class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
                     <template v-if="record.projectStatus == 3">
@@ -363,8 +363,12 @@
         })
     }
     // word下载
-    const download = (val) => {
-        console.log('word下载',val);
+    const download = (val, type) => {
+        if (type == 1) {
+            val.reportObjectKey && window.open(val.reportObjectKey)
+        } else {
+            val.pdfReportObjectKey && window.open(val.pdfReportObjectKey)
+        }
     }
     // 提交调整队列
     const submitSortChange = (val) => {
