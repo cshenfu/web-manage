@@ -252,6 +252,7 @@ export const routes = [{
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
                             activeKey: 'gridCurrentData',
+                            keepAlive: true
                         },
                     },
                     {
