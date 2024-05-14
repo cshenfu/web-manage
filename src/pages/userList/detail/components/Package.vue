@@ -158,7 +158,7 @@ import { onMounted, reactive, ref,watch } from 'vue';
         // Todo 需要重置一下数据
         if(newVal){
             // data.value = newVal
-            data.value = []
+            // data.value = []
         }
     },{immediate:true,deep:true})
 </script>

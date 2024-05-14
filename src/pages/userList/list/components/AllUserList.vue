@@ -67,148 +67,33 @@
             </div>
         </template>
     </table-list>
-    <tips-modal :showForm="true"  tipType="danger" class="tip-content-modal" :okText="okText"  :openTipsModal.sync="openTipsModal" @handleChangeFileModal="handleOperationModal" :width="'490px'">
-       <template #customTitle>{{ tipTitle }}</template>
-       <template #contentBody>
-            <div class="tuning-tip">
-                <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                <span class="tuning-tip-title">{{ contentTitle }}</span>
-            </div>
-       </template>
-    </tips-modal>
+    <!--账号状态、服务状态、重置密码  -->
+   <service-status-modal 
+        :openTipsModal="openTipsModal"
+        :tipTitle="tipTitle"
+        :okText="okText"
+        :contentTitle="contentTitle"
+        @getModalData="getModalData">
+    </service-status-modal>
     <!-- 设备绑定 -->
-    <tips-modal
-        :width="'490px'"
-        tipType="success" 
-        class="tip-content-modal" 
-        :okText="'保存'"  
-        :openTipsModal.sync="openTipsManageModal" 
-        @handleChangeFileModal="handleBindDeviceModal" >
-       <template #customTitle>{{ tipOtherTitle }}</template>
-       <template #contentBody>
-            <a-form
-                :colon="false"
-                class="bind-form"
-                ref="bindDeviceFormRef"
-                :model="bindDeviceformState"
-                :labelCol="labelCol"
-                labelAlign="left"
-            >
-                <a-form-item
-                    label="选择客户"
-                    name="customer"
-                    >
-                    <div class="name-detail">
-                        <p>{{ bindDeviceformState.companyName }}</p>
-                        <p>账号：{{ bindDeviceformState.companyCode }}</p>
-                    </div>
-                    <div class="name-tip" v-if="bindDeviceformState.operationType =='add'">当前主体无绑定设备</div>
-                    <div class="name-tip has-bind-clor" v-else>当前主体已绑定设备</div>
-                </a-form-item>
-                <a-form-item
-                    label="操作类型"
-                    >
-                    <div class="operation-type">
-                        <p>{{ bindDeviceformState.operationType =='add'?'初次绑定':'更换设备' }}</p>
-                    </div>
-                </a-form-item>
-                <a-form-item
-                    label="选择设备"
-                    name="ukeyId"
-                    :rules="[{ required: true, trigger: 'blur',validator: validateUkeyId}]"
-                    >
-                    <a-select
-                        v-model:value="bindDeviceformState.ukeyId"
-                        style="width: 358px"
-                        @change="changeDevice"
-                        placeholder="请选择设备"
-                        >
-                        <a-select-option :value="item.pubKey" v-for="(item, index ) in deviceList" :key="index"  :channel="item">{{ item.label }}</a-select-option>
-                    </a-select>
-                </a-form-item>
-                <a-form-item
-                    label="原因"
-                    name="reason"
-                    >
-                        <a-textarea
-                            style="width: 358px"
-                            :auto-size="{ minRows: 2, maxRows: 5 }"
-                            v-model:value="bindDeviceformState.reason"
-                            placeholder="请输入原因"
-                        />
-                </a-form-item>
-            </a-form>
-        </template>
-    </tips-modal>
-    <!-- 管理员设置 -->
-    <tips-modal 
-        tipType="success" 
-        class="tip-content-modal" 
-        :okText="'保存'" 
-        :openTipsModal.sync="openManageSetModal"
-        @handleChangeFileModal="handleManageModal" 
-        :width="'490px'"
-    >
-       <template #customTitle>{{ tipMangeTitle }}</template>
-       <template #contentBody>
-            <a-form
-                :colon="false"
-                class="manage-form"
-                ref="manageFormRef"
-                :model="manageformState"
-                :labelCol="labelCol"
-                labelAlign="left"
-            >
-            <a-form-item
-                label="当前客户"
-                name="customer"
-                >
-                <div class="name-detail manage-detail">
-                    <p>{{ manageformState.customer }}</p>
-                    <p>账号：{{ manageformState.account }}</p>
-                </div>
-            </a-form-item>
-            <a-form-item
-                label="姓名"
-                name="name"
-                :rules="[{ required: true, message: '请输入管理员姓名', trigger: 'blur'}]"
-                >
-                <a-input v-model:value="manageformState.name" placeholder="请输入管理员姓名" />
-            </a-form-item>
-            <a-form-item
-                label="手机号码"
-                name="tel"
-                :rules="[{ required: true, trigger: 'change',validator: validatePhone,}]"
-                >
-                <a-input v-model:value="manageformState.tel" :maxlength=11 placeholder="请输入管理员手机号码" />
-            </a-form-item>
-            <a-form-item
-                label="原因"
-                name="reason"
-                >
-                    <a-textarea
-                        :auto-size="{ minRows: 2, maxRows: 5 }"
-                        v-model:value="manageformState.reason"
-                        placeholder="请输入原因"
-                    />
-            </a-form-item>
-            </a-form>
-        </template>
-    </tips-modal>
+    <bind-device-modal v-model:openTipsManageModal='openTipsManageModal' :selectData="bindDeviceformState"></bind-device-modal>
+
     </div>
   </template>
   
   <script setup>
-  import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+  import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, onUnmounted } from 'vue';
   import UserListSearchBar from './UserListSearchBar.vue';
   import TableList from '../../../../components/tableList/TableList.vue';
   import DropDownList from '../../../../components/tableList/components/DropDownList.vue';
+  import BindDeviceModal from './BindDeviceModal.vue';
+  import ServiceStatusModal from './ServiceStatusModal.vue';
   import TipsModal from './TipsModal.vue';
   import {USER_TABLE_LIST_CLOUMN} from '../../user'
   import { message  } from 'ant-design-vue';
   import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
-  import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze,getCompanyDevice,getDeviceIsBind,companyBindDevice} from '@/api/modules/user'
+  import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user'
   import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
     const props = defineProps({
         activeKey: {
@@ -216,19 +101,7 @@
             default: 1
         }
     })
-  // 校验
-    const validateUkeyId = (rule, value, callback) => {
-        if (!value) {
-            return Promise.reject('请选择设备');
-        } else {
-            if(!bindDeviceformState.value.isBind){
-                console.log('bindDeviceformState.value.isBind',bindDeviceformState.value.isBind)
-                return Promise.reject('该设备已绑定其他账号，请重新选择');
-            }else{
-                return Promise.resolve();
-            }
-        }
-    };
+
     const router = useRouter();
     const userListRef = ref({})
     const dataList = ref([])
@@ -316,10 +189,9 @@
     const contentTitle = ref('')
     const okText = ref('')
     const openTipsManageModal = ref(false)
-    const tipOtherTitle = ref('')
 
     // 获取弹窗的内容
-    const handleOperationModal = (val)=> {
+    const getModalData = (val)=> {
         // 调用不同的接口
         funArray[currentClickData.value.type](val)
         openTipsModal.value = !openTipsModal.value;
@@ -401,66 +273,13 @@
     }
     // 设备绑定
     const bindDevice = (file) => {
-        bindDeviceformState.value.companyCode = file.companyCode
-        bindDeviceformState.value.companyName = file.companyName
-        bindDeviceformState.value.companyId = file.companyId
-        tipOtherTitle.value = '绑定设备'
+        bindDeviceformState.value= {...file}
         openTipsManageModal.value = !openTipsManageModal.value;
         console.log('设备绑定',file);
-        getCompanyDeviceResult({companyId:file.companyId})
     }
     const bindDeviceFormRef = ref(null)
     // 绑定设备表单
-    const bindDeviceformState =ref({
-        companyId:'',
-        companyName:'',
-        companyCode:'',
-        operationType:'add',
-        isBind:false,
-        ukeyId:null,
-        pubKey:null,
-        reason:'',
-    })
-    const labelCol = {
-        style: {
-            width: '70px',
-            marginRight: '6px',
-        },
-    };
-    const deviceList = ref([
-        {
-            value:'1',
-            label:'设备1',
-            pubKey:'12313'
-        },
-        {
-            value:'2',
-            label:'设备2',
-            pubKey:'123132'
-        },
-        {
-            value:'3',
-            label:'设备3',
-            pubKey:'44444'
-        }
-    ])
-    // 获取绑定设备数据
-    const handleBindDeviceModal = (val)=> {
-        if(val) {
-            bindDeviceFormRef.value.validateFields().then(()=> {
-                companyBindDeviceSubmit()
-                console.log('检验成功',bindDeviceformState.value);
-            }).catch((error)=> {
-                console.log('错误',error);
-                return
-            })
-        }else {
-            openTipsManageModal.value = !openTipsManageModal.value;
-            bindDeviceFormRef.value.resetFields()
-        }
-        console.log('获取绑定设备的',val);
-        
-    }
+    const bindDeviceformState =ref({})
     //重置密码 
     const resetPassword = (file) => {
         currentClickData.value = {...file}
@@ -476,6 +295,7 @@
             reason:val.formState.adjustingEarning,
             attachmentList: val.formState.annex,
             companyId: currentClickData.value.companyId,
+            status: currentClickData.value.isFreeze
         }
         try {
             const res = await resetCompanyPassword(data)
@@ -539,108 +359,19 @@
             console.log(err);
         }
     }
-    // 管理员设置
-    const openManageSetModal = ref(false)
-    // 管理员表单
-    const manageFormRef = ref(null)
-    const tipMangeTitle ='管理员设置'
-    const manageformState = ref({
-        customer:'中国大唐集团有限公司',
-        account:'AC456789678',
-        name:'',
-        tel:'',
-        reason:'',
-
-    })
-    const validatePhone = (rule, value) => { 
-        if(!value)return  Promise.reject('请输入管理员手机号码');
-        const reg = /^((13[0-9])|(14[5|7])|(15([0-3]|[5-9]))|(16[6])|(17[0,5-6])|(18[0-9])|(19[8|9]))\d{8}$/; // 正则表达式，校验手机号          
-        if (!reg.test(value)) {
-           return Promise.reject('请输入正确的手机号');  
-        }
-        return Promise.resolve();  
-    };
-    // 提交管理设置
-    const submitManageSet = () => {
-        openManageSetModal.value = !openManageSetModal.value;
-        manageFormRef.value.resetFields()
-        console.log('提交管理设置',manageformState.value);
-    }
-    // 校验数据
-    const handleManageModal = (val)=> {
-        if(val) {
-            manageFormRef.value.validateFields().then(()=> {
-                submitManageSet()
-                console.log('检验成功',manageformState.value);
-            }).catch((error)=> {
-                console.log('错误',error);
-            })
-        }else {
-            manageFormRef.value.resetFields()
-            openManageSetModal.value = !openManageSetModal.value;
-        }
-        console.log('管理员设置',val);
-        
-    }
-    // 查询绑定设备
-    const getCompanyDeviceResult = async(id) => {
-        try {
-            const res = await getCompanyDevice(id)
-            if(res.code == 200) {
-                bindDeviceformState.value.operationType = res.data.ukeyId ? 'update' : 'add' 
-                bindDeviceformState.value.ukeyId = res.data.ukeyId
-                bindDeviceformState.value.pubKey = res.data.pubKey
-            }
-        }catch(err) {
-            console.log(err);
-        }
-    }
-    // 选择的设备进行校验是否被绑定
-    const changeDevice = (val,options) => {
-        bindDeviceformState.value.pubKey =  options.channel.value
-        getDeviceIDIsBind(val)
-    }
-    // 查询设备是否被绑定
-    const getDeviceIDIsBind = async(id) => {
-        try {
-            const res = await getDeviceIsBind({ukey_id:id})
-            if(res.code == 200) {
-                bindDeviceformState.value.isBind = res.data
-                bindDeviceFormRef.value.validateFields(['ukeyId'])
-            }
-        }catch(err) {
-            console.log(err);
-        }
-    }
-    // 客户添加绑定设备
-    const companyBindDeviceSubmit = async ()=> {
-        let data = {
-            companyId: bindDeviceformState.value.companyId,
-            pubKey: bindDeviceformState.value.pubKey,
-            type: bindDeviceformState.value.operationType ==='update'? 2 : 1,
-            ukeyId: bindDeviceformState.value.ukeyId,
-            reason: bindDeviceformState.value.reason,
-        }
-        try {
-            const res = await companyBindDevice(data)
-            if(res.code == 200) {
-                bindDeviceFormRef.value.resetFields()
-                openTipsManageModal.value = !openTipsManageModal.value;
-                message.success('绑定设备成功')
-            }
-        }catch(err) {
-            console.log(err);
-        }
-    }
     // 根据传入的key与数据源，筛选出对应的数据
     const filterData = (key, data) => {
         let result  = data.filter(item => item.value == key)
         return  result.length > 0 ?result[0].label : '--'
     }
     onBeforeMount(() => {
+        sessionStorage.setItem('obsPath', 'company/user');
     });
     onMounted(() => {
         getTableData(userListRef.value.searchKey)
+    });
+    onUnmounted(() => {
+        sessionStorage.removeItem('obsPath');
     });
   </script>
   <style scoped lang='scss'>

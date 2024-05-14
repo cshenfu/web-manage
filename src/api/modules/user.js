@@ -43,3 +43,11 @@ export async function getDeviceIsBind(data) {
 export async function companyBindDevice(data) {
     return await publicService.post('/admin-api/company/rela/company-ukey', data);
 }
+// 查询系统管理员
+export async function getAdminList(data) {
+    return await publicService.get(`/admin-api/company/get/system-contact/${data}`);
+}
+// 绑定系统管理员
+export async function bindAdmin(data) {
+    return await publicService.put('/admin-api/company/update/system-contact', data);
+}

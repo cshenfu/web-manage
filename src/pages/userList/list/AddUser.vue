@@ -259,7 +259,7 @@
 </template>
 <script setup>
     import { useRouter, useRoute } from 'vue-router';
-    import { onMounted,onBeforeMount} from 'vue';
+    import { onMounted,onBeforeMount,onUnmounted} from 'vue';
     // const Jump = () => {
     //    router.push({
     //     path: '/userList'
@@ -277,6 +277,7 @@
     const route = useRoute();
     const uploadImgEle = ref();
     onBeforeMount(async() => {
+        sessionStorage.setItem('obsPath', 'company/user');
         await getProvince().then(res => {
             if(res.code === 200) {
                 customerAddressOptions.value =  res.data?.subList;
@@ -312,9 +313,10 @@
     }),
     onMounted( async() => {
 
-        
     });
-
+    onUnmounted(() => {
+        sessionStorage.removeItem('obsPath');
+    });
     // 正则
     // 1.只包含英文字母和中划线
     const reg1 = /^[a-zA-Z-]+$/;
