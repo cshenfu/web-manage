@@ -426,7 +426,6 @@
         router.push({
             path: '/geology/edit',
             query: {
-                type: 'edit',
                 sourceType: props.activeKey,
                 id: row.id,
             },

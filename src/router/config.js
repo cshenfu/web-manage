@@ -173,7 +173,7 @@ export const routes = [{
                 name: 'geology',
                 redirect: '/geology/list',
                 meta: {
-                    title: '地质数据库管理',
+                    title: '地质数据库',
                     showBreadcrumb: true,
                 },
                 children: [{
@@ -181,7 +181,7 @@ export const routes = [{
                     name: 'geologyList',
                     component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
                     meta: {
-                        title: '地质数据库管理',
+                        title: '地质数据库',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
@@ -192,7 +192,7 @@ export const routes = [{
                     name: 'geologyDetail',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyDetail.vue'),
                     meta: {
-                        title: '地质数据详情',
+                        title: '地质数据库数据详情',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
@@ -203,7 +203,7 @@ export const routes = [{
                     name: 'geologyEdit',
                     component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
                     meta: {
-                        title: '地质数据编辑',
+                        title: '地质数据库数据管理',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
@@ -259,7 +259,7 @@ export const routes = [{
                         name: 'addCurrentPower',
                         component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
                         meta: {
-                            title: '新增数据',
+                            title: '电网现状数据管理',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',

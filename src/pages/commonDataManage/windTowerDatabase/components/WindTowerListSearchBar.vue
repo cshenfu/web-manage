@@ -39,6 +39,14 @@
                     </div>
                 </a-radio-button>
             </a-radio-group>
+            <select-search
+                :allowClear="false"
+                class="search-item-box"
+                placeholder="省市区"
+                v-model:selectValue="searchKey.rangeType"
+                :options="rangeTypeOptions"
+                @changeAreaData="changeAreaData"
+            ></select-search>
             <a-cascader
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                 v-model:value="searchKey.areaCode"
@@ -87,8 +95,8 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { computed, reactive, ref,onMounted,watch, nextTick, onBeforeMount} from 'vue';
     import mitt from '@/utils/eventBus';
-
-    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,getAreaInfo} from '../../commonData'
+    import { getProvince } from '@/api/modules/public';
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo} from '../../commonData'
         const emit = defineEmits(['getModeType']);
     const props = defineProps({
         activeKey: Number,
@@ -96,12 +104,26 @@
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const searchKey = ref({
-        source:2,
-        modeType: 'a',
+        source:1,
+        modeType: 'b',
         areaCode: [],
         status: null,
         value5: '',
     });
+    const rangeTypeOptions = reactive([
+        {
+            label: '省数据',
+            value: 1,
+        },
+        {
+            label: '市数据',
+            value: 2,
+        },
+        {
+            label: '区数据',
+            value: 3,
+        },
+    ]);
     watch(
         () => props.activeKey,
         (val, oldVal) => {
@@ -145,12 +167,22 @@
         await mitt.all.clear()
         resetSearch()
     };
+    const changeAreaData = (val) => {
+        areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
+        // mitt.emit('getAreaInfo', val);
+        searchKey.value.areaCode =[]
+    };
     onBeforeMount(async()=> {
-        let res = await getAreaInfo()
-        areaCodeOptions.value = res
-        nextTick(() => {
-            handleSearch()
-        })
+        try {
+            const res = await getProvince();
+            if(res.code === 200){
+                areaCodeData.value = res.data?.subList;
+                areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+            }
+        }catch (e) {
+            console.log(e);
+        }
+        handleSearch()
     })
     defineExpose({
         searchKey,

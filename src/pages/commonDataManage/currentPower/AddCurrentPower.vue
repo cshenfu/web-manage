@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <linkage v-show="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">
@@ -109,7 +109,7 @@
                         >
                         </ckeditor>
                     </a-form-item>
-                    <h4 class="content-title require-item">
+                    <!-- <h4 class="content-title require-item">
                         <span>电源现状</span>
                     </h4>
                     <a-form-item
@@ -127,8 +127,8 @@
                             v-model:dataHtml="formState.currentPowerSupply"
                         >
                         </ckeditor>
-                    </a-form-item>
-                    <h4 class="content-title no-require-label">
+                    </a-form-item> -->
+                    <!-- <h4 class="content-title no-require-label">
                         <span>用电量及负荷发展水平</span>
                     </h4>
                     <a-form-item
@@ -156,7 +156,7 @@
                     </h4>
                     <a-form-item name="v500PowerGridProblem">
                         <ckeditor v-model:dataHtml="formState.v500PowerGridProblem"></ckeditor>
-                    </a-form-item>
+                    </a-form-item> -->
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>电力发展</span>
@@ -167,7 +167,7 @@
                     <a-form-item name="needPrediction">
                         <ckeditor v-model:dataHtml="formState.needPrediction"></ckeditor>
                     </a-form-item>
-                    <h4 class="content-title no-require-label">
+                    <!-- <h4 class="content-title no-require-label">
                         <span>相关电网发展规划</span>
                     </h4>
                     <a-form-item name="developPlan">
@@ -178,7 +178,7 @@
                     </h4>
                     <a-form-item name="powerPlan">
                         <ckeditor v-model:dataHtml="formState.powerPlan"></ckeditor>
-                    </a-form-item>
+                    </a-form-item> -->
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
                         <a-button class="handle-button" type="primary" @click="saveData"
@@ -426,10 +426,13 @@
         background-color: #fff;
         padding: 24px 0 24px 24px;
         display: flex;
+        .linkage{
+            margin-right: 26px;
+        }
 
         .add-power-right {
             width: 95%;
-            margin-left: 26px;
+            // margin-left: 26px;
             flex: 1;
             .add-power-right-content {
                 height: calc(100vh - 190px);

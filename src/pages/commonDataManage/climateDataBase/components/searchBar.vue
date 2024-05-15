@@ -29,12 +29,22 @@
                 </a-radio-button>
             </a-radio-group>
             <select-search
+                :allowClear="false"
                 class="search-item-box"
-                @changeAreaData="changeAreaData"
-                placeholder="省维度数据"
-                v-model:selectValue="searchKey.value1"
+                v-model:selectValue="searchKey.rangeType"
                 :options="provideData"
+                placeholder="省市区"
+                @changeAreaData="changeAreaData"
             ></select-search>
+            <a-cascader
+                class="search-item-box"
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
+                change-on-select
+                :fieldNames="{ label: 'regionName', value: 'regionCode', children: 'subList' }"
+                v-model:value="searchKey.geo"
+                :options="areaCodeOptions"
+                placeholder="省市区"
+            />
 
             <a-input
                 v-model:value="searchKey.value2"
@@ -52,7 +62,9 @@
 <script setup>
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-    import { reactive,ref,onActivated,onBeforeUnmount,onDeactivated } from 'vue';
+    import { reactive,ref,onActivated,onBeforeUnmount,onDeactivated,onMounted } from 'vue';
+    import { getProvince } from '@/api/modules/public';
+    import { filterAreaInfo } from '../../commonData';
     import mitt from '@/utils/eventBus';
     const emit = defineEmits(['getAreaInfo', 'getModeType']);
     const provideData = [
@@ -69,33 +81,60 @@
             value: '3',
         },
     ];
-    const searchKey = reactive({
+    const searchKey = ref({
         value1: '1',
         value2: null,
-        value11: 'a',
+        value11: 'b',
+        rangeType: '1',
+        geo: [],
+
     });
+    const areaCodeData = ref([]);
+    const areaCodeOptions = ref([]);
     const defaultModeType = ref('a')
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
 
     // 搜索
     const handleSearch = () => {
         console.log(searchKey, 'searchKey');
-        mitt.emit('handleSearch', searchKey);
+        mitt.emit('handleSearch', searchKey.value);
     };
     // 重置
     const resetSearch = () => {
-        searchKey.value11 = defaultModeType.value;
-        searchKey.value1 = '1';
-        searchKey.value2 = '';
-        mitt.emit('resetSearch', searchKey);
+        searchKey.value.value11 = defaultModeType.value;
+        searchKey.value.value1 = '1';
+        searchKey.value.value2 = '';
+        mitt.emit('resetSearch', searchKey.value);
     };
     const changeMode = (e) => {
         defaultModeType.value = e.target.value;
         emit('getModeType', e.target.value);
     };
-    const changeAreaData = (val) => {
-        mitt.emit('getAreaInfo', val);
+    const isSelectOpen = ref({
+        first: false,
+    });
+    const openDropDown = (open, type) => {
+        isSelectOpen.value[type] = open;
     };
+    const changeAreaData = (val) => {
+        areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
+        console.log(areaCodeOptions.value);
+        searchKey.value.geo = [];
+        // mitt.emit('handleSearchCommon', searchInfo.value);
+    };
+    onMounted(async()=> {
+        try {
+            const res = await getProvince();
+            if(res.code === 200){
+                areaCodeData.value = res.data?.subList;
+                areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+                console.log(areaCodeOptions.value);
+            }
+        }catch (e) {
+            console.log(e);
+        }
+        handleSearch()
+    })
     defineExpose({
         searchKey,
     });

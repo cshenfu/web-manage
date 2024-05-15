@@ -38,7 +38,6 @@
                 placeholder="省市区"
                 @changeAreaData="changeAreaData"
             ></select-search>
-
             <a-cascader
                 class="search-item-box"
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
@@ -48,6 +47,12 @@
                 :options="areaCodeOptions"
                 placeholder="省市区"
             />
+            <select-search
+                class="search-item-box"
+                placeholder="数据状态"
+                v-model:selectValue="searchInfo.status"
+                :options="dataState[props.activeKey]"
+            ></select-search>
             <!-- <select-search
                 class="search-item-box"
                 placeholder="数据来源"
@@ -59,12 +64,7 @@
                 item['label']
             }}</a-select-option>
         </a-select> -->
-            <select-search
-                class="search-item-box"
-                placeholder="数据状态"
-                v-model:selectValue="searchInfo.status"
-                :options="dataState[props.activeKey]"
-            ></select-search>
+            
             <!-- <a-select v-model:value="searchInfo.dataState" placeholder="数据状态">
             <a-select-option v-for="item in dataState[props.activeKey]" :value="item['value']">{{
                 item['label']
@@ -125,16 +125,20 @@
         });
     });
     const provideData = [
+        // {
+        //     label: '全部维度',
+        //     value: '0'
+        // },
         {
-            label: '省纬度',
+            label: '省维度',
             value: '1',
         },
         {
-            label: '市纬度',
+            label: '市维度',
             value: '2',
         },
         {
-            label: '区纬度',
+            label: '区维度',
             value: '3',
         },
     ];
@@ -147,7 +151,8 @@
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
         console.log(areaCodeOptions.value);
-        searchInfo.areaCode = [];
+        searchInfo.value.geo = [];
+        emits('handleSearchCommon', searchInfo.value);
     };
     const dataState = reactive({
         0: [
@@ -182,7 +187,7 @@
     };
     const searchInfo = ref({
         rangeType: '1',
-        areaCode: [],
+        geo: [],
     });
     // 切换视图类型
     const onChangeViewType = () => {
@@ -198,7 +203,7 @@
         console.log(infos);
         searchInfo.value = {
             rangeType: '1',
-            areaCode: [],
+            geo: [],
         };
         emits('resetSearchCommon');
     };
