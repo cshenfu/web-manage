@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <linkage v-show="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">
@@ -426,10 +426,13 @@
         background-color: #fff;
         padding: 24px 0 24px 24px;
         display: flex;
+        .linkage{
+            margin-right: 26px;
+        }
 
         .add-power-right {
             width: 95%;
-            margin-left: 26px;
+            // margin-left: 26px;
             flex: 1;
             .add-power-right-content {
                 height: calc(100vh - 190px);

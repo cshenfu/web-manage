@@ -1,7 +1,7 @@
 <template>
     <div class="add-current-geology">
-        <!-- <linkage v-show="!route.query.type" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage> -->
-        <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage v-show="!route.query.id" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <!-- <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage> -->
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-geology-right-content">
@@ -528,7 +528,7 @@
         // 设置obs文件上传路径
         sessionStorage.setItem('obsPath', 'dz/');
         editorFormatPath();
-        if (route.query.type !== 'edit') {
+        if (!route.query.id) {
             // uniqueIdentificationVal.value = uniqueIdentification();
             // console.log(uniqueIdentificationVal.value);
         } else {
@@ -694,12 +694,12 @@
         console.log(formState.value.rangeFile);
         const geologyFileCondition = { ...formState.value.geologyFileCondition[0] };
         geologyFileCondition.fileType = 3;
-        if (route.query.type == 'edit') {
+        if (route.query.id) {
             geologyFileCondition.id = geologyFileId.value;
         }
         const filesData = [geologyFileCondition];
         if (formState.value.suitRange == 2) {
-            if (route.query.type == 'edit') {
+            if (route.query.id) {
                 formState.value.rangeFile[0].id = rangeFileId.value;
             }
             filesData.push(...formState.value.rangeFile);
@@ -721,13 +721,13 @@
                             : selectData.value.code[selectData.value.code.length - 2], // 上级城市机构code 省级填写0
                     earthquakeGroup: formState.value.earthquakeGroup, // 地震分组 第一组第二组第三组
                     epa: formState.value.epa, // 场址地震动峰值加速度 epa
-                    geologyCode: route.query.type == 'edit' ? formState.value.geologyCode : '', // 地质数据标号
+                    geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
                     geologyFileCondition: JSON.stringify(filesData),
                     geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
                     groundwaterDepth: formState.value.groundwaterDepth, // 地下水��深
                     handleKeyword: formState.value.handleKeyword, // 地基处理关键字
                     ld: formState.value.ld, // 场址地震基本烈
-                    id: route.query.type == 'edit' ? route.query.id : '', // 主键id
+                    id: route.query.id ? route.query.id : '', // 主键id
                     locations:
                         typeof formState.value.locations == 'string'
                             ? formState.value.locations
@@ -745,7 +745,7 @@
                 };
                 console.log(params);
                 // debugger;
-                if (route.query.type == 'edit') {
+                if (route.query.id) {
                     // 更新编辑操作
                     updateGeology(params).then((res) => {
                         if (res && res.code == 200) {

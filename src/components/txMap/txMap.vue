@@ -102,9 +102,9 @@
             renderOptions: {
                 preserveDrawingBuffer: true,
             },
-            baseMap: {  // 设置卫星地图
-                  type: 'satellite'
-            }
+            // baseMap: {  // 设置卫星地图
+            //       type: 'satellite'
+            // }
         });
         var polygon = new TMap.MultiPolygon({
             id: 'polygon-layer',
