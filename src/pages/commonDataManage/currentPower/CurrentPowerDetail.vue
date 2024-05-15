@@ -79,10 +79,10 @@
                     v-model:dataHtml="dataDetail.currentPowerGrid"></Editor>
             </div>
         </div>
-        <div class="content-list">
+        <!-- <div class="content-list">
             <div class="list-header">
                 <h4 class="content-title-circle">电源现状</h4>
-                <!-- <div class="list-header-right">
+                <div class="list-header-right">
                     <template v-if="!isEditSupply">
                         <div @click="editorDetial('isEditSupply')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -101,7 +101,7 @@
                             @click="submitEdit('isEditSupply', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div> -->
+                </div>
             </div>
             <div class="list-content">
                 <Editor ref="supplyEditorRef" :height="'400px'" :readOnly="!isEditSupply"
@@ -111,7 +111,7 @@
         <div class="content-list">
             <div class="list-header">
                 <h4 class="content-title-circle">用电量及负荷发展水平</h4>
-                <!-- <div class="list-header-right">
+                <div class="list-header-right">
                     <template v-if="!isEditPowerGrid">
                         <div @click="editorDetial('isElectricity')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -130,7 +130,7 @@
                             @click="submitEdit('isElectricity', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div> -->
+                </div>
             </div>
             <div class="list-content">
                 <Editor ref="electricityRef" :height="'400px'" :readOnly="!isElectricity"
@@ -141,7 +141,7 @@
             <div class="list-header">
                 <h4 class="content-title-circle">与周边电网联系
                 </h4>
-                <!-- <div class="list-header-right">
+                <div class="list-header-right">
                     <template v-if="!isEditPowerGrid">
                         <div @click="editorDetial('isEditPowerGrid')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -160,7 +160,7 @@
                             @click="submitEdit('isEditPowerGrid', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div> -->
+                </div>
             </div>
             <div class="list-content">
                 <Editor ref="powerGridRef" :height="'400px'" :readOnly="!isEditPowerGrid"
@@ -170,7 +170,7 @@
         <div class="content-list">
             <div class="list-header">
                 <h4 class="content-title-circle">500kV电网存在问题</h4>
-                <!-- <div class="list-header-right">
+                <div class="list-header-right">
                     <template v-if="!isEditV500PowerGridProblem">
                         <div @click="editorDetial('isEditV500PowerGridProblem')">
                             <iconpark-icon name="bianji" size="12" class="edit-icon"></iconpark-icon
@@ -189,13 +189,13 @@
                             @click="submitEdit('isEditV500PowerGridProblem', 'save')"
                         ></iconpark-icon>
                     </template>
-                </div> -->
+                </div>
             </div>
             <div class="list-content">
                 <Editor ref="powerGridRef" :height="'400px'" :readOnly="!isEditV500PowerGridProblem"
                     v-model:dataHtml="dataDetail.v500PowerGridProblem"></Editor>
             </div>
-        </div>
+        </div> -->
         <div class="content-list">
             <div class="list-header">
                 <h4 class="content-title">
@@ -213,7 +213,7 @@
                     v-model:dataHtml="dataDetail.needPrediction"></Editor>
             </div>
         </div>
-        <div class="content-list">
+        <!-- <div class="content-list">
             <div class="list-header">
                 <h4 class="content-title-circle">相关电网发展规划</h4>
             </div>
@@ -230,7 +230,7 @@
                 <Editor ref="powerPlanRef" :height="'400px'" :readOnly="!isEditPowerPlanRefn"
                     v-model:dataHtml="dataDetail.powerPlan"></Editor>
             </div>
-        </div>
+        </div> -->
         <div class="content-list">
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />

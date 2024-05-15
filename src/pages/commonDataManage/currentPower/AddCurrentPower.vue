@@ -138,8 +138,8 @@
                         <ckeditor
                             v-model:dataHtml="formState.electricityConsumptionDevLevel"
                         ></ckeditor>
-                    </a-form-item>
-                    <h4 class="content-title no-require-label">
+                    </a-form-item> -->
+                    <!-- <h4 class="content-title no-require-label">
                         <span>与周边电网联系</span>
                     </h4>
                     <a-form-item
@@ -162,7 +162,7 @@
                         <span>电力发展</span>
                     </h4>
                     <h4 class="content-title no-require-label">
-                        <span>电力需求预测</span>
+                        <!-- <span>电力需求预测</span> -->
                     </h4>
                     <a-form-item name="needPrediction">
                         <ckeditor v-model:dataHtml="formState.needPrediction"></ckeditor>

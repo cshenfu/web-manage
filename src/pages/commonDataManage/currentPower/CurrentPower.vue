@@ -7,7 +7,7 @@
 </template>
 
 <script setup>
-import { ref, reactive,shallowReactive, onMounted, computed, watch, nextTick}  from 'vue';
+import { ref, reactive,shallowReactive, onMounted, computed, watch, onActivated}  from 'vue';
 import AllPowerList from './components/AllPowerList.vue';
 import CurrentPowerListSearchBar from './components/CurrentPowerListSearchBar.vue';
 import CurrentPowerMap from './components/CurrentPowerMap.vue';
@@ -24,6 +24,9 @@ onMounted(()=> {
 const getModeType = (val) => {
   modeType.value = val;
 };
+onActivated(() => {
+ console.log('currentPower')
+})
 
 </script>
 <style scoped lang='scss'>
