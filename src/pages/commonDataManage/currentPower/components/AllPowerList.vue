@@ -335,7 +335,7 @@ const deletMitt = () => {
 onMounted(() => {
     initMitt()
 });
-onActivated(() => {
+onActivated(() => {    
     initMitt()
 })
 onDeactivated(() => {

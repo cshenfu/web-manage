@@ -56,6 +56,7 @@
                     children: 'subList',
                 }"
                 :options="areaCodeOptions"
+                @change="handleSearch"
             >
                 <template #suffixIcon>
                     <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
@@ -71,6 +72,7 @@
                 placeholder="数据状态"
                 v-model:selectValue="searchKey.status"
                 :options="statusData"
+                @change="handleSearch"
             ></select-search>
             <a-input
                 v-model:value="searchKey.gridCode"
@@ -168,6 +170,7 @@
         areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
         // mitt.emit('getAreaInfo', val);
         searchKey.areaCode =[]
+        mitt.emit('handleSearch', searchKey)
     };
     onMounted(async() => {
         try {
