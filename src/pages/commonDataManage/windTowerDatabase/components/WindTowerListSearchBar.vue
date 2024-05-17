@@ -133,7 +133,8 @@
         },
     );
     const chooseTabs = (index) => {
-        searchKey.value.source = index
+        searchKey.value.source = index;
+        mitt.emit('handleSearch', searchKey.value)
     }
 
     const analysisStatusOptons = computed(()=> {

@@ -68,7 +68,8 @@
             </template>
             <template #operation="{record}">
                 <div class="operation-btn-column">
-                    <template v-if="activeKey == 1">
+                    <!-- <template v-if="activeKey == 1"> -->
+                    <template v-if="searchKey.source == 2">
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="editFile(record)">核对</span>
                             <span class="operation-btn-item" @click.stop="getCommon(record)">转换公共</span>
@@ -78,7 +79,8 @@
                             <span class="operation-btn-item" @click.stop="recalculate(record, 'user')">重新计算</span>
                         </div>
                     </template>
-                    <template v-if="activeKey == 2">
+                    <!-- <template v-if="activeKey == 2"> -->
+                    <template v-if="searchKey.source == 1">
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
                             <span class="operation-btn-item" @click.stop="recalculate(record, 'public')">重新计算</span>
@@ -291,6 +293,7 @@ const page = ref({
 
 // 搜索
 const handleSearch = (val) => {
+    console.log(val);
     page.value.pageNo = 1;
     page.value.pageSize = 10;
     getTableData(val);

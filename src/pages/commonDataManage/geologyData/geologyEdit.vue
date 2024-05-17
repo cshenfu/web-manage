@@ -1,6 +1,11 @@
 <template>
     <div class="add-current-geology">
-        <linkage v-show="!route.query.id" ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage>
+        <linkage
+            v-show="!route.query.id"
+            ref="linkageRef"
+            @selectAddress="getSelectAddress"
+            class="linkage"
+        ></linkage>
         <!-- <linkage ref="linkageRef" @selectAddress="getSelectAddress" class="linkage"></linkage> -->
         <div class="add-geology-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
@@ -154,47 +159,56 @@
                                     :width="'100%'"
                                     placeholder="请选择"
                                     v-model:selectValue="formState.ld"
-                                    :options="[{
-                                        value: 1,
-                                        label: 'Ⅰ',
-                                    },
-                                    {
-                                        value: 2,
-                                        label: 'Ⅱ',
-                                    },
-                                    {
-                                        value: 3,
-                                        label: 'Ⅲ',
-                                    },
-                                    {
-                                        value: 4,
-                                        label: 'Ⅳ',
-                                    },
-                                    {
-                                        value: 5,
-                                        label: 'Ⅴ',
-                                    },{
-                                        value: 6,
-                                        label: 'Ⅵ',
-                                    },{
-                                        value: 7,
-                                        label: 'Ⅶ',
-                                    },{
-                                        value: 8,
-                                        label: 'Ⅷ',
-                                    },{
-                                        value: 9,
-                                        label: 'Ⅸ',
-                                    },{
-                                        value: 10,
-                                        label: 'Ⅹ',
-                                    },{
-                                        value: 11,
-                                        label: 'Ⅺ',
-                                    },{
-                                        value: 12,
-                                        label: 'Ⅻ',
-                                    },]"
+                                    :options="[
+                                        {
+                                            value: 1,
+                                            label: 'Ⅰ',
+                                        },
+                                        {
+                                            value: 2,
+                                            label: 'Ⅱ',
+                                        },
+                                        {
+                                            value: 3,
+                                            label: 'Ⅲ',
+                                        },
+                                        {
+                                            value: 4,
+                                            label: 'Ⅳ',
+                                        },
+                                        {
+                                            value: 5,
+                                            label: 'Ⅴ',
+                                        },
+                                        {
+                                            value: 6,
+                                            label: 'Ⅵ',
+                                        },
+                                        {
+                                            value: 7,
+                                            label: 'Ⅶ',
+                                        },
+                                        {
+                                            value: 8,
+                                            label: 'Ⅷ',
+                                        },
+                                        {
+                                            value: 9,
+                                            label: 'Ⅸ',
+                                        },
+                                        {
+                                            value: 10,
+                                            label: 'Ⅹ',
+                                        },
+                                        {
+                                            value: 11,
+                                            label: 'Ⅺ',
+                                        },
+                                        {
+                                            value: 12,
+                                            label: 'Ⅻ',
+                                        },
+                                    ]"
                                 ></select-search>
                             </a-form-item>
                         </a-col>
@@ -444,7 +458,7 @@
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import { message } from 'ant-design-vue';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
-    import { editorFormatPath } from '@/utils/editorFormatPath';
+    import { editorFormatPath, editorFormatFullPath } from '@/utils/editorFormatPath';
     const obsUpload = useObsUpload();
     const route = useRoute();
     const router = useRouter();
@@ -527,7 +541,8 @@
     onMounted(() => {
         // 设置obs文件上传路径
         sessionStorage.setItem('obsPath', 'dz/');
-        editorFormatPath();
+        // editorFormatPath();
+        // editorFormatFullPath('99');
         if (!route.query.id) {
             // uniqueIdentificationVal.value = uniqueIdentification();
             // console.log(uniqueIdentificationVal.value);
@@ -548,7 +563,7 @@
                         linkageRef.value.echo(addressCode);
                     } else {
                         // 省数据没有addressCode情况
-                        linkageRef.value.echo([res.data.affiliationCode])
+                        linkageRef.value.echo([res.data.affiliationCode]);
                     }
                     // 回显数据
                     formState.value = { ...res.data };
@@ -580,6 +595,22 @@
                     if (formState.value.geologyFileCondition.length) {
                         geologyFileId.value = formState.value.geologyFileCondition[0].id;
                     }
+                    // 富文本内容处理
+                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation).then(
+                        (result) => {
+                            formState.value.regionalGeologyConditionEvaluation = result;
+                        },
+                    );
+                    editorFormatFullPath(res.data.regionalGeologyInfo).then((result) => {
+                        formState.value.regionalGeologyInfo = result;
+                    });
+                    editorFormatFullPath(res.data.regionalHydrologyInfo).then((result) => {
+                        formState.value.regionalHydrologyInfo = result;
+                    });
+                    editorFormatFullPath(res.data.conclusionEvaluation).then((result) => {
+                        formState.value.conclusionEvaluation = result;
+                    });
+
                     console.log(formState.value);
                 }
             });
@@ -588,7 +619,7 @@
     onUnmounted(() => {
         // 设置obs文件上传路径
         sessionStorage.removeItem('obsPath');
-    })
+    });
 
     const powerEditors = ref(null);
     const getHtml = (value) => {
@@ -684,14 +715,16 @@
         console.log('--重置表单--', formState.value);
     };
     const scrollToFirstError = () => {
-        document.querySelector('.ant-form-item-has-error')?.scrollIntoView({behavior: 'smooth', block: 'center'});
+        document
+            .querySelector('.ant-form-item-has-error')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     // 提交表单
     const submitForm = () => {
-        console.log('--提交表单--', formState.value);
-        console.log(soilPropertyRef.value.formatGetData());
-        console.log(formState.value.geologyFileCondition);
-        console.log(formState.value.rangeFile);
+        // console.log('--提交表单--', formState.value);
+        // console.log(soilPropertyRef.value.formatGetData());
+        // console.log(formState.value.geologyFileCondition);
+        // console.log(formState.value.rangeFile);
         const geologyFileCondition = { ...formState.value.geologyFileCondition[0] };
         geologyFileCondition.fileType = 3;
         if (route.query.id) {
@@ -706,75 +739,84 @@
         } else {
             formState.value.locations = [];
         }
-        currentPowerFormRef.value.validateFields().then((values) => {
-            console.log('Received values of form: ', values);
-            if (soilPropertyRef.value.formatGetData()) {
-                const params = {
-                    affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
-                    areaLevel: selectData.value.code.length, // 1省2市3区
-                    bearingStratumInfo: formState.value.bearingStratumInfo, // 持力层描述
-                    centerPoint: '', // 中心点经纬度
-                    conclusionEvaluation: formState.value.conclusionEvaluation, // 结论评价
-                    districtCode:
-                        selectData.value.code.length == 1
-                            ? 0
-                            : selectData.value.code[selectData.value.code.length - 2], // 上级城市机构code 省级填写0
-                    earthquakeGroup: formState.value.earthquakeGroup, // 地震分组 第一组第二组第三组
-                    epa: formState.value.epa, // 场址地震动峰值加速度 epa
-                    geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
-                    geologyFileCondition: JSON.stringify(filesData),
-                    geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
-                    groundwaterDepth: formState.value.groundwaterDepth, // 地下水��深
-                    handleKeyword: formState.value.handleKeyword, // 地基处理关键字
-                    ld: formState.value.ld, // 场址地震基本烈
-                    id: route.query.id ? route.query.id : '', // 主键id
-                    locations:
-                        typeof formState.value.locations == 'string'
-                            ? formState.value.locations
-                            : JSON.stringify(formState.value.locations), // 拐点坐标
-                    regionalGeologyConditionEvaluation:
-                        formState.value.regionalGeologyConditionEvaluation, // 地质条件评价
-                    regionalGeologyInfo: formState.value.regionalGeologyInfo, // 区域地址信息
-                    regionalHydrologyInfo: formState.value.regionalHydrologyInfo, // 区域水文情况
-                    siteClassification: formState.value.siteClassification, // 场地类别
-                    source: 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
-                    status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
-                    suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
-                    tg: formState.value.tg, // 地��动反应��特征周期
-                    waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
-                };
-                console.log(params);
-                // debugger;
-                if (route.query.id) {
-                    // 更新编辑操作
-                    updateGeology(params).then((res) => {
-                        if (res && res.code == 200) {
-                            message.success('操作成功!');
-                            resetForm();
-                            geologyRockSoilRespList.value = [{}];
-                            router.push({
-                                path: '/geology/list'
-                            })
-                        }
-                    });
-                } else {
-                    // 新增操作
-                    createGeology(params)
-                        .then((res) => {
-                            if (res && res.code === 200) {
+        currentPowerFormRef.value
+            .validateFields()
+            .then((values) => {
+                console.log('Received values of form: ', values);
+                console.log(formState.value.conclusionEvaluation);
+                if (soilPropertyRef.value.formatGetData()) {
+                    const params = {
+                        affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
+                        areaLevel: selectData.value.code.length, // 1省2市3区
+                        bearingStratumInfo: formState.value.bearingStratumInfo, // 持力层描述
+                        centerPoint: '', // 中心点经纬度
+                        conclusionEvaluation: editorFormatPath(
+                            formState.value.conclusionEvaluation,
+                        ), // 结论评价
+                        districtCode:
+                            selectData.value.code.length == 1
+                                ? 0
+                                : selectData.value.code[selectData.value.code.length - 2], // 上级城市机构code 省级填写0
+                        earthquakeGroup: formState.value.earthquakeGroup, // 地震分组 第一组第二组第三组
+                        epa: formState.value.epa, // 场址地震动峰值加速度 epa
+                        geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
+                        geologyFileCondition: JSON.stringify(filesData),
+                        geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
+                        groundwaterDepth: formState.value.groundwaterDepth, // 地下水��深
+                        handleKeyword: formState.value.handleKeyword, // 地基处理关键字
+                        ld: formState.value.ld, // 场址地震基本烈
+                        id: route.query.id ? route.query.id : '', // 主键id
+                        locations:
+                            typeof formState.value.locations == 'string'
+                                ? formState.value.locations
+                                : JSON.stringify(formState.value.locations), // 拐点坐标
+                        regionalGeologyConditionEvaluation: editorFormatPath(
+                            formState.value.regionalGeologyConditionEvaluation,
+                        ), // 地质条件评价
+                        regionalGeologyInfo: editorFormatPath(formState.value.regionalGeologyInfo), // 区域地址信息
+                        regionalHydrologyInfo: editorFormatPath(
+                            formState.value.regionalHydrologyInfo,
+                        ), // 区域水文情况
+                        siteClassification: formState.value.siteClassification, // 场地类别
+                        source: 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
+                        status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
+                        suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
+                        tg: formState.value.tg, // 地��动反应��特征周期
+                        waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
+                    };
+                    console.log(params);
+                    debugger;
+                    if (route.query.id) {
+                        // 更新编辑操作
+                        updateGeology(params).then((res) => {
+                            if (res && res.code == 200) {
                                 message.success('操作成功!');
                                 resetForm();
                                 geologyRockSoilRespList.value = [{}];
+                                router.push({
+                                    path: '/geology/list',
+                                });
                             }
-                        })
-                        .catch((e) => {});
+                        });
+                    } else {
+                        // 新增操作
+                        createGeology(params)
+                            .then((res) => {
+                                if (res && res.code === 200) {
+                                    message.success('操作成功!');
+                                    resetForm();
+                                    geologyRockSoilRespList.value = [{}];
+                                }
+                            })
+                            .catch((e) => {});
+                    }
                 }
-            }
-        }).catch((e) => {
-            console.log(e);
-            scrollToFirstError();
-            // currentPowerFormRef.value.scrollToField(e.errorFields[0]['name'])
-        });
+            })
+            .catch((e) => {
+                console.log(e);
+                scrollToFirstError();
+                // currentPowerFormRef.value.scrollToField(e.errorFields[0]['name'])
+            });
     };
     const onFinish = () => {
         console.log('表单', formState.value);

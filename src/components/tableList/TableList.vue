@@ -3,7 +3,7 @@
         <a-table
             :bordered="bordered"
             :loading="loading"
-            :scroll="{ x: 800 }"
+            :scroll="{ x: 800, y: height }"
             ref="tableList"
             :dataSource="tableData"
             :columns="tableColumn"
@@ -71,6 +71,10 @@
             type: Array,
             default: () => ['10', '20', '50', '100'],
         },
+        height: {
+            type: Number,
+            default: 540
+        }
     });
     const emit = defineEmits(['changePage', 'getRowData']);
     const pageData = ref({

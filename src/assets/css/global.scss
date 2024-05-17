@@ -185,7 +185,8 @@ $primary-color:#036B64;
   color: #036B64;
   line-height: 20px;
   // justify-content: space-between;
-  align-items: center;
+  // align-items: center;
+  align-items: flex-start;
   .cloumn-btn{
       display: flex;
       flex-direction: column;
