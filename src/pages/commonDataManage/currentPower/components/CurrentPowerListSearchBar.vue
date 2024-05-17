@@ -72,7 +72,7 @@
                 placeholder="数据状态"
                 v-model:selectValue="searchKey.status"
                 :options="statusData"
-                @change="handleSearch"
+                @updateSearch="handleSearch"
             ></select-search>
             <a-input
                 v-model:value="searchKey.gridCode"
@@ -105,9 +105,8 @@
     import { computed, reactive, ref,onMounted,watch} from 'vue';
     import mitt from '@/utils/eventBus';
     import {useRouter} from 'vue-router';
-    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo} from '../../commonData'
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo,RANGE_TYPE_PROVINCE} from '../../commonData'
     import { getProvince } from '@/api/modules/public';
-    import {RANGE_TYPE_PROVINCE} from '../currentPower'
     const emit = defineEmits(['getModeType']);
     const router = useRouter()
     const arr = [1,2,3,4,4,4,4,4,4,4,4]

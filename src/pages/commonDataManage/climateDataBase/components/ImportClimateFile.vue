@@ -13,7 +13,7 @@
                     <a-radio-group v-model:value="dataType" :options="plainOptions" />
                 </div>
                 <template v-if="!problemList.length">
-                    <div class="tuning-example">导入前请先下载数据模版，<span>下载模版</span></div>
+                    <div class="tuning-example"  @click="downTemplate">导入前请先下载数据模版，<span>下载模版</span></div>
                     <a-upload class="content-add-upload" name="file" :maxCount="1" :showUploadList="false"
                         v-model:file-list="fileList" :customRequest="customRequest" :before-upload="beforeUpload"
                         @change="handleChange" list-type="picture-card">
@@ -47,6 +47,8 @@ import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import { message, Upload } from 'ant-design-vue';
 import mitt from '@/utils/eventBus';
+import  {useObsUpload } from '@/components/obsClient/obsUpload'
+import  {importClimateData} from '@/api/modules/commonDataManage'
 const props = defineProps({
     importFileFlg: {
         type: Boolean,
@@ -64,19 +66,24 @@ const plainOptions = [
         label: '雷暴',
         value: 1,
     },
+    // {
+    //     label: '覆冰',
+    //     value: 2,
+    // },
     {
-        label: '覆冰',
+        label: '酸雨',
         value: 2,
     },
     {
-        label: '酸雨',
+        label: '温度',
         value: 3,
     },
-    {
-        label: '温度',
-        value: 4,
-    },
 ]
+const templateUrl = {
+    1:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-雷暴模版.xlsx',
+    2:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-酸雨模版.xlsx',
+    3:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-温度模版.xlsx',
+}
 const fileList = ref([]);
 const isShowRequire = ref(false);
 // 上传前拦截
@@ -109,8 +116,8 @@ const handleChange = (info) => {
     }
 };
 // 自定义上传逻辑
-const customRequest = () => {
-    console.log('自定义上传');
+const customRequest = async(file) => {
+    console.log('自定义上传',file);
 };
 const tipTitle = '导入数据';
 const contentTip = ref('导入相同省市区数据会进行数据覆盖');
@@ -125,7 +132,6 @@ const handleChangeClose = (val) => {
         }
         console.log(fileList.value);
         submitFile()
-        // emit('update:importFileFlg', false);
 
     } else {
         dataType.value = 1
@@ -134,7 +140,7 @@ const handleChangeClose = (val) => {
         emit('update:importFileFlg', false)
     }
 };
-const submitFile = () => {
+const submitFile = async() => {
     // setTimeout(() => {
     //     fileList.value = [];
     //     contentTip.value = '系统检测到以下数据有问题，请调整后重新上传'
@@ -145,12 +151,24 @@ const submitFile = () => {
     //     }];
     //     console.log('problemList', problemList.value);
     // }, 3000);
+    const formData = new FormData();
+    formData.append('file', fileList.value[0].file);
+    try {
+        let res = await importClimateData(formData)
+    }catch(err){
+        console.log('报错');
+        
+    }
     mitt.emit('updateListData',dataType.value);
     dataType.value = 1
     fileList.value = [];
     isShowRequire.value = false;
     emit('update:importFileFlg', false)
 
+}
+// 下载模版
+const downTemplate = ()=> {
+    window.open(templateUrl[dataType.value])
 }
 onBeforeMount(() => {
     //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -197,6 +215,7 @@ defineExpose({});
 
     span {
         color: #036B64;
+        cursor: pointer;
     }
 }
 

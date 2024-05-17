@@ -2,7 +2,7 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <a-radio-group
-                v-model:value="searchKey.value11"
+                v-model:value="searchKey.modeType"
                 button-style="solid"
                 @change="changeMode"
                 class="type-active search-item-box"
@@ -10,7 +10,7 @@
                 <a-radio-button value="a">
                     <div class="mode-list">
                         <iconpark-icon
-                            :name="searchKey.value11 == 'a' ? 'dituxuanzhong' : 'ditumoren'"
+                            :name="searchKey.modeType == 'a' ? 'dituxuanzhong' : 'ditumoren'"
                             size="13"
                             class="mode-icon"
                         ></iconpark-icon
@@ -20,7 +20,7 @@
                 <a-radio-button value="b">
                     <div class="mode-list">
                         <iconpark-icon
-                            :name="searchKey.value11 == 'b' ? 'liebiaoxuanzhong' : 'liebiaomoren'"
+                            :name="searchKey.modeType == 'b' ? 'liebiaoxuanzhong' : 'liebiaomoren'"
                             size="13"
                             class="mode-icon"
                         ></iconpark-icon
@@ -31,26 +31,59 @@
             <select-search
                 :allowClear="false"
                 class="search-item-box"
-                v-model:selectValue="searchKey.rangeType"
-                :options="provideData"
                 placeholder="省市区"
-                @changeAreaData="changeAreaData"
+                v-model:selectValue="searchKey.rangeType"
+                :options="rangeTypeOptions"
+                @updateSearch="changeAreaData()"
             ></select-search>
             <a-cascader
-                class="search-item-box"
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                change-on-select
-                :fieldNames="{ label: 'regionName', value: 'regionCode', children: 'subList' }"
-                v-model:value="searchKey.geo"
+                v-model:value="searchKey.areaCode"
+                style="width: 140px; margin-right: 10px; margin-bottom: 12px"
+                placeholder="所属区域"
+                allowClear
+                :fieldNames="{
+                    label: 'regionName',
+                    value: 'regionCode',
+                    children: 'subList',
+                }"
                 :options="areaCodeOptions"
-                placeholder="省市区"
-            />
+                @change="handleSearch()"
+            >
+                <template #suffixIcon>
+                    <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
+                    <iconpark-icon
+                        name="shouqi"
+                        v-if="isSelectOpen.first"
+                        :class="isSelectOpen.first ? 'green' : ''"
+                    ></iconpark-icon>
+                </template>
+            </a-cascader>
 
+            <select-search
+                class="search-item-box"
+                placeholder="数据状态"
+                v-model:selectValue="searchKey.status"
+                :options="statusData"
+                @updateSearch="handleSearch()"
+            ></select-search>
             <a-input
-                v-model:value="searchKey.value2"
-                placeholder="模板名称、模板ID"
+                v-model:value="searchKey.gridCode"
+                placeholder="数据编号"
                 class="site-input-right search-item-box"
-                style="width: 220px; text-align: center"
+                style="width: 240px; text-align: center"
+                allowClear
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                v-model:value="searchKey.projectCode"
+                placeholder="关联项目编号"
+                class="site-input-right search-item-box"
+                style="width: 240px; text-align: center"
+                allowClear
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -62,38 +95,29 @@
 <script setup>
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
-    import { reactive,ref,onActivated,onBeforeUnmount,onDeactivated,onMounted } from 'vue';
+    import { reactive,ref,onActivated,onBeforeUnmount,onDeactivated,onMounted,computed } from 'vue';
     import { getProvince } from '@/api/modules/public';
-    import { filterAreaInfo } from '../../commonData';
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo,RANGE_TYPE_PROVINCE} from '../../commonData'
     import mitt from '@/utils/eventBus';
-    const emit = defineEmits(['getAreaInfo', 'getModeType']);
-    const provideData = [
-        {
-            label: '省纬度',
-            value: '1',
-        },
-        {
-            label: '市纬度',
-            value: '2',
-        },
-        {
-            label: '区纬度',
-            value: '3',
-        },
-    ];
+    const emit = defineEmits([ 'getModeType']);
     const searchKey = ref({
-        value1: '1',
-        value2: null,
-        value11: 'b',
-        rangeType: '1',
-        geo: [],
+        modeType:'b',
+        rangeType: 1,
+        areaCode:[],
+        status: null,
+        projectCode: '',
+        gridCode:''
 
     });
+    const rangeTypeOptions = RANGE_TYPE_PROVINCE;
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const defaultModeType = ref('a')
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
-
+    const statusData = computed(() => {
+        searchKey.value.status = null;
+        return searchKey.value.source == 2 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS;
+    });
     // 搜索
     const handleSearch = () => {
         console.log(searchKey, 'searchKey');
@@ -101,7 +125,7 @@
     };
     // 重置
     const resetSearch = () => {
-        searchKey.value.value11 = defaultModeType.value;
+        searchKey.value.modeType = defaultModeType.value;
         searchKey.value.value1 = '1';
         searchKey.value.value2 = '';
         mitt.emit('resetSearch', searchKey.value);
@@ -119,8 +143,8 @@
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
         console.log(areaCodeOptions.value);
-        searchKey.value.geo = [];
-        // mitt.emit('handleSearchCommon', searchInfo.value);
+        searchKey.value.areaCode =[]
+        mitt.emit('handleSearch', searchKey.value)
     };
     onMounted(async()=> {
         try {

@@ -256,7 +256,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { USER_DETAIL_LOG } from './currentPower';
 import TableList from '../../../components/tableList/TableList.vue';
 import { getGridDetail } from '@/api/modules/commonDataManage'
-import {RANGE_TYPE_PROVINCE} from './currentPower'
+import {RANGE_TYPE_PROVINCE} from '../commonData'
 const route = useRoute();
 
 const router = useRouter();

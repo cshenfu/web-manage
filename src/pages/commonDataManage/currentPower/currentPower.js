@@ -30,25 +30,30 @@ const POWER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'isCurrentPowerGrid',
     },
     {
-        title: '电源现状',
-        width:100,
-        scopedSlots: 'isCurrentPowerSupply',
+        title: '电力发展',
+        width: 100,
+        scopedSlots: 'isNeedPrediction',
     },
-    {
-        title: '用电量及负荷发展水平',
-        width: 200,
-        scopedSlots: 'isElectricityConsumptionDevLevel',
-    },
-    {
-        title: '与周边电网联系',
-        width: 140,
-        scopedSlots: 'isPowerGridSurroundRela',
-    },
-    {
-        title: '500kV电网存在问题',
-        width: 160,
-        scopedSlots: 'isV500PowerGridProblem',
-    },
+    // {
+    //     title: '电源现状',
+    //     width:100,
+    //     scopedSlots: 'isCurrentPowerSupply',
+    // },
+    // {
+    //     title: '用电量及负荷发展水平',
+    //     width: 200,
+    //     scopedSlots: 'isElectricityConsumptionDevLevel',
+    // },
+    // {
+    //     title: '与周边电网联系',
+    //     width: 140,
+    //     scopedSlots: 'isPowerGridSurroundRela',
+    // },
+    // {
+    //     title: '500kV电网存在问题',
+    //     width: 160,
+    //     scopedSlots: 'isV500PowerGridProblem',
+    // },
     {
         title: '附件',
         width: 120,
@@ -85,23 +90,7 @@ const USER_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
-// 数据范围
-const RANGE_TYPE_PROVINCE = [
-    {
-        label: '省数据',
-        value: 1,
-    },
-    {
-        label: '市数据',
-        value: 2,
-    },
-    {
-        label: '区数据',
-        value: 3,
-    },
-];
 export{
     POWER_TABLE_LIST_CLOUMN,
     USER_DETAIL_LOG,
-    RANGE_TYPE_PROVINCE
 }
