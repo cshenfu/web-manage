@@ -55,10 +55,11 @@
     onMounted(() => {
         defaultSelect.value = props.selectValue;
     });
-    const emit = defineEmits(['update:selectValue', 'changeAreaData']);
+    const emit = defineEmits(['update:selectValue', 'changeAreaData','updateSearch']);
     const handleChange = (e) => {
         emit('update:selectValue', e);
         emit('changeAreaData', e);
+        emit('updateSearch');
     };
 </script>
 <style scoped lang="scss">

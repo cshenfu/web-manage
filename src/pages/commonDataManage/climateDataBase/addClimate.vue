@@ -14,15 +14,17 @@
     import AddCing from './components/add/AddCingData.vue';
     import AddAcidRain from './components/add/AddAcidRain.vue';
     import AddTemperature from './components/add/AddTemperature.vue';
+    import AddWindPressure from './components/add/AddWindPressure.vue';
 
     const route = useRoute();
     const router = useRouter();
     const addType= ref(1);
     const addComponents= reactive({
         '1':shallowRef(AddThunder),
-        '2':shallowRef(AddCing),
-        '3':shallowRef(AddAcidRain),
-        '4':shallowRef(AddTemperature)
+        // '2':shallowRef(AddCing),
+        '2':shallowRef(AddAcidRain),
+        '3':shallowRef(AddTemperature),
+        '4':shallowRef(AddWindPressure)
     });
     onBeforeMount(()=> {
         addType.value = route.query.type;

@@ -1,6 +1,5 @@
 <template>
     <div class="user-list">
-
         <table-list
             class="user-table"
             :loading="loading"
@@ -72,12 +71,11 @@
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
     import { THUNDER_TABLE_LIST_CLOUMN, CING_TABLE_LIST_CLOUMN,
-    ACID_RAIN_TABLE_LIST_CLOUMN,TEMPERATURE_RAIN_TABLE_LIST_CLOUMN } from './allList';
+    ACID_RAIN_TABLE_LIST_CLOUMN,TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,WIND_PRESSURE_TABLE_LIST_CLOUMN } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
-    import { cityClomun } from '../../commonData';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -86,9 +84,10 @@
     });
     const TABLE_COLUMNS = {
         1: THUNDER_TABLE_LIST_CLOUMN,
-        2: CING_TABLE_LIST_CLOUMN,
-        3: ACID_RAIN_TABLE_LIST_CLOUMN,
-        4: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+        // 2: CING_TABLE_LIST_CLOUMN,
+        2: ACID_RAIN_TABLE_LIST_CLOUMN,
+        3: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+        4: WIND_PRESSURE_TABLE_LIST_CLOUMN,
     };
     const router = useRouter();
     const userListRef = ref();
@@ -190,7 +189,7 @@
     const changePage = (val) => {
         page.value.current = val.page;
         page.value.size = val.pageSize;
-        getTableData(userListRef.value.searchKey);
+        getTableData(userListRef.value.searchKey.value);
     };
     // 编辑文件
     const editFile = (file) => {
@@ -239,20 +238,11 @@
             console.log('获取弹窗更新', val);
             getTableData(searchKey.value);
         });
-        mitt.on('getAreaInfo', (val) => {
-            areaType.value = val;
-            if (val == 1) {
-                clomun.value = [...TABLE_COLUMNS[props.activeKey]];
-            } else {
-                clomun.value.splice(2, 1, cityClomun);
-            }
-        });
     }
     const deletMitt =()=> {
         mitt.off('handleSearch');
         mitt.off('resetSearch');
         mitt.off('updateListData');
-        mitt.off('getAreaInfo');
     }
     onBeforeMount(() => {
         initColumn(props.activeKey)

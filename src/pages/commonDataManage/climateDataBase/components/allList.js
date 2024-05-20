@@ -6,15 +6,11 @@ const THUNDER_TABLE_LIST_CLOUMN = [
         selfHeader: 'selfName',
     },
     {
-        title: '区域',
+        title: '所属区域',
         width: 150,
         dataIndex: 'value2',
     },
-    {
-        title: '省数据',
-        width: 150,
-        dataIndex: 'value3',
-    },
+    
     {
         title: '市总量/覆盖量/覆盖率',
         width: 180,
@@ -55,14 +51,9 @@ const CING_TABLE_LIST_CLOUMN = [
         selfHeader: 'selfName',
     },
     {
-        title: '区域',
+        title: '所属区域',
         width: 150,
         dataIndex: 'value2',
-    },
-    {
-        title: '省数据',
-        width: 150,
-        dataIndex: 'value3',
     },
     {
         title: '市总量/覆盖量/覆盖率',
@@ -114,11 +105,6 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
         dataIndex: 'value2',
     },
     {
-        title: '省数据',
-        width: 150,
-        dataIndex: 'value3',
-    },
-    {
         title: '市总量/覆盖量/覆盖率',
         width: 180,
         scopedSlots: 'value4',
@@ -161,11 +147,6 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
         title: '所属区域',
         width: 120,
         dataIndex: 'value2',
-    },
-    {
-        title: '省数据',
-        width: 120,
-        dataIndex: 'value3',
     },
     {
         title: '市总量/覆盖量/覆盖率',
@@ -229,9 +210,54 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
+const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
+    {
+        title: '数据编号',
+        width: 120,
+        dataIndex: 'value1',
+        selfHeader: 'selfName',
+    },
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: '数据类型',
+        width: 120,
+        dataIndex: 'value1',
+    },
+    {
+        title: 'n=10',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: 'n=50',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: 'n=100',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        dataIndex: 'value2',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+        fixed: 'right',
+    }
+]
 export {
     THUNDER_TABLE_LIST_CLOUMN,
     CING_TABLE_LIST_CLOUMN,
     ACID_RAIN_TABLE_LIST_CLOUMN,
     TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+    WIND_PRESSURE_TABLE_LIST_CLOUMN
 };

@@ -41,6 +41,9 @@
             <template #isV500PowerGridProblem="{ record }">
                 <iconpark-icon :name="record.isV500PowerGridProblem == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>
+            <template #isNeedPrediction="{ record }">
+                <iconpark-icon :name="record.isNeedPrediction == 1 ? 'you' : 'wu'"></iconpark-icon>
+            </template>
             <template #filePath="{ record }">
                 <iconpark-icon :name="record.filePath == 1 ? 'you' : 'wu'"></iconpark-icon>
             </template>

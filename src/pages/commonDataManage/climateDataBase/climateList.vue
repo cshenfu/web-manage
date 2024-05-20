@@ -18,23 +18,29 @@
                     :class="activeKey == 1 ? 'active' : ''"
                     >雷暴</li
                 >
-                <li
+                <!-- <li
                     class="user-tabs-li"
                     @click="chooseTabs(2)"
                     :class="activeKey == 2 ? 'active' : ''"
                     >覆冰</li
+                > -->
+                <li
+                    class="user-tabs-li"
+                    @click="chooseTabs(2)"
+                    :class="activeKey == 2 ? 'active' : ''"
+                    >酸雨</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(3)"
                     :class="activeKey == 3 ? 'active' : ''"
-                    >酸雨</li
+                    >温度</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(4)"
                     :class="activeKey == 4 ? 'active' : ''"
-                    >温度</li
+                    >风压</li
                 >
             </ul>
         </div>
@@ -77,9 +83,10 @@
                 >
                     <a-radio-group v-model:value="openFormData.type" name="radioGroup">
                         <a-radio value="1">雷暴</a-radio>
-                        <a-radio value="2">覆冰</a-radio>
-                        <a-radio value="3">酸雨</a-radio>
-                        <a-radio value="4">温度</a-radio>
+                        <!-- <a-radio value="2">覆冰</a-radio> -->
+                        <a-radio value="2">酸雨</a-radio>
+                        <a-radio value="3">温度</a-radio>
+                        <a-radio value="4">风压</a-radio>
                     </a-radio-group>
                 </a-form-item>
             </a-form>
@@ -91,7 +98,7 @@
     import List from './components/allList.vue';
     import searchBar from './components/searchBar.vue';
     import climateMap from './climateMap.vue';
-    import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
+    import { ref, reactive,onBeforeMount, onMounted,onUnmounted, computed, watch, nextTick } from 'vue';
     import { useRouter } from 'vue-router';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { trigger } from '@vue/reactivity';
@@ -104,7 +111,9 @@
     const modeType = ref('');
     const climateListRef = ref(null)
     onMounted(()=> {
-        modeType.value = climateListRef.value.searchKey.value11
+        console.log('ssssss',climateListRef.value.searchKey);
+        
+        modeType.value = climateListRef.value.searchKey.modeType
     })
     // 获取模式
     const getModeType=(val)=> {
@@ -145,6 +154,13 @@
         openTipsOpenModal.value = true;
         tipTitle.value = '新增数据';
     };
+    onBeforeMount(() => {
+        sessionStorage.setItem('obsPath','climate/')
+        console.log('beforeMount');
+    });
+    onUnmounted(() => {
+        sessionStorage.removeItem('obsPath')
+    })
 </script>
 <style scoped lang="scss">
     @import '@/assets/css/fixedGroup.scss';

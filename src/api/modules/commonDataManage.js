@@ -44,3 +44,7 @@ export async function getGridDetail(id) {
 export async function updateGrid(data) {
     return await publicService.post('/admin-api/system/power-grid-current/updateCurrentGrid', data);
 }
+// 导入气候数据
+export async function importClimateData(data) {
+    return await publicService.post('/climate/temperature/import', data, {__isModifyHeader:true});
+}

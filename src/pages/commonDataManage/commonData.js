@@ -1,4 +1,19 @@
 import { getProvince } from '@/api/modules/public';
+// 数据范围
+const RANGE_TYPE_PROVINCE = [
+    {
+        label: '省数据',
+        value: 1,
+    },
+    {
+        label: '市数据',
+        value: 2,
+    },
+    {
+        label: '区数据',
+        value: 3,
+    },
+];
 // 用户数据状态
 const USER_COMMON_DATA_STATUS =  [
     {
@@ -112,6 +127,7 @@ const changeEditorUrl = (type,obj) => {
     return data
 };
 export {
+    RANGE_TYPE_PROVINCE,
     USER_COMMON_DATA_STATUS,
     PUBLIC_COMMON_STATUS,
     cityClomun,
