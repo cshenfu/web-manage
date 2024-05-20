@@ -32,8 +32,10 @@ const editorFormatFullPath = async(innerHtmls) => {
     const imgs = (ele.body.getElementsByTagName('img'));
     for (let index = 0; index < imgs.length; index++) {
         const element = imgs[index];
-        const src = element.getAttribute('src');
+        let src = element.getAttribute('src');
         if (src) {
+            src = decodeURIComponent(src);
+            console.log(src);
             if (!src.includes(':443/') && !src.includes('.com/')) {
                 await obsUpload.getFileUrl(src);
                 element.src = obsUpload.urlPath.value;

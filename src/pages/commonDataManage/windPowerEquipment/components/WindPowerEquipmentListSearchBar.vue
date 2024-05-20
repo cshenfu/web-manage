@@ -3,19 +3,38 @@
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <select-search
                 class="search-item-box"
-                placeholder="MV类别"
+                placeholder="MW类别"
                 v-model:selectValue="searchKey.value2"
                 :options="provideData"
             ></select-search>
             <select-search
             class="search-item-box"
-                placeholder="发电机型式"
-                v-model:selectValue="searchKey.value3"
-                :options="provideData"
+                placeholder="风机类型"
+                v-model:selectValue="searchKey.deviceType"
+                :options="[{
+                    label: '直驱',
+                    value: 1,
+                },{
+                    label: '双馈',
+                    value: 2,
+                },{
+                    label: '中速永磁',
+                    value: 3,
+                }]"
             ></select-search>
             <a-input
-                v-model:value="searchKey.value6"
-                placeholder="数据编号、关联项目编号"
+                v-model:value="searchKey.deviceModel"
+                placeholder="风机型号"
+                class="site-input-right search-item-box"
+                style="width: 240px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                v-model:value="searchKey.deviceCode"
+                placeholder="设备编号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
             >

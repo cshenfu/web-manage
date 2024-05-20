@@ -3,13 +3,14 @@
         <a-table
             :bordered="bordered"
             :loading="loading"
-            :scroll="{ x: 800, y: height }"
+            :scroll="scrollData"
             ref="tableList"
             :dataSource="tableData"
             :columns="tableColumn"
             :pagination="false"
             v-bind="$attrs"
             :customRow="rowClick"
+            :style="{'width': props.width}"
         >
             <template #headerCell="{ column, text, record }">
                 <template v-if="column.selfHeader">
@@ -74,6 +75,10 @@
         height: {
             type: Number,
             default: 540
+        },
+        width: {
+            type: String,
+            default: 'auto'
         }
     });
     const emit = defineEmits(['changePage', 'getRowData']);
@@ -82,6 +87,7 @@
         pageSize: 10,
         total: 0,
     });
+    const scrollData = ref({ x: isNaN(parseInt(props.width)) ? 800 : false})
     //改变页码
     const changePage = (page, pageSize) => {
         emit('changePage', { page, pageSize });
@@ -95,10 +101,16 @@
     };
     onMounted(() => {
         pageData.value = props.page;
+        if (isNaN(parseInt(props.width))) {
+            scrollData.value.y = props.height;
+        }
     })
     watch(() => props.page, (nl) => {
         if (nl) {
             pageData.value = nl;
+            if (pageData.value.current) {
+                pageData.value.pageNo = nl.current;
+            }
         }
     },{deep:true,immediate:true})
 </script>
