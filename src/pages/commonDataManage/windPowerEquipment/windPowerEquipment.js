@@ -181,10 +181,10 @@ const IMPELLER_INFORMATION_TABLE_LIST_CLOUMN = [
     }
 ]
 const GENERATOR_INFORMATION_TABLE_LIST_CLOUMN = [
-    {
-        title: '发电机型式',
-        dataIndex: 'deviceModel',
-    },
+    // {
+    //     title: '发电机型式',
+    //     dataIndex: 'deviceModel',
+    // },
     {
         title: '额定功率(kW)',
         dataIndex: 'ratedPower',

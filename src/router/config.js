@@ -351,6 +351,54 @@ export const routes = [{
                         },
                     }
                 ]
+            },
+            {
+                path: '/electricalEquipment',
+                name: 'electricalEquipment',
+                component: () => import('@/pages/commonDataManage/electricalEquipment/index.vue'),
+                redirect: '/electricalEquipment/list',
+                meta: {
+                    title: '电气设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/electricalEquipment/list',
+                        name: 'electricalEquipmentList',
+                        component: () => import('@/pages/commonDataManage/electricalEquipment/components/electricalEquipmentList.vue'),
+                        meta: {
+                            title: '电气设备库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'electricalData',
+                        },
+                    },
+                    {
+                        path: '/electricalEquipment/detail',
+                        name: 'electricalEquipmentDetail',
+                        component: () => import('@/pages/commonDataManage/electricalEquipment/components/electricalEquipmentDetail.vue'),
+                        meta: {
+                            title: '设备详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'electricalData',
+                        },
+                    },
+                    {
+                        path: '/electricalEquipment/edit',
+                        name: 'electricalEquipmentHandle',
+                        component: () => import('@/pages/commonDataManage/electricalEquipment/components/electricalEquipmentHandle.vue'),
+                        meta: {
+                            title: '设备管理',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'electricalData',
+                        },
+                    }
+                ]
             }, 
             {
                 path: '/template',

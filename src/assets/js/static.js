@@ -151,6 +151,12 @@ const dataServiceData = [
           url: '/currentPower',
           key: 'gridCurrentData',
           headerKey:'dataServiceData'
+        },
+        {
+          title: '电气设备库',
+          url: '/electricalEquipment',
+          key: 'electricalData',
+          headerKey:'dataServiceData'
         }
       ],
   },
