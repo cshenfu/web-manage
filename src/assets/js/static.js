@@ -153,6 +153,17 @@ const dataServiceData = [
           headerKey:'dataServiceData'
         },
         {
+          title: '水保数据库',
+          url: '/waterConservayion',
+          key: 'waterConservayionData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '环评数据库',
+          url: '/environment',
+          key: 'environmentData',
+        },
+        {
           title: '电气设备库',
           url: '/electricalEquipment',
           key: 'electricalData',

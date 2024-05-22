@@ -5,7 +5,7 @@ const POWER_TABLE_LIST_CLOUMN= [
         dataIndex: 'powerGridCode',
     },
     {
-        title: '区域',
+        title: '所属区域',
         width: 180,
         scopedSlots: 'areaData',
     },
