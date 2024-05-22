@@ -19,19 +19,36 @@
       <template #value10="record">
         <iconpark-icon :name="record.value10 == 1 ? 'you' : 'wu'"></iconpark-icon>
       </template>
-      <template #value21="record">
-        <span class="check-name" v-if="!record.value21">查看</span>
-        <span class="check-name" v-if="record.value21">引用<br />{{ record.value22 }}</span>
+      <template #deviceType="{record}">
+        {{ record.deviceType ? getDeviceType[record.deviceType] : '--' }}
       </template>
-      <template #value22="record">
-        <span class="check-name" v-if="!record.value22">查看</span>
-        <span class="check-name" v-if="record.value22">引用<br />{{ record.value22 }}</span>
+      <template #devicePowerThrustCurveId="{record}">
+        <span class="check-name" v-if="!record.devicePowerThrustCurveId" @click.stop="goDetail(record.id, 1)">查看</span>
+        <span class="check-name" v-if="record.devicePowerThrustCurveId">引用<br />{{ record.devicePowerThrustCurveId }}</span>
       </template>
-      <template #operation="record">
+      <template #deviceTowerBarrelId="{record}">
+        <span class="check-name" v-if="!record.deviceTowerBarrelId" @click.stop="goDetail(record.id, 2)">查看</span>
+        <span class="check-name" v-if="record.deviceTowerBarrelId">引用<br />{{ record.deviceTowerBarrelId }}</span>
+      </template>
+      <template #deviceTowerBottomLoadId="{record}">
+        <span class="check-name" v-if="!record.deviceTowerBottomLoadId" @click.stop="goDetail(record.id, 3)">查看</span>
+        <span class="check-name" v-if="record.deviceTowerBottomLoadId">引用<br />{{ record.deviceTowerBottomLoadId }}</span>
+      </template>
+      <template #maxLiveEnvTemperature="{record}">
+        {{ record.minLiveEnvTemperature }} ~ {{ record.maxLiveEnvTemperature }}
+      </template>
+      <template #maxOperateTemperature="{record}">
+        {{ record.minOperateTemperature }} ~ {{ record.maxOperateTemperature }}
+      </template>
+      <template #createTime="{record}">
+        {{ record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss') : '--' }}
+      </template>
+      <template #operation="{record}">
         <div class="operation-btn">
           <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
         </div>
       </template>
+      
     </table-list>
     <!-- 删除 -->
     <tips-modal :width="'490px'" title="删除提示" :tipType="'danger'" class="tip-content-modal" :okText="'确定删除'"
@@ -52,128 +69,114 @@ import ImportFileModal from './components/ImportFileModal.vue';
 import WindPowerEquipmentListSearchBar from './components/WindPowerEquipmentListSearchBar.vue';
 import TableList from '../../../components/tableList/TableList.vue';
 import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
-import { EQUIPMENT_TABLE_LIST_CLOUMN } from './windPowerEquipment'
+import { EQUIPMENT_TABLE_LIST_CLOUMN } from './windPowerEquipment';
+import {getwindPowerList, delwindPower} from '@/api/modules/windPower.js';
+import dayjs from 'dayjs';
+import { message } from 'ant-design-vue';
+import {removeEmptyValues} from '@/utils/removeEmptyValues.js';
+import {exportData} from '@/utils/exportXlsx.js';
 
 const router = useRouter();
 const importFileFlg = ref(false);
+const getDeviceType = {
+  1: '直驱',
+  2: '双馈',
+  3: '中速永磁'
+}
+const currentData = ref(null);
 // 导入文件
 const importFile = () => {
   importFileFlg.value = true;
 };
-// 导出文件
-const exoprtFile = () => { };
 const equipmentListRef = ref();
+
+const loading = ref(false);
+const page = ref({
+  current: 1,
+  size: 10,
+  total: 10000,
+});
+const data = ref([]);
+// 导出文件
+const exoprtFile = () => {
+    exportData(data.value, {
+      deviceCode: '设备编号',
+      deviceModel: '风机型号/名称',
+      manufacturer: '制造商',
+      deviceCapacity: '类别',
+      powerUnitPrice: '单价',
+      deviceType: '风机类型',
+      authLevel: '认证级别',
+      powerType: '功率调节类型',
+      devicePowerThrustCurveId: '功率曲线',
+      bladeLength: '叶片长度',
+      wheelDiameter: '叶轮直径',
+      hubHeight: '轮毂高度',
+      cutInWindSpeed: '切入风速',
+      ratedWindSpeed: '额定风速',
+      cutoutWindSpeed: '切出风速',
+      safeWindSpeed: '安全风速',
+      maxLiveEnvTemperature: '生存环境温度',
+      maxOperateTemperature: '运行环境温度',
+      ratedPower: '额定功率',
+      ratedVoltage: '额定电压',
+      ratedFrequency: '额定频率',
+      deviceTowerBarrelId: '塔筒参数',
+      deviceTowerBottomLoadId: '塔架底部荷载标准值',
+      createTime: '创建时间'
+    })
+};
 // 搜索
 const handleSearch = (val) => {
+  page.value.current = 1;
+  // 搜索条件
   console.log('搜索', val, page.value);
   getTableData(val);
 };
 // 重置
 const resetSearch = (val) => {
+  console.log(val);
   page.value.current = 1;
   page.value.size = 10;
   handleSearch(val);
 };
-const loading = ref(false);
-const page = ref({
-  current: 1,
-  size: 10,
-  totalNum: 10000,
-});
-const data = [
-  {
-    value1: 'FDL0767899',
-    value2: '毕节市织金县风电场工程',
-    value3: ['FD00767899'],
-    value4: '1',
-    value5: '1',
-    value6: '1',
-    value7: '2',
-    value8: '1',
-    value9: '1',
-    value10: '1',
-    value11: '2',
-    value12: '1',
-    value13: '2023-11-18 09:00',
-    value21: 'FJ076789',
-    value22: 'FJ076789',
-  },
-  {
-    status: 1,
-    value1: 'FDL0767899',
-    value2: '毕节市织金县风电场工程',
-    value3: ['FD00767899', 'FD00767899'],
-    value4: '2',
-    value5: '2',
-    value6: '1',
-    value7: '2',
-    value8: '1',
-    value9: '1',
-    value10: '1',
-    value11: '2',
-    value12: '1',
-    value13: '2023-11-18 09:00',
-  },
-  {
-    value1: 'FDL0767899',
-    value2: '毕节市织金县风电场工程',
-    value3: ['FD00767899', 'FD00767899'],
-    value4: '3',
-    value5: '3',
-    value6: '1',
-    value7: '2',
-    value8: '1',
-    value9: '1',
-    value10: '1',
-    value11: '2',
-    value12: '1',
-    value13: '2023-11-18 09:00',
-  },
-  {
-    value1: 'FDL0767899',
-    value2: '毕节市织金县风电场工程',
-    value3: ['FD00767899', 'FD00767899'],
-    value4: '4',
-    value5: '4',
-    value6: '1',
-    value7: '2',
-    value8: '1',
-    value9: '1',
-    value10: '1',
-    value11: '2',
-    value12: '1',
-    value13: '2023-11-18 09:00',
-  },
-  {
-    value1: 'FDL0767899',
-    value2: '毕节市织金县风电场工程',
-    value3: ['FD00767899', 'FD00767899'],
-    value4: '5',
-    value5: '5',
-    value6: '1',
-    value7: '2',
-    value8: '1',
-    value9: '1',
-    value10: '1',
-    value11: '2',
-    value12: '1',
-    value13: '2023-11-18 09:00',
-  },
-];
 // 获取表格数据
 const getTableData = (val) => {
   console.log('请求是数据', val);
+  const params = removeEmptyValues({...val})
+  console.log(params);
+  getwindPowerList({
+    pageNo: page.value.current,
+    pageSize: page.value.size,
+  ...params}).then(res => {
+    console.log(res);
+    if (res.code == 200) {
+      data.value = res.data.list || [];
+      page.value.total = res.data.total;
+    }
+  })
 };
-// 表格
+// 表格进详情
 const getRowData = (row) => {
   router.push({
     path: '/windEquipment/detail',
     query: {
-      id: row.value1,
+      id: row.id,
     },
   });
   console.log('点击行', row);
 };
+// 查看详情到指定位置
+const goDetail = (id, type) => {
+  console.log(id);
+  sessionStorage.setItem('detailType', type);
+  router.push({
+    path: '/windEquipment/detail',
+    query: {
+      id: id,
+    }
+  });
+}
 // 获取页面分页
 const changePage = (val) => {
   page.value.current = val.page;
@@ -183,22 +186,31 @@ const changePage = (val) => {
 const openTipsPowerModal = ref(false);
 // 关闭弹窗
 const handleChangeClose = (val) => {
-  confirmDelete();
+  if (val) {
+    confirmDelete();
+  }
   openTipsPowerModal.value = !openTipsPowerModal.value;
 };
 // 删除
 const deleteFile = (val) => {
   console.log('删除', val);
+  currentData.value = val;
   openTipsPowerModal.value = !openTipsPowerModal.value;
 };
 // 确认删除
 const confirmDelete = () => {
   console.log('确认删除');
+  delwindPower(currentData.value.id).then(res => {
+    if (res.code == 200) {
+      message.success('操作成功！');
+    }
+  })
 };
 onBeforeMount(() => {
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
 });
 onMounted(() => {
+  handleSearch();
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
 });
 watchEffect(() => { });

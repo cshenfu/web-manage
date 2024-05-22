@@ -2,113 +2,113 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     {
         title: '设备编号', 
         width:120,
-        dataIndex: 'value1',
+        dataIndex: 'deviceCode',
         selfHeader:'selfName'
     },
     {
         title: '风机型号/名称',
         width: 180,
-        dataIndex: 'value2',
+        dataIndex: 'deviceModel',
     },
     {
         title: '制造商',
         width: 140,
-        dataIndex: 'value3',
+        dataIndex: 'manufacturer',
     },
     {
         title: '类别(MW)',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'deviceCapacity',
     },
     {
         title: '单价(元/kW)',
         width: 140,
-        dataIndex: 'value6',
+        dataIndex: 'powerUnitPrice',
     },
     {
         title: '风机类型',
         width: 100,
-        dataIndex: 'value7',
+        scopedSlots: 'deviceType',
     },
     {
         title: '认证级别',
         width:100,
-        dataIndex: 'value8',
+        dataIndex: 'authLevel',
     },
     {
         title: '功率调节类型',
         width: 200,
-        dataIndex: 'value9',
+        dataIndex: 'powerType',
     },
     {
         title: '功率曲线',
         width: 140,
-        scopedSlots: 'value10',
+        scopedSlots: 'devicePowerThrustCurveId',
     },
     {
         title: '叶片长度(m)',
         width: 160,
-        dataIndex: 'value11',
+        dataIndex: 'bladeLength',
     },
     {
         title: '叶轮直径(m)',
         width: 120,
-        dataIndex: 'value12',
+        dataIndex: 'wheelDiameter',
     },
     {
         title: '轮毂高度(m)',
         width: 120,
-        dataIndex: 'value12',
+        dataIndex: 'hubHeight',
     },
     {
         title: '切入风速(m/s)',
         width: 130,
-        dataIndex: 'value12',
+        dataIndex: 'cutInWindSpeed',
     },
     {
         title: '额定风速(m/s)',
         width: 130,
-        dataIndex: 'value12',
+        dataIndex: 'ratedWindSpeed',
     },
     {
         title: '切出风速(m/s)',
         width: 130,
-        dataIndex: 'value12',
+        dataIndex: 'cutoutWindSpeed',
     },
     {
         title: '安全风速(m/s)',
         width: 130,
-        dataIndex: 'value12',
+        dataIndex: 'safeWindSpeed',
     },
     {
         title: '生存环境温度(°C)',
         width: 160,
-        dataIndex: 'value12',
+        scopedSlots: 'maxLiveEnvTemperature',
     },
     {
         title: '运行环境温度(°C)',
         width: 160,
-        dataIndex: 'value12',
+        scopedSlots: 'maxOperateTemperature',
     },
-    {
-        title: '发电机型式',
-        width: 120,
-        dataIndex: 'value12',
-    },
+    // {
+    //     title: '发电机型式',
+    //     width: 120,
+    //     dataIndex: 'deviceType',
+    // },
     {
         title: '额定功率(kW)',
         width: 140,
-        dataIndex: 'value12',
+        dataIndex: 'ratedPower',
     },
     {
         title: '额定电压(V)',
         width: 120,
-        dataIndex: 'value12',
+        dataIndex: 'ratedVoltage',
     },
     {
         title: '额定频率(Hz)',
         width: 130,
-        dataIndex: 'value12',
+        dataIndex: 'ratedFrequency',
     },
     // {
     //     title: '叶片+轮毂(kg)',
@@ -123,18 +123,18 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     {
         title: '塔筒参数',
         width: 160,
-        scopedSlots: 'value21',
+        scopedSlots: 'deviceTowerBarrelId',
     },
     {
         title: '塔架底部荷载标准值',
         width: 180,
-        scopedSlots: 'value22',
+        scopedSlots: 'deviceTowerBottomLoadId',
     },
   
     {
         title: '更新时间',
         width: 160,
-        dataIndex: 'value13',
+        scopedSlots: 'createTime',
     },
     {
         title: '操作',
@@ -147,70 +147,67 @@ const IMPELLER_INFORMATION_TABLE_LIST_CLOUMN = [
     {
         title: '叶片长度(m)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'bladeLength',
     },
     {
         title: '叶轮直径(m)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'wheelDiameter',
     },
     {
         title: '轮毂高度(m)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'hubHeight',
     },
     {
         title: '切入风速(m/s)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'cutInWindSpeed',
     },
     {
         title: '额定风速(m/s)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'ratedWindSpeed',
     },
     {
         title: '切出风速(m/s)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'cutoutWindSpeed',
     },
     {
         title: '安全风速(m/s)',
         // width: 160,
-        dataIndex: 'value1',
+        dataIndex: 'safeWindSpeed',
     }
 ]
 const GENERATOR_INFORMATION_TABLE_LIST_CLOUMN = [
-    {
-        title: '发电机型式',
-        dataIndex: 'value1',
-    },
+    // {
+    //     title: '发电机型式',
+    //     dataIndex: 'deviceModel',
+    // },
     {
         title: '额定功率(kW)',
-        dataIndex: 'value1',
+        dataIndex: 'ratedPower',
     },
     {
         title: '额定电压(V)',
-        dataIndex: 'value1',
+        dataIndex: 'ratedVoltage',
     },
     {
         title: '额定频率(Hz)',
-        dataIndex: 'value1',
+        dataIndex: 'ratedFrequency',
     }
 ]
 const TEMPERATURE_TABLE_LIST_CLOUMN = [
     {
         title: '生存环境温度(°C)',
-        dataIndex: 'value1',
+        scopedSlots: 'maxLiveEnvTemperature',
+        width: 160,
     },
     {
         title: '运行环境温度(°C)',
-        dataIndex: 'value1',
-    },    {
-        title: '相对湿度',
-        dataIndex: 'value1',
-    }
-
+        scopedSlots: 'maxOperateTemperature',
+    },
 ]
 const WEIGHT_INFORMATION_TABLE_LIST_CLOUMN = [
     {
@@ -225,31 +222,31 @@ const WEIGHT_INFORMATION_TABLE_LIST_CLOUMN = [
 const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
     {
         title: '部件',
-        dataIndex: 'value1',
+        scopedSlots: 'barrelSeq',
     },
     {
         title: '重量',
-        dataIndex: 'value1',
+        dataIndex: 'weight',
     },
     {
         title: '轮机/塔筒高度(m)',
-        dataIndex: 'value1',
+        dataIndex: 'barrelHeight',
     },
     {
         title: '中心位置(m)',
-        dataIndex: 'value1',
+        dataIndex: 'centerPosition',
     },
     {
         title: '重心处外径(mm)',
-        dataIndex: 'value1',
+        dataIndex: 'outsideDiameter',
     },
     {
         title: '重心处内径(mm)',
-        dataIndex: 'value1',
+        dataIndex: 'insideDiameter',
     },
     {
         title: '弹性模量E(N/m2)',
-        dataIndex: 'value1',
+        dataIndex: 'elasticModulus',
     }
 ]
 const PROJECT_DETAIL_LOG = [{

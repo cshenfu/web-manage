@@ -8,68 +8,74 @@
             <a-row>
                 <a-col :span="8">
                     <span>设备编号</span>
-                    <p>sd23429847</p>
+                    <p>{{devicePowerInfo?.deviceCode}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>风机型号/名称</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{devicePowerInfo?.deviceModel}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>制造商</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{devicePowerInfo?.manufacturer}}</p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="8">
                     <span>MW类别</span>
-                    <p>sd23429847</p>
+                    <p>{{devicePowerInfo?.deviceCapacity}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>风机类型</span>
-                    <p>sldkjfsljf</p>
+                    <p v-if="devicePowerInfo">
+                        {{ getDeviceType[devicePowerInfo.deviceType] }}
+                    </p>
                 </a-col>
                 <a-col :span="8">
                     <span>功率调节类型</span>
-                    <p>sldkjfsljf</p>
+                    <p v-if="devicePowerInfo">
+                        {{devicePowerInfo.powerType}}
+                    </p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="8">
                     <span>认证级别</span>
                     <p>
-                        <a>xxxxx.xlsx</a>
+                        {{devicePowerInfo?.authLevel}}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>最大工作电流</span>
                     <p>
-                        <a>xxxxx.xlsx</a>
+                        {{devicePowerInfo?.maxElectricity}}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>单价</span>
                     <p>
-                        <a>xxxxx.xlsx</a>
+                        {{devicePowerInfo?.powerUnitPrice}}
                     </p>
                 </a-col>
             </a-row>
         </div>
-        <h4 class="content-title">
+        <h4 class="content-title" id="powerThrustCurveRef">
             <img src="../../../../assets/img/user/detail-title.png" alt="" />
             功率曲线（功率P/kW）
         </h4>
-        <a-row v-for="(item, index) in powerData" :key="index" class="self-table-list">
-            <a-col :span="2">
-                <div class="self-table-column has-bg">风速</div>
-                <div class="self-table-column has-bg">功率KW</div>
-                <div class="self-table-column has-bg">Ct</div>
-            </a-col>
-            <a-col :span="2" v-for="m in item" :key="m.name" class="list-item-content">
-                <div class="self-table-column">{{ m.name }}</div>
-                <div class="self-table-column">{{ m.value }}</div>
-                <div class="self-table-column">{{ m.Ct }}</div>
-            </a-col>
-        </a-row>
+        <template v-if="devicePowerInfo">
+            <a-row class="self-table-list">
+                <a-col :span="2">
+                    <div class="self-table-column has-bg">风速</div>
+                    <div class="self-table-column has-bg">功率KW</div>
+                    <div class="self-table-column has-bg">Ct</div>
+                </a-col>
+                <a-col :span="2"  v-for="(item, index) in devicePowerInfo.powerThrustCurveList || []" :key="index" class="list-item-content">
+                    <div class="self-table-column">{{ item.speed }}</div>
+                    <div class="self-table-column">{{ item.power }}</div>
+                    <div class="self-table-column">{{ item.thrust }}</div>
+                </a-col>
+            </a-row>
+        </template>
         <a-row>
             <a-col :span="9">
                 <lineCharts
@@ -78,9 +84,24 @@
                     :isSHowLegend="false"
                     :xAxis="xAxis"
                     :yAxis="yAxis"
-                    :series="series"
+                    :series="[
+                        {
+                            type: 'line',
+                            symbol: 'rect',
+                            name: '功率',
+                            emphasis: {
+                                focus: 'series',
+                            },
+                            encode: {
+                                y: 'power',
+                            },
+                        },
+                    ]"
                     :title="title"
-                    :dataset="dataset['first']"
+                    :dataset="{
+                        source: devicePowerInfo ? devicePowerInfo.powerThrustCurveList : [],
+                        dimensions: ['speed', 'power'],
+                    }"
                 ></lineCharts>
             </a-col>
             <a-col :span="12">
@@ -90,9 +111,24 @@
                     :isSHowLegend="false"
                     :xAxis="xAxis"
                     :yAxis="yAxisCt"
-                    :series="series"
+                    :series="[
+                        {
+                            type: 'line',
+                            symbol: 'rect',
+                            name: '推力',
+                            emphasis: {
+                                focus: 'series',
+                            },
+                            encode: {
+                                y: 'thrust',
+                            },
+                        },
+                    ]"
                     :title="titleCt"
-                    :dataset="dataset['second']"
+                    :dataset="{
+                        source: devicePowerInfo ? devicePowerInfo.powerThrustCurveList : [],
+                        dimensions: ['speed', 'thrust'],
+                    }"
                 ></lineCharts>
             </a-col>
         </a-row>
@@ -119,6 +155,7 @@
             <table-list
                 :isShowPage="false"
                 bordered
+                :width="'640px'"
                 class="user-table"
                 :loading="loading"
                 :tableData="generatorData"
@@ -136,9 +173,21 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="temperatureData"
+                :width="'330px'"
+                :tableData="devicePowerInfo ? [{
+                    maxLiveEnvTemperature: devicePowerInfo.maxLiveEnvTemperature,
+                    maxOperateTemperature: devicePowerInfo.maxOperateTemperature,
+                    minLiveEnvTemperature: devicePowerInfo.minLiveEnvTemperature,
+                    minOperateTemperature: devicePowerInfo.minOperateTemperature,
+                }] : []"
                 :tableColumn="TEMPERATURE_TABLE_LIST_CLOUMN"
             >
+            <template #maxLiveEnvTemperature="{record}">
+                {{ record.minLiveEnvTemperature }} ~ {{ record.maxLiveEnvTemperature }}
+            </template>
+            <template #maxOperateTemperature="{record}">
+                {{ record.minOperateTemperature }} ~ {{ record.maxOperateTemperature }}
+            </template>
             </table-list>
         </div>
         <!-- <div class="impeller-content">
@@ -156,63 +205,47 @@
             >
             </table-list>
         </div> -->
-        <div class="impeller-content">
+        <div class="impeller-content" id="towerBarrelRef">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
                 塔筒信息
             </h4>
             <div class="user-tabs" style="margin-bottom: 12px;">
-                <ul class="user-tabs-ul">
+                <ul class="user-tabs-ul" v-if="devicePowerInfo">
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(1,'towerInfo')"
-                        :class="activeKeyTowerInfo == 1 ? 'active' : ''"
-                        >110m</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(2,'towerInfo')"
-                        :class="activeKeyTowerInfo == 2 ? 'active' : ''"
-                        >120m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(3,'towerInfo')"
-                        :class="activeKeyTowerInfo == 3 ? 'active' : ''"
-                        >130m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(4,'towerInfo')"
-                        :class="activeKeyTowerInfo == 4 ? 'active' : ''"
-                        >140m</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(5,'towerInfo')"
-                        :class="activeKeyTowerInfo == 5 ? 'active' : ''"
-                        >150m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(6,'towerInfo')"
-                        :class="activeKeyTowerInfo == 6 ? 'active' : ''"
-                        >160m(空)</li
-                    >
+                        @click="chooseTabs(towerBarrelIndex,'towerInfo')"
+                        :class="activeKeyTowerInfo == towerBarrelIndex ? 'active' : ''"
+                        v-for="(towerBarrel,towerBarrelIndex) in devicePowerInfo.towerBarrelList"
+                        :key="towerBarrelIndex"
+                        >
+                        {{ towerBarrel.hubHeight }}m<span v-if="!towerBarrel.refDeviceCode || towerBarrel.refDeviceCode == '0'">（空）</span>
+                        </li>
                 </ul>
             </div>
-            <div class="toer-info">{{ towerData.quote }}</div>
-            <table-list
-                :isShowPage="false"
-                bordered
-                class="user-table"
-                :loading="loading"
-                :tableData="towerData.data"
-                :tableColumn="TOWER_INFORMATION_TABLE_LIST_CLOUMN"
-            >
-            </table-list>
+            <template v-if="devicePowerInfo">
+                <div class="toer-info">塔筒重量：{{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] }}</div>
+                <div class="toer-info" v-if="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] !== '0'">引用 {{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] }}</div>
+                <table-list
+                    :isShowPage="false"
+                    bordered
+                    class="user-table"
+                    :loading="loading"
+                    :tableData="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['dataInfo']"
+                    :tableColumn="TOWER_INFORMATION_TABLE_LIST_CLOUMN"
+                >
+                <template #barrelSeq="{record}">
+                    <template v-if="record.barrelSeq == 0">
+                        风机机舱叶轮
+                    </template>
+                    <template v-else>
+                        第{{ record.barrelSeq }}节塔筒
+                    </template>
+                </template>
+                </table-list>
+            </template>
         </div>
-        <div class="impeller-content">
+        <div class="impeller-content" id="towerBottomRef" v-if="devicePowerInfo">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
                 塔架底部荷载标准值
@@ -221,62 +254,36 @@
                 <ul class="user-tabs-ul">
                     <li
                         class="user-tabs-li"
-                        @click="chooseTabs(1)"
-                        :class="activeKey == 1 ? 'active' : ''"
-                        >110m</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(2)"
-                        :class="activeKey == 2 ? 'active' : ''"
-                        >120m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(3)"
-                        :class="activeKey == 3 ? 'active' : ''"
-                        >130m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(4)"
-                        :class="activeKey == 4 ? 'active' : ''"
-                        >140m</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(5)"
-                        :class="activeKey == 5 ? 'active' : ''"
-                        >150m(空)</li
-                    >
-                    <li
-                        class="user-tabs-li"
-                        @click="chooseTabs(6)"
-                        :class="activeKey == 6 ? 'active' : ''"
-                        >160m(空)</li
-                    >
+                        @click="chooseTabs(towerBottomLoadIndex)"
+                        v-for="(towerBottomLoad,towerBottomLoadIndex) in devicePowerInfo.towerBottomLoadList"
+                        :class="activeKey == towerBottomLoadIndex ? 'active' : ''"
+                        >
+                         {{ towerBottomLoad.hubHeight }}m<span v-if="!towerBottomLoad.refDeviceCode">（空）</span>
+                        </li>
                 </ul>
             </div>
-            <div class="toer-info">{{ standardObjData.quote }}</div>
+            <div class="toer-info" v-if="devicePowerInfo.towerBottomLoadList[activeKey]['refDeviceCode']">引用：{{ devicePowerInfo.towerBottomLoadList[activeKey]['refDeviceCode'] }}</div>
             <a-row class="self-table-list">
                 <a-col :span="3">
                     <div class="self-table-column has-bg">工况名称</div>
                     <div class="self-table-column has-bg">正常运行荷载工况</div>
                     <div class="self-table-column has-bg">极端荷载工况</div>
-                    <div class="self-table-column has-bg">多遇地震工况</div>
-                    <div class="self-table-column has-bg">罕遇地震工况</div>
+                    <!-- <div class="self-table-column has-bg">多遇地震工况</div>
+                    <div class="self-table-column has-bg">罕遇地震工况</div> -->
                     <div class="self-table-column has-bg">疲劳荷载工况(上限)</div>
                     <div class="self-table-column has-bg">疲劳荷载工况(下限)</div>
                 </a-col>
-                <a-col :span="2" v-for="m in standardData" :key="m.name" class="list-item-content">
-                    <div class="self-table-column">{{ m.name }}</div>
-                    <div class="self-table-column">{{ m.value }}</div>
-                    <div class="self-table-column">{{ m.value2 }}</div>
-                    <div class="self-table-column">{{ m.value3 }}</div>
-                    <div class="self-table-column">{{ m.value4 }}</div>
-                    <div class="self-table-column">{{ m.value5 }}</div>
-                    <div class="self-table-column">{{ m.value6 }}</div>
-                </a-col>
+                <template v-for="(m,mIndex) in towerBottomLoad(devicePowerInfo.towerBottomLoadList[activeKey]['dataInfo']) || []" :key="mIndex">
+                    <a-col :span="3" class="list-item-content">
+                        <div class="self-table-column">{{ m.name }}</div>
+                        <div class="self-table-column">{{ m[1] }}</div>
+                        <div class="self-table-column">{{ m[2] }}</div>
+                        <!-- <div class="self-table-column">{{ m[3] }}</div>
+                        <div class="self-table-column">{{ m[4] }}</div> -->
+                        <div class="self-table-column">{{ m[5] }}</div>
+                        <div class="self-table-column">{{ m[6] }}</div>
+                    </a-col>
+                </template>
             </a-row>
         </div>
         <div class="impeller-content">
@@ -302,13 +309,21 @@
         WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
         TOWER_INFORMATION_TABLE_LIST_CLOUMN,
     } from '../windPowerEquipment';
+    import {getwindPowerDetail} from '@/api/modules/windPower.js';
+    const route = useRoute();
     const powerDynamicsheader = ref([]);
     const loading = ref(false);
-    const activeKeyTowerInfo = ref(1);
-    const activeKey = ref(1);
+    const activeKeyTowerInfo = ref(0);
+    const activeKey = ref(0);
+    const devicePowerInfo = ref(null);
     const chooseTabs = (index,type) => {
         type == 'towerInfo' ? activeKeyTowerInfo.value = index :
         activeKey.value = index;
+    }
+    const getDeviceType = {
+        1: '直驱',
+        2: '双馈',
+        3: '中速永磁'
     }
     const data = ref([
         {
@@ -655,7 +670,6 @@
     const impellerData = ref([
         {
             key: 1,
-            value1: '100',
         },
     ]);
     // 发电机信息
@@ -693,13 +707,95 @@
             value6: '235.2',
         },
     ]);
+    // 塔架底部荷载信息数据处理
+    const towerBottomLoad = (data) => {
+        const formatArr = [];
+        const nameArr = ['Fx或Fr(kN)','Fy(kN)','Fz(kN)','Mx或Mr(kNm)','My(kNm)','Mz(kNm)']
+        const argumentArr = ['fxFr', 'fy', 'fz', 'mxMr', 'my', 'mz'];
+        data.length && data.map(ele => {
+            formatArr[ele.towerLoadType - 1] = ele;
+        })
+        const resultArr = [];
+        argumentArr.map((ele, eleIndex) => {
+            const obj = {
+                name: nameArr[eleIndex],
+            }
+            formatArr.length && formatArr.map((item,itemIndex) => {
+                obj[itemIndex + 1] = item[ele] || item[ele] == 0 ?  item[ele] : ''
+            })
+            resultArr.push(obj);
+        });
+        // 塔架荷载类型 1-正常运行载荷工况 2-极端载荷工况 3-多遇地震工况 4-罕遇地震工况 5-疲劳载荷工况（上限） 6-疲劳荷载工况（下限）
+        return resultArr;
+    }
 
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
+        if (route.query.id) {
+            getDetailInfo();     
+        }
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
+    const getDetailInfo = () => {
+        getwindPowerDetail(route.query.id).then(res => {
+            if (res.code == 200) {
+                devicePowerInfo.value = res.data;
+                [
+                    {
+                        title: '发电机型式',
+                        dataIndex: 'deviceModel',
+                    },
+                    {
+                        title: '额定功率(kW)',
+                        dataIndex: 'ratedPower',
+                    },
+                    {
+                        title: '额定电压(V)',
+                        dataIndex: 'ratedVoltage',
+                    },
+                    {
+                        title: '额定频率(Hz)',
+                        dataIndex: 'ratedFrequency',
+                    }
+                ]
+                generatorData.value = [{
+                    deviceModel: res.data.deviceModel,
+                    ratedPower: res.data.ratedPower,
+                    ratedVoltage: res.data.ratedVoltage,
+                    ratedFrequency: res.data.ratedFrequency,
+                }];
+                impellerData.value = [{
+                    bladeLength: res.data.bladeLength,
+                    wheelDiameter: res.data.wheelDiameter,
+                    hubHeight: res.data.hubHeight,
+                    cutInWindSpeed: res.data.cutInWindSpeed,
+                    ratedWindSpeed: res.data.ratedWindSpeed,
+                    cutoutWindSpeed: res.data.cutoutWindSpeed,
+                    safeWindSpeed: res.data.safeWindSpeed,
+                }];
+                if (sessionStorage.getItem('detailType')) {
+                    setTimeout(() => {
+                        switch (sessionStorage.getItem('detailType')) {
+                            case '1':
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({top:document.getElementById('powerThrustCurveRef').offsetTop - 120, 'behavior': 'auto'})
+                                break;
+                            case '2':
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({top:document.getElementById('towerBarrelRef').offsetTop - 120, 'behavior': 'auto'})
+                                break;
+                            case '3':
+                                document.getElementsByClassName('equipment-detail')[0].scrollTo({top:document.getElementById('towerBottomRef').offsetTop - 120, 'behavior': 'auto'})
+                                break;
+                            default:
+                                break;
+                        }
+                        sessionStorage.removeItem('detailType');
+                    }, 200);
+                }
+            }
+        })
+    }
 
     // 使用toRefs解构
     defineExpose({});
@@ -724,7 +820,7 @@
                 line-height: 40px;
                 border: 1px solid #e4e6ee;
                 font-size: 12px;
-                font-weight: bold;
+                // font-weight: bold;
                 color: #363b4d;
 
                 &:nth-child(2n) {
@@ -746,6 +842,7 @@
 
                     &:first-child {
                         background: #fafafa;
+                        font-weight: bold;
                     }
                 }
             }
@@ -760,6 +857,7 @@
 
         .has-bg {
             background: #fafafa;
+            font-weight: bold;
         }
     }
 </style>
