@@ -151,6 +151,18 @@ const dataServiceData = [
           url: '/currentPower',
           key: 'gridCurrentData',
           headerKey:'dataServiceData'
+        },
+        {
+          title: '水保数据库',
+          url: '/waterConservayion',
+          key: 'waterConservayionData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '环评数据库',
+          url: '/environment',
+          key: 'environmentData',
+          headerKey:'dataServiceData'
         }
       ],
   },

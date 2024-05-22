@@ -431,6 +431,109 @@ export const routes = [{
                         activeKey: 'climateData',
                     },
                 }]
+            }, 
+            {
+                path: '/waterConservayion',
+                name: 'waterConservayionAll',
+                component: () => import('@/pages/commonDataManage/waterConservationDatabase/Index.vue'),
+                redirect: '/waterConservayion/list',
+                meta: {
+                    title: '水保数据管理',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/waterConservayion/list',
+                        name: 'waterConservayion',
+                        component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservation.vue'),
+                        meta: {
+                            title: '水保数据库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'waterConservayionData',
+                            keepAlive: true
+                        },
+                    },
+                    {
+                        path: '/waterConservayion/add',
+                        name: 'addWaterConservayion',
+                        component: () => import('@/pages/commonDataManage/waterConservationDatabase/AddWaterConservation.vue'),
+                        meta: {
+                            title: '水保数据库新增',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'waterConservayionData',
+                            keepAlive: true
+                        },
+                    },
+                    {
+                        path: '/waterConservayion/detail',
+                        name: 'waterConservationDetail',
+                        component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservationDetail.vue'),
+                        meta: {
+                            title: '水保数据库详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'waterConservayionData',
+                            keepAlive: true
+                        },
+                    }
+                ]
+            },
+            {
+                path: '/environment',
+                name: 'environment',
+                component: () => import('@/pages/commonDataManage/environmentalDatabase/Index.vue'),
+                redirect: '/environment/list',
+                meta: {
+                    title: '环评数据库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/environment/list',
+                        name: 'environmentDatabase',
+                        component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDatabase.vue'),
+                        meta: {
+                            title: '环评数据库管理',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'environmentData',
+                            keepAlive: true
+                        }
+                    },
+                    {
+                        path: '/environment/add',
+                        name: 'addEnvironment',
+                        component: () => import('@/pages/commonDataManage/environmentalDatabase/AddEnvironment.vue'),
+                        meta: {
+                            title: '新增环评数据',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'environmentData',
+                            keepAlive: true
+                        }
+                    },
+                    {
+                        path: '/environment/detail',
+                        name: 'environmentDetail',
+                        component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDetail.vue'),
+                        meta: {
+                            title: '环评数据详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'environmentData',
+                            keepAlive: true
+                        }
+                    },
+
+                ]
             }
 
         ]
