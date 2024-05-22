@@ -143,7 +143,7 @@
             width: 120,
             dataIndex: 'widthBearCapacityCorrectionFactor',
             align: 'center',
-        },
+        }, 
         {
             title: '深度承载力修正系数|ηd',
             width: 120,

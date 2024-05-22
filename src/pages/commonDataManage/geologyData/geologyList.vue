@@ -16,7 +16,10 @@
             </template>
 
             <template #progressNumber="{ record }">
-                <div style="cursor: pointer;color: #036B64;font-weight: bold;" @click.stop="correlationProgress(record)">
+                <div
+                    style="cursor: pointer; color: #036b64; font-weight: bold"
+                    @click.stop="correlationProgress(record)"
+                >
                     <p> FD738393943 </p>
                     <span> ...共几个 </span>
                     {{ record.progressNumber }}
@@ -24,9 +27,11 @@
             </template>
             <template #status="{ record }">
                 <template v-if="props.activeKey == 2">
+                    <a-tag v-if="record.status == 5" color="warning">已核对，待计算</a-tag>
+                    <a-tag v-if="record.status == 4" color="warning">待核对</a-tag>
                     <a-tag v-if="record.status == 3" color="error">解析错误</a-tag>
                     <a-tag v-if="record.status == 2" color="success">已核对</a-tag>
-                    <a-tag v-if="record.status == 1" color="default">系统解析</a-tag>
+                    <a-tag v-if="record.status == 1" color="default">待解析</a-tag>
                 </template>
                 <template v-else>
                     <a-tag v-if="record.isDisable" color="error">已禁用</a-tag>
@@ -89,7 +94,7 @@
             <template #operation="{ record }">
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="edit(record)">{{
-                        record.status == 1 ? '核对' : props.activeKey == 1 ? '编辑' : ''
+                        record.status == 4 ? '核对' : props.activeKey == 1 ? '编辑' : ''
                     }}</span>
                     <span
                         class="operation-btn-item"
@@ -99,6 +104,12 @@
                     >
                         {{ record.isDisable ? '置为开放' : '禁用' }}
                     </span>
+                    <span
+                        class="operation-btn-item"
+                        v-if="props.activeKey == 1 && record.status == 5"
+                        @click="toCalculation(record)"
+                        >发送计算</span
+                    >
                     <span class="operation-btn-item" @click.stop="updateStatus(record, true)"
                         >删除</span
                     >
@@ -121,7 +132,7 @@
             @handleChangeFileModal="handleChangeSortModal"
         >
             <template #customTitle>{{ tipTitle }}</template>
-            <template #contentBody>
+            <template #contentBody v-if="tipTitle !== '地形图管理'">
                 <p>目前支持 tif、shp 格式，最多上传1个文件，文件最大500M</p>
                 <a-upload
                     name="file"
@@ -144,7 +155,7 @@
                         <iconpark-icon name="qitawenjian"></iconpark-icon>
                         <span>{{ file['name'] || file['fileName'] }}</span>
                         <iconpark-icon
-                            @click="delFile(fileIndex)"
+                            @click="delFile(fileIndex, 0)"
                             class="file-del-icon"
                             name="shanchu"
                         ></iconpark-icon>
@@ -159,6 +170,122 @@
                         :percent="formatProcess(processSelf)"
                     />
                 </ul>
+            </template>
+            <template #contentBody v-else>
+                <p class="content-body-title"> 原始数据 </p>
+                <p class="content-body-text">暂无</p>
+                <p class="content-body-title"> 高程数据 </p>
+                <p class="content-body-desc"> 支持tif格式，最多上传1个文件，文件最大500M </p>
+                <a-upload
+                    name="file"
+                    :maxCount="1"
+                    :showUploadList="false"
+                    v-model:file-list="fileList"
+                    :customRequest="customRequest"
+                    :before-upload="beforeUpload"
+                    @change="handleChange"
+                    list-type="picture-card"
+                    :accept="'.tif'"
+                >
+                    <div>
+                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
+                        <div style="margin-top: 8px">上传数据</div>
+                    </div>
+                </a-upload>
+                <ul v-if="fileList.length">
+                    <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
+                        <iconpark-icon name="qitawenjian"></iconpark-icon>
+                        <span>{{ file['name'] || file['fileName'] }}</span>
+                        <iconpark-icon
+                            @click="delFile(fileIndex, 0)"
+                            class="file-del-icon"
+                            name="shanchu"
+                        ></iconpark-icon>
+                    </li>
+                    <a-progress
+                        v-if="processSelf.value !== 100"
+                        :stroke-color="{
+                            '0%': '#108ee9',
+                            '100%': '#87d068',
+                        }"
+                        status="active"
+                        :percent="formatProcess(processSelf)"
+                    />
+                </ul>
+                <p class="content-body-title">避让区域</p>
+                <p class="content-body-desc"> 支持shp、xlsx格式，可上传多个文件，文件最大500M </p>
+                <a-upload
+                    name="file"
+                    :maxCount="10"
+                    :showUploadList="false"
+                    :customRequest="customRequest1"
+                    :before-upload="beforeUpload1"
+                    @change="handleChange"
+                    list-type="picture-card"
+                    :accept="'.shp'"
+                >
+                    <div>
+                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
+                        <div style="margin-top: 8px">上传shp数据</div>
+                    </div>
+                </a-upload>
+                <ul v-if="fileList1.length">
+                    <li v-for="(file, fileIndex) in fileList1" :key="fileIndex" class="file-list">
+                        <iconpark-icon name="qitawenjian"></iconpark-icon>
+                        <span>{{ file['name'] || file['fileName'] }}</span>
+                        <iconpark-icon
+                            @click="delFile1(fileIndex, 1)"
+                            class="file-del-icon"
+                            name="shanchu"
+                        ></iconpark-icon>
+                    </li>
+                    <a-progress
+                        v-if="processSelf1.value !== 100"
+                        :stroke-color="{
+                            '0%': '#108ee9',
+                            '100%': '#87d068',
+                        }"
+                        status="active"
+                        :percent="formatProcess(processSelf1)"
+                    />
+                </ul>
+                <a-upload
+                    name="file"
+                    :maxCount="10"
+                    :showUploadList="false"
+                    :customRequest="customRequest2"
+                    :before-upload="beforeUpload2"
+                    @change="handleChange"
+                    list-type="picture-card"
+                    :accept="'.xlsx,.xls'"
+                    :multiple="true"
+                >
+                    <div>
+                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
+                        <div style="margin-top: 8px">上传坐标数据</div>
+                    </div>
+                </a-upload>
+                <ul v-if="fileList2.length">
+                    <li v-for="(file, fileIndex) in fileList2" :key="fileIndex" class="file-list">
+                        <iconpark-icon name="xlsl"></iconpark-icon>
+                        <span>{{ file['name'] || file['fileName'] }}</span>
+                        <iconpark-icon
+                            @click="delFile2(fileIndex, 2)"
+                            class="file-del-icon"
+                            name="shanchu"
+                        ></iconpark-icon>
+                    </li>
+                    <a-progress
+                        v-if="processSelf2.value !== 100"
+                        :stroke-color="{
+                            '0%': '#108ee9',
+                            '100%': '#87d068',
+                        }"
+                        status="active"
+                        :percent="formatProcess(processSelf2)"
+                    />
+                </ul>
+                <p class="content-body-link">下载坐标数据模板</p>
             </template>
         </tips-modal>
         <tips-modal
@@ -217,6 +344,7 @@
         getGeologyDetail,
         deleteGeology,
         updateGeologyStatus,
+        calculateGeologyStatus,
     } from '@/api/modules/geology.js';
     import dayjs from 'dayjs';
     const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
@@ -242,6 +370,8 @@
     });
     const emits = defineEmits(['reGetListData']);
     let obsUpload = useObsUpload();
+    let obsUpload1 = useObsUpload();
+    let obsUpload2 = useObsUpload();
     const labelCol = {
         style: {
             width: '70px',
@@ -252,12 +382,16 @@
     const router = useRouter();
     const projectListRef = ref();
     const fileList = ref([]);
+    const fileList1 = ref([]);
+    const fileList2 = ref([]);
     const page = ref({
         current: 1,
         size: 10,
         total: 0,
     });
     const processSelf = ref(0);
+    const processSelf1 = ref(1);
+    const processSelf2 = ref(2);
     watch(
         [() => props.activeKey, () => props.totalNum],
         ([val, oldVal], [totalVal, oldTotalVal]) => {
@@ -292,10 +426,14 @@
     const tipTitle = ref('');
     const currentData = ref(null);
     const obsResult = ref(null);
+    const obsResult1 = ref(null);
+    const obsResult2 = ref(null);
     // 地形图管理、粗糙度管理
     const fileId = ref(null);
     const fileManage = (typeValue, row) => {
         obsResult.value = null;
+        obsResult1.value = null;
+        obsResult2.value = null;
         console.log(row);
         getGeologyDetail(row.id).then((res) => {
             console.log(res);
@@ -339,16 +477,70 @@
             return false || Upload.LIST_IGNORE;
         }
     };
+    const beforeUpload1 = (file, fileList) => {
+        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+        console.log(file);
+        if (type == 'shp') {
+            if (file.size / 1024 / 1024 > 500000) {
+                message.error('文件最大限制为500M');
+                return false || Upload.LIST_IGNORE;
+            } else {
+                // fileList1.value = fileList;
+                fileList1.value.push(file);
+                console.log(fileList1.value);
+                // uploadFileToObs(fileList.value[0]);
+            }
+        } else {
+            message.error('请上传shp格式文件');
+            return false || Upload.LIST_IGNORE;
+        }
+    };
+    const beforeUpload2 = (file, fileList) => {
+        console.log(fileList);
+        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+        console.log(file);
+        if (type == 'xlsx' || type == 'xls') {
+            if (file.size / 1024 / 1024 > 500000) {
+                message.error('文件最大限制为500M');
+                return false || Upload.LIST_IGNORE;
+            } else {
+                fileList2.value.push(file);
+                // fileList2.value = fileList;
+                console.log(fileList2.value);
+                // uploadFileToObs(fileList.value[0]);
+            }
+        } else {
+            message.error('请上传xlsx或xls格式文件');
+            return false || Upload.LIST_IGNORE;
+        }
+    };
     // 自定义上传逻辑
     const customRequest = (file) => {
         console.log(file);
-        console.log('自定义上传');
         uploadFileToObs(file.file);
     };
+    const customRequest1 = (file) => {
+        console.log(file);
+        uploadFileToObs1(file.file, 1);
+    };
+    const customRequest2 = (file) => {
+        console.log(file);
+        uploadFileToObs2(file.file, 2);
+    };
     // 删除文件
-    const delFile = (index) => {
-        fileList.value.splice(index, 1);
-        obsUpload.abortUpload();
+    const delFile = (index, type) => {
+        if (type) {
+            if (type == 1) {
+                fileList1.value.splice(index, 1);
+                obsUpload1.abortUpload();
+            } else {
+                fileList2.value.splice(index, 1);
+                obsUpload2.abortUpload();
+            }
+        } else {
+            fileList.value.splice(index, 1);
+            obsUpload.abortUpload();
+        }
     };
     const handleChange = (info) => {
         if (info.file.status == 'uploading') {
@@ -359,14 +551,15 @@
         }
     };
     // obs文件上传
-    const uploadFileToObs = async (file) => {
+    const uploadFileToObs = async (file, type) => {
         console.log(file);
+        console.log(type);
         processSelf.value = obsUpload.processSize;
-        fileList.value.forEach((item) => {
-            if (item.name === file.name) {
-                item.processSelf = processSelf.value;
-            }
-        });
+            fileList.value.forEach((item) => {
+                if (item.name === file.name) {
+                    item.processSelf = processSelf.value;
+                }
+            });
         let uploadResult = await obsUpload.uploadFile(file, 'dz/');
         const result = {
             filePath: uploadResult.obsPath,
@@ -377,9 +570,45 @@
         console.log(result, '---结果');
         // result后续传给后台
     };
+    const uploadFileToObs1 = async (file, type) => {
+        console.log(file);
+        console.log(type);
+        processSelf1.value = obsUpload1.processSize;
+        fileList1.value.forEach((item) => {
+            if (item.name === file.name) {
+                item.processSelf = processSelf1.value;
+            }
+        });
+        let uploadResult = await obsUpload1.uploadFile(file, 'dz/');
+        const result = {
+            filePath: uploadResult.obsPath,
+            fileName: file.name,
+            suffix: file.name.split('.')[1],
+        };
+        obsResult1.value = result;
+        console.log(result, '---结果');
+        // result后续传给后台
+    };
+    const uploadFileToObs2 = async (file, type) => {
+        processSelf2.value = obsUpload2.processSize;
+        fileList2.value.forEach((item) => {
+            if (item.name === file.name) {
+                item.processSelf = processSelf2.value;
+            }
+        });
+        let uploadResult = await obsUpload2.uploadFile(file, 'dz/');
+        const result = {
+            filePath: uploadResult.obsPath,
+            fileName: file.name,
+            suffix: file.name.split('.')[1],
+        };
+        obsResult2.value = result;
+        console.log(result, '---结果');
+        // result后续传给后台
+    };
     // 进度格式处理
     const formatProcess = (data) => {
-        // console.log(data.value);
+        console.log(data.value);
         if (data) {
             return data.value.toFixed(2);
         } else {
@@ -400,6 +629,10 @@
             if (fileId.value) {
                 formData.append('id', fileId.value);
             }
+            console.log(obsResult.value);
+            console.log(obsResult1.value);
+            console.log(obsResult2.value);
+            debugger;
             try {
                 const data = await submitFileGeology(formData);
                 console.log(data);
@@ -518,6 +751,15 @@
             path: '/geology/linkage',
         });
     };
+    // 发送计算
+    const toCalculation = (row) => {
+        calculateGeologyStatus({
+            id: row.id,
+        }).then((res) => {
+            if (res.code == 200) {
+            }
+        });
+    };
 
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
@@ -546,5 +788,32 @@
         &:hover {
             color: #fa7e7e;
         }
+    }
+    .content-body-title {
+        background: url(../../../assets/img/user/detail-title.png) no-repeat;
+        background-position: center left;
+        background-size: auto 16px;
+        text-indent: 12px;
+        margin: 8px 0;
+        &:first-child {
+            margin-top: 16px;
+        }
+    }
+    .content-body-desc {
+        color: #999;
+        font-size: 12px;
+        text-indent: 12px;
+    }
+    .content-body-text {
+        text-indent: 12px;
+        margin: 8px 0;
+    }
+    .content-body-link {
+        // text-indent: 12px;
+        font-size: 12px;
+        color: #036b64;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
     }
 </style>
