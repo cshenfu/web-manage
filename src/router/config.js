@@ -582,8 +582,32 @@ export const routes = [{
                     },
 
                 ]
+            },
+            {
+                path: '/staffManage',
+                name: 'staffManage',
+                component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),
+                redirect: '/staffManage/list',
+                meta: {
+                    title: '人员管理',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/staffManage/list',
+                        name: 'environmentDatabase',
+                        component: () => import('@/pages/systemManage/organizationManage/staffManage/components/staffList.vue'),
+                        meta: {
+                            title: '人员列表',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'staffManage',
+                            activeKey: 'staffManage',
+                            keepAlive: true
+                        }
+                    }
+                ]
             }
-
         ]
     },
     {

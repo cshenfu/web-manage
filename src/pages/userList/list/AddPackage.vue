@@ -85,6 +85,20 @@
                             <template #addonAfter>次</template>
                         </a-input-number>
                     </a-form-item>
+                    <a-form-item
+                        name="packageCount"
+                        label="付款金额"
+                        :rules="[{ required: true, message: '请输入付款金额' }]"
+                    >
+                        <a-input-number
+                            :controls="false"
+                            style="width: 100%"
+                            placeholder="请输入"
+                            v-model:value="formState.packageCount"
+                        >
+                            <template #addonAfter>元</template>
+                        </a-input-number>
+                    </a-form-item>
                     <a-form-item name="remark" label="说明备注">
                         <a-textarea
                             v-model:value="formState.remark"

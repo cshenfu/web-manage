@@ -173,7 +173,18 @@ const dataServiceData = [
   },
 ]
 const systemSettingsData = [
-
+  {
+    title: '组织管理',
+    icon: 'xiangmumobanguanli',
+    key: 'staffManage',
+    children: [
+      {
+        title: '人员管理',
+        url: '/staffManage',
+        key: 'staffManage',
+      }
+    ]
+  }
 ]
 const headMenuData = [
   {
@@ -195,7 +206,7 @@ const headMenuData = [
       key: 'systemSettingsData',
       name: '系统设置',
       icon: 'xitongshezhimoren',
-      path: '',
+      path: systemSettingsData[0]['children'][0]['url'],
       activeIcoin: 'xitongshezhixuanzhong',
   }
 ];

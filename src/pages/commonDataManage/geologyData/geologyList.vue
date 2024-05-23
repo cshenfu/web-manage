@@ -285,7 +285,7 @@
                         :percent="formatProcess(processSelf2)"
                     />
                 </ul>
-                <p class="content-body-link">下载坐标数据模板</p>
+                <p class="content-body-link" @click="downloadFile('https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9D%90%E6%A0%87%E6%95%B0%E6%8D%AE%E6%A8%A1%E6%9D%BF.xlsx')">下载坐标数据模板</p>
             </template>
         </tips-modal>
         <tips-modal
@@ -767,6 +767,10 @@
     const getPageInfo = () => {
         return page.value;
     };
+    // 下载模板文件
+    const downloadFile = (path) => {
+        window.open(path);
+    }
     defineExpose({
         page,
         getPageInfo,
