@@ -35,5 +35,5 @@ export async function updateGeologyStatus(data) {
 }
 // 用户地质数据发送计算
 export async function calculateGeologyStatus(data) {
-    return await publicService.post('/admin-api/system/geology/updateGeologyStatus', data);
+    return await publicService.get('/admin-api/system/geology/geologyCalculationOperation', data);
 }

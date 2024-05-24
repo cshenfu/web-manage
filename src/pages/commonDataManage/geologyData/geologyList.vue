@@ -19,6 +19,7 @@
                 <div
                     style="cursor: pointer; color: #036b64; font-weight: bold"
                     @click.stop="correlationProgress(record)"
+                    v-if="record.progressNumber"
                 >
                     <p> FD738393943 </p>
                     <span> ...共几个 </span>
@@ -93,8 +94,8 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <span class="operation-btn-item" @click.stop="edit(record)">{{
-                        record.status == 4 ? '核对' : props.activeKey == 1 ? '编辑' : ''
+                    <span v-if="record.status !== 5" class="operation-btn-item" @click.stop="edit(record)">{{
+                        record.status == 4 ? '核对' : props.activeKey == 1 || record.status == 2 ? '编辑' : ''
                     }}</span>
                     <span
                         class="operation-btn-item"
@@ -106,8 +107,8 @@
                     </span>
                     <span
                         class="operation-btn-item"
-                        v-if="props.activeKey == 1 && record.status == 5"
-                        @click="toCalculation(record)"
+                        v-if="props.activeKey == 2 && record.status == 5"
+                        @click.stop="toCalculation(record)"
                         >发送计算</span
                     >
                     <span class="operation-btn-item" @click.stop="updateStatus(record, true)"
@@ -754,9 +755,10 @@
     // 发送计算
     const toCalculation = (row) => {
         calculateGeologyStatus({
-            id: row.id,
+            geologyId: row.id,
         }).then((res) => {
             if (res.code == 200) {
+                emits('reGetListData');
             }
         });
     };

@@ -44,7 +44,7 @@ const USER_DETAIL_COMPANY_CLOUMN = [
         title: '设备状态',
         scopedSlots: 'deviceState',
     }, {
-        title: '套餐',
+        title: '服务',
         scopedSlots: 'business'
     }, {
         title: '管理员手机号',

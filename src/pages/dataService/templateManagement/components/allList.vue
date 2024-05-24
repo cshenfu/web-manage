@@ -413,9 +413,9 @@
         openManageSetModal.value = !openManageSetModal.value;
         console.log('编辑', file);
     };
-    // 套餐设置
+    // 服务设置
     const setPackage = (file) => {
-        console.log('套餐设置', file);
+        console.log('服务设置', file);
     };
     const labelCol = {
         style: {

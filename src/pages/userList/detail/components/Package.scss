@@ -3,19 +3,16 @@ $primary-color: #036B64;
 .content-desc {
     display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
-
     .content-card {
         flex: none;
-        width: calc(50% - 8.5px);
-        height: 272px;
+        width: 33%;
+        height: 226px;
         background: url(../../../../assets/img/user/detail-card.png) no-repeat;
         background-size: 100% 272px;
         background-position: top left;
         box-shadow: 0px 2px 20px rgba(27, 51, 112, 0.1);
-
-        &:nth-child(2n+1) {
-            margin: 0 16px 16px 0;
+        &:nth-child(2n) {
+            margin: 0 24px 16px 24px;
         }
 
         span {
@@ -73,26 +70,35 @@ $primary-color: #036B64;
         .handle-group-button {
             border-top: 1px solid #F0F0F0;
             font-size: 14px;
-            text-align: right;
-            padding-right: 24px;
             margin-top: 12px;
-            padding-top: 11px;
-
-            button {
-                width: 80px;
-                height: 32px;
-                font-size: 14px;
+            display: flex;
+            margin: 12px 5px 0 5px;
+            span{
+                flex: 1;
                 text-align: center;
-                padding: 0;
-                margin-left: 12px;
-                color: #7C8294;
-                border-color: #7C8294;
-
-                &.submit {
-                    color: $primary-color;
-                    border-color: $primary-color;
+                margin: 0;
+                line-height: 50px;
+                cursor: pointer;
+                color: #036B64;
+                &:first-child{
+                    border-right: 1px solid #eee;
                 }
             }
+            // button {
+            //     width: 80px;
+            //     height: 32px;
+            //     font-size: 14px;
+            //     text-align: center;
+            //     padding: 0;
+            //     margin-left: 12px;
+            //     color: #7C8294;
+            //     border-color: #7C8294;
+
+            //     &.submit {
+            //         color: $primary-color;
+            //         border-color: $primary-color;
+            //     }
+            // }
         }
     }
 }

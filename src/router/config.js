@@ -42,7 +42,7 @@ export const routes = [{
                         name: 'addPackage',
                         component: () => import('@/pages/userList/list/AddPackage.vue'),
                         meta: {
-                            title: '新增套餐',
+                            title: '新增服务',
                             showBreadcrumb: true,
                             headerKey: 'operationCenterData',
                             menuKey: 'user',

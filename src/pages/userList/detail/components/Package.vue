@@ -22,7 +22,7 @@
                 </h4>
                 <p>
                     <span
-                        >套餐类型：<i>{{ typeData[card['type']] }}</i></span
+                        >服务类型：<i>{{ typeData[card['type']] }}</i></span
                     >
                 </p>
                 <p>
@@ -32,7 +32,7 @@
                 </p>
                 <p>
                     <span
-                        >套餐期限：<i>{{ card['rangeDate'] }}</i></span
+                        >服务期限：<i>{{ card['rangeDate'] }}</i></span
                     >
                 </p>
                 <p>
@@ -41,15 +41,15 @@
                     >
                 </p>
                 <div class="handle-group-button" v-show="card['state'] == 1 || card['state'] == 2">
-                    <a-button v-show="card['state'] == 2" @click="$emit('cancelPackage',card)">取消套餐</a-button>
-                    <a-button class="submit" @click="$emit('goJumpPackage',card)">套餐续约</a-button>
+                    <a-button v-show="card['state'] == 2" @click="$emit('cancelPackage',card)">取消服务</a-button>
+                    <a-button class="submit" @click="$emit('goJumpPackage',card)">服务续约</a-button>
                 </div>
             </div>
         </template>
     </div>
     <template v-if="data.length > 4">
         <div class="show-more" v-if="showMoreKey" @click="showMoreKey = false"
-            >查看更多套餐（{{ data.length - 4 }}）
+            >查看更多服务（{{ data.length - 4 }}）
             <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
         ></div>
         <div class="show-more" v-else @click="showMoreKey = true"
@@ -67,7 +67,7 @@ import { onMounted, reactive, ref,watch } from 'vue';
             default: () => {},
         }
     });
-    // 用户套餐数据
+    // 用户服务数据
     const data = ref([
         {
             createTime: '2023-09-10',
@@ -110,7 +110,7 @@ import { onMounted, reactive, ref,watch } from 'vue';
             state: 4, // 1 已生效 2 待生效 3 已取消 4 已结束
         },
     ]);
-    // 控制套餐是否显示更多
+    // 控制服务是否显示更多
     let showMoreKey = ref(false);
     const typeData = reactive({
         1: '按年付费',
