@@ -44,11 +44,11 @@ onActivated(()=>{
   queryData.value = route.query;
   getMatched();
 })
-watch(() => route.path, (newValue, oldValue) => { //监听路由路径是否发生变化，之后更改面包屑
+watch(() => route, (newValue, oldValue) => { //监听路由路径是否发生变化，之后更改面包屑
     let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);
     breadList.value = [...new Set(result)];
     queryData.value = route.query;
-})
+},{deep:true,immediate:true})
 
 </script>
 <style scoped lang='scss'>
