@@ -245,7 +245,7 @@ const tableDataLog = reactive([
         handleTime: '2020-09-09 18:00:00',
         handleUser: '张开',
         handleType: 1,
-        handleCont: '新增套餐【按次付费，20次，2023-09-09~2024-01-01】',
+        handleCont: '新增服务【按次付费，20次，2023-09-09~2024-01-01】',
         remark: '这是一个备注信息',
         attachments: [
             {

@@ -21,9 +21,7 @@
                     <frown-filled v-if="selected" />
                     <frown-outlined v-else />
                 </template>
-                
             </template>
-            {{ node }}
         </a-tree>
     </div>
 </template>

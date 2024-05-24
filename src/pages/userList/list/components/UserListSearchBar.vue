@@ -44,12 +44,12 @@
             ></select-search>
             <!-- <select-search
                 class="search-item-box"
-                placeholder="套餐类型"
+                placeholder="服务类型"
                 v-model:selectValue="searchKey.packageType"
                 :options="packageTypeOptions"
             ></select-search> -->
             <div class="search-item search-item-box">
-                <span class="search-label-self">套餐截止日期</span>
+                <span class="search-label-self">服务截止日期</span>
                 <a-date-picker
                     :locale="locale"
                     inputReadOnly
@@ -151,7 +151,7 @@
     const stopUseOptions = STOP_USER_STATUS_OPTIONS;
     // 公司类别
     const companyLevelOptions = COMPANY_LEVEL_OPTIONS;
-    // 套餐类别
+    // 服务类别
     const packageTypeOptions =  PACKAGE_TYPE_OPTIONS;
     // 所属区域
     const areaCodeOptions = ref([]);

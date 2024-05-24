@@ -48,18 +48,27 @@
             <h4 class="content-title">
                 <span>
                     <img src="../../../assets/img/user/detail-title.png" alt="" />
-                    套餐信息
+                    服务信息
                 </span>
                 <a-button type="primary" @click="goJumpPackage()">
                     <iconpark-icon name="xinzeng"></iconpark-icon>
-                    新增套餐
+                    新增服务
                 </a-button>
             </h4>
+            <div class="nullPackage">
+                <img src="@/assets/img/no-result-bg.png" alt="">
+                <p>暂无服务信息</p> 
+            </div>
+            
             <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage" :detailInfo="detailInfo"></Package>
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
                 关联公司
             </h4>
+            <div class="nullPackage">
+                <img src="@/assets/img/no-result-bg.png" alt="">
+                <p>暂无分公司信息</p>
+            </div>
             <TableList
                 class="table-common table-account"
                 :isShowPage="false"
@@ -136,7 +145,7 @@
                 @refreshList="getCompanyDetailData"
             >
             </bind-managers-modal>
-            <!-- 套餐 -->
+            <!-- 服务 -->
             <tips-modal
                 :tipType="'danger'"
                 class="tip-content-modal"
@@ -146,9 +155,9 @@
                 :width="'490px'"
                 @handleChangeFileModal="handleChangeModal"
             >
-                <template #customTitle>{{ '取消套餐提示' }}</template>
+                <template #customTitle>{{ '取消服务提示' }}</template>
                 <template #contentBody>
-                    <h4 style="padding-top: 10px">确定取消该客户的当前套餐吗？</h4>
+                    <h4 style="padding-top: 10px">确定取消该客户的当前服务吗？</h4>
                 </template>
             </tips-modal>
         </div>
@@ -164,7 +173,7 @@
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
     import { useRouter,useRoute } from 'vue-router';
-    import Package from './components/Package.vue';
+    import Package from './components/PackageNew.vue';
     import Information from './components/Information.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '../list/components/TipsModal.vue';
@@ -188,7 +197,7 @@
         console.log(value);
         openPackageTipsModal.value = false;
     };
-    // 取消套餐事件
+    // 取消服务事件
     const cancelPackage = (value) => {
         openPackageTipsModal.value = true;
     };
@@ -498,7 +507,7 @@
             handleTime: '2020-09-09 18:00:00',
             handleUser: '张开',
             handleType: 1,
-            handleCont: '新增套餐【按次付费，20次，2023-09-09~2024-01-01】',
+            handleCont: '新增服务【按次付费，20次，2023-09-09~2024-01-01】',
             remark: '这是一个备注信息',
             attachments: [
                 {
@@ -528,7 +537,7 @@
         console.log(page);
         console.log(pageSize);
     };
-    // 跳转到新增套餐页面
+    // 跳转到新增服务页面
     const goJumpPackage = (value) => {
         console.log(value);
         if (value) {

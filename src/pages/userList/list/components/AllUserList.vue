@@ -51,7 +51,7 @@
         <template #operation="{record}">
             <div class="operation-btn">
                 <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
-                <span class="operation-btn-item" @click.stop="setPackage(record)">套餐设置</span>
+                <span class="operation-btn-item" @click.stop="setPackage(record)">服务设置</span>
                 <span class="operation-btn-item" @click.stop="stopService(record)" v-if="record.isStopUse == 0">停用服务</span>
                 <span class="operation-btn-item" @click.stop="startService(record)" v-if="record.isStopUse == 1">启用服务</span>
                 <DropDownList class="operation-btn-item">
@@ -208,9 +208,9 @@
             }
         })
     }
-    // 套餐设置
+    // 服务设置
     const setPackage = (file) => {
-        console.log('套餐设置',file);
+        console.log('服务设置',file);
         router.push({
             path: '/user/addPackage'
         })

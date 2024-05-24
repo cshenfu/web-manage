@@ -35,7 +35,7 @@
                             <a-radio :value="2">拐点坐标</a-radio>
                         </a-radio-group>
                     </a-form-item>
-                    <a-form-item
+                    <!-- <a-form-item
                         name="rangeFile"
                         :rules="[
                             {
@@ -44,6 +44,11 @@
                                 trigger: ['blur'],
                             },
                         ]"
+                        v-if="formState.suitRange == 2"
+                        style="margin-top: -20px"
+                    > -->
+                    <a-form-item
+                        name="rangeFile"
                         v-if="formState.suitRange == 2"
                         style="margin-top: -20px"
                     >
@@ -499,6 +504,10 @@
             value: 2,
             label: '一般腐蚀',
         },
+        {
+            value: 3,
+            label: '强腐蚀',
+        },
     ];
     // 岩土层厚度表格数据
     const geologyRockSoilRespList = ref([{}]);
@@ -560,16 +569,24 @@
                             addressCode.push(res.data.addressCode.cityCode);
                         res.data.addressCode.districtCode &&
                             addressCode.push(res.data.addressCode.districtCode);
+                            console.log(addressCode, '----地址code');
                         linkageRef.value.echo(addressCode);
                     } else {
                         // 省数据没有addressCode情况
                         linkageRef.value.echo([res.data.affiliationCode]);
                     }
                     // 回显数据
-                    formState.value = { ...res.data };
+                    const originResData = {...res.data};
+                    // 处理富文本字段后台返回null，前端会报错情况
+                    originResData.regionalGeologyConditionEvaluation = '';
+                    originResData.regionalGeologyInfo = '';
+                    originResData.regionalHydrologyInfo = '';
+                    originResData.conclusionEvaluation = '';
+
+                    formState.value = { ...originResData };
                     // 拐点数据json格式转换
                     res.data.suitRange == 2 &&
-                        (formState.value.locations = JSON.parse(res.data.locations));
+                        (formState.value.locations = JSON.parse(res.data.locations ? res.data.locations : '[]'));
                     geologyRockSoilRespList.value = res.data.geologyRockSoilRespList || [];
                     // 文件过滤函数
                     const filterFile = (fileType) => {
@@ -594,20 +611,21 @@
                     }
                     if (formState.value.geologyFileCondition.length) {
                         geologyFileId.value = formState.value.geologyFileCondition[0].id;
+                        console.log(geologyFileId.value);
                     }
                     // 富文本内容处理
-                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation).then(
+                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation ? res.data.regionalGeologyConditionEvaluation : '').then(
                         (result) => {
                             formState.value.regionalGeologyConditionEvaluation = result;
                         },
                     );
-                    editorFormatFullPath(res.data.regionalGeologyInfo).then((result) => {
+                    editorFormatFullPath(res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '').then((result) => {
                         formState.value.regionalGeologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.regionalHydrologyInfo).then((result) => {
+                    editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
                         formState.value.regionalHydrologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.conclusionEvaluation).then((result) => {
+                    editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
                         formState.value.conclusionEvaluation = result;
                     });
 
@@ -646,7 +664,7 @@
         earthquakeGroup: null, // 地震分组
 
         bearingStratumInfo: '', // 持力层描述
-        waterSoilErosion: null, // 水土腐蚀 0,1,2
+        waterSoilErosion: null, // 水土腐蚀 0,1,2,3
         handleKeyword: '', // 地基处理关键字
         groundwaterDepth: '', // 地下水埋深
         locations: [], // 拐点坐标文件解析出来的数据
@@ -778,14 +796,14 @@
                             formState.value.regionalHydrologyInfo,
                         ), // 区域水文情况
                         siteClassification: formState.value.siteClassification, // 场地类别
-                        source: 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
+                        source: formState.value.source ? formState.value.source :  1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
                         status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
                         suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
                         tg: formState.value.tg, // 地��动反应��特征周期
-                        waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2
+                        waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
                     console.log(params);
-                    // debugger;
+                    debugger;
                     if (route.query.id) {
                         // 更新编辑操作
                         updateGeology(params).then((res) => {

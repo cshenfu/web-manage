@@ -51,7 +51,7 @@ const USER_TABLE_LIST_CLOUMN= [
         dataIndex: 'sonCount',
     },
     {
-        title: '套餐信息',
+        title: '服务信息',
         width:146,
         scopedSlots: 'packageInfo',
     },
@@ -166,7 +166,7 @@ const COMPANY_LEVEL_OPTIONS= [
     { value: 3, label: '三级公司' },
     { value: 4, label: '四级公司' },
 ]
-// 套餐类型
+// 服务类型
 const PACKAGE_TYPE_OPTIONS= [
     { value: '1', label: '按年付费' },
     { value: '2', label: '2半年付费' },

@@ -3,7 +3,7 @@ let obsUpload = useObsUpload();
 const editorFormatPath = (innerHtmls) => {
     // 富文本里面图片长路经转短路径
     if (!innerHtmls) {
-        return false;
+        return '';
     }
     const ele = new DOMParser().parseFromString(innerHtmls, 'text/html');
     const imgs = (ele.getElementsByTagName('img'));
@@ -26,7 +26,7 @@ const editorFormatPath = (innerHtmls) => {
 const editorFormatFullPath = async(innerHtmls) => {
     // 富文本短连接换成长连接
     if (!innerHtmls) {
-        return false;
+        return '';
     }
     const ele = new DOMParser().parseFromString(innerHtmls, 'text/html');
     const imgs = (ele.body.getElementsByTagName('img'));
