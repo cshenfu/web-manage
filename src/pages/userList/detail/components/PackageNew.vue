@@ -1,24 +1,11 @@
 <template>
     <div class="content-desc">
         <template v-for="(card, cardIndex) in data" :key="cardIndex">
-            <div class="content-card" v-show="!showMoreKey || (showMoreKey && cardIndex < 4)">
+            <div class="content-card" v-show="!showMoreKey || (showMoreKey && cardIndex < 3)">
                 <h4>
                     <span
                         ><i>{{ card.title }}</i></span
                     >
-                    <!-- <div
-                        class="card-state"
-                        :style="{
-                            color: stateData[card['state']]['color'],
-                            background: stateData[card['state']]['bg'],
-                        }"
-                    >
-                        <iconpark-icon
-                            :size="22"
-                            :name="stateData[card['state']]['icon']"
-                        ></iconpark-icon>
-                        {{ stateData[card['state']]['text'] }}
-                    </div> -->
                 </h4>
                 <p>
                     <span
@@ -30,11 +17,6 @@
                         >服务类型：<i>按次付费</i></span
                     >
                 </p>
-                <!-- <p>
-                    <span
-                        >订购功能：<i>{{ typeNameData[card['typeName']] }}</i></span
-                    >
-                </p> -->
                 <p>
                     <span
                         >服务期限：<i>{{ card['rangeDate'] }}</i></span
@@ -42,17 +24,15 @@
                 </p>
            
                 <div class="handle-group-button">
-                    <!-- <a-button v-show="card['state'] == 2" @click="$emit('cancelPackage',card)">取消服务</a-button>
-                    <a-button class="submit" @click="$emit('goJumpPackage',card)">服务续约</a-button> -->
                     <span>服务详情</span>
                     <span @click="$emit('goJumpPackage',card)">服务续约</span>
                 </div>
             </div>
         </template>
     </div>
-    <template v-if="data.length > 4">
+    <template v-if="data.length > 3">
         <div class="show-more" v-if="showMoreKey" @click="showMoreKey = false"
-            >查看更多服务（{{ data.length - 4 }}）
+            >查看更多服务（{{ data.length - 3 }}）
             <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
         ></div>
         <div class="show-more" v-else @click="showMoreKey = true"
@@ -72,6 +52,14 @@ import { onMounted, reactive, ref,watch } from 'vue';
     });
     // 用户服务数据
     const data = ref([
+        {
+            title: '一键风电可研',
+            type: 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
+            typeName: 1,
+            rangeDate: '2023-09-10~2024-09-10',
+            limit: '1年',
+            state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
+        },
         {
             title: '一键风电可研',
             type: 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
@@ -150,5 +138,5 @@ import { onMounted, reactive, ref,watch } from 'vue';
     },{immediate:true,deep:true})
 </script>
 <style scoped lang="scss">
-    @import './Package.scss';
+    @import './PackageNew.scss';
 </style>

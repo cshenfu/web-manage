@@ -15,9 +15,10 @@
         <div>
             <p class="package-state">当前生效中服务</p>
             <p>
-                <span>按次付费</span>
                 <span>一键风电可研</span>
+                <span>按次付费</span>
                 <span>（2023-09-09~2024-03-09）</span>
+                <span>余20</span>
             </p>
         </div>
         <!-- <a-button @click="goBack">返回</a-button> -->
@@ -47,24 +48,46 @@
                     @change="getFeatureValue"
                 />
             </a-form-item>
-            <a-form-item
-                name="packageType"
-                label="服务类型"
-                :rules="[{ required: true, message: '请选择服务类型' }]"
-            >
-                <a-select
-                    ref="select"
-                    placeholder="请选择服务类型"
-                    v-model:value="formState.packageType"
-                    style="width: 100%"
-                >
-                    <a-select-option
-                        v-for="option in packageTypeOptions"
-                        :value="option['value']"
-                        >{{ option['label'] }}</a-select-option
+            <a-row :gutter="64">
+                <a-col :span="12">
+                    <a-form-item
+                        name="packageType"
+                        label="服务类型"
+                        :rules="[{ required: true, message: '请选择服务类型' }]"
                     >
-                </a-select>
-            </a-form-item>
+                        <a-select
+                            ref="select"
+                            placeholder="请选择服务类型"
+                            v-model:value="formState.packageType"
+                            style="width: 100%"
+                            @change="changePackageType"
+                        >
+                            <a-select-option
+                                v-for="option in packageTypeOptions"
+                                :value="option['value']"
+                                >{{ option['label'] }}</a-select-option
+                            >
+                        </a-select>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="12">
+                    <a-form-item
+                        name="rangeDate"
+                        label="服务期限"
+                        :rules="[{ required: true, message: '请选择服务期限' }]"
+                    >
+                        <a-range-picker
+                            format="YYYY-MM-DD"
+                            valueFormat="YYYY-MM-DD"
+                            :locale="locale"
+                            style="width: 100%"
+                            :disabled-date="disabledDate"
+                            v-model:value="formState.rangeDate"
+                        />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+
             <a-form-item
                 v-if="formState.packageType == 4"
                 name="packageCount"
@@ -80,84 +103,77 @@
                     <template #addonAfter>次</template>
                 </a-input-number>
             </a-form-item>
-            <a-form-item
-                name="packageCount"
-                label="付款金额"
-                :rules="[{ required: true, message: '请输入付款金额' }]"
-            >
-                <a-input-number
-                    :controls="false"
-                    style="width: 100%"
-                    placeholder="请输入"
-                    v-model:value="formState.packageCount"
-                >
-                    <template #addonAfter>元</template>
-                </a-input-number>
-            </a-form-item>
-            <div v-for="(item, itemIndex) in formState.feature || []">
+            <div class="form-item-title" v-if="formState.feature.length">购买信息</div>
+            <div class="form-item-list" v-for="(item, itemIndex) in formState.feature || []">
                 <a-row>
-                    <a-col :span="8">
+                    <a-col :span="5">
                         <a-form-item
-                            :name="['companyContactList', itemIndex, 'contactName']"
-                            :label="itemIndex == 0 ? '购买信息' : ''"
+                            style="margin-left: 130px;margin-right: 20px;"
+                            :name="['companyContactList', itemIndex, 'count']"
+                            :label="itemIndex == 0 ? '' : ''"
                             :rules="[{ required: true, trigger: 'blur', message: '请输入' }]"
                         >
-                            <span class="custom-form-item-title">{{ featureOptions[item - 1]['label'] }}</span>    
+                            <span class="custom-form-item-title">{{
+                                featureOptions[item - 1]['label']
+                            }}</span>
                             <a-input-number
                                 :controls="false"
-                                addon-after="元"
+                                addon-after="次"
                                 placeholder="请输入"
-                                v-model:value="item.contactName"
+                                v-model:value="formState.companyContactList[itemIndex].count"
                             />
                         </a-form-item>
                     </a-col>
-                    <a-col :span="5" style="margin-left: -30px;">
+                    <a-col :span="3" style="margin-right: 20px">
                         <a-form-item
                             class="contact-tel"
-                            :name="['companyContactList', itemIndex, 'contactPhone']"
+                            :name="['companyContactList', itemIndex, 'price']"
                             :rules="[
                                 {
                                     required: true,
                                     trigger: 'blur',
-                                    validator: validateContactTel,
                                 },
                             ]"
-                            :label="itemIndex == 0 ? ' ' : ''"
+                            :label="itemIndex == 0 ? '' : ''"
                         >
                             <a-input-number
                                 placeholder="请输入"
                                 maxLength="11"
-                                v-model:value="item.contactPhone"
+                                v-model:value="formState.companyContactList[itemIndex].price"
                                 :controls="false"
-                                addon-after="次"
+                                addon-after="元"
+                                :disabled="!!formState.companyContactList[itemIndex].isFree"
                             />
                         </a-form-item>
                     </a-col>
                     <a-col>
-                        <!-- <a-form-item :name="['companyContactList', itemIndex, 'isFree']" :rules="[
-                                {
-                                    required: false,
-                                    trigger: 'blur',
-                                    validator: validateContactTel,
-                                },
-                            ]" class="contact-tel" :label="itemIndex == 0 ? ' ' : ''">
-                            <a-checkbox v-model:checked="item.isFree">赠送</a-checkbox>
-                        </a-form-item> -->
                         <a-form-item
                             class="contact-isFree"
                             :name="['companyContactList', itemIndex, 'isFree']"
                             :rules="[
                                 {
-                                    required: true,
+                                    required: false,
                                 },
                             ]"
-                            :label="itemIndex == 0 ? ' ' : ''"
+                            :label="itemIndex == 0 ? '' : ''"
                         >
-                        <a-checkbox v-model:checked="item.isFree">赠送</a-checkbox>
+                            <a-checkbox
+                                v-model:checked="formState.companyContactList[itemIndex].isFree"
+                                @change="changeFreeState(itemIndex)"
+                                >赠送</a-checkbox
+                            >
                         </a-form-item>
                     </a-col>
                 </a-row>
             </div>
+                    <a-form-item style="" name="remark" label="说明备注">
+                        <a-textarea
+                            v-model:value="formState.remark"
+                            :rows="4"
+                            placeholder="请输入备注信息"
+                            :maxlength="200"
+                        />
+                    </a-form-item>
             <a-form-item name="remark" label="附件">
                 <div class="upload-element-cont">
                     <UploadEle
@@ -177,25 +193,6 @@
                     </UploadEle>
                 </div>
             </a-form-item>
-            <a-form-item
-                name="rangeDate"
-                label="服务期限"
-                :rules="[{ required: true, message: '请选择服务期限' }]"
-            >
-                <a-range-picker
-                    :locale="locale"
-                    style="width: 100%"
-                    v-model:value="formState.rangeDate"
-                />
-            </a-form-item>
-            <a-form-item name="remark" label="说明备注">
-                <a-textarea
-                    v-model:value="formState.remark"
-                    :rows="4"
-                    placeholder="请输入备注信息"
-                    :maxlength="200"
-                />
-            </a-form-item>
             <a-row>
                 <a-col :span="24" style="text-align: center">
                     <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
@@ -212,12 +209,32 @@
         class="tip-content-modal"
         :okText="okText"
         :openTipsModal.sync="openTipsModal"
-        :width="'490px'"
+        :width="modalUlData ? '800px' : '500px'"
         @handleChangeFileModal="handleChangeModal"
     >
         <template #customTitle>{{ modalTitleMsg }}</template>
         <template #contentBody>
             <p>{{ modalContMsg }}</p>
+            <template v-if="modalUlData">
+                <ul class="modal-package-ul">
+                    <li>服务名称</li>
+                    <li>原服务信息</li>
+                    <li>输入服务信息</li>
+                    <li>变更适配后</li>
+                </ul>
+                <ul class="modal-package-ul">
+                    <li>一键风电可研</li>
+                    <li>无有效服务</li>
+                    <li>
+                        <p>期限：2024-09-09~2025-09-09</p>
+                        <p>次数：30</p>
+                    </li>
+                    <li>
+                        <p>期限：2024-09-09~2025-09-09</p>
+                        <p>次数：30（含上次结余0）</p>
+                    </li>
+                </ul>
+            </template>
         </template>
     </tips-modal>
 </template>
@@ -240,6 +257,9 @@
     onMounted(() => {
         errorPackage();
     });
+    const disabledDate = current => {
+      return current && current <= dayjs().subtract(1, 'day').endOf('day');
+    };
 
     // 弹窗变量集合
     const openTipsModal = ref(false);
@@ -248,6 +268,7 @@
     const cancelKey = ref(true);
     const modalType = ref('success');
     const okText = ref('我知道了');
+    const modalUlData = ref(false);
 
     const goBack = () => {
         router.go(-1);
@@ -256,14 +277,16 @@
     const formRef = ref();
     const formState = ref({
         feature: [],
+        companyContactList: [],
     });
     const onFinish = (value) => {
         console.log(value);
         modalTitleMsg.value = '服务保存提示';
-        modalContMsg.value = '确定保存新增的服务信息吗？';
+        modalContMsg.value = '';
         okText.value = '确定保存';
         modalType.value = 'success';
         cancelKey.value = true;
+        modalUlData.value = true;
         openTipsModal.value = true;
     };
     // 包含功能常量
@@ -300,24 +323,12 @@
     // 服务类型常量
     const packageTypeOptions = reactive([
         {
-            label: '按年付费',
+            label: '按次付费',
             value: 1,
         },
         {
-            label: '按半年付',
+            label: '试用服务',
             value: 2,
-        },
-        {
-            label: '按季付费',
-            value: 3,
-        },
-        {
-            label: '按次付费',
-            value: 4,
-        },
-        {
-            label: '试用一个月',
-            value: 5,
         },
     ]);
     // 重置表单事件
@@ -325,6 +336,22 @@
         formRef.value.resetFields();
         router.go(-1);
     };
+    // 切换服务类型事件
+    const changePackageType = (value) => {
+        // 验证用户是否可以选择这个套餐
+        if (value == 2) {
+            formState.value.packageType = null;
+            modalTitleMsg.value = '服务信息异常提示';
+            modalContMsg.value =
+                '所选功能已开通正式/试用服务，不能再次开通试用服务';
+            modalType.value = 'danger';
+            cancelKey.value = false;
+            okText.value = '我知道了';
+            modalUlData.value = false;
+            openTipsModal.value = true;
+            
+        }
+    }
     // 服务有误事件
     const errorPackage = () => {
         modalTitleMsg.value = '服务信息异常提示';
@@ -333,30 +360,68 @@
         modalType.value = 'danger';
         cancelKey.value = false;
         okText.value = '我知道了';
+        modalUlData.value = false;
         openTipsModal.value = true;
+
     };
     // 弹窗内容反馈
     const handleChangeModal = (value) => {
         console.log(value);
         if (value) {
-            console.log('提交服务信息');
             openTipsModal.value = false;
+            console.log('点击了确定按钮！！！');
+            if (modalUlData.value) {
+                // 请求接口去保存套餐
+            }
         } else {
             openTipsModal.value = false;
         }
     };
     const getUploadFile = (value) => {
-        formState.value.file = value;
+        formState.value.file = [value];
     };
     const getFeatureValue = () => {
         console.log(formState.value.feature);
+        formState.value.feature.length &&
+            formState.value.feature.forEach((ele, eleIndex) => {
+                console.log(ele);
+                formState.value.companyContactList[eleIndex] = {
+                    type: ele,
+                    price: null,
+                    count: null,
+                    isFree: false,
+                };
+            });
+    };
+    const changeFreeState = (index) => {
+        formState.value.companyContactList[index].price = 0;
     };
 </script>
 <style scoped lang="scss">
-.custom-form-item-title{
-    display: inline-block;
-    width: 110px;
-    line-height: 30px;
-    font-size: 12px;
-}
+    .custom-form-item-title {
+        position: absolute;
+        display: inline-block;
+        width: 120px;
+        line-height: 30px;
+        font-size: 13px;
+        left: -125px;
+        color: #7c8294;
+    }
+    .form-item-list {
+        position: relative;
+    }
+    .form-item-title {
+        overflow: hidden;
+        margin-bottom: 8px;
+        &::after {
+            margin-inline-end: 4px;
+            color: #ff4d4f;
+            font-size: 14px;
+            font-family: SimSun, sans-serif;
+            line-height: 1;
+            content: '*';
+            float: left;
+            line-height: 24px;
+        }
+    }
 </style>
