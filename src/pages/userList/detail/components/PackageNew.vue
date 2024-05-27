@@ -13,19 +13,17 @@
                     >
                 </p>
                 <p>
-                    <span
-                        >服务类型：<i>按次付费</i></span
-                    >
+                    <span>服务类型：<i>按次付费</i></span>
                 </p>
                 <p>
                     <span
                         >服务期限：<i>{{ card['rangeDate'] }}</i></span
                     >
                 </p>
-           
+
                 <div class="handle-group-button">
-                    <span>服务详情</span>
-                    <span @click="$emit('goJumpPackage',card)">服务续约</span>
+                    <span @click="goDetail(card)">服务详情</span>
+                    <span @click="$emit('goJumpPackage', card)">服务续约</span>
                 </div>
             </div>
         </template>
@@ -36,19 +34,20 @@
             <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
         ></div>
         <div class="show-more" v-else @click="showMoreKey = true"
-            >收起
-            <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
+            >收起 <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
         ></div>
     </template>
 </template>
 <script setup>
-import { onMounted, reactive, ref,watch } from 'vue';
+    import { onMounted, reactive, ref, watch } from 'vue';
+    import { useRouter } from 'vue-router';
+    const router = useRouter();
     const emit = defineEmits(['cancelPackage', 'goJumpPackage']);
     const props = defineProps({
         detailInfo: {
             type: Object,
             default: () => {},
-        }
+        },
     });
     // 用户服务数据
     const data = ref([
@@ -83,7 +82,7 @@ import { onMounted, reactive, ref,watch } from 'vue';
             rangeDate: '2023-09-10~2024-09-10',
             limit: '1年',
             state: 3, // 1 已生效 2 待生效 3 已取消 4 已结束
-        }
+        },
     ]);
     // 控制服务是否显示更多
     let showMoreKey = ref(false);
@@ -125,17 +124,26 @@ import { onMounted, reactive, ref,watch } from 'vue';
             bg: '#EEEFF2',
         },
     });
+    const goDetail = (card) => {
+        router.push({
+            path: '/user/packageDetail',
+        });
+    };
 
     onMounted(() => {
         showMoreKey.value = data.length > 4;
-    })
-    watch(()=>props.detailInfo,(newVal)=>{
-        // Todo 需要重置一下数据
-        if(newVal){
-            // data.value = newVal
-            // data.value = []
-        }
-    },{immediate:true,deep:true})
+    });
+    watch(
+        () => props.detailInfo,
+        (newVal) => {
+            // Todo 需要重置一下数据
+            if (newVal) {
+                // data.value = newVal
+                // data.value = []
+            }
+        },
+        { immediate: true, deep: true },
+    );
 </script>
 <style scoped lang="scss">
     @import './PackageNew.scss';

@@ -222,16 +222,51 @@
                     <li>输入服务信息</li>
                     <li>变更适配后</li>
                 </ul>
-                <ul class="modal-package-ul">
-                    <li>一键风电可研</li>
-                    <li>无有效服务</li>
+                <ul class="modal-package-ul" v-for="(item, itemIndex) in formState.feature || []">
                     <li>
-                        <p>期限：2024-09-09~2025-09-09</p>
-                        <p>次数：30</p>
+                        {{ featureOptions[item - 1]['label'] }}
                     </li>
                     <li>
-                        <p>期限：2024-09-09~2025-09-09</p>
-                        <p>次数：30（含上次结余0）</p>
+                        <template v-if="formatCurrentPackage(item)">
+                            <p>期限：{{formatCurrentPackage(item)['rangeDateStart']}}~{{formatCurrentPackage(item)['rangeDateEnd']}}</p>
+                            <p>次数：{{formatCurrentPackage(item)['count']}}</p>
+                        </template>
+                        <template v-else>
+                            无有效服务
+                        </template>
+                    </li>
+                    <li>
+                        <p>期限：{{formState.rangeDate[0]}}~{{formState.rangeDate[1]}}</p>
+                        <p>次数：{{ formState.companyContactList[itemIndex]['count'] }}</p>
+                    </li>
+                    <li>
+                        <p>期限：
+                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')">
+                                {{ dayjs().format('YYYY-MM-DD') }}
+                            </template>
+                            <template v-else>
+                                {{ formState.rangeDate[0] }}
+                            </template>~{{formState.rangeDate[1]}}</p>
+                        <p>次数：
+                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['count']">
+                                <template v-if="formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')" >
+                                    {{ formState.companyContactList[itemIndex]['count'] * 1 + formatCurrentPackage(item)['count'] * 1 }}
+                                </template>
+                                <template v-else>
+                                    {{ formState.companyContactList[itemIndex]['count'] * 1 }}
+                                </template>
+                            </template>
+                            <template v-else>
+                                {{ formState.companyContactList[itemIndex]['count'] }}
+                            </template>
+                            （含上次结余
+                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['count']">
+                                {{ formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD') ? formatCurrentPackage(item)['count'] : 0 }}
+                            </template>
+                            <template v-else>
+                                0
+                            </template>
+                            ）</p>
                     </li>
                 </ul>
             </template>
@@ -255,8 +290,20 @@
     const route = useRoute();
     console.log('新增服务', route.query);
     onMounted(() => {
-        errorPackage();
+        // errorPackage();
     });
+    const currentPackageData = [{
+        type: 1,
+        rangeDateStart: '2023-09-09',
+        rangeDateEnd: '2024-06-01',
+        count: 30
+    }, {
+        type: 2,
+        rangeDateStart: null,
+        rangeDateEnd: null,
+        count: null
+    }]
+    // 当前日期之前不允许选择
     const disabledDate = current => {
       return current && current <= dayjs().subtract(1, 'day').endOf('day');
     };
@@ -393,6 +440,19 @@
                 };
             });
     };
+    // 过滤得到原服务信息
+    const formatCurrentPackage = (type) => {
+        const index = currentPackageData.findIndex(item => item.type == type);
+        if (index > -1) {
+            if (currentPackageData[index]['rangeDateStart']) {
+                return currentPackageData[index];
+            } else {
+                return null;
+            }
+        } else {
+            return null;
+        }
+    }
     const changeFreeState = (index) => {
         formState.value.companyContactList[index].price = 0;
     };
