@@ -60,6 +60,18 @@ export const routes = [{
                             menuKey: 'user',
                             activeKey: 'userList',
                         },
+                    },
+                    {
+                        path:'/user/packageDetail',
+                        name:'PackageDetail',
+                        component: () => import('@/pages/userList/detail/PackageDetail.vue'),
+                        meta: {
+                            title: '用户服务详情',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'user',
+                            activeKey: 'userList',
+                        },
                     }
                 ]
             },

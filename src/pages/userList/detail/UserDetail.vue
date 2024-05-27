@@ -187,7 +187,7 @@
         USER_DETAIL_ACCOUNT_CLOUMN,
         USER_DETAIL_COMPANY_CLOUMN,
         USER_DETAIL_LOG,
-    } from './UserDatail';
+    } from './userDetail';
     const detailInfo = ref({});
     const router = useRouter();
     const route = useRoute();
@@ -568,4 +568,9 @@
     onMounted(() => {
         getCompanyDetailData()
     });
+    const goPackageDetail = ()=> {
+        router.push({
+            path: '/packageDetail',
+        });
+    }
 </script>

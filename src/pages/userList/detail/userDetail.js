@@ -74,5 +74,67 @@ const USER_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
+const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
+    {
+        title: '开通日期',
+        dataIndex: 'projectCode',
+    },
+    {
+        title: '类型',
+        scopedSlots: 'projectName',
+    },
+    {
+        title: '次数',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '期限',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '上次结余次数',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '总次数',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '金额/元',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '是否赠送',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '备注',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '附件',
+        scopedSlots: 'createTime',
+    },
 
-export {USER_DETAIL_ACCOUNT_CLOUMN, USER_DETAIL_COMPANY_CLOUMN, USER_DETAIL_LOG}
+];
+const USAGE_RECORD_TABLE_LIST_CLOUMN = [
+    {
+        title: '使用日期',
+        dataIndex: 'projectCode',
+    },
+    {
+        title: '项目ID',
+        dataIndex: 'projectName',
+    },
+    {
+        title: '使用触发条件',
+        scopedSlots: 'areaCode',
+    },
+    {
+        title: '消耗次数',
+        scopedSlots: 'areaCode',
+    }
+
+];
+export {USER_DETAIL_ACCOUNT_CLOUMN, USER_DETAIL_COMPANY_CLOUMN, USER_DETAIL_LOG,OPENGING_RECORD_TABLE_LIST_CLOUMN,
+    USAGE_RECORD_TABLE_LIST_CLOUMN}
