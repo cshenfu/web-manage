@@ -622,7 +622,7 @@
             data.id = formState.value.companyId;
         }
         console.log(data);
-        debugger
+        // debugger
         try {
             const res = route.query.id? await updateCompany(data) : await createUser(data);
             if(res.code === 200) {

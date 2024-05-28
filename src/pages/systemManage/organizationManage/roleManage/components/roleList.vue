@@ -70,7 +70,7 @@
         router.push({
             path: '/roleManage/handle',
             query: {
-                id: row.id
+                id: row.id || 1
             }
         })
     }
