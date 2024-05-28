@@ -1,3 +1,3 @@
 <template>
-    部门管理
+    <router-view></router-view>
 </template>

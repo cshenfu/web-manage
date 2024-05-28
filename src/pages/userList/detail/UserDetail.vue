@@ -1,6 +1,6 @@
 <template>
     <div class="user-list-detail">
-        <Information :dataInfo="detailInfo"></Information>
+        <Information v-if="detailInfo.companyAccount" :dataInfo="detailInfo"></Information>
         <div class="detail-content">
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt=""/>
@@ -28,13 +28,14 @@
                 </template>
                 <template #deviceState="{record}">
                     <a-tag
+                        v-if="record['deviceState']"
                         :color="deviceStateData[record['deviceState']]['bg']"
                         :style="{ color: deviceStateData[record['deviceState']]['color'] }"
                         >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
                     >
                 </template>
                 <template #administrator="{record}">
-                    <span>{{ record['administrator']['contactName'] }}/{{ record['administrator']['contactPhone'] }}</span>
+                    <span>{{ record['accountManagerName'] }}/{{ record['accountManagerTel'] }}</span>
                 </template>
                 <template #operation="{record}">
                     <span class="handle-span" @click.stop="stopService(record)"   v-if="record.isStopUse == 0">停用服务</span>
@@ -55,12 +56,7 @@
                     新增服务
                 </a-button>
             </h4>
-            <div class="nullPackage">
-                <img src="@/assets/img/no-result-bg.png" alt="">
-                <p>暂无服务信息</p> 
-            </div>
-            
-            <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage" :detailInfo="detailInfo"></Package>
+            <Package @cancelPackage="cancelPackage" @goJumpPackage="goJumpPackage" :itemType="1"></Package>
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
                 关联公司
@@ -178,7 +174,7 @@
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '../list/components/TipsModal.vue';
     import ServiceStatusModal from '../list/components/ServiceStatusModal.vue';
-    import {getCompanyDetail,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user';
+    import {getCompanyDetail,stopCompanyStatus,stopCompanyFreeze,getCompanyPage} from '@/api/modules/user';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import BindDeviceModal from '../list/components/BindDeviceModal.vue';
     import BindManagersModal from '../list/components/BindManagersModal.vue';
@@ -400,7 +396,7 @@
     // 关联公司变量
     // 关联公司表格表头
     const tableColumnCompany = USER_DETAIL_COMPANY_CLOUMN;
-    // 关联公司表格数据
+    // 关联公司表格数据（假数据）
     const tableDataCompany = reactive([
         {
             name: '北京大唐科技有限公司',
@@ -466,7 +462,7 @@
         },
     });
 
-    // 操作日志表格表头
+    // 操作日志表格表头（假数据）
     const tableColumnLog = USER_DETAIL_LOG;
     const tableDataLog = reactive([
         {
@@ -550,6 +546,9 @@
         } else {
             router.push({
                 path: 'addPackage',
+                query: {
+                    id: route.query.id
+                }
             });
         }
     };
@@ -558,15 +557,33 @@
         await getCompanyDetail(route.query.id).then(res => {
             console.log(res);
             if (res.code === 200) {
+                tableDataAccount.value = [];
                 detailInfo.value = res.data;
-                tableDataAccount.value = [{...res.data,bindDevice:'', isFreeze:1,isStopUse:1,deviceState: 2,administrator:{contactName:'11',contactPhone:'2222'}}]
+                getCompanyListData(res.data.companyCode);
+                sessionStorage.setItem('companyDetail', JSON.stringify(res.data));
+                // tableDataAccount.value = [{...res.data,bindDevice:'', isFreeze:1,isStopUse:1,deviceState: 2,administrator:{contactName:'11',contactPhone:'2222'}}]
             }
+            console.log(detailInfo.value);
             console.log('--ssssss--',tableDataAccount.value,'----');
             
         }).catch(err => {});
     };
+    // 根据当前信息ID获取用户列表里面数据
+    const getCompanyListData = (companyCode) => {
+        getCompanyPage({
+            companyCode: companyCode,
+            page: 1,
+            pageSize: 10
+        }).then(res => {
+            if (res.code == 200) {
+                const obj = {...res.data.list[0], ...detailInfo.value};
+                tableDataAccount.value = [obj];
+            }
+        })
+    }
     onMounted(() => {
-        getCompanyDetailData()
+        getCompanyDetailData();
+        getCompanyListData();
     });
     const goPackageDetail = ()=> {
         router.push({

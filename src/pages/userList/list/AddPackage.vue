@@ -1,26 +1,29 @@
 <!--  -->
 <template>
     <div class="add-package-header">
-        <div>
-            <h2>中国新能源建设集团xxxx有限公司</h2>
+        <div v-if="detailInfo">
+            <h2>{{detailInfo.companyName}}</h2>
             <h4>
-                <span>用户账号：<i>AC288493</i></span>
+                <span>用户账号：<i>{{detailInfo.companyAccount}}</i></span>
                 <span class="acount-tag">正常</span>
             </h4>
             <h6>
-                <span class="classify">电力公司</span>
-                <span class="type">总公司</span>
+                <span class="classify">{{companyType[detailInfo.companyType]}}</span>
+                <span class="type">{{companyLevel[detailInfo.companyLevel]}}</span>
             </h6>
         </div>
-        <div>
-            <p class="package-state">当前生效中服务</p>
+        <div v-if="packageInfo">
+            <p class="package-state">{{ packageInfo.isValid ? '当前生效中服务' : '当前服务失效'}}</p>
             <p>
-                <span>一键风电可研</span>
+                <span>{{packageInfo.itemName}}</span>
                 <span>按次付费</span>
-                <span>（2023-09-09~2024-03-09）</span>
-                <span>余20</span>
+                <span>（{{dayjs(packageInfo.startTime).format('YYYY-MM-DD')}}~{{dayjs(packageInfo.endTime).format('YYYY-MM-DD')}}）</span>
+                <span>余{{ packageInfo.residueNum || 0 }}</span>
             </p>
         </div>
+        <div v-else style="font-size: 16px;color:#999">
+            当前无任何服务信息
+        </div> 
         <!-- <a-button @click="goBack">返回</a-button> -->
     </div>
     <div class="add-package-content">
@@ -142,14 +145,14 @@
                                 v-model:value="formState.companyContactList[itemIndex].price"
                                 :controls="false"
                                 addon-after="元"
-                                :disabled="!!formState.companyContactList[itemIndex].isFree"
+                                :disabled="!!formState.companyContactList[itemIndex].isPresent"
                             />
                         </a-form-item>
                     </a-col>
                     <a-col>
                         <a-form-item
                             class="contact-isFree"
-                            :name="['companyContactList', itemIndex, 'isFree']"
+                            :name="['companyContactList', itemIndex, 'isPresent']"
                             :rules="[
                                 {
                                     required: false,
@@ -158,7 +161,7 @@
                             :label="itemIndex == 0 ? '' : ''"
                         >
                             <a-checkbox
-                                v-model:checked="formState.companyContactList[itemIndex].isFree"
+                                v-model:checked="formState.companyContactList[itemIndex].isPresent"
                                 @change="changeFreeState(itemIndex)"
                                 >赠送</a-checkbox
                             >
@@ -178,7 +181,7 @@
                 <div class="upload-element-cont">
                     <UploadEle
                         v-model:defaultFiles="formState.file"
-                        :fileTypes="'jpg,png,doc,docx,pdf'"
+                        :fileTypes="'jpg,png,doc,docx,pdf,zip,rar'"
                         :fileSize="50"
                         :fileSizeMessage="'文件大小不得超过50M'"
                         :fileTypeMessage="'请选择正确文件类型'"
@@ -187,7 +190,7 @@
                         >
                         <template #tip>
                             <span>
-                                资料支持格式为 JPG、PNG、doc、docx、pdf等类型上限1个，文件最大50M
+                                资料支持格式为 JPG、PNG、doc、docx、pdf、zip、rar等类型上限1个，文件最大50M
                             </span>
                         </template>
                     </UploadEle>
@@ -242,7 +245,12 @@
                     <li>
                         <p>期限：
                             <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')">
-                                {{ dayjs().format('YYYY-MM-DD') }}
+                                <template v-if="formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateStart'] >= dayjs().format('YYYY-MM-DD')">
+                                    {{ formatCurrentPackage(item)['rangeDateStart'] }}
+                                </template>
+                                <template v-else>
+                                    {{ dayjs().format('YYYY-MM-DD') }}
+                                </template>
                             </template>
                             <template v-else>
                                 {{ formState.rangeDate[0] }}
@@ -281,28 +289,62 @@
     import { useRouter, useRoute } from 'vue-router';
     import dayjs from 'dayjs';
     import 'dayjs/locale/zh-cn';
-    import { Modal } from 'ant-design-vue';
+    import { Modal, message } from 'ant-design-vue';
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import UploadEle from '@/components/upload/Upload.vue';
     import TipsModal from './components/TipsModal.vue';
+    import {createPackage, packageDetail} from '@/api/modules/package';
     dayjs.locale('zh-cn');
     const router = useRouter();
     const route = useRoute();
     console.log('新增服务', route.query);
+    const detailInfo = ref(null);
+    const packageInfo = ref(null);
+    const companyLevel = {
+        1: '总公司',
+        2: '二级公司',
+        3: '三级公司',
+        4: '四级公司'
+    }
+    const companyType = {
+        1: '国企',
+        2: '私企'
+    }
     onMounted(() => {
+        if (sessionStorage.getItem('companyDetail')) {
+            // 用户详情
+            detailInfo.value = JSON.parse(sessionStorage.getItem('companyDetail'));
+        }
+        if (route.query.id) {
+            // 当前套餐信息
+            getCurrentPackageDetail();
+        }
         // errorPackage();
     });
-    const currentPackageData = [{
-        type: 1,
-        rangeDateStart: '2023-09-09',
-        rangeDateEnd: '2024-06-01',
-        count: 30
-    }, {
-        type: 2,
-        rangeDateStart: null,
-        rangeDateEnd: null,
-        count: null
-    }]
+    const getCurrentPackageDetail = () => {
+        packageDetail({
+                companyId: route.query.id,
+                itemType: 1, // 第一期只有风电服务
+            }).then(res => {
+                if (res.code == 200) {
+                    packageInfo.value = res.data;
+                    currentPackageData.value = [{
+                        type: res.data.itemType,
+                        rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
+                        rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
+                        count: res.data.residueNum
+                    }]
+                }
+            })
+    }
+    const currentPackageData = ref([
+    //     {
+    //     type: 1,
+    //     rangeDateStart: '2023-09-09',
+    //     rangeDateEnd: '2024-06-01',
+    //     count: 30
+    // }
+])
     // 当前日期之前不允许选择
     const disabledDate = current => {
       return current && current <= dayjs().subtract(1, 'day').endOf('day');
@@ -342,40 +384,40 @@
             label: '一键风电可研',
             value: 1,
         },
-        {
-            label: '风电场项目建议书',
-            value: 2,
-        },
-        {
-            label: '风电场资源评价',
-            value: 3,
-        },
-        {
-            label: '风电场经济评价',
-            value: 4,
-        },
-        {
-            label: '一键集中式光伏可研',
-            value: 5,
-        },
-        {
-            label: '一键分布式光伏可研',
-            value: 6,
-        },
-        {
-            label: '光伏项目建议书',
-            value: 7,
-        },
+        // {
+        //     label: '风电场项目建议书',
+        //     value: 2,
+        // },
+        // {
+        //     label: '风电场资源评价',
+        //     value: 3,
+        // },
+        // {
+        //     label: '风电场经济评价',
+        //     value: 4,
+        // },
+        // {
+        //     label: '一键集中式光伏可研',
+        //     value: 5,
+        // },
+        // {
+        //     label: '一键分布式光伏可研',
+        //     value: 6,
+        // },
+        // {
+        //     label: '光伏项目建议书',
+        //     value: 7,
+        // },
     ]);
     // 服务类型常量
     const packageTypeOptions = reactive([
         {
             label: '按次付费',
-            value: 1,
+            value: 2,
         },
         {
             label: '试用服务',
-            value: 2,
+            value: 1,
         },
     ]);
     // 重置表单事件
@@ -386,18 +428,17 @@
     // 切换服务类型事件
     const changePackageType = (value) => {
         // 验证用户是否可以选择这个套餐
-        if (value == 2) {
-            formState.value.packageType = null;
-            modalTitleMsg.value = '服务信息异常提示';
-            modalContMsg.value =
-                '所选功能已开通正式/试用服务，不能再次开通试用服务';
-            modalType.value = 'danger';
-            cancelKey.value = false;
-            okText.value = '我知道了';
-            modalUlData.value = false;
-            openTipsModal.value = true;
-            
-        }
+        // if (value == 1) {
+        //     formState.value.packageType = null;
+        //     modalTitleMsg.value = '服务信息异常提示';
+        //     modalContMsg.value =
+        //         '所选功能已开通正式/试用服务，不能再次开通试用服务';
+        //     modalType.value = 'danger';
+        //     cancelKey.value = false;
+        //     okText.value = '我知道了';
+        //     modalUlData.value = false;
+        //     openTipsModal.value = true;
+        // }
     }
     // 服务有误事件
     const errorPackage = () => {
@@ -409,16 +450,75 @@
         okText.value = '我知道了';
         modalUlData.value = false;
         openTipsModal.value = true;
-
     };
     // 弹窗内容反馈
     const handleChangeModal = (value) => {
         console.log(value);
+        console.log(formState.value.file);
         if (value) {
-            openTipsModal.value = false;
+            // openTipsModal.value = false;
             console.log('点击了确定按钮！！！');
             if (modalUlData.value) {
                 // 请求接口去保存套餐
+                const formatParams = [];
+                formState.value.companyContactList.forEach((ele, eleIndex) => {
+                    let startTime = null;
+                    let currentType = formState.value.feature[eleIndex];
+                    if(formatCurrentPackage(currentType) && formatCurrentPackage(currentType)['rangeDateEnd'] && formatCurrentPackage(currentType)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')) {
+                        // 开始时间逻辑
+                        // if (formatCurrentPackage(currentType)['rangeDateEnd'] && formatCurrentPackage(currentType)['rangeDateStart'] >= dayjs().format('YYYY-MM-DD')) {
+                        //     startTime = dayjs(formatCurrentPackage(currentType)['rangeDateStart']).format('YYYY-MM-DD 00:00:00')
+                        // } else {
+                        //     startTime = dayjs().format('YYYY-MM-DD 00:00:00')
+                        // }
+                        startTime = dayjs().format('YYYY-MM-DD 00:00:00')
+                    } else {
+                        startTime = dayjs(formState.value.rangeDate[0]).format('YYYY-MM-DD 00:00:00')
+                    }
+                    formatParams.push({
+                        "attachment": {
+                            "filename":formState.value.file && formState.value.file.length ? formState.value.file[0]['fileName'] : "",
+                            "objectKey":formState.value.file && formState.value.file.length ? formState.value.file[0]['filePath'] : ""
+                        },
+                        "companyId": route.query.id,
+                        "endTime": dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59'),
+                        "isPresent": ele.isPresent? 1 : 0,
+                        "itemType": formState.value.feature[eleIndex],
+                        "payNum": ele.count,
+                        "payPrice": ele.price,
+                        "payWay": formState.value.packageType,
+                        "remark": formState.value.remark ? formState.value.remark : "",
+                        "startTime": startTime
+                    });
+                })
+                console.log(formatParams);
+                debugger
+                // const params = {
+                //     "attachment": {
+                //         "filename": "",
+                //         "objectKey": ""
+                //     },
+                //     "companyId": route.query.id,
+                //     "endTime": "2024-06-27 00:00:00",
+                //     "isPresent": 0,
+                //     "itemType": 1,
+                //     "payNum": 1,
+                //     "payPrice": 100,
+                //     "payWay": 2,
+                //     "remark": "说明信息",
+                //     "startTime": "2024-05-27 00:00:00"
+                // };
+
+                // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
+                createPackage(formatParams[0]).then(res => {
+                    if (res.code == 200) {
+                        message.success('操作成功！');
+                        getCurrentPackageDetail();
+                        openTipsModal.value = false;
+                    }
+                });
+            } else {
+                openTipsModal.value = false;
             }
         } else {
             openTipsModal.value = false;
@@ -436,16 +536,16 @@
                     type: ele,
                     price: null,
                     count: null,
-                    isFree: false,
+                    isPresent: false,
                 };
             });
     };
     // 过滤得到原服务信息
     const formatCurrentPackage = (type) => {
-        const index = currentPackageData.findIndex(item => item.type == type);
+        const index = currentPackageData.value.findIndex(item => item.type == type);
         if (index > -1) {
-            if (currentPackageData[index]['rangeDateStart']) {
-                return currentPackageData[index];
+            if (currentPackageData.value[index]['rangeDateStart']) {
+                return currentPackageData.value[index];
             } else {
                 return null;
             }

@@ -162,6 +162,7 @@ const dataServiceData = [
           title: '环评数据库',
           url: '/environment',
           key: 'environmentData',
+          headerKey:'dataServiceData'
         },
         {
           title: '电气设备库',
@@ -176,12 +177,23 @@ const systemSettingsData = [
   {
     title: '组织管理',
     icon: 'xiangmumobanguanli',
-    key: 'staffManage',
+    key: 'systemSettingsData',
     children: [
       {
         title: '人员管理',
         url: '/staffManage',
-        key: 'staffManage',
+        key: 'staffManageList',
+        headerKey:'systemSettingsData'
+      }, {
+        title: '部门管理',
+        url: '/departmentManage',
+        key: 'departmentManage',
+        headerKey:'systemSettingsData'
+      }, {
+        title: '角色管理',
+        url: '/roleManage',
+        key: 'roleManage',
+        headerKey:'systemSettingsData'
       }
     ]
   }

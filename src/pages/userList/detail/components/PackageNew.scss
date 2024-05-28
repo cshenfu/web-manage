@@ -34,7 +34,7 @@ $primary-color: #036B64;
         h4 {
             display: flex;
             justify-content: space-between;
-            padding: 18px 24px;
+            padding: 16px 24px;
             font-weight: bold;
 
             .card-state {
@@ -119,5 +119,14 @@ $primary-color: #036B64;
 
     iconpark-icon {
         margin-left: 4px;
+    }
+}
+.nullPackage{
+    text-align: center;
+    color: #7C8294;
+    margin-bottom: 24px;
+    img{
+        height: 80px;
+        margin-bottom: 12px;
     }
 }

@@ -1,3 +1,3 @@
 <template>
-    角色管理
+    <router-view></router-view>
 </template>

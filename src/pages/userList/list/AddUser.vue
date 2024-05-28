@@ -330,6 +330,7 @@
     const validateLogo = async (_rult, value) => {
         // console.log(uploadImgEle.value.getData());
         if (uploadImgEle.value.getData().length) {
+            console.log(uploadImgEle.value.getData());
             return Promise.resolve();
         } else {
             return Promise.reject('请选择要上传的公司logo');
@@ -578,7 +579,8 @@
         // console.log('Received values of form: ', values);
         // console.log('formState: ', formState);
         const regex = /:443\/(.*?)\?/;
-        const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
+        // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
+        const matchResult = uploadImgEle.value.getData()[0]['filePath'];
         let  [provinceCode, cityCode, districtCode,] = [...formState.value.address.areaCode];
         let {
             accountManagerName,
@@ -594,12 +596,14 @@
             useType,
             systemContact
         } = {...formState.value.customer, ...formState.value};
+        console.log(accountManagerName);
+        console.log(formState.value.customer);
         let data = {
             provinceCode,
             cityCode,
             districtCode,
-            accountManagerName,
-            accountManagerTel,
+            accountManagerName: formState.value.customer.accountManagerName,
+            accountManagerTel: formState.value.customer.accountManagerTel,
             companyAddress: formState.value.address.companyAddress,
             companyAccount,
             companyContactList,
@@ -609,13 +613,16 @@
             parentId,
             companyName,
             companyProfile,
-            logo: matchResult && matchResult[1]||'',
+            // logo: matchResult && matchResult[1]||'',
+            logo: matchResult,
             useType,
             systemContact
         }
         if(route.query.id) {
             data.id = formState.value.companyId;
         }
+        console.log(data);
+        debugger
         try {
             const res = route.query.id? await updateCompany(data) : await createUser(data);
             if(res.code === 200) {
