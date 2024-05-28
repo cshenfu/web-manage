@@ -39,9 +39,14 @@ export async function responseInterceptor(response, val) {
             }
             return false;
         }
-        if (!(response.data.code === 200 || response.data.code === 1)) {
+        if (!(response.data.code === 200 || response.data.code === 0)) {
             removeLoading();
-            message.error(response.data.message || response.data.msg).then((r) => r);
+            if(response.data.code ===9002){
+                return response.data;
+            }else {
+                message.error(response.data.message || response.data.msg).then((r) => r);
+            }
+           
         }
         if (response.data.code == 401) {
             removeLoading();

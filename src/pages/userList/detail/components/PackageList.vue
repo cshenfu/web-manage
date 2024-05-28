@@ -3,16 +3,16 @@
         class="package-list-content">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <div class="search-item">
-                <span class="search-label-self">创建时间</span>
+                <span class="search-label-self">{{ activeKey ==1?"开通时间":"创建时间" }}</span>
                 <a-range-picker inputReadOnly class="custom-time-picker" v-model:value="searchKey.dataTime"
-                    :format="dateFormat" :valueFormat="dateFormat" show-time allowClear>
+                    :format="dateFormat" :valueFormat="dateFormat" show-time  allowClear>
                     <template #suffixIcon>
                         <iconpark-icon name="riqi"></iconpark-icon>
                     </template>
                 </a-range-picker>
             </div>
             <a-input v-model:value="searchKey.gridCode" placeholder="项目ID" class="site-input-right search-item-box"
-                style="width: 240px; text-align: center" allowClear>
+                style="width: 240px; text-align: center" allowClear v-if="activeKey !==1">
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
@@ -21,9 +21,25 @@
     </SearchBar>
     <table-list class="project-table" :loading="loading" :tableData="dataList" :tableColumn="tableColumn" :page="page"
         @changePage="changePage">
-        <template #projectName="record">
-            {{ record.projectName }}
-            <div class="status-tag finish-icon">赠送</div>
+        <template #payWay="{record}">
+            {{ record.payWay ==1? '试用服务':'按次付费' }}
+        </template>
+        <template #startTimeAndEndTime="{record}">
+            {{record.startTimeSelf}}~{{ record.endTimeSelf }}
+        </template>
+        <template #isPresent="{record}">
+            <div class="status-tag finish-icon" v-if="record.isPresent ==1">赠送</div>
+        </template>
+        <template #attachmentNum="{record}">
+            <a @click="goAttachment(record)">{{ record.attachmentNum }}个</a>
+        </template>
+        <template #remark="{record}">
+            <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.remark }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.remark }}</div>
+                </a-popover>
         </template>
     </table-list>
 </template>
@@ -34,6 +50,8 @@ import { useRoute, useRouter } from 'vue-router';
 import TableList from '@/components/tableList/TableList.vue';
 import SearchBar from '@/components/searchBar/SearchBar';
 import { OPENGING_RECORD_TABLE_LIST_CLOUMN, USAGE_RECORD_TABLE_LIST_CLOUMN } from '../userDetail'
+import {getCompanyServiceOrderPage,getCompanyServiceDetailPage} from "@/api/modules/user"
+import dayjs from 'dayjs';
 const props = defineProps({
     activeKey: {
         type: Number,
@@ -44,7 +62,7 @@ const searchKey = ref({
     dataTime: [],
     gridCode: ''
 })
-const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+const dateFormat = 'YYYY-MM-DD HH:mm:ss';;
 const route = useRoute();
 const router = useRouter();
 const tableColumn = ref([])
@@ -79,6 +97,40 @@ const changePage = (val) => {
             }
         }
     };
+// 初始化数据
+const initData = async() => { 
+    let data = {
+        pageNo: page.value.pageNo,
+        pageSize: page.value.pageSize,
+        createStartTime: searchKey.value.dataTime.length > 0?searchKey.value.dataTime[0]:undefined ,
+        createEndTime:searchKey.value.dataTime.length > 0?searchKey.value.dataTime[1]:undefined ,
+    }
+    try {
+        let res = props.activeKey ==1? await getCompanyServiceOrderPage(data) : await getCompanyServiceDetailPage(data)
+        if(res.data?.list) {
+            dataList.value = res.data.list.map((m)=> {
+                return {
+                    ...m,
+                    'attachmentNum':m.attachment&&m.attachment.length,
+                    createTimeSelf: dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                    startTimeSelf: dayjs(m.startTime).format('YYYY-MM-DD HH:mm:ss'),
+                    endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD HH:mm:ss')
+                }
+            })
+            page.value.totalNum = res.data.total
+            console.log('获取到详情',res);
+        }else {
+            dataList.value = []
+            page.value.totalNum = 0
+        }
+    }catch(err) {
+        console.log(err);
+    }
+}
+const goAttachment = (val)=> {
+    console.log('附件详情',val);
+    
+}
 watch(() => props.activeKey, (nl, ol) => {
     if (nl == 1) {
         tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
@@ -86,11 +138,10 @@ watch(() => props.activeKey, (nl, ol) => {
         tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN
 
     }
-})
-// 初始化数据
-const initData = () => { }
+    initData()
+},{immediate:true})
 onBeforeMount(() => {
-    tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
+    // tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
 })
 onMounted(() => {
 })

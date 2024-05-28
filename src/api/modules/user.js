@@ -1,4 +1,5 @@
 import { publicService } from '@/api/base';
+import qs from 'qs'
 // 新增用户
 export async function createUser(data) {
     return await publicService.post('/admin-api/company/create', data);
@@ -50,4 +51,16 @@ export async function getAdminList(data) {
 // 绑定系统管理员
 export async function bindAdmin(data) {
     return await publicService.put('/admin-api/company/update/system-contact', data);
+}
+// 客户服务详情
+export async function getCompanyServiceDetail(data) {
+    return await publicService.get(`/admin-api/company/package/detail`,data);
+}
+// 客户服务订单分页列表
+export async function getCompanyServiceOrderPage(data) {
+    return await publicService.get(`/admin-api/company/package/order/page`,data);
+}
+// 客户服务明细分页列表
+export async function getCompanyServiceDetailPage(data) {
+    return await publicService.get(`/admin-api/company/package/detail/page`,data);
 }
