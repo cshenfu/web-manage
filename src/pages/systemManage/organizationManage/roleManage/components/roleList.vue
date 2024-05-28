@@ -112,7 +112,6 @@
             padding: 0 12px;
             background-color: #fff;
             flex: 1;
-            margin-left: 20px;
         }
     }
 </style>

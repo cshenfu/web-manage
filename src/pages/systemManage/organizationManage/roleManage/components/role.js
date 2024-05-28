@@ -19,6 +19,28 @@ const ROLE_TABLE_LIST_CLOUMN = [{
     fixed: 'right'
 }]
 
+const RELEVANCE_TABLE_LIST_CLOUMN = [
+    {
+        title: '姓名',
+        dataIndex: 'name',
+    },{
+        title: '手机号',
+        dataIndex: 'phone',
+    },{
+        title: '所属部门',
+        dataIndex: 'name',
+    },{
+        title: '角色',
+        scopedSlots: 'role',
+    },{
+        title: '操作',
+        width: 120,
+        scopedSlots: 'operation',
+        fixed: 'right'
+    }
+]
+
 export {
-    ROLE_TABLE_LIST_CLOUMN
+    ROLE_TABLE_LIST_CLOUMN,
+    RELEVANCE_TABLE_LIST_CLOUMN
 }
