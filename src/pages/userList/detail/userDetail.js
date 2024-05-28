@@ -11,12 +11,12 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [
         scopedSlots: 'isStopUse'
     },{
         title: '设备绑定',
-        dataIndex: 'bindDevice'
+        dataIndex: 'deviceBind'
     },{
         title: '设备状态',
         scopedSlots: 'deviceState' // Todo需要确认的字段
     },{
-        title: '管理员',
+        title: '客户经理',
         scopedSlots: 'administrator'
     }, {
         title: '操作',

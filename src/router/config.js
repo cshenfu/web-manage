@@ -607,14 +607,76 @@ export const routes = [{
                 children: [
                     {
                         path: '/staffManage/list',
-                        name: 'environmentDatabase',
+                        name: 'staffManage',
                         component: () => import('@/pages/systemManage/organizationManage/staffManage/components/staffList.vue'),
                         meta: {
                             title: '人员列表',
                             showBreadcrumb: true,
                             headerKey: 'systemSettingsData',
-                            menuKey: 'staffManage',
+                            menuKey: 'staffManageList',
                             activeKey: 'staffManage',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
+                path: '/departmentManage',
+                name: 'departmentManage',
+                component: () => import('@/pages/systemManage/organizationManage/departmentManage/index.vue'),
+                redirect: '/departmentManage/list',
+                meta: {
+                    title: '部门管理',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/departmentManage/list',
+                        name: 'departmentDatabase',
+                        component: () => import('@/pages/systemManage/organizationManage/departmentManage/components/departmentList.vue'),
+                        meta: {
+                            title: '部门列表',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'departmentManage',
+                            activeKey: 'departmentManage',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
+                path: '/roleManage',
+                name: 'roleManage',
+                component: () => import('@/pages/systemManage/organizationManage/roleManage/index.vue'),
+                redirect: '/roleManage/list',
+                meta: {
+                    title: '角色管理',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/roleManage/list',
+                        name: 'roleManageList',
+                        component: () => import('@/pages/systemManage/organizationManage/roleManage/components/roleList.vue'),
+                        meta: {
+                            title: '角色列表',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'roleManage',
+                            activeKey: 'roleManage',
+                            keepAlive: true
+                        }
+                    },{
+                        path: '/roleManage/handle',
+                        name: 'roleManageHandle',
+                        component: () => import('@/pages/systemManage/organizationManage/roleManage/components/roleHandle.vue'),
+                        meta: {
+                            title: '角色管理',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'roleManage',
+                            activeKey: 'roleManage',
                             keepAlive: true
                         }
                     }

@@ -41,8 +41,12 @@
                     >
                 </p>
                 <div class="handle-group-button" v-show="card['state'] == 1 || card['state'] == 2">
-                    <a-button v-show="card['state'] == 2" @click="$emit('cancelPackage',card)">取消服务</a-button>
-                    <a-button class="submit" @click="$emit('goJumpPackage',card)">服务续约</a-button>
+                    <a-button v-show="card['state'] == 2" @click="$emit('cancelPackage', card)"
+                        >取消服务</a-button
+                    >
+                    <a-button class="submit" @click="$emit('goJumpPackage', card)"
+                        >服务续约</a-button
+                    >
                 </div>
             </div>
         </template>
@@ -53,19 +57,21 @@
             <iconpark-icon :size="11" name="shuangjiantouxiala"></iconpark-icon
         ></div>
         <div class="show-more" v-else @click="showMoreKey = true"
-            >收起
-            <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
+            >收起 <iconpark-icon :size="11" name="shuangjiantoushouqi"></iconpark-icon
         ></div>
     </template>
 </template>
 <script setup>
-import { onMounted, reactive, ref,watch } from 'vue';
+    import { onMounted, reactive, ref, watch } from 'vue';
+    import { packageDetail } from '@/api/modules/package';
+    import { useRouter, useRoute } from 'vue-router';
     const emit = defineEmits(['cancelPackage', 'goJumpPackage']);
+    const route = useRoute();
     const props = defineProps({
-        detailInfo: {
-            type: Object,
-            default: () => {},
-        }
+        itemType: {
+            type: Number,
+            default: 1,
+        },
     });
     // 用户服务数据
     const data = ref([
@@ -150,17 +156,33 @@ import { onMounted, reactive, ref,watch } from 'vue';
             bg: '#EEEFF2',
         },
     });
+    const getUserPackage = () => {
+        console.log(1111111, '------------');
+        console.log(route.query.id);
+        packageDetail({
+            itemType: props.itemType, // 第一期只有一键风电可研
+            companyId: route.query.id,
+        }).then((res) => {
+            console.log(res);
+        });
+    };
 
     onMounted(() => {
         showMoreKey.value = data.length > 4;
-    })
-    watch(()=>props.detailInfo,(newVal)=>{
-        // Todo 需要重置一下数据
-        if(newVal){
-            // data.value = newVal
-            // data.value = []
-        }
-    },{immediate:true,deep:true})
+        
+    });
+    watch(
+        () => props.itemType,
+        (newVal) => {
+            // Todo 需要重置一下数据
+            if (newVal) {
+                getUserPackage();
+                // data.value = newVal
+                // data.value = []
+            }
+        },
+        { immediate: true, deep: true },
+    );
 </script>
 <style scoped lang="scss">
     @import './Package.scss';

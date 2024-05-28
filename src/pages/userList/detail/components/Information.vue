@@ -65,7 +65,7 @@
 </style>
 <script setup>
     import { watch,ref } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter, useRoute } from 'vue-router';
     import {
         STOP_USER_STATUS_OPTIONS,
         COMPANY_TYPE_OPTIONS,
@@ -109,14 +109,15 @@
         },
     );
     const router = useRouter();
+    const route = useRoute();
     // 跳转到编辑账户页面
     const goJumpEdit = () => {
-        // router.push({
-        //     path: 'addUser',
-        //     query: {
-        //         userId: 'xxxx',
-        //     },
-        // });
+        router.push({
+            path: '/user/add',
+            query: {
+                id: route.query.id,
+            },
+        });
         console.log('用户信息编辑页面');
     };
 </script>
