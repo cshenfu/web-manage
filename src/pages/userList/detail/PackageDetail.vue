@@ -55,7 +55,7 @@ const infoData = ref({
 })
 const initData = async()=> {
   let data = {
-    companyId: route.query.companyId || 1,
+    companyId: route.query.companyId,
     itemType: tabIndex.value
   }
   try {

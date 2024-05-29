@@ -11,7 +11,7 @@
                     </template>
                 </a-range-picker>
             </div>
-            <a-input v-model:value="searchKey.gridCode" placeholder="项目ID" class="site-input-right search-item-box"
+            <a-input v-model:value="searchKey.projectId" placeholder="项目ID" class="site-input-right search-item-box"
                 style="width: 240px; text-align: center" allowClear v-if="activeKey !==1">
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -39,7 +39,7 @@
                         {{ record.remark }}
                     </template>
                     <div class="ellipsis-text-name">{{ record.remark }}</div>
-                </a-popover>
+            </a-popover>
         </template>
     </table-list>
 </template>
@@ -60,7 +60,7 @@ const props = defineProps({
 })
 const searchKey = ref({
     dataTime: [],
-    gridCode: ''
+    projectId: ''
 })
 const dateFormat = 'YYYY-MM-DD HH:mm:ss';;
 const route = useRoute();
@@ -100,10 +100,14 @@ const changePage = (val) => {
 // 初始化数据
 const initData = async() => { 
     let data = {
+        companyId: route.query.companyId,
         pageNo: page.value.pageNo,
         pageSize: page.value.pageSize,
         createStartTime: searchKey.value.dataTime.length > 0?searchKey.value.dataTime[0]:undefined ,
         createEndTime:searchKey.value.dataTime.length > 0?searchKey.value.dataTime[1]:undefined ,
+    }
+    if(props.activeKey !==1) {
+        data.projectId = searchKey.value.projectId
     }
     try {
         let res = props.activeKey ==1? await getCompanyServiceOrderPage(data) : await getCompanyServiceDetailPage(data)

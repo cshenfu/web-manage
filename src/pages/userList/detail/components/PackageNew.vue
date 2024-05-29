@@ -136,6 +136,9 @@
     const goDetail = (card) => {
         router.push({
             path: '/user/packageDetail',
+            query: {
+                companyId: route.query.id
+            }
         });
     };
     const getUserPackage = () => {
