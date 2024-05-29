@@ -75,5 +75,5 @@
     import detailOrigin from './components/detail/detailOrigin.vue';
     import detailComputed from './components/detail/detailComputed.vue';
     import LogEle from './components/Log/Log.vue';
-    let detailTypeIndex = ref(1);
+    let detailTypeIndex = ref(0);
 </script>

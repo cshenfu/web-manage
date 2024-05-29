@@ -77,19 +77,19 @@ const USER_DETAIL_LOG = [{
 const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '开通日期',
-        dataIndex: 'projectCode',
+        scopedSlots: 'createTime',
     },
     {
         title: '类型',
-        scopedSlots: 'projectName',
+        scopedSlots: 'payWay',
     },
     {
         title: '次数',
-        scopedSlots: 'areaCode',
+        dataIndex: 'payNum',
     },
     {
         title: '期限',
-        scopedSlots: 'areaCode',
+        scopedSlots: 'startTime',
     },
     {
         title: '上次结余次数',
@@ -101,38 +101,38 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '金额/元',
-        scopedSlots: 'areaCode',
+        dataIndex: 'payPrice',
     },
     {
         title: '是否赠送',
-        scopedSlots: 'areaCode',
+        scopedSlots: 'isPresent',
     },
     {
         title: '备注',
-        scopedSlots: 'areaCode',
+        dataIndex: 'remark',
     },
     {
         title: '附件',
-        scopedSlots: 'createTime',
+        scopedSlots: 'attachment',
     },
 
 ];
 const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '使用日期',
-        dataIndex: 'projectCode',
+        scopedSlots: 'createTime',
     },
     {
         title: '项目ID',
-        dataIndex: 'projectName',
+        dataIndex: 'projectId',
     },
     {
         title: '使用触发条件',
-        scopedSlots: 'areaCode',
+        dataIndex: 'remark',
     },
     {
         title: '消耗次数',
-        scopedSlots: 'areaCode',
+        dataIndex: 'changeNum',
     }
 
 ];
