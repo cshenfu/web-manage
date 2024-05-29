@@ -77,7 +77,7 @@ const USER_DETAIL_LOG = [{
 const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '开通日期',
-        scopedSlots: 'createTime',
+        dataIndex: 'createTimeSelf',
     },
     {
         title: '类型',
@@ -89,7 +89,7 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '期限',
-        scopedSlots: 'startTime',
+        scopedSlots: 'startTimeAndEndTime',
     },
     {
         title: '上次结余次数',
@@ -109,18 +109,18 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '备注',
-        dataIndex: 'remark',
+        scopedSlots: 'remark',
     },
     {
         title: '附件',
-        scopedSlots: 'attachment',
+        scopedSlots: 'attachmentNum',
     },
 
 ];
 const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     {
         title: '使用日期',
-        scopedSlots: 'createTime',
+        dataIndex: 'createTime',
     },
     {
         title: '项目ID',
@@ -128,7 +128,7 @@ const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '使用触发条件',
-        dataIndex: 'remark',
+        scopedSlots: 'remark',
     },
     {
         title: '消耗次数',

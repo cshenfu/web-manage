@@ -169,6 +169,12 @@ const dataServiceData = [
           url: '/electricalEquipment',
           key: 'electricalData',
           headerKey:'dataServiceData'
+        },
+        {
+          title: 'CAD制图资源',
+          url: '/cadDrawwing',
+          key: 'cadDrawingData',
+          headerKey:'dataServiceData'
         }
       ],
   },

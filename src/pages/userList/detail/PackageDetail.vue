@@ -3,13 +3,13 @@
     <template v-if="isHasBuy">
       <ul class="my-package-tab">
         <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电科研</li>
-        <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">风电厂项目建议书</li>
-        <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li>
+        <!-- <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">风电厂项目建议书</li>
+        <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
       </ul>
       <div class="package-content">
         <iconpark-icon name="fuwucishu" class="fuwu-cishu"></iconpark-icon>
-        <span class="package-content-total">总次数：{{ packageInfo.totalNum }}</span>
-        <span class="package-content-surplus">剩余次数：{{ packageInfo.residueNum }}</span>
+        <span class="package-content-total">总次数：{{ infoData.totalNum }}</span>
+        <span class="package-content-surplus">剩余次数：{{ infoData.residueNum }}</span>
       </div>
       <div class="package-history">
         <ul class="project-tabs-ul">
@@ -17,7 +17,7 @@
           <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
-      <package-list :packageType="tabIndex" :activeKey="activeKey"></package-list>
+      <package-list :activeKey="activeKey"></package-list>
     </template>
     <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
@@ -30,7 +30,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PackageList from './components/PackageList.vue';
-import {packageDetail} from '@/api/modules/package';
+import {getCompanyServiceDetail} from "@/api/modules/user"
 
 /**
 * 路由对象
@@ -40,41 +40,39 @@ const isHasBuy=ref(true)
 const tabIndex = ref(1);
 const chooseTab = (index) => {
   tabIndex.value = index;
-  getPackageDetail();
 }
 const activeKey = ref(1);
 const choosePackageTabs = (index) => {
   activeKey.value = index;
 }
-
-const packageInfo = ref({
-  totalNum: 0,
-  residueNum: 0
-})
-// 获取套餐详情
-const getPackageDetail = () => {
-  packageDetail({
-    companyId: JSON.parse(sessionStorage.getItem('companyDetail'))['companyId'],
-    itemType: tabIndex.value
-  }).then(res => {
-    console.log(res);
-    if (res.code == 200) {
-      packageInfo.value = {
-        totalNum: res.data ? res.data.totalNum : 0,
-        residueNum: res.data ? res.data.residueNum : 0
-      }
-    }
-  })
-}
 /**
 * 路由实例
 */
 const router = useRouter();
+const infoData = ref({
+  totalNum:0,
+  residueNum:0
+})
+const initData = async()=> {
+  let data = {
+    companyId: route.query.companyId,
+    itemType: tabIndex.value
+  }
+  try {
+    let res = await getCompanyServiceDetail(data)
+    if(res.data) {
+      infoData.value = res.data
+      console.log('获取到详情',res);
+    }
+  }catch(err) {
+    console.log('获取详情失败',err);
+    
+  }
+}
 onBeforeMount(() => {
-  //console.log('2.组件挂载页面之前执行----onBeforeMount')
+  initData()
 })
 onMounted(() => {
-  getPackageDetail()
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
 })
 watchEffect(() => {

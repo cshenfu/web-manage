@@ -596,6 +596,57 @@ export const routes = [{
                 ]
             },
             {
+                path: '/cadDrawwing',
+                name: 'cadDrawingManagement',
+                component: () => import('@/pages/commonDataManage/cadDrawingManagement/Index.vue'),
+                redirect: '/cadDrawwing/home',
+                meta: {
+                    title: 'CAD制图管理资源',
+                    showBreadcrumb: true,
+                },
+                children:[
+                    {
+                        path: '/cadDrawwing/home',
+                        name: 'CadDrawingManagement',
+                        component: () => import('@/pages/commonDataManage/cadDrawingManagement/CadDrawingManagement.vue'),
+                        meta: {
+                            title: 'CAD制图资源',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'cadDrawingData',
+                            keepAlive: true
+                        },
+                    },
+                    {
+                        path: '/cadDrawwing/list',
+                        name: 'CadDrawingManagementList',
+                        component: () => import('@/pages/commonDataManage/cadDrawingManagement/CadDrawingManagementList.vue'),
+                        meta: {
+                            title: 'CAD制图资源列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'cadDrawingData',
+                            keepAlive: true
+                        },
+                    },
+                    {
+                        path: '/cadDrawwing/add',
+                        name: 'AddCadDrawing',
+                        component: () => import('@/pages/commonDataManage/cadDrawingManagement/AddCadDrawing.vue'),
+                        meta: {
+                            title: '新增CAD制图资源',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'cadDrawingData',
+                            keepAlive: true
+                        },
+                    },
+                ]
+            },
+            {
                 path: '/staffManage',
                 name: 'staffManage',
                 component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),
