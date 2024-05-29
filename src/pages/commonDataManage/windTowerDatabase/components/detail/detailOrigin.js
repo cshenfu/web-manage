@@ -1,31 +1,31 @@
 const BASICS_DETAIL = [{
     title: '测风塔编号',
-    dataIndex: 'value1',
+    dataIndex: 'windTowerCode',
     align: 'center'
 }, {
     title: '经纬度',
-    dataIndex: 'value2',
+    scopedSlots: 'lngAndlat',
     align: 'center'
 }, {
     title: '海拔（m）',
-    dataIndex: 'value3',
+    dataIndex: 'elevation',
     align: 'center'
 }, {
     title: '测风周期',
-    dataIndex: 'value4',
+    scopedSlots: 'startTimeAndEndTime',
     align: 'center'
 }, {
     title: '各层测风仪器',
-    scopedSlots: 'value5',
+    scopedSlots: 'windTypeList',
     align: 'center',
     width: 296
 }, {
     title: '应测数据/条',
-    dataIndex: 'value6',
+    dataIndex: 'rawIdealRow',
     align: 'center'
 },{
     title: '实测数据/条',
-    dataIndex: 'value7',
+    dataIndex: 'rawRealRow',
     align: 'center'
 }]
 

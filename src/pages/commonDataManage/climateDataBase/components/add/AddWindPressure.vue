@@ -183,7 +183,7 @@ const addMap = (type) => {
 };
 // 删除分布图
 const deleteMap = (index, type) => {
-    formState.dataSources.splice(index, 1);
+    formState.value.dataSources.splice(index, 1);
 };
 // 获取文件
 const getUploadFile = (val, index, type) => {

@@ -8,42 +8,52 @@
             <a-row>
                 <a-col :span="8">
                     <span>测风塔编号</span>
-                    <p>sd23429847</p>
+                    <p>{{ baseData.windTowerCode }}</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>测风塔号</span>
+                    <p>{{ baseData.windTowerSeq }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>所属区域</span>
-                    <p>sldkjfsljf</p>
-                </a-col>
-                <a-col :span="8">
-                    <span>数据范围</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{ baseData.provinceName }}/{{baseData.cityName }}/{{ baseData.districtName }}</p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="8">
+                    <span>数据来源</span>
+                    <p>{{ baseData.source}}</p>
+                </a-col>
+                <a-col :span="8">
                     <span>数据状态</span>
-                    <p>sd23429847</p>
+                    <p>{{ baseData.analysisStatus }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>层数/最高层</span>
-                    <p>sldkjfsljf</p>
-                </a-col>
-                <a-col :span="8">
-                    <span>总数据量</span>
-                    <p>sldkjfsljf</p>
+                    <p>{{ baseData.tier }}/{{ baseData.topHeight }}</p>
                 </a-col>
             </a-row>
             <a-row>
                 <a-col :span="24">
                     <span>原始文件</span>
                     <p class="active-item">
-                        <a href="">sldkjfsljf</a>
+                        <template v-if="baseData.rawFile">
+                            <a href="">{{baseData.rawFile}}</a>
+                        </template>
+                        <template v-else>
+                            暂无
+                        </template>
                     </p>
                 </a-col>
                 <a-col :span="24">
                     <span>插补后文件</span>
                     <p class="active-item">
-                        <a href="">sldkjfsljf</a>
+                        <template v-if="baseData.repairFile">
+                            <a href="">{{ baseData.repairFile }}</a>
+                        </template>
+                        <template v-else>
+                            暂无
+                        </template>
                     </p>
                 </a-col>
             </a-row>
@@ -58,7 +68,7 @@
             >
         </div>
         <detailOrigin v-if="detailTypeIndex == 0" style="margin-bottom: 16px"></detailOrigin>
-        <detailComputed v-else style="margin-bottom: 16px"></detailComputed>
+        <!-- <detailComputed v-else style="margin-bottom: 16px"></detailComputed> -->
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要操作日志
@@ -71,9 +81,38 @@
     @import './css/windTowerDetail.scss';
 </style>
 <script setup>
-    import { ref } from 'vue';
+    import { ref,onBeforeMount,computed } from 'vue';
     import detailOrigin from './components/detail/detailOrigin.vue';
     import detailComputed from './components/detail/detailComputed.vue';
     import LogEle from './components/Log/Log.vue';
-    let detailTypeIndex = ref(1);
+    import {getWindTowerDetail} from '@/api/modules/commonDataManage'
+    import { useRoute,useRouter } from 'vue-router';
+    import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS} from '../commonData'
+    const route = useRoute()
+    let detailTypeIndex = ref(0);
+    const baseData = ref({})
+    onBeforeMount(() => {
+        initData()
+    })
+    const dataStatus = computed(()=>{
+        let str='',result,data
+        if(baseData.value.source === '用户上传'){
+            data = USER_COMMON_DATA_STATUS
+        }else {
+            data = PUBLIC_COMMON_STATUS
+        }
+        result = data.filter((m)=>m.value == baseData.value.analysisStatus)
+        return str = result && result.length > 0 ? result[0].label : ''
+    })
+    const initData = async()=> {
+        try {
+            const res = await getWindTowerDetail(route.query.id);
+            if(res.code === 200) {
+                baseData.value = res.data.baseInfo
+            }
+
+        }catch(err) {
+
+        }
+    }
 </script>

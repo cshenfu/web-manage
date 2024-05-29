@@ -437,7 +437,7 @@
         if (type == 'thunder') {
             formState.value.thunderMap.splice(index, 1);
         } else {
-            formState.dataSources.splice(index, 1);
+            formState.value.dataSources.splice(index, 1);
         }
     };
     // 获取文件

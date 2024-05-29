@@ -76,13 +76,12 @@ const dataList = ref([
 const page = ref({
     pageNo: 1,
     pageSize: 10,
-    totalNum: 100,
+    total: 0,
 });
 // 获取页面分页
 const changePage = (val) => {
-    let { pageNo, pageSize } = val;
-    page.value.pageNo = pageNo;
-    page.value.pageSize = pageSize;
+    page.value.pageNo = val.page;
+    page.value.pageSize = val.pageSize;
     initData()
 };
     // 搜索
@@ -121,11 +120,10 @@ const initData = async() => {
                     endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD HH:mm:ss')
                 }
             })
-            page.value.totalNum = res.data.total
-            console.log('获取到详情',res);
+            page.value.total = res.data.total
         }else {
             dataList.value = []
-            page.value.totalNum = 0
+            page.value.total = 0
         }
     }catch(err) {
         console.log(err);
@@ -136,6 +134,7 @@ const goAttachment = (val)=> {
     
 }
 watch(() => props.activeKey, (nl, ol) => {
+    page.value.pageNo = 1
     if (nl == 1) {
         tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
     } else {
