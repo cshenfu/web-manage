@@ -664,8 +664,8 @@ export const routes = [{
                             title: '人员列表',
                             showBreadcrumb: true,
                             headerKey: 'systemSettingsData',
-                            menuKey: 'staffManageList',
-                            activeKey: 'staffManage',
+                            menuKey: 'organization',
+                            activeKey: 'staffManageList',
                             keepAlive: true
                         }
                     }
@@ -689,7 +689,7 @@ export const routes = [{
                             title: '部门列表',
                             showBreadcrumb: true,
                             headerKey: 'systemSettingsData',
-                            menuKey: 'departmentManage',
+                            menuKey: 'organization',
                             activeKey: 'departmentManage',
                             keepAlive: true
                         }
@@ -714,7 +714,7 @@ export const routes = [{
                             title: '角色列表',
                             showBreadcrumb: true,
                             headerKey: 'systemSettingsData',
-                            menuKey: 'roleManage',
+                            menuKey: 'organization',
                             activeKey: 'roleManage',
                             keepAlive: true
                         }
@@ -726,7 +726,7 @@ export const routes = [{
                             title: '角色管理',
                             showBreadcrumb: true,
                             headerKey: 'systemSettingsData',
-                            menuKey: 'roleManage',
+                            menuKey: 'organization',
                             activeKey: 'roleManage',
                             keepAlive: true
                         }

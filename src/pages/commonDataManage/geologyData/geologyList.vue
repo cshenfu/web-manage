@@ -633,7 +633,7 @@
             console.log(obsResult.value);
             console.log(obsResult1.value);
             console.log(obsResult2.value);
-            debugger;
+            // debugger;
             try {
                 const data = await submitFileGeology(formData);
                 console.log(data);

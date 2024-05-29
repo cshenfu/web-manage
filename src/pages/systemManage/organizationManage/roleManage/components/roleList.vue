@@ -70,7 +70,7 @@
         router.push({
             path: '/roleManage/handle',
             query: {
-                id: row.id
+                id: row.id || 1
             }
         })
     }
@@ -112,7 +112,6 @@
             padding: 0 12px;
             background-color: #fff;
             flex: 1;
-            margin-left: 20px;
         }
     }
 </style>

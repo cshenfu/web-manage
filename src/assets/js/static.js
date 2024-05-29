@@ -183,7 +183,7 @@ const systemSettingsData = [
   {
     title: '组织管理',
     icon: 'xiangmumobanguanli',
-    key: 'systemSettingsData',
+    key: 'organization',
     children: [
       {
         title: '人员管理',

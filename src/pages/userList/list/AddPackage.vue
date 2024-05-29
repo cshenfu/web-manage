@@ -492,7 +492,7 @@
                     });
                 })
                 console.log(formatParams);
-                debugger
+                // debugger
                 // const params = {
                 //     "attachment": {
                 //         "filename": "",
