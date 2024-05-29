@@ -2,28 +2,34 @@
 <template>
     <div class="add-package-header">
         <div v-if="detailInfo">
-            <h2>{{detailInfo.companyName}}</h2>
+            <h2>{{ detailInfo.companyName }}</h2>
             <h4>
-                <span>用户账号：<i>{{detailInfo.companyAccount}}</i></span>
+                <span
+                    >用户账号：<i>{{ detailInfo.companyAccount }}</i></span
+                >
                 <span class="acount-tag">正常</span>
             </h4>
             <h6>
-                <span class="classify">{{companyType[detailInfo.companyType]}}</span>
-                <span class="type">{{companyLevel[detailInfo.companyLevel]}}</span>
+                <span class="classify">{{ companyType[detailInfo.companyType] }}</span>
+                <span class="type">{{ companyLevel[detailInfo.companyLevel] }}</span>
             </h6>
         </div>
         <div v-if="packageInfo">
-            <p class="package-state">{{ packageInfo.isValid ? '当前生效中服务' : '当前服务失效'}}</p>
+            <p class="package-state">{{
+                packageInfo.isValid ? '当前生效中服务' : '当前服务失效'
+            }}</p>
             <p>
-                <span>{{packageInfo.itemName}}</span>
+                <span>{{ packageInfo.itemName }}</span>
                 <span>按次付费</span>
-                <span>（{{dayjs(packageInfo.startTime).format('YYYY-MM-DD')}}~{{dayjs(packageInfo.endTime).format('YYYY-MM-DD')}}）</span>
+                <span
+                    >（{{ dayjs(packageInfo.startTime).format('YYYY-MM-DD') }}~{{
+                        dayjs(packageInfo.endTime).format('YYYY-MM-DD')
+                    }}）</span
+                >
                 <span>余{{ packageInfo.residueNum || 0 }}</span>
             </p>
         </div>
-        <div v-else style="font-size: 16px;color:#999">
-            当前无任何服务信息
-        </div> 
+        <div v-else style="font-size: 16px; color: #999"> 当前无任何服务信息 </div>
         <!-- <a-button @click="goBack">返回</a-button> -->
     </div>
     <div class="add-package-content">
@@ -111,7 +117,7 @@
                 <a-row>
                     <a-col :span="5">
                         <a-form-item
-                            style="margin-left: 130px;margin-right: 20px;"
+                            style="margin-left: 130px; margin-right: 20px"
                             :name="['companyContactList', itemIndex, 'count']"
                             :label="itemIndex == 0 ? '' : ''"
                             :rules="[{ required: true, trigger: 'blur', message: '请输入' }]"
@@ -169,14 +175,14 @@
                     </a-col>
                 </a-row>
             </div>
-                    <a-form-item style="" name="remark" label="说明备注">
-                        <a-textarea
-                            v-model:value="formState.remark"
-                            :rows="4"
-                            placeholder="请输入备注信息"
-                            :maxlength="200"
-                        />
-                    </a-form-item>
+            <a-form-item style="" name="remark" label="说明备注">
+                <a-textarea
+                    v-model:value="formState.remark"
+                    :rows="4"
+                    placeholder="请输入备注信息"
+                    :maxlength="200"
+                />
+            </a-form-item>
             <a-form-item name="remark" label="附件">
                 <div class="upload-element-cont">
                     <UploadEle
@@ -190,7 +196,8 @@
                         >
                         <template #tip>
                             <span>
-                                资料支持格式为 JPG、PNG、doc、docx、pdf、zip、rar等类型上限1个，文件最大50M
+                                资料支持格式为
+                                JPG、PNG、doc、docx、pdf、zip、rar等类型上限1个，文件最大50M
                             </span>
                         </template>
                     </UploadEle>
@@ -231,21 +238,37 @@
                     </li>
                     <li>
                         <template v-if="formatCurrentPackage(item)">
-                            <p>期限：{{formatCurrentPackage(item)['rangeDateStart']}}~{{formatCurrentPackage(item)['rangeDateEnd']}}</p>
-                            <p>次数：{{formatCurrentPackage(item)['count']}}</p>
+                            <p
+                                >期限：{{ formatCurrentPackage(item)['rangeDateStart'] }}~{{
+                                    formatCurrentPackage(item)['rangeDateEnd']
+                                }}</p
+                            >
+                            <p>次数：{{ formatCurrentPackage(item)['count'] }}</p>
                         </template>
-                        <template v-else>
-                            无有效服务
-                        </template>
+                        <template v-else> 无有效服务 </template>
                     </li>
                     <li>
-                        <p>期限：{{formState.rangeDate[0]}}~{{formState.rangeDate[1]}}</p>
+                        <p>期限：{{ formState.rangeDate[0] }}~{{ formState.rangeDate[1] }}</p>
                         <p>次数：{{ formState.companyContactList[itemIndex]['count'] }}</p>
                     </li>
                     <li>
-                        <p>期限：
-                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')">
-                                <template v-if="formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateStart'] >= dayjs().format('YYYY-MM-DD')">
+                        <p
+                            >期限：
+                            <template
+                                v-if="
+                                    formatCurrentPackage(item) &&
+                                    formatCurrentPackage(item)['rangeDateEnd'] &&
+                                    formatCurrentPackage(item)['rangeDateEnd'] >=
+                                        dayjs().format('YYYY-MM-DD')
+                                "
+                            >
+                                <template
+                                    v-if="
+                                        formatCurrentPackage(item)['rangeDateEnd'] &&
+                                        formatCurrentPackage(item)['rangeDateStart'] >=
+                                            dayjs().format('YYYY-MM-DD')
+                                    "
+                                >
                                     {{ formatCurrentPackage(item)['rangeDateStart'] }}
                                 </template>
                                 <template v-else>
@@ -253,12 +276,41 @@
                                 </template>
                             </template>
                             <template v-else>
-                                {{ formState.rangeDate[0] }}
-                            </template>~{{formState.rangeDate[1]}}</p>
-                        <p>次数：
-                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['count']">
-                                <template v-if="formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')" >
-                                    {{ formState.companyContactList[itemIndex]['count'] * 1 + formatCurrentPackage(item)['count'] * 1 }}
+                                {{ formState.rangeDate[0] }} </template
+                            >~
+                            <template
+                                v-if="
+                                    formatCurrentPackage(item) &&
+                                    formatCurrentPackage(item)['rangeDateEnd'] &&
+                                    formatCurrentPackage(item)['rangeDateEnd'] >=
+                                        dayjs(formState.rangeDate[1]).format('YYYY-MM-DD')
+                                "
+                            >
+                                {{ formatCurrentPackage(item)['rangeDateEnd'] }}
+                            </template>
+                            <template v-else>
+                                {{ formState.rangeDate[1] }}
+                            </template>
+                        </p>
+                        <p
+                            >次数：
+                            <template
+                                v-if="
+                                    formatCurrentPackage(item) &&
+                                    formatCurrentPackage(item)['count']
+                                "
+                            >
+                                <template
+                                    v-if="
+                                        formatCurrentPackage(item)['rangeDateEnd'] &&
+                                        formatCurrentPackage(item)['rangeDateEnd'] >=
+                                            dayjs().format('YYYY-MM-DD')
+                                    "
+                                >
+                                    {{
+                                        formState.companyContactList[itemIndex]['count'] * 1 +
+                                        formatCurrentPackage(item)['count'] * 1
+                                    }}
                                 </template>
                                 <template v-else>
                                     {{ formState.companyContactList[itemIndex]['count'] * 1 }}
@@ -268,13 +320,23 @@
                                 {{ formState.companyContactList[itemIndex]['count'] }}
                             </template>
                             （含上次结余
-                            <template v-if="formatCurrentPackage(item) && formatCurrentPackage(item)['count']">
-                                {{ formatCurrentPackage(item)['rangeDateEnd'] && formatCurrentPackage(item)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD') ? formatCurrentPackage(item)['count'] : 0 }}
+                            <template
+                                v-if="
+                                    formatCurrentPackage(item) &&
+                                    formatCurrentPackage(item)['count']
+                                "
+                            >
+                                {{
+                                    formatCurrentPackage(item)['rangeDateEnd'] &&
+                                    formatCurrentPackage(item)['rangeDateEnd'] >=
+                                        dayjs().format('YYYY-MM-DD')
+                                        ? formatCurrentPackage(item)['count']
+                                        : 0
+                                }}
                             </template>
-                            <template v-else>
-                                0
-                            </template>
-                            ）</p>
+                            <template v-else> 0 </template>
+                            ）</p
+                        >
                     </li>
                 </ul>
             </template>
@@ -293,7 +355,7 @@
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import UploadEle from '@/components/upload/Upload.vue';
     import TipsModal from './components/TipsModal.vue';
-    import {createPackage, packageDetail} from '@/api/modules/package';
+    import { createPackage, packageDetail } from '@/api/modules/package';
     dayjs.locale('zh-cn');
     const router = useRouter();
     const route = useRoute();
@@ -304,12 +366,12 @@
         1: '总公司',
         2: '二级公司',
         3: '三级公司',
-        4: '四级公司'
-    }
+        4: '四级公司',
+    };
     const companyType = {
         1: '国企',
-        2: '私企'
-    }
+        2: '私企',
+    };
     onMounted(() => {
         if (sessionStorage.getItem('companyDetail')) {
             // 用户详情
@@ -323,31 +385,33 @@
     });
     const getCurrentPackageDetail = () => {
         packageDetail({
-                companyId: route.query.id,
-                itemType: 1, // 第一期只有风电服务
-            }).then(res => {
-                if (res.code == 200) {
-                    packageInfo.value = res.data;
-                    currentPackageData.value = [{
+            companyId: route.query.id,
+            itemType: 1, // 第一期只有风电服务
+        }).then((res) => {
+            if (res.code == 200) {
+                packageInfo.value = res.data;
+                currentPackageData.value = [
+                    {
                         type: res.data.itemType,
                         rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
                         rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
-                        count: res.data.residueNum
-                    }]
-                }
-            })
-    }
+                        count: res.data.residueNum,
+                    },
+                ];
+            }
+        });
+    };
     const currentPackageData = ref([
-    //     {
-    //     type: 1,
-    //     rangeDateStart: '2023-09-09',
-    //     rangeDateEnd: '2024-06-01',
-    //     count: 30
-    // }
-])
+        //     {
+        //     type: 1,
+        //     rangeDateStart: '2023-09-09',
+        //     rangeDateEnd: '2024-06-01',
+        //     count: 30
+        // }
+    ]);
     // 当前日期之前不允许选择
-    const disabledDate = current => {
-      return current && current <= dayjs().subtract(1, 'day').endOf('day');
+    const disabledDate = (current) => {
+        return current && current <= dayjs().subtract(1, 'day').endOf('day');
     };
 
     // 弹窗变量集合
@@ -439,7 +503,7 @@
         //     modalUlData.value = false;
         //     openTipsModal.value = true;
         // }
-    }
+    };
     // 服务有误事件
     const errorPackage = () => {
         modalTitleMsg.value = '服务信息异常提示';
@@ -464,57 +528,69 @@
                 formState.value.companyContactList.forEach((ele, eleIndex) => {
                     let startTime = null;
                     let currentType = formState.value.feature[eleIndex];
-                    if(formatCurrentPackage(currentType) && formatCurrentPackage(currentType)['rangeDateEnd'] && formatCurrentPackage(currentType)['rangeDateEnd'] >= dayjs().format('YYYY-MM-DD')) {
-                        // 开始时间逻辑
+                    // 开始时间逻辑
+                    if (
+                        formatCurrentPackage(currentType) &&
+                        formatCurrentPackage(currentType)['rangeDateEnd'] &&
+                        formatCurrentPackage(currentType)['rangeDateEnd'] >=
+                            dayjs().format('YYYY-MM-DD')
+                    ) {
                         // if (formatCurrentPackage(currentType)['rangeDateEnd'] && formatCurrentPackage(currentType)['rangeDateStart'] >= dayjs().format('YYYY-MM-DD')) {
                         //     startTime = dayjs(formatCurrentPackage(currentType)['rangeDateStart']).format('YYYY-MM-DD 00:00:00')
                         // } else {
                         //     startTime = dayjs().format('YYYY-MM-DD 00:00:00')
                         // }
-                        startTime = dayjs().format('YYYY-MM-DD 00:00:00')
+                        startTime = dayjs().format('YYYY-MM-DD 00:00:00');
                     } else {
-                        startTime = dayjs(formState.value.rangeDate[0]).format('YYYY-MM-DD 00:00:00')
+                        startTime = dayjs(formState.value.rangeDate[0]).format(
+                            'YYYY-MM-DD 00:00:00',
+                        );
+                    }
+                    // 结束时间逻辑
+                    let endTime = null;
+                    if (
+                        formatCurrentPackage(currentType) &&
+                        formatCurrentPackage(currentType)['rangeDateEnd'] &&
+                        formatCurrentPackage(currentType)['rangeDateEnd'] >=
+                            dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD')
+                    ) {
+                        endTime = dayjs(formatCurrentPackage(currentType)['rangeDateEnd']).format(
+                            'YYYY-MM-DD 23:59:59',
+                        );
+                    } else {
+                        endTime = dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59');
                     }
                     formatParams.push({
-                        "attachment": {
-                            "filename":formState.value.file && formState.value.file.length ? formState.value.file[0]['fileName'] : "",
-                            "objectKey":formState.value.file && formState.value.file.length ? formState.value.file[0]['filePath'] : ""
+                        attachment: {
+                            filename:
+                                formState.value.file && formState.value.file.length
+                                    ? formState.value.file[0]['fileName']
+                                    : '',
+                            objectKey:
+                                formState.value.file && formState.value.file.length
+                                    ? formState.value.file[0]['filePath']
+                                    : '',
                         },
-                        "companyId": route.query.id,
-                        "endTime": dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59'),
-                        "isPresent": ele.isPresent? 1 : 0,
-                        "itemType": formState.value.feature[eleIndex],
-                        "payNum": ele.count,
-                        "payPrice": ele.price,
-                        "payWay": formState.value.packageType,
-                        "remark": formState.value.remark ? formState.value.remark : "",
-                        "startTime": startTime
+                        companyId: route.query.id,
+                        endTime: endTime,
+                        isPresent: ele.isPresent ? 1 : 0,
+                        itemType: formState.value.feature[eleIndex],
+                        payNum: ele.count,
+                        payPrice: ele.price,
+                        payWay: formState.value.packageType,
+                        remark: formState.value.remark ? formState.value.remark : '',
+                        startTime: startTime,
                     });
-                })
+                });
                 console.log(formatParams);
                 // debugger
-                // const params = {
-                //     "attachment": {
-                //         "filename": "",
-                //         "objectKey": ""
-                //     },
-                //     "companyId": route.query.id,
-                //     "endTime": "2024-06-27 00:00:00",
-                //     "isPresent": 0,
-                //     "itemType": 1,
-                //     "payNum": 1,
-                //     "payPrice": 100,
-                //     "payWay": 2,
-                //     "remark": "说明信息",
-                //     "startTime": "2024-05-27 00:00:00"
-                // };
-
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
-                createPackage(formatParams[0]).then(res => {
+                createPackage(formatParams[0]).then((res) => {
                     if (res.code == 200) {
                         message.success('操作成功！');
                         getCurrentPackageDetail();
                         openTipsModal.value = false;
+                        resetForm();
                     }
                 });
             } else {
@@ -542,7 +618,7 @@
     };
     // 过滤得到原服务信息
     const formatCurrentPackage = (type) => {
-        const index = currentPackageData.value.findIndex(item => item.type == type);
+        const index = currentPackageData.value.findIndex((item) => item.type == type);
         if (index > -1) {
             if (currentPackageData.value[index]['rangeDateStart']) {
                 return currentPackageData.value[index];
@@ -552,7 +628,7 @@
         } else {
             return null;
         }
-    }
+    };
     const changeFreeState = (index) => {
         formState.value.companyContactList[index].price = 0;
     };

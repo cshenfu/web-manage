@@ -9,3 +9,11 @@ export async function createPackage(data) {
 export async function packageDetail(data) {
     return await publicService.get('/admin-api/company/package/detail', data);
 }
+// 套餐订单分页列表
+export async function packageOrder(data) {
+    return await publicService.get('/admin-api/company/package/order/page', data);
+}
+// 套餐明细分页列表
+export async function packageDetailList(data) {
+    return await publicService.get('/admin-api/company/package/detail/page', data);
+}
