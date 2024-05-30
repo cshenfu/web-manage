@@ -647,6 +647,31 @@ export const routes = [{
                 ]
             },
             {
+                path: '/costLibrary',
+                name: 'costLibrary',
+                component: () => import('@/pages/commonDataManage/costLibrary/index.vue'),
+                redirect: '/costLibrary/list',
+                meta: {
+                    title: '项目造价库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/costLibrary/list',
+                        name: 'costLibrary',
+                        component: () => import('@/pages/commonDataManage/costLibrary/components/costLibraryList.vue'),
+                        meta: {
+                            title: '项目造价库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'costLibrary',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
                 path: '/staffManage',
                 name: 'staffManage',
                 component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),

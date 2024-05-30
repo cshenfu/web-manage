@@ -175,6 +175,12 @@ const dataServiceData = [
           url: '/cadDrawwing',
           key: 'cadDrawingData',
           headerKey:'dataServiceData'
+        },
+        {
+          title: '项目造价库',
+          url: '/costLibrary',
+          key: 'costLibrary',
+          headerKey:'dataServiceData'
         }
       ],
   },
