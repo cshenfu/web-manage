@@ -59,6 +59,7 @@
                     children: 'subList',
                 }"
                 :options="areaCodeOptions"
+                @change="handleSearch"
             >
                 <template #suffixIcon>
                     <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
@@ -74,6 +75,7 @@
                 placeholder="数据状态"
                 v-model:selectValue="searchKey.analysisStatus"
                 :options="analysisStatusOptons"
+                @updateSearch="handleSearch"
             ></select-search>
             <!-- Todo 需要确认字段 -->
             <a-input
@@ -99,7 +101,6 @@
     import { USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS,filterAreaInfo} from '../../commonData'
         const emit = defineEmits(['getModeType']);
     const props = defineProps({
-        activeKey: Number,
     });
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
@@ -124,14 +125,9 @@
             value: 3,
         },
     ]);
-    watch(
-        () => props.activeKey,
-        (val, oldVal) => {
-            if (val) {
-              resetSearch()
-            }
-        },
-    );
+    // watch(
+
+    // );
     const chooseTabs = (index) => {
         searchKey.value.source = index;
         mitt.emit('handleSearch', searchKey.value)
@@ -139,7 +135,7 @@
 
     const analysisStatusOptons = computed(()=> {
         searchKey.value.analysisStatus = null
-        return props.activeKey === 1 ? USER_COMMON_DATA_STATUS : PUBLIC_COMMON_STATUS
+        return  searchKey.value.source === 2 ? USER_COMMON_DATA_STATUS : PUBLIC_COMMON_STATUS
     })
     const defaultModeType = ref('a');
     // 搜索
@@ -148,11 +144,9 @@
     };
     // 重置
     const resetSearch = async() => {
-        for (const key in searchKey.value) {
-            if (Object.hasOwnProperty.call(searchKey.value, key)) {
-                searchKey.value[key] = null;
-            }
-        }
+        searchKey.value.areaCode = [];
+        searchKey.value.status = null;
+        searchKey.value.value5 = '';
         searchKey.value.modeType = defaultModeType.value;
         mitt.emit('resetSearch', searchKey.value);
     };

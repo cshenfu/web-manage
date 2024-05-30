@@ -19,6 +19,10 @@ export async function checkWindTowerDetail(id) {
 export async function submitCheckWindTower(data) {
     return await publicService.put('/admin-api/system/wind-tower/update', data);
 }
+// 测风塔详情
+export async function getWindTowerDetail(id) {
+    return await publicService.get(`/admin-api/system/wind-tower/detail/${id}`);
+}
 // 电网现状列表
 export async function getGridList(data) {
     return await publicService.post('/admin-api/system/power-grid-current/page', data);

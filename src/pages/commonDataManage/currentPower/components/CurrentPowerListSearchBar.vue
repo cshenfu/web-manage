@@ -135,7 +135,7 @@
         searchKey.source = index
         resetSearch()
     }
-    const defaultModeType = ref('a');
+    const defaultModeType = ref('b');
     // 搜索
     const handleSearch = () => {
         mitt.emit('handleSearch', searchKey)

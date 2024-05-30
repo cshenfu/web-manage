@@ -9,16 +9,22 @@
             :tableData="tableBaseData"
             :tableColumn="BASICS_DETAIL"
         >
-            <template #value5="{record}">
-                <div class="custom-cell" v-for="item in record['value5']"> 
-                    <span>{{ item['num1'] }}</span>
-                    <span>{{ item['num2'] }}</span>
+            <template #lngAndlat="{record}">
+                {{ record.lng }},{{ record.lat }}
+            </template>
+            <template #startTimeAndEndTime="{record}">
+                {{ record.rawFirstTime }}~{{ record.rawLastTime }}
+            </template>
+            <template #windTypeList="{record}">
+                <div class="custom-cell" v-for="item in record['windTypeList']"> 
+                    <span>{{ item['tierHeight'] }}</span>
+                    <span>{{ item['windType'] }}</span>
                 </div>
             </template>
         </TableList>
-        <h4 class="table-title"> 数据实际情况 </h4>
+        <h4 class="table-title"> 数据实际情况</h4>
         <!-- 测风塔数据实际情况 -->
-        <a-table :pagination="false" :columns="ACTUAL_DETAIL" :data-source="tableActualData[0]['data']" bordered>
+        <a-table :pagination="false" :columns="ACTUAL_DETAIL" :data-source="tableActualData" bordered>
             <template #bodyCell="{ column, text, record }">
                 <div class="custom-cell-center">{{ text }}</div>
             </template>
@@ -28,73 +34,16 @@
 <script setup>
     import { BASICS_DETAIL } from './detailOrigin';
     import TableList from '../../../../../components/tableList/TableList.vue';
-    import { reactive } from 'vue';
-    const tableBaseData = reactive([
-        {
-            value1: '111',
-            value2: 'sdjkdsj',
-            value3: '111',
-            value4: '111',
-            value5: [
-                {
-                    num1: '90m',
-                    num2: '风速、风向',
-                },
-                {
-                    num1: '90m',
-                    num2: '风速、风向',
-                },
-                {
-                    num1: '90m',
-                    num2: '风速、风向',
-                },
-                {
-                    num1: '90m',
-                    num2: '风速、风向',
-                },
-            ],
-            value6: '111',
-            value7: '111',
-        },
-    ]);
-
-    const tableActualData = reactive([
-        {
-            data: [
-                {
-                    value1: 111,
-                    value2: 112,
-                    value3: 111,
-                    value4: 111,
-                    value5: 111,
-                    value6: 111,
-                    value7: 777,
-                },
-                {
-                    value1: 111,
-                    value2: 212,
-                    value3: 111,
-                    value4: 111,
-                    value5: 111,
-                    value6: 111,
-                    value7: 777,
-                },
-                {
-                    value1: 111,
-                    value2: 312,
-                    value3: 111,
-                    value4: 111,
-                    value5: 111,
-                    value6: 111,
-                    value7: 777,
-                },
-            ],
-        },
-    ]);
+    import { reactive,onMounted,ref } from 'vue';
+    import {getWindTowerDetail} from '@/api/modules/commonDataManage'
+    import { useRoute,useRouter } from 'vue-router';
+    const route = useRoute()
+    const tableBaseData =ref([])
+    const tableActualData = ref([])
     const ACTUAL_DETAIL = [
         {
             title: '测风塔',
-            dataIndex: 'value1',
+            dataIndex: 'windTowerCode',
             align: 'center',
             colSpan: 1,
             customCell: (_, index) => {
@@ -102,7 +51,7 @@
                 // console.log(_);
                 if (index === 0) {
                     return {
-                        rowSpan: tableActualData[0]['data'].length,
+                        rowSpan: _.customCellSelf,
                     };
                 } else {
                     return {
@@ -113,35 +62,55 @@
         },
         {
             title: '数据通道',
-            dataIndex: 'value2',
+            dataIndex: 'channel',
             align: 'center',
         },
         {
             title: '理论个数',
-            dataIndex: 'value3',
+            dataIndex: 'rawIdealRow',
             align: 'center',
         },
         {
             title: '实测个数',
-            dataIndex: 'value4',
+            dataIndex: 'rawRealRow',
             align: 'center',
         },
         {
             title: '缺测数据',
-            dataIndex: 'value5',
+            dataIndex: 'rawLackRow',
             align: 'center',
         },
         {
             title: '不合理个数',
-            dataIndex: 'value6',
+            dataIndex: 'rawBadRow',
             align: 'center',
         },
         {
             title: '有效数据完整率（%）',
-            dataIndex: 'value7',
+            dataIndex: 'rawCompleteRate',
             align: 'center',
         },
     ];
+    onMounted(() => {
+        initData()
+    })
+    const initData = async()=> {
+        try {
+            const res = await getWindTowerDetail(route.query.id);
+            if(res.code === 200) {
+                tableBaseData.value =[res.data.rawData];
+                tableActualData.value = res.data.channelList.map((m)=> {
+                    return {
+                        ...m,
+                        "customCellSelf": res.data.channelList.length
+                    }
+                });
+            }
+        }catch(err) {
+            console.log('err',err);
+        }
+    }
+
 </script>
 <style scoped lang="scss">
     $primary-color: #036b64;

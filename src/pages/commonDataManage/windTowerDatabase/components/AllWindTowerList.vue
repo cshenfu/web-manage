@@ -21,14 +21,14 @@
                 </div>
             </template>
             <template #analysisStatus="{record}">
-                <template v-if="activeKey == 1">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.analysisStatus == 1">已核对</div>
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.analysisStatus == 2">解析失败</div>
-                    <div :key="activeKey" class="status-tag bind-icon" v-if="record.analysisStatus == 4">系统解析</div>
+                <template v-if="searchKey.source == 2">
+                    <div  class="status-tag pending-icon" v-if="record.analysisStatus == 1">已核对</div>
+                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 2">解析失败</div>
+                    <div  class="status-tag bind-icon" v-if="record.analysisStatus == 4">系统解析</div>
                 </template>
-                <template v-if="activeKey == 2">
-                    <div :key="activeKey" class="status-tag pending-icon" v-if="record.analysisStatus == 1">已开放</div>
-                    <div :key="activeKey" class="status-tag finish-icon" v-if="record.analysisStatus == 2">已禁用</div>
+                <template v-if="searchKey.source == 2">
+                    <div  class="status-tag pending-icon" v-if="record.analysisStatus == 1">已开放</div>
+                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 2">已禁用</div>
                 </template>
             </template>
             <template #latOrLng="{record}">
@@ -68,7 +68,6 @@
             </template>
             <template #operation="{record}">
                 <div class="operation-btn-column">
-                    <!-- <template v-if="activeKey == 1"> -->
                     <template v-if="searchKey.source == 2">
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="editFile(record)">核对</span>
@@ -79,7 +78,6 @@
                             <span class="operation-btn-item" @click.stop="recalculate(record, 'user')">重新计算</span>
                         </div>
                     </template>
-                    <!-- <template v-if="activeKey == 2"> -->
                     <template v-if="searchKey.source == 1">
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
@@ -242,10 +240,7 @@ import {getWindTowerList,checkWindTowerDetail,submitCheckWindTower} from '@/api/
 import  {removeEmpty} from '../../commonData'
 import {conversionTime} from '@/utils/conversionTime.js'
 const props = defineProps({
-    activeKey: {
-        type: Number,
-        default: 1,
-    },
+
 });
 
 const router = useRouter();
@@ -347,7 +342,7 @@ const getRowData = (row) => {
     router.push({
         path: '/windTower/detail',
         query: {
-            id: row.value1,
+            id: row.windTowerId,
         },
     });
     console.log('点击行', row);

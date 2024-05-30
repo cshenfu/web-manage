@@ -19,10 +19,10 @@
       </div>
       <package-list :activeKey="activeKey"></package-list>
     </template>
-    <div class="empty-content" v-if="!isHasBuy">
+    <!-- <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
       <div class="empty-content-memo">您所在公司暂未开通任何服务可联系平台客服进行开通</div>
-    </div>
+    </div> -->
   </div>
 </template>
 

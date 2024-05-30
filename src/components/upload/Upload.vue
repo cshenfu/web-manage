@@ -64,7 +64,7 @@
                         ></iconpark-icon>
                     </div>
                     </div>
-                    <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">文件上传中…</span></div>
+                    <!-- <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf}}文件上传中…</span></div> -->
                     
                 </li>
             </ul>
@@ -156,6 +156,8 @@
     watch(
         () => props.defaultFiles,
         (nl) => {
+            console.log('观察',nl);
+            
         fileList.value = nl;
         },
         { deep: true, immediate: true },
@@ -218,8 +220,6 @@
         if (props.isImmediatelyUpload) {
             let obsUpload = useObsUpload();
             processSelf.value = obsUpload.processSize;
-            let aaa = ref(111.2142142142124124)
-            console.log(Math.floor(aaa.value),'sssss',processSelf.value);
             fileList.value.forEach((item) => {
                 console.log(item);
                 if (item.uid === file.file.uid) {
