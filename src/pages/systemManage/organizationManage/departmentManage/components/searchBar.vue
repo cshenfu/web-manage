@@ -31,7 +31,7 @@
     </SearchBar>
 </template>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { ref, onMounted } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     const emits = defineEmits(['viewType']);
@@ -41,70 +41,12 @@
             default: 0,
         },
     });
-    const areaCodeData = ref([]);
-    const areaCodeOptions = ref([]);
     onMounted(() => {});
-    const provideData = [
-        {
-            label: '省维度',
-            value: '1',
-        },
-        {
-            label: '市维度',
-            value: '2',
-        },
-        {
-            label: '区维度',
-            value: '3',
-        },
-    ];
-    const isSelectOpen = ref({
-        first: false,
-    });
-    const openDropDown = (open, type) => {
-        isSelectOpen.value[type] = open;
-    };
-    const changeAreaData = (val) => {
-        areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
-        console.log(areaCodeOptions.value);
-        searchInfo.value.geo = [];
-        emits('handleSearchCommon', searchInfo.value);
-    };
-    const dataState = reactive({
-        0: [
-            {
-                label: '系统解析',
-                value: 1,
-            },
-            {
-                label: '已核对',
-                value: 2,
-            },
-            {
-                label: '解析错误',
-                value: 3,
-            },
-        ],
-        1: [
-            {
-                label: '已开放',
-                value: 1,
-            },
-            {
-                label: '已禁用',
-                value: 2,
-            },
-        ],
-    });
     const viewType = ref(2);
     const searchInfo = ref({
         rangeType: '1',
         geo: [],
     });
-    // 切换视图类型
-    const onChangeViewType = () => {
-        emits('viewType', viewType.value);
-    };
     // 搜索
     const handleSearchEvent = (infos) => {
         console.log(searchInfo.value);

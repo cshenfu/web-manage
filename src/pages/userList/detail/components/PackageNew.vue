@@ -142,18 +142,15 @@
         });
     };
     const getUserPackage = () => {
-        console.log(1111111, '------------');
-        console.log(route.query.id);
         packageDetail({
             itemType: props.itemType, // 第一期只有一键风电可研
             companyId: route.query.id,
         }).then((res) => {
-            console.log(res);
             if (res['code'] == 200) {
                 data.value = [{
                     id: res.data.id,
                     title: res.data.itemName,
-                    type: res.data.payWay || 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
+                    type: res.data.payWay || 2,
                     rangeDate: `${dayjs(res.data.startTime).format('YYYY-MM-DD')}~${dayjs(res.data.endTime).format('YYYY-MM-DD')}`,
                     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
                     residueNum: res.data.residueNum, // 剩余次数
