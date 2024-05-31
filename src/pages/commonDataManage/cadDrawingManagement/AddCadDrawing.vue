@@ -49,7 +49,7 @@
             </a-form-item> 
           </a-col>
           <a-col :span="12" v-show="formState.value5 !==1">
-            <a-form-item name="value6" label="" >
+            <a-form-item name="value6" label="套图总数量" >
               <a-input-number @blur="addThunderMap" v-model:value="formState.value6" min="1"  addon-after="张"  style="width: 356px" placeholder="请输入套图总数量"/>
             </a-form-item>
           </a-col>
@@ -97,6 +97,19 @@
               </a-form-item>
             </div>
           </a-col>
+          <a-col :span="12">
+            <a-form-item
+              label="更新说明"
+              name="des"
+            >
+              <a-textarea
+                  style="width: 750px"
+                  v-model:value="formState.des"
+                  placeholder="请输入更新说明"
+                  :rows="4"
+              />
+          </a-form-item>
+          </a-col>
         </a-row>
         <a-form-item style="text-align: center" class="footer-list">
             <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
@@ -139,6 +152,7 @@ const rules = {
   value4: [{ required: true, message: '请选择版本号', trigger: 'change' }],
   value5: [{ required: true, message: '请选择图类型', trigger: 'change'}],
   value6: [{ required: true, message: '请输入套图总数量', trigger: 'blur', validator: validateFileValue6, }],
+  value7: [{ required: false, message: '请输入更新说明', trigger: 'blur' }],
 };
 const formState = ref({
   value1:'',
@@ -152,7 +166,8 @@ const formState = ref({
       data: [],
       data2: [],
     }
-  ]
+  ],
+  des: '',
 })
 const fileTypes = 'jpg,jpeg,png';
 const fileTypeMessage = ref('目前支持 JPG、PNG 格式');

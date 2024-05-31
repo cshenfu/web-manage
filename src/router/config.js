@@ -644,6 +644,70 @@ export const routes = [{
                             keepAlive: true
                         },
                     },
+                    {
+                        path: '/cadDrawwing/detail',
+                        name: 'CadDrawingMangagementDetail',
+                        component: () => import('@/pages/commonDataManage/cadDrawingManagement/CadDrawingMangagementDetail.vue'),
+                        meta: {
+                            title: '制图详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'cadDrawingData',
+                            keepAlive: true
+                        },
+                    },
+                ]
+            },
+            {
+                path: '/design',
+                name: 'designSpecificationManagement',
+                component: () => import('@/pages/commonDataManage/designSpecificationManagement/Index.vue'),
+                redirect: '/design/list',
+                meta: {
+                    title: '设计标准规范管理',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/design/list',
+                        name: 'DesignSpecification',
+                        component: () => import('@/pages/commonDataManage/designSpecificationManagement/DesignSpecification.vue'),
+                        meta: {
+                            title: '设计标准规范管理',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'designData',
+                            keepAlive: true
+                        }
+                    },
+                    {
+                        path: '/design/add',
+                        name: 'AddDesignSpecification',
+                        component: () => import('@/pages/commonDataManage/designSpecificationManagement/AddDesignSpecification.vue'),
+                        meta: {
+                            title: '新增制图',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'designData',
+                            keepAlive: true
+                        }
+                    },
+                    {
+                        path: '/design/detail',
+                        name: 'DesignSpecificationDetail',
+                        component: () => import('@/pages/commonDataManage/designSpecificationManagement/DesignSpecificationDetail.vue'),
+                        meta: {
+                            title: '制图详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'designData',
+                            keepAlive: true
+                        }
+                    }
                 ]
             },
             {

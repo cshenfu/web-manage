@@ -175,6 +175,12 @@ const dataServiceData = [
           url: '/cadDrawwing',
           key: 'cadDrawingData',
           headerKey:'dataServiceData'
+        },
+        {
+          title: '设计标准规范管理',
+          url: '/design',
+          key: 'designData',
+          headerKey:'dataServiceData'
         }
       ],
   },
