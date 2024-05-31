@@ -109,7 +109,7 @@
             height: calc(100vh - 120px);
         }
         .staff-list-content {
-            padding: 0 12px;
+            padding: 0 24px 0 12px;
             background-color: #fff;
             flex: 1;
             margin-left: 20px;
