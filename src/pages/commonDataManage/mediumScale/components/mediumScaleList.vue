@@ -46,7 +46,6 @@
     });
     // 点击行获取数据
     const getRowData = (val) => {
-        console.log(val);
         // 跳转到详情页面
         router.push({
             path: '/mediumScale/detail',
@@ -66,6 +65,16 @@
         router.push({
             path: '/mediumScale/edit'
         })
+    }
+    // 编辑
+    const edit = (row) => {
+        router.push({
+            path: '/mediumScale/edit'
+        })
+    }
+    // 删除
+    const del = (row) => {
+        console.log('删除');
     }
 </script>
 <style scoped lang="scss">

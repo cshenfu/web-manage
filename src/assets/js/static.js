@@ -105,12 +105,6 @@ const dataServiceData = [
           headerKey:'dataServiceData'
         },
         {
-          title: '中尺度数据库',
-          url: '/mediumScale',
-          key: 'mediumScaleData',
-          headerKey:'dataServiceData'
-        },
-        {
           title: '气候数据库',
           url: '/climate',
           key: 'climateData',
@@ -187,7 +181,12 @@ const dataServiceData = [
           url: '/costLibrary',
           key: 'costLibrary',
           headerKey:'dataServiceData'
-        }
+        },{
+          title: '中尺度数据库',
+          url: '/mediumScale',
+          key: 'mediumScaleData',
+          headerKey:'dataServiceData'
+        },
       ],
   },
 ]
