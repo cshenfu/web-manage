@@ -184,6 +184,7 @@ export const routes = [{
                 path: '/geology',
                 name: 'geology',
                 redirect: '/geology/list',
+                component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
                 meta: {
                     title: '地质数据库',
                     showBreadcrumb: true,
@@ -191,7 +192,7 @@ export const routes = [{
                 children: [{
                     path: '/geology/list',
                     name: 'geologyList',
-                    component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
+                    component: () => import('@/pages/commonDataManage/geologyData/geologyHome.vue'),
                     meta: {
                         title: '地质数据库',
                         showBreadcrumb: true,
@@ -751,6 +752,18 @@ export const routes = [{
                         component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleList.vue'),
                         meta: {
                             title: '中尺度数据库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'mediumScaleData',
+                            keepAlive: true
+                        }
+                    },{
+                        path: '/mediumScale/edit',
+                        name: 'mediumScaleHandle',
+                        component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleHandle.vue'),
+                        meta: {
+                            title: '中尺度数据操作',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
