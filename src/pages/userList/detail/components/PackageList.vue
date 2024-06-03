@@ -67,12 +67,7 @@ const route = useRoute();
 const router = useRouter();
 const tableColumn = ref([])
 const loading = ref(false)
-const dataList = ref([
-    {
-        id: 1,
-        projectName: 'wwwwww'
-    }
-])
+const dataList = ref([])
 const page = ref({
     pageNo: 1,
     pageSize: 10,
@@ -86,15 +81,14 @@ const changePage = (val) => {
 };
     // 搜索
     const handleSearch = () => {
+        page.value.pageNo = 1;
         initData()
     };
     // 重置
     const resetSearch = async() => {
-        for (const key in searchKey) {
-            if (Object.hasOwnProperty.call(searchKey, key)) {
-                searchKey[key] = null;
-            }
-        }
+        searchKey.value.dataTime = []
+        searchKey.value.projectId = ''
+        handleSearch()
     };
 // 初始化数据
 const initData = async() => { 
@@ -102,8 +96,8 @@ const initData = async() => {
         companyId: route.query.companyId,
         pageNo: page.value.pageNo,
         pageSize: page.value.pageSize,
-        createStartTime: searchKey.value.dataTime.length > 0?searchKey.value.dataTime[0]:undefined ,
-        createEndTime:searchKey.value.dataTime.length > 0?searchKey.value.dataTime[1]:undefined ,
+        createStartTime: searchKey.value.dataTime && searchKey.value.dataTime.length > 0?searchKey.value.dataTime[0]:undefined ,
+        createEndTime: searchKey.value.dataTime && searchKey.value.dataTime.length > 0?searchKey.value.dataTime[1]:undefined ,
     }
     if(props.activeKey !==1) {
         data.projectId = searchKey.value.projectId
@@ -135,6 +129,8 @@ const goAttachment = (val)=> {
 }
 watch(() => props.activeKey, (nl, ol) => {
     page.value.pageNo = 1
+    searchKey.value.dataTime = []
+    searchKey.value.projectId = ''
     if (nl == 1) {
         tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
     } else {

@@ -414,3 +414,10 @@ $primary-color:#036B64;
   cursor: pointer;
   @include ellipsisText(3);  
 }
+// 右侧空间样式
+.rigth-space-content {
+  background-color: #fff;
+  padding: 32px 24px  16px 24px;
+  position: relative;
+  min-height: calc(100vh - 120px);
+}

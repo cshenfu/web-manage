@@ -37,6 +37,25 @@ const CAD_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+const DETAIL_LIST_CLOUMN = [{
+        title: '更新时间',
+        dataIndex: 'handleTime'
+    }, 
+    {
+        title: '更新人',
+        dataIndex: 'handleUser'
+    }, {
+        title: '版本',
+        scopedSlots: 'handleType'
+    }, {
+        title: '源文件附件',
+        dataIndex: 'handleCont'
+    }, {
+        title: 'PDF文件',
+        dataIndex: 'remark'
+    }
+]
+
 const USER_DETAIL_LOG = [{
     title: '操作时间',
     dataIndex: 'handleTime'
@@ -59,4 +78,5 @@ const USER_DETAIL_LOG = [{
 export{
     CAD_TABLE_LIST_CLOUMN,
     USER_DETAIL_LOG,
+    DETAIL_LIST_CLOUMN
 }

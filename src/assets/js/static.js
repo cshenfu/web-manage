@@ -177,6 +177,12 @@ const dataServiceData = [
           headerKey:'dataServiceData'
         },
         {
+          title: '设计标准规范管理',
+          url: '/design',
+          key: 'designData',
+          headerKey:'dataServiceData'
+        },
+        {
           title: '项目造价库',
           url: '/costLibrary',
           key: 'costLibrary',
