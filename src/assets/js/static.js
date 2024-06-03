@@ -104,12 +104,12 @@ const dataServiceData = [
           key: 'windTowerData',
           headerKey:'dataServiceData'
         },
-        // {
-        //   title: '中尺度数据库',
-        //   url: '',
-        //   key: 'mediumScaleData',
-        //   headerKey:'dataServiceData'
-        // },
+        {
+          title: '中尺度数据库',
+          url: '/mediumScale',
+          key: 'mediumScaleData',
+          headerKey:'dataServiceData'
+        },
         {
           title: '气候数据库',
           url: '/climate',

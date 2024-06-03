@@ -210,6 +210,7 @@
     import { onMounted, ref } from 'vue';
     import { useRoute } from 'vue-router';
     import { getGeologyDetail } from '@/api/modules/geology.js';
+    import { editorFormatPath, editorFormatFullPath } from '@/utils/editorFormatPath';
     const route = useRoute();
     const params = ref({
         affiliationCodeName: '', // 所属区域name
@@ -267,6 +268,21 @@
             getGeologyDetail(route.query.id).then((res) => {
                 if (res.code == 200) {
                     params.value = Object.assign(params.value, res.data);
+                    // 富文本内容处理
+                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation ? res.data.regionalGeologyConditionEvaluation : '').then(
+                        (result) => {
+                            params.value.regionalGeologyConditionEvaluation = result;
+                        },
+                    );
+                    editorFormatFullPath(res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '').then((result) => {
+                        params.value.regionalGeologyInfo = result;
+                    });
+                    editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
+                        params.value.regionalHydrologyInfo = result;
+                    });
+                    editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
+                        params.value.conclusionEvaluation = result;
+                    });
                 }
             });
         }

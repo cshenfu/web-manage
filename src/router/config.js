@@ -672,6 +672,31 @@ export const routes = [{
                 ]
             },
             {
+                path: '/mediumScale',
+                name: 'mediumScaleData',
+                component: () => import('@/pages/commonDataManage/mediumScale/index.vue'),
+                redirect: '/mediumScale/list',
+                meta: {
+                    title: '中尺度数据库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/mediumScale/list',
+                        name: 'mediumScaleData',
+                        component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleList.vue'),
+                        meta: {
+                            title: '中尺度数据库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'mediumScaleData',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
                 path: '/staffManage',
                 name: 'staffManage',
                 component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),
