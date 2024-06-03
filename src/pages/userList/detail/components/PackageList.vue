@@ -110,8 +110,8 @@ const initData = async() => {
                     ...m,
                     'attachmentNum':m.attachment&&m.attachment.length,
                     createTimeSelf: dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
-                    startTimeSelf: dayjs(m.startTime).format('YYYY-MM-DD HH:mm:ss'),
-                    endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD HH:mm:ss')
+                    startTimeSelf: dayjs(m.startTime).format('YYYY-MM-DD'),
+                    endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD')
                 }
             })
             page.value.total = res.data.total
