@@ -17,10 +17,18 @@
             <template #state="record">
                 <span>{{ record['state'] == 1 ? '已绑定' : '未绑定' }}</span>
             </template>
+            <template #value2="{ record }">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.value2 }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
+            </a-popover>
+            </template>
             <template #operation="record">
-                <span class="handle-span" v-if="record['state'] == 2" @click="del(record)">删除</span>
-                <span class="handle-span" v-else @click="handleState(0, record)">置为停用</span>
-                <span v-if="props.activeKey == 4 || props.activeKey == 1" class="handle-span" @click="handleState(1, record)">启用</span>
+                <span class="handle-span" @click="del(record)">删除</span>
+                <span class="handle-span"  @click="handleState(0, record)">置为停用</span>
+                <span class="handle-span" @click="handleState(1, record)">启用</span>
             </template>
         </TableList>
         <!-- 置为停用、启用 -->
@@ -56,27 +64,6 @@
                             placeholder="请输入原因"
                         />
                     </a-form-item>
-                    <a-form-item
-                            class="tip-form-item"
-                            label="附件"
-                            name="annex"
-                            >
-                            <Upload
-                                :defaultFiles="formState.annex"
-                                :fileTypes="fileTypes" 
-                                :fileSize="50"
-                                :maxCount="5"
-                                fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式"
-                                fileSizeMessage="文件最大50M"
-                                @upFileList="getUploadFile"
-                                >
-                                <template #tip>
-                                    <div class="tip">JPG、PNG、PDF、doc、docx格式<br/>
-                                        上限5个，单个文件最大50M
-                                    </div>
-                                </template>
-                            </Upload>
-                        </a-form-item>
                 </a-form>
             </template>
         </tips-modal>
@@ -169,7 +156,7 @@
         stateValue.value = type;
         openModal.value = true;
         tipTitle.value = type ? '启用提示' : '停用提示';
-        tipContent.value = type ? '确定启用该客户的账号么？' : '确定停用【公司主体名称】该账号么？停用后用户将无法使用创建报告功能'
+        tipContent.value = type ? '确定启用该客户的账号么？' : '确定停用该设备么？'
     };
     const handleModal = (value) => {
         if (value) {
@@ -184,6 +171,7 @@
     // 删除弹窗
     const openTipsHandleModal = ref(false)
     const del = (row) => {
+        console.log('删除', row);
         openTipsHandleModal.value = true;
     }
     const tipsHandleModal = (value) => {

@@ -2,7 +2,7 @@
     <div class="detail-header">
         <div class="header-info">
             <div class="logo">
-                <img :src="dataInfoDetail.logoUrl" alt="" />
+                <img :src="dataInfoDetail.logo" alt="" />
             </div>
             <div class="info">
                 <h3>
