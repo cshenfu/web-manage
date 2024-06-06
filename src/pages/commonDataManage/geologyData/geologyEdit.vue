@@ -368,6 +368,43 @@
                                 ></a-input>
                             </a-form-item>
                         </a-col>
+                        <a-col :span="11" :offset="2"
+                            ><a-form-item
+                                name="permafrostDepth"
+                                class="noRequiredFormItem"
+                            >
+                                <template #label>
+                                    <span class="self-label">冻土深度</span>
+                                </template>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.permafrostDepth"
+                                    suffix="m"
+                                ></a-input>
+                            </a-form-item>
+                        </a-col>
+                        <a-col :span="11"
+                            ><a-form-item
+                                name="floodWaterLevel"
+                                class="noRequiredFormItem"
+                                :rules="[
+                                    {
+                                        required: false,
+                                        message: '请输入洪水水位',
+                                        trigger: 'blur',
+                                    },
+                                ]"
+                            >
+                                <template #label>
+                                    <span class="self-label">洪水水位</span>
+                                </template>
+                                <a-input
+                                    placeholder="请输入"
+                                    v-model:value="formState.floodWaterLevel"
+                                    suffix="m"
+                                ></a-input>
+                            </a-form-item>
+                        </a-col>
                     </a-row>
                     <a-row>
                         <a-col :span="24"
@@ -430,14 +467,25 @@
                     </a-form-item>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>结论与评价</span>
+                        <span>结论</span>
                     </h4>
                     <a-form-item
-                        name="conclusionEvaluation"
+                        name="conclusion"
                         :rules="[{ required: true, message: '请输入描述' }]"
                     >
-                        <ckeditor v-model:dataHtml="formState.conclusionEvaluation"></ckeditor>
+                        <ckeditor v-model:dataHtml="formState.conclusion"></ckeditor>
                     </a-form-item>
+                    <h4 class="content-title require-item">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>评价</span>
+                    </h4>
+                    <a-form-item
+                        name="evaluation"
+                        :rules="[{ required: true, message: '请输入描述' }]"
+                    >
+                        <ckeditor v-model:dataHtml="formState.evaluation"></ckeditor>
+                    </a-form-item>
+
                     <a-form-item style="text-align: center">
                         <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
                         <a-button class="handle-button" type="primary" @click="submitForm"
@@ -581,7 +629,8 @@
                     originResData.regionalGeologyConditionEvaluation = '';
                     originResData.regionalGeologyInfo = '';
                     originResData.regionalHydrologyInfo = '';
-                    originResData.conclusionEvaluation = '';
+                    originResData.conclusion = '';
+                    originResData.evaluation = '';
 
                     formState.value = { ...originResData };
                     // 拐点数据json格式转换
@@ -625,8 +674,11 @@
                     editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
                         formState.value.regionalHydrologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
-                        formState.value.conclusionEvaluation = result;
+                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then((result) => {
+                        formState.value.conclusion = result;
+                    });
+                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
+                        formState.value.evaluation = result;
                     });
 
                     // console.log(formState.value);
@@ -653,9 +705,11 @@
         geologyFileCondition: [],
 
         regionalGeologyInfo: '', // 区域地址信息
+        conclusion: '', // 结论
+        evaluation: '', // 评价
         regionalGeologyConditionEvaluation: '', // 场区地质条件与评价
         regionalHydrologyInfo: '', // 区域水文情况
-        conclusionEvaluation: '', // 结论评价
+        // conclusionEvaluation: '', // 结论评价
 
         epa: '', // 场址地震动峰值加速度 epa
         ld: '', // 场址地震基本烈度
@@ -771,9 +825,11 @@
                         // conclusionEvaluation: editorFormatPath(
                         //     formState.value.conclusionEvaluation,
                         // ), // 结论评价
-                        conclusionEvaluation: 
-                            formState.value.conclusionEvaluation
-                        , // 结论评价
+                        // conclusionEvaluation: 
+                        //     formState.value.conclusionEvaluation
+                        // , // 结论评价
+                        evaluation: formState.value.evaluation, // 评价
+                        conclusion: formState.value.conclusion, // 建议
                         districtCode:
                             selectData.value.code.length == 1
                                 ? 0
@@ -783,7 +839,9 @@
                         geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
                         geologyFileCondition: JSON.stringify(filesData),
                         geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
-                        groundwaterDepth: formState.value.groundwaterDepth, // 地下水��深
+                        groundwaterDepth: formState.value.groundwaterDepth, // 地下水埋深
+                        floodWaterLevel: formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0 ? formState.value.floodWaterLevel : '', // 洪水水位
+                        permafrostDepth: formState.value.permafrostDepth || formState.value.permafrostDepth == 0 ? formState.value.permafrostDepth : '', // 冻土深度
                         handleKeyword: formState.value.handleKeyword, // 地基处理关键字
                         ld: formState.value.ld, // 场址地震基本烈
                         id: route.query.id ? route.query.id : '', // 主键id
@@ -870,4 +928,11 @@
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';
+    .noRequiredFormItem{
+        :deep(.self-label) {
+            &::before{
+                content: '' !important;
+            }
+        }
+    }
 </style>

@@ -151,6 +151,14 @@
                     <span>地下水埋深(m)</span>
                     <p>{{ params.groundwaterDepth }}</p>
                 </a-col>
+                <a-col :span="8">
+                    <span>冻土深度(m)</span>
+                    <p>{{ params.bbb }}</p>
+                </a-col>
+                <a-col :span="8">
+                    <span>洪水水位(m)</span>
+                    <p>{{ params.ccc }}</p>
+                </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>
                     <p>{{ params.bearingStratumInfo }}</p>
@@ -189,10 +197,19 @@
 
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            结论与评价
+            结论
         </h4>
         <editorEle
-            :dataHtml="params.conclusionEvaluation"
+            :dataHtml="params.conclusion"
+            class="text-field"
+            :readOnly="true"
+        ></editorEle>
+        <h4 class="content-title">
+            <img src="../../../assets/img/user/detail-title.png" alt="" />
+            评价
+        </h4>
+        <editorEle
+            :dataHtml="params.evaluation"
             class="text-field"
             :readOnly="true"
         ></editorEle>
@@ -242,7 +259,9 @@
         regionalGeologyInfo: '', // 区域地质信息
         regionalGeologyConditionEvaluation: '', // 场区地质条件与评价
         regionalHydrologyInfo: '', // 区域水文情况
-        conclusionEvaluation: '', // 结论评价
+        // conclusionEvaluation: '', // 结论评价
+        evaluation: '', // 评价
+        conclusion: '', // 结论
         geologyFileRespList: [], // 文件对象
     });
     const lieObj = {
@@ -280,8 +299,14 @@
                     editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
                         params.value.regionalHydrologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
-                        params.value.conclusionEvaluation = result;
+                    // editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
+                    //     params.value.conclusionEvaluation = result;
+                    // });
+                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then((result) => {
+                        params.value.conclusion = result;
+                    });
+                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
+                        params.value.evaluation = result;
                     });
                 }
             });
