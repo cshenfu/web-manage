@@ -302,6 +302,7 @@
                         areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
                     }
+                    formState.value.parentId = res.data.parentId ? res.data.parentId : null
                     formState.value.id = res.data.companyId
                     formState.value.systemContact = res.data.administrator? res.data.administrator:{contactName: '',contactPhone: '',type:1};
                     uploadImgEle.value.updateFileData([res.data.logo]);

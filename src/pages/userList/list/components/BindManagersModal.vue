@@ -60,6 +60,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import TipsModal from './TipsModal.vue';
 import {getAdminList,bindAdmin} from '@/api/modules/user'
+import { message } from 'ant-design-vue';
 const props = defineProps({
     openManageSetModal: {
         type: Boolean,
@@ -71,7 +72,7 @@ const props = defineProps({
     
     }
 })
-const emits = defineEmits(["update:openManageSetModal"])
+const emits = defineEmits(["update:openManageSetModal","refreshList"])
 const labelCol = {
     style: {
         width: '70px',
@@ -82,6 +83,7 @@ const labelCol = {
     const manageFormRef = ref(null)
     const tipMangeTitle ='管理员设置'
     const manageformState = ref({
+        id:null,
         companyName:'',
         companyAccount:'',
         contactName:'',
@@ -99,15 +101,16 @@ const labelCol = {
     };
     // 提交管理设置
     const submitManageSet = async() => {
-        let {contactName,contactPhone,reason} = manageformState.value
+        let {contactName,contactPhone,reason,id} = manageformState.value
         let data = {
-            id:props.companyData.companyId,
+            id,
+            companyId:manageformState.value.companyId,
             contactName,contactPhone,reason
         }
         try {
             let res = await bindAdmin(data)
-            if(res.code == 200) {
-                console.log('绑定成功',res);
+            if(res.data) {
+                message.success("设置管理员成功");
                 emits('update:openManageSetModal',!props.openManageSetModal)
                 manageFormRef.value.resetFields()
                 emits('refreshList')

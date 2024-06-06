@@ -82,11 +82,11 @@
                     ]"
                 >
                     <a-radio-group v-model:value="openFormData.type" name="radioGroup">
-                        <a-radio value="1">雷暴</a-radio>
+                        <a-radio :value="1">雷暴</a-radio>
                         <!-- <a-radio value="2">覆冰</a-radio> -->
-                        <a-radio value="2">酸雨</a-radio>
-                        <a-radio value="3">温度</a-radio>
-                        <a-radio value="4">风压</a-radio>
+                        <a-radio :value="2">酸雨</a-radio>
+                        <a-radio :value="3">温度</a-radio>
+                        <a-radio :value="4">风压</a-radio>
                     </a-radio-group>
                 </a-form-item>
             </a-form>

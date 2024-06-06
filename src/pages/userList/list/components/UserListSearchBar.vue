@@ -64,7 +64,7 @@
                     </template>
                 </a-date-picker>
             </div>
-            <a-input
+            <!-- <a-input
                 allowClear
                 class="site-input-right search-item-box"
                 v-model:value="searchKey.companyName"
@@ -74,8 +74,8 @@
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
-            </a-input>
-              <!-- <select-search
+            </a-input> -->
+              <select-search
                 show-search
                 class="search-item-box"
                 placeholder="客户名称"
@@ -85,7 +85,9 @@
                 :filter-option="false"
                 :not-found-content="null"
                 @search="handleSearchCompanyName"
-            ></select-search> -->
+                @updateSearch="handleSearch"
+                @blur="restCompanyNameOptoninsFn"
+            ></select-search>
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
@@ -146,6 +148,8 @@
     import { reactive,ref,onMounted } from 'vue';
     import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
     import { getProvince, } from '@/api/modules/public';
+    import  {getCompanyPage} from '@/api/modules/user'
+    import { useDebounceFn } from '@vueuse/core'
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 用户状态
     const stopUseOptions = STOP_USER_STATUS_OPTIONS;
@@ -197,19 +201,39 @@
         searchKey.dateTime = []
         emit('resetSearch', searchKey);
     };
-    const handleSearchCompanyName = (val)=> {
+    const handleSearchCompanyName = useDebounceFn(async(val) => {
+        if(!val) {
+            companyNameOptonins.value = []
+            return
+        }
         console.log('search',val);
-        companyNameOptonins.value = [
-            {
-                label:11,
-                value:11
-            },
-            {
-                label:223244,
-                value: 333
+        let data  = {
+            companyName:val,
+            page: 1,
+            pageSize: 100,
+        }
+        try {
+            let res = await getCompanyPage(data)
+            if(res.code == 200) {
+                console.log('我就是看看',res);
+                companyNameOptonins.value = res.data?.list.map(item => {
+                    return {
+                        label:item.companyName,
+                        value:item.companyName
+                    }
+                })
+            }else {
+                companyNameOptonins.value = []
+
             }
-        ]
-        
+
+        }catch(e) {
+            console.log(e);
+        }
+            
+    }, 300)
+    const restCompanyNameOptoninsFn = ()=> {
+        companyNameOptonins.value = []
     }
     defineExpose({
         searchKey,

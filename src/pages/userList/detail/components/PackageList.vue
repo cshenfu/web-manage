@@ -29,6 +29,7 @@
         </template>
         <template #isPresent="{record}">
             <div class="status-tag finish-icon" v-if="record.isPresent ==1">赠送</div>
+            <div  v-else>--</div>
         </template>
         <template #attachmentNum="{record}">
             <a @click="goAttachment(record)" v-if="record.attachmentNum">下载</a>

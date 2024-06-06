@@ -29,3 +29,23 @@ export const checkLogIsOpen = ()=> {
         })();
       }
 }
+// 根据省市区code数组递归查出相对应的省市区名称
+export const getAreaName =  (codes, regions)=> { 
+  if (codes.length === 0 || !codes[0]) {  
+    return '--';  
+  }
+  const firstCode = codes[0];  
+  const foundRegion = regions.find((region) => region.regionCode === firstCode);  
+  
+  if (!foundRegion) {  
+   return '' 
+  }  
+  
+  if (codes.length === 1) {  
+    return foundRegion.regionName;  
+  } else {  
+    const childCodes = codes.slice(1);
+    const childNames = getAreaName(childCodes, foundRegion.subList);
+   return foundRegion.regionName + '/' + childNames;
+  }
+}  
