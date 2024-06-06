@@ -407,8 +407,13 @@
                         </a-col>
                     </a-row>
                     <a-row>
+                        <h4 class="content-title require-item">
+                            <img src="@/assets/img/user/detail-title.png" alt="" />
+                            <span>持力层描述</span>
+                        </h4>
                         <a-col :span="24"
-                            ><a-form-item
+                            >
+                            <!-- <a-form-item
                                 name="bearingStratumInfo"
                                 :rules="[
                                     {
@@ -426,7 +431,17 @@
                                     placeholder="请输入"
                                     v-model:value="formState.bearingStratumInfo"
                                 ></a-textarea>
-                            </a-form-item>
+                            </a-form-item> -->
+                            <a-form-item
+                                name="bearingStratumInfo"
+                                :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
+                            >
+                                <ckeditor
+                                    @blur="getHtml"
+                                    ref="powerEditors"
+                                    v-model:dataHtml="formState.bearingStratumInfo"
+                                ></ckeditor>
+                    </a-form-item>
                         </a-col>
                     </a-row>
                     <h4 class="content-title require-item">

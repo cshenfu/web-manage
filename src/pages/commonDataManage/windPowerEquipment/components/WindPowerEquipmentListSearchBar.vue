@@ -8,7 +8,7 @@
                 :options="deviceCapacityData"
                 @updateSearch="handleSearch"
             ></select-search>
-            <select-search
+            <select-search 
             class="search-item-box"
                 placeholder="风机类型"
                 v-model:selectValue="searchKey.deviceType"
