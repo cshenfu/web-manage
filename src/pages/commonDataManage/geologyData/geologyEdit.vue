@@ -629,7 +629,7 @@
                         formState.value.conclusionEvaluation = result;
                     });
 
-                    console.log(formState.value);
+                    // console.log(formState.value);
                 }
             });
         }
@@ -671,7 +671,7 @@
     });
     // 获取文件
     const getUploadFile = async (val, type) => {
-        console.log(val);
+        // console.log(val);
         if (type == 3) {
             formState.value.geologyFileCondition = [val];
             currentPowerFormRef.value.validateFields(['geologyFileCondition']);
@@ -760,17 +760,20 @@
         currentPowerFormRef.value
             .validateFields()
             .then((values) => {
-                console.log('Received values of form: ', values);
-                console.log(formState.value.conclusionEvaluation);
+                // console.log('Received values of form: ', values);
+                // console.log(formState.value.conclusionEvaluation);
                 if (soilPropertyRef.value.formatGetData()) {
                     const params = {
                         affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
                         areaLevel: selectData.value.code.length, // 1省2市3区
                         bearingStratumInfo: formState.value.bearingStratumInfo, // 持力层描述
                         centerPoint: '', // 中心点经纬度
-                        conclusionEvaluation: editorFormatPath(
-                            formState.value.conclusionEvaluation,
-                        ), // 结论评价
+                        // conclusionEvaluation: editorFormatPath(
+                        //     formState.value.conclusionEvaluation,
+                        // ), // 结论评价
+                        conclusionEvaluation: 
+                            formState.value.conclusionEvaluation
+                        , // 结论评价
                         districtCode:
                             selectData.value.code.length == 1
                                 ? 0
@@ -788,13 +791,20 @@
                             typeof formState.value.locations == 'string'
                                 ? formState.value.locations
                                 : JSON.stringify(formState.value.locations), // 拐点坐标
-                        regionalGeologyConditionEvaluation: editorFormatPath(
-                            formState.value.regionalGeologyConditionEvaluation,
-                        ), // 地质条件评价
-                        regionalGeologyInfo: editorFormatPath(formState.value.regionalGeologyInfo), // 区域地址信息
-                        regionalHydrologyInfo: editorFormatPath(
-                            formState.value.regionalHydrologyInfo,
-                        ), // 区域水文情况
+                        regionalGeologyConditionEvaluation: 
+                            formState.value.regionalGeologyConditionEvaluation
+                        , // 地质条件评价
+                        // regionalGeologyConditionEvaluation: editorFormatPath(
+                        //     formState.value.regionalGeologyConditionEvaluation,
+                        // ), // 地质条件评价
+                        // regionalGeologyInfo: editorFormatPath(formState.value.regionalGeologyInfo), // 区域地址信息
+                        // regionalHydrologyInfo: editorFormatPath(
+                        //     formState.value.regionalHydrologyInfo,
+                        // ), // 区域水文情况
+                        regionalGeologyInfo: formState.value.regionalGeologyInfo, // 区域地址信息
+                        regionalHydrologyInfo: 
+                            formState.value.regionalHydrologyInfo
+                        , // 区域水文情况
                         siteClassification: formState.value.siteClassification, // 场地类别
                         source: formState.value.source ? formState.value.source :  1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
                         status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
@@ -802,7 +812,7 @@
                         tg: formState.value.tg, // 地��动反应��特征周期
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
-                    console.log(params);
+                    // console.log(params);
                     // debugger;
                     if (route.query.id) {
                         // 更新编辑操作

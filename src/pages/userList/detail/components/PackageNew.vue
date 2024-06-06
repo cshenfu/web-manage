@@ -14,7 +14,7 @@
                 </p>
                 <p>
                     <span>服务类型：<i>
-                        {{ card['type'] == 1 ? '试用服务' : '按次付费' }}
+                        {{ card['type'] ? '试用服务' : '按次付费' }}
                     </i></span>
                 </p>
                 <p>
@@ -150,7 +150,7 @@
                 data.value = [{
                     id: res.data.id,
                     title: res.data.itemName,
-                    type: res.data.payWay || 2,
+                    type: res.data.isTry,
                     rangeDate: `${dayjs(res.data.startTime).format('YYYY-MM-DD')}~${dayjs(res.data.endTime).format('YYYY-MM-DD')}`,
                     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
                     residueNum: res.data.residueNum, // 剩余次数

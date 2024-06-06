@@ -15,7 +15,9 @@
                 <a-tab-pane key="1" tab="">
                     <menuPermissions></menuPermissions>
                 </a-tab-pane>
-                <a-tab-pane key="2" tab="">Content of Tab 2</a-tab-pane>
+                <a-tab-pane key="2" tab="">
+                    <dataPermissions></dataPermissions>
+                </a-tab-pane>
                 <a-tab-pane key="3" tab="">
                     <relevance></relevance>
                 </a-tab-pane>
@@ -26,6 +28,7 @@
 <script setup>
     import { ref, reactive } from 'vue';
     import menuPermissions from './menuPermissions.vue';
+    import dataPermissions from './dataPermissions.vue';
     import relevance from './relevance.vue';
     import { useRoute } from 'vue-router';
     const activeKey = ref('1');
