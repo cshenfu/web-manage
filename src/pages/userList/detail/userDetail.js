@@ -16,7 +16,7 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [
         title: '设备状态',
         scopedSlots: 'deviceState' // Todo需要确认的字段
     },{
-        title: '客户经理',
+        title: '管理员',
         scopedSlots: 'administrator'
     }, {
         title: '操作',
