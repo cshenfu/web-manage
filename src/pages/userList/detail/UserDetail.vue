@@ -35,7 +35,7 @@
                     >
                 </template>
                 <template #administrator="{record}">
-                    <span>{{ record['accountManagerName'] }}/{{ record['accountManagerTel'] }}</span>
+                    <span>{{ record['administrator'].contactName }}/{{ record['administrator'].contactPhone }}</span>
                 </template>
                 <template #operation="{record}">
                     <span class="handle-span" @click.stop="stopService(record)"   v-if="record.isStopUse == 0">停用服务</span>
