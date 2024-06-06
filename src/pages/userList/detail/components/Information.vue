@@ -26,7 +26,7 @@
                     <a-tag color="#60A1FF">{{ getUseType(dataInfoDetail.useType) }}</a-tag>
                 </h5>
                 <p>
-                    <span
+                    <!-- <span
                         >管理员：
                         <i>
                             {{ dataInfoDetail.administrator?.contactName }}/
@@ -34,7 +34,7 @@
                                 dataInfoDetail.administrator?.contactPhone
                             }}
                         </i>
-                    </span>
+                    </span> -->
                     <span>公司联系人：
                         <template v-for="(item, index) in dataInfoDetail.contactList" :key="index">
                             <i>{{ item.contactName }}/{{ item.contactPhone }}</i>
