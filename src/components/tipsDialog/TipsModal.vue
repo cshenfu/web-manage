@@ -22,7 +22,10 @@
             </template>
             <slot name="contentBody" v-if="$slots.contentBody"></slot>
             <template #footer>
-                <div class="footer-content">
+                <template v-if="$slots.footerSlot">
+                    <slot name="footerSlot"></slot>
+                </template>
+                <div class="footer-content" v-else>
                     <div class="footer-btn-cancel" v-if="props.showCancel" @click="handleOk(false)">{{ cancelText }}</div>
                     <div class="footer-btn-ok" :class="btnClassName" @click="handleOk(true)">{{
                         okText

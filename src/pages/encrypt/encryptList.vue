@@ -42,7 +42,16 @@
             @handleChangeFileModal="handleChangeOpenModal">
             <template #customTitle>添加设备</template>
             <template #contentBody>
-                <p @click="checkEncry">查询</p>
+                <div class="add-content">
+                    <p class="empty-title">{{ addObjData.title }}</p>
+                    <img :src="addComputedImg" alt="" :class="addEncryptStatus ==1?'empty-img':''"/>
+                    <p class="empty-title">{{ addObjData.memo }}</p>
+                </div>
+            </template>
+            <template #footerSlot>
+                <div class="footer-content" v-if="(addEncryptStatus ==3 || addEncryptStatus ==4)">
+                      <div class="footer-btn-ok footer-btn-success" @click="handleOk()">再添加一个</div>
+                </div>
             </template>
         </tips-modal>
     </div>
@@ -74,22 +83,27 @@
         }
         console.log('handleChangeOpenModal', val);
     }
-    watch(() => openTipsOpenModal.value, (nl, ol) => {
-        if (nl) {
-            checkEncry()
-        }else {
-            clearInterval(timer.value)
-            timer.value = null
-        }
-    })
+    // 读取到的设备序列号
+    const encryKey = ref('')
     const timer = ref(null)
+    const addEncryptStatus = ref(1)
+    const addObjData = ref({
+        title: '请插入USBKey',
+        memo: '插入USBKey后，系统会自动识别添加',
+        img: "1.png"
+    })
+    const addComputedImg = computed(() => {
+        return  new URL(`../../assets/img/user/${addObjData.value.img}`, import.meta.url).href;
+    })
     const checkEncry = async()=> {
         timer.value = setInterval(async()=> {
             try {
                 let res = await getSerialNumber()
-                if(res.code === 0) {
+                if(res.code === 9002) {
+                    // encryKey.value = res.data.result
                     clearInterval(timer.value)
                     timer.value = null
+                    // handleCheckEncry()
                     console.log(res,'查询成功',timer.value);
                 }
                 
@@ -100,12 +114,123 @@
         },1000)
 
     }
+    // 校验设备序列号
+    const handleCheckEncry = ()=> {
+        addEncryptStatus.value = 2
+        console.log('需要调后台接口校验设备序列号');
+        try {
+            // 成功之后需要
+            setTimeout(()=> {
+                addEncryptStatus.value = 3
+                console.log('校验成功',encryKey.value);
+                // checkEncry()
+            },5000)
+
+            // 失败之后
+            // addEncryptStatus.value = 4
+        }catch(err) {
+            console.log('err',err)
+        }
+    }
+    // 更改弹窗里面的字段内容
+    const changeAddEncryModal = ()=> {
+        switch (addEncryptStatus.value) {
+            case 1:
+                addObjData.value = {
+                    title: '请插入USBKey',
+                    memo: '插入USBKey后，系统会自动识别添加',
+                    img: "1.png"
+                }
+                break;
+            case 2:
+                addObjData.value = {
+                    title: '系统校验中…',
+                    memo: '',
+                    img: "2.png"
+                }
+                break;
+            case 3:
+                addObjData.value = {
+                    title: '添加成功！',
+                    memo: '设备序列号'+encryKey.value,
+                    img: "3.png"
+                }
+                break;
+            case 4:
+                addObjData.value = {
+                    title: '该设备已存在库中！',
+                    memo: '设备序列号'+encryKey.value,
+                    img: "4.png"
+                }
+                break;
+            default:
+                break;
+        }
+    }
     onUnmounted(() => {
         clearInterval(timer.value)
         timer.value = null
+    })
+    watch(() =>openTipsOpenModal.value, (nl, ol) => {
+        console.log(nl,"弹窗")
+        if (nl) {
+            checkEncry()
+        }else {
+            clearInterval(timer.value)
+            timer.value = null
+        }
+    })
+    watch(() =>addEncryptStatus.value, (nl, ol) => {
+        console.log(nl,'状态',)
+        if(nl) {
+            changeAddEncryModal()
+        }
     })
 </script>
 <style scoped lang="scss">
     @import '@/assets/css/fixedGroup.scss';
     @import './encryptList.scss';
+    .add-content {
+        margin-top: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        .empty-title {
+            font-size: 14px;
+            color: #363B4D;
+            line-height: 26px;
+        }
+        img {
+            width: 87px;
+            height: 48px;
+            margin: 24px 0 
+        }
+        .empty-img {
+            width: 136px;
+            height: 48px;
+        }
+    }
+    .footer-content {
+        display: flex;
+        justify-content: flex-end;
+        line-height: 32px;
+        font-size: 14px;
+        text-align: center;
+        .footer-btn-ok {
+            // width: 108px;
+            padding: 0 10px;
+            height: 32px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 32px;
+            margin-left: 16px;
+            cursor: pointer;
+            // margin: 0 auto;
+        }
+        .footer-btn-success {
+            background: #036b64;
+            color: #fff;
+        }
+    } 
 </style>

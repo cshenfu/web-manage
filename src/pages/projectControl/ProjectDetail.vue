@@ -89,11 +89,14 @@
                         <span>测风塔数据</span>
                         <div class="file-list">
                             <template v-if="projectBuildCondition.windTowerDataList && projectBuildCondition.windTowerDataList.length">
-                                <div v-for="item in projectBuildCondition.windTowerDataList">
+                                <!-- <div v-for="item in projectBuildCondition.windTowerDataList">
                                     <h4 @click="downLoadFile(JSON.parse(item.filePath)[0]['filePath'])">{{item.fileName}}</h4>
                                     <span v-for="ele in JSON.parse(item.filePath)[0]['children']">
                                         <a-image :src="ele" alt="" />
                                     </span>
+                                </div> -->
+                                <div v-for="item in JSON.parse(projectBuildCondition.windTowerDataList[0]['filePath']) ">
+                                    <h4 @click="downLoadFile(item.filePath)">{{item.fileName}}</h4>
                                 </div>
                             </template>
                             <template v-else>
@@ -188,6 +191,8 @@
     import EditTable from './components/editTable/EditTable.vue';
     import ProjectLog from './components/Log/Log.vue';
     import { getProjectDetail } from '../../api/modules/projectManage';
+    import {useObsUpload} from '@/components/obsClient/obsUpload';
+    let obsUpload = useObsUpload();
     const route = useRoute();
     // 项目状态常量
     const state = {
@@ -528,7 +533,8 @@
         }
     }
     // 下载文件
-    const downLoadFile = (path) => {
-        window.open(path);
+    const downLoadFile = async(path) => {
+        let url = await obsUpload.getFileUrl(path);
+        window.open(url);
     }
 </script>

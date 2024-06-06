@@ -81,4 +81,8 @@
         size: 10,
         totalNum: 3,
     });
+    const tableLogChangePage = (page, pageSize) => {
+        console.log(page);
+        console.log(pageSize);
+    };
 </script>
