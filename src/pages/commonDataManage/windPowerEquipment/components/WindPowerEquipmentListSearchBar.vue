@@ -4,8 +4,26 @@
             <select-search
                 class="search-item-box"
                 placeholder="MW类别"
-                v-model:selectValue="searchKey.value2"
-                :options="provideData"
+                v-model:selectValue="searchKey.deviceCapacity"
+                :options="[{
+                    label: '5',
+                    value: 5
+                },{
+                    label: '6',
+                    value: 6
+                },{
+                    label: '7',
+                    value: 7
+                },{
+                    label: '8',
+                    value: 8
+                },{
+                    label: '9',
+                    value: 9
+                }, {
+                    label: '10及以上',
+                    value: 10
+                }]"
             ></select-search>
             <select-search
             class="search-item-box"
