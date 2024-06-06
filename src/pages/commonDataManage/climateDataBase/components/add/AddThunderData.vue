@@ -92,8 +92,8 @@
                                         },
                                     ]">
                                         <div class="add-upload-file ">
-                                            <Upload v-model:defaultFiles="item.data
-                                                " :fileTypes="DATA_SOURCE_FILE_TYPES" :fileSize="50" :maxCount="1"
+                                            <Upload v-model:defaultFiles="item.data" 
+                                                :fileTypes="DATA_SOURCE_FILE_TYPES" :fileSize="50" :maxCount="1"
                                                 fileTypeMessage="目前支持 JPG、PNG、doc、docx、pdf格式" fileSizeMessage="文件最大50M"
                                                 @upFileList="(val) => getUploadFile(val, index, 'source')">
                                                 <template #tip>
@@ -284,11 +284,11 @@ const deleteMap = (index, type) => {
 // 获取文件
 const getUploadFile = (val, index, type) => {
     if (type == 'thunder') {
-        formState.value.thunderMap[index]['data'] = val;
+        formState.value.thunderMap[index]['data'] = [val];
 
         currentPowerFormRef.value.validateFields([['thunderMap', index,]]);
     } else {
-        formState.value.dataSources[index]['data'] = val;
+        formState.value.dataSources[index]['data'] = [val];
         currentPowerFormRef.value.validateFields([['dataSources', index,]]);
     }
     console.log('--或缺文件--', val);

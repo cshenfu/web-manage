@@ -1,10 +1,29 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-        <select-search class="search-item-box"  placeholder="计算节点" v-model:selectValue="searchKey.value1" :options="provideData"></select-search>
+        <select-search 
+            class="search-item-box"  
+            placeholder="计算节点" 
+            v-model:selectValue="searchKey.node" 
+            :options="computedNodeData"
+            @updateSearch="handleSearch"
+        >
+        </select-search>
         <a-input
-            v-model:value="searchKey.value6"
-            placeholder="客户名称、项目名称"
+            allowClear
+            v-model:value="searchKey.companyName"
+            placeholder="客户名称"
+            class="site-input-right search-item-box"
+            style="width: 220px; text-align: center"
+        >
+        <template #suffix>
+            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+        </template>
+        </a-input>
+        <a-input
+            allowClear
+            v-model:value="searchKey.projectName"
+            placeholder="项目名称"
             class="site-input-right search-item-box"
             style="width: 220px; text-align: center"
         >
@@ -20,23 +39,72 @@ import SearchBar from '../../../components/searchBar/SearchBar'
 import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
 import { reactive } from 'vue'
 const emit = defineEmits(['handleSearch','resetSearch'])
-const provideData = [
+const computedNodeData = [
     {
-        label: '客户名称',
-        value: 'CHN',
+        label: '中尺度数据获取',
+        value: '1',
     },
     {
-        label: '客户名称2',
-        value: 'CHN2',
+        label: '百科数据生成',
+        value: '2',
     },
     {
-        label: '客户名称3',
-        value: 'CHN3',
+        label: '中尺度数据解析',
+        value: '3',
+    },
+    {
+        label: '测风塔数据插补订正',
+        value: '4',
+    },
+    {
+        label: '地勘报告数据解析',
+        value: '5',
+    },
+    {
+        label: '地质数据核对',
+        value: '6',
+    },
+    {
+        label: '流场模拟计算',
+        value: '7',
+    },
+    {
+        label: '发电量计算',
+        value: '8',
+    },    
+    {
+        label: '道路自动设计',
+        value: '9',
+    },
+    {
+        label: '线路自动设计',
+        value: '10',
+    },    
+    {
+        label: '风机基础智能设计',
+        value: '11',
+    },
+    {
+        label: '技术经济智能概算',
+        value: '12',
+    },
+    {
+        label: '财务智能评价',
+        value: '13',
+    },
+    {
+        label: '测风塔数据分析',
+        value: '14',
+    },
+    {
+        label: '文档生成',
+        value: '15',
     }
 ]
 const searchKey = reactive({
-    value1:null,
-    value6: '',
+    node: null,
+    companyName:'',
+    projectName:''
 });
 // 搜索
 const handleSearch = () => {

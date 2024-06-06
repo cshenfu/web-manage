@@ -47,7 +47,7 @@
                         <i class="special">{{ dataInfoDetail.link }}</i>
                     </span>
                     <span>客户地址：
-                        <i>{{ dataInfoDetail.companyAddress }}</i>
+                        <i>{{dataInfoDetail.completeAdress}} {{ dataInfoDetail.companyAddress }}</i>
                     </span>
                 </p>
                 <p v-if="props.showMore">
@@ -64,8 +64,10 @@
     @import './Information.scss';
 </style>
 <script setup>
-    import { watch,ref } from 'vue';
+    import {getAreaName} from '../../../../utils/utils'
+    import { watch,ref,onBeforeMount } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
+    import { getProvince, } from '@/api/modules/public';
     import {
         STOP_USER_STATUS_OPTIONS,
         COMPANY_TYPE_OPTIONS,
@@ -120,4 +122,15 @@
         });
         console.log('用户信息编辑页面');
     };
+    onBeforeMount(async() => {
+        try {
+            const res = await getProvince();
+            if(res.code === 200){
+                let codes =[ dataInfoDetail.value.provinceCode,dataInfoDetail.value.cityCode,dataInfoDetail.value.districtCode]
+                dataInfoDetail.value.completeAdress = getAreaName(codes,res.data?.subList)
+            }
+        }catch (e) {
+            console.log(e);
+        }
+    })
 </script>

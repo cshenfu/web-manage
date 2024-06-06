@@ -58,64 +58,63 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-    import TipsModal from './TipsModal.vue';
-    import { getAdminList, bindAdmin } from '@/api/modules/user';
-    import { message } from 'ant-design-vue';
-    const props = defineProps({
-        openManageSetModal: {
-            type: Boolean,
-            default: false,
-        },
-        companyData: {
-            type: Object,
-            default: () => {},
-        },
-    });
-    const emits = defineEmits(['update:openManageSetModal']);
-    const labelCol = {
-        style: {
-            width: '70px',
-            marginRight: '6px',
-        },
-    };
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import TipsModal from './TipsModal.vue';
+import {getAdminList,bindAdmin} from '@/api/modules/user'
+import { message } from 'ant-design-vue';
+const props = defineProps({
+    openManageSetModal: {
+        type: Boolean,
+        default: false
+    },
+    companyData: {
+        type: Object,
+        default: () => {}
+    
+    }
+})
+const emits = defineEmits(["update:openManageSetModal","refreshList"])
+const labelCol = {
+    style: {
+        width: '70px',
+        marginRight: '6px',
+    },
+};
     // 管理员表单
     const manageFormRef = ref(null);
     const tipMangeTitle = '管理员设置';
     const manageformState = ref({
-        companyName: '',
-        companyAccount: '',
-        contactName: '',
-        contactPhone: '',
-        reason: '',
-    });
-    const validatePhone = (rule, value) => {
-        if (!value) return Promise.reject('请输入管理员手机号码');
-        const reg =
-            /^((13[0-9])|(14[5|7])|(15([0-3]|[5-9]))|(16[6])|(17[0,5-6])|(18[0-9])|(19[8|9]))\d{8}$/; // 正则表达式，校验手机号
+        id:null,
+        companyName:'',
+        companyAccount:'',
+        contactName:'',
+        contactPhone:'',
+        reason:'',
+
+    })
+    const validatePhone = (rule, value) => { 
+        if(!value)return  Promise.reject('请输入管理员手机号码');
+        const reg = /^((13[0-9])|(14[5|7])|(15([0-3]|[5-9]))|(16[6])|(17[0,5-6])|(18[0-9])|(19[8|9]))\d{8}$/; // 正则表达式，校验手机号          
         if (!reg.test(value)) {
             return Promise.reject('请输入正确的手机号');
         }
         return Promise.resolve();
     };
     // 提交管理设置
-    const submitManageSet = async () => {
-        let { contactName, contactPhone, reason, id } = manageformState.value;
+    const submitManageSet = async() => {
+        let {contactName,contactPhone,reason,id} = manageformState.value
         let data = {
-            companyId: props.companyData.companyId,
             id,
-            contactName,
-            contactPhone,
-            reason,
-        };
+            companyId:manageformState.value.companyId,
+            contactName,contactPhone,reason
+        }
         try {
-            let res = await bindAdmin(data);
-            if (res.code == 200) {
-                console.log('绑定成功', res);
-                message.success('绑定成功');
-                emits('update:openManageSetModal', !props.openManageSetModal);
-                manageFormRef.value.resetFields();
-                emits('refreshList');
+            let res = await bindAdmin(data)
+            if(res.data) {
+                message.success("设置管理员成功");
+                emits('update:openManageSetModal',!props.openManageSetModal)
+                manageFormRef.value.resetFields()
+                emits('refreshList')
             }
         } catch (err) {
             console.log('提交管理设置', err);

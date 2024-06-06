@@ -38,7 +38,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '原因',
         width:200,
-        dataIndex: 'reason',
+        scopedSlots: 'reason',
     },
     {
         title: '当前已耗时',
@@ -56,7 +56,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         dataIndex: 'coverArea',
     },
     {
-        title: '总容量/本期容量',
+        title: '总容量/本期容量(MW)',
         width:146,
         scopedSlots: 'totalProjectCapacity',
     },

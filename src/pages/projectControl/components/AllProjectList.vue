@@ -55,6 +55,14 @@
             <template #totalProjectCapacity="{record}">
                 <div >{{ record.totalProjectCapacity ? record.totalProjectCapacity : '--' }} / {{ record.currentProjectCapacity ? record.currentProjectCapacity : '--' }}</div>
             </template>
+            <template #reason="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.reason }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.reason }}</div>
+                </a-popover>
+            </template>
             <template #createTime="{record}">
                 <div >{{ record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
             </template>
@@ -176,77 +184,10 @@
     const loading = ref(false)
     const router = useRouter();
     const projectListRef = ref()
-    const data = [
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"1",
-            value5:"1",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:3,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            status:1,
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"2",
-            value5:"2",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:0,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"3",
-            value5:"3",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:0,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"4",
-            value5:"4",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:3,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-        {
-            value1:"FDL0767899",
-            value2:"毕节市织金县风电场工程",
-            value3:"贵州省/毕节市/织金县",
-            value4:"5",
-            value5:"5",
-            value6:"10,000 万元",
-            value7:"20%",
-            value8:"10%",
-            value9:3,
-            value10:"2023-11-18 09:00",
-            value11:"2023-11-18 09:00",
-        },
-    ];
+
     const page= ref({
         pageNo: 1,
-        size: 10,
+        pageSize: 10,
         total: 0
     })
     let tableData = ref([])
@@ -255,21 +196,22 @@
     const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
+        page.value.pageNo = 1;
         console.log('搜索',val,page.value);
         getTableData(val)
     }
     // 重置
     const resetSearch = (val) => {
-        page.value.pageNo = 1;
-        page.value.size = 10;
         handleSearch(val);
     }
     // 获取表格数据
     const getTableData = (val) => {
         console.log('请求是数据',val);
+        let {node,companyName,projectName} = {...val}
         getProjectList({
+            node,companyName,projectName,
             pageNo: page.value.pageNo,
-            pageSize: page.value.size,
+            pageSize: page.value.pageSize,
             projectStatus: props.activeKey
         }).then((res) => {
             console.log(res);
@@ -284,11 +226,10 @@
         // if(val){
             console.log(val);
             page.value.pageNo = 1;
-            // getTableData(projectListRef.value.searchKey)
-            getTableData(val);
+            getTableData(projectListRef.value.searchKey)
+            // getTableData(val);
         // }
     }, {
-        immediate: true
     })
      // 表格
      const getRowData = (row) =>{
@@ -303,8 +244,8 @@
     }
     // 获取页面分页
     const changePage =(val)=>{
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
         getTableData(projectListRef.value.searchKey)
     }
     const openTipsProjectModal = ref(false)
@@ -340,7 +281,7 @@
             console.log(res);
             if (res.code == 200) {
                 message.success('重启成功');
-                getTableData(props.activeKey);
+                getTableData(projectListRef.value.searchKey);
             }
         })
     }
@@ -358,7 +299,7 @@
         againProject(val.id).then((res) => {
             if (res.code == 200) {
                 message.success('重新计算成功');
-                getTableData(props.activeKey);
+                getTableData(projectListRef.value.searchKey);
             }
         })
     }
@@ -382,7 +323,7 @@
             console.log(res);
             if (res.code == 200) {
                 message.success('调整队列成功！')
-                getTableData(props.activeKey);
+                getTableData(projectListRef.value.searchKey);
             }
         }).finally(() => {
             changeSortFormRef.value.resetFields();
@@ -397,7 +338,7 @@
             reason: changeSortFormData.value.reason
         }).then(res => {
             if (res.code == 200) {
-                getTableData(props.activeKey);
+                getTableData(projectListRef.value.searchKey);
             }
         }).finally(() => {
             changeSortFormRef.value.resetFields()
@@ -427,10 +368,9 @@
     }
 
     onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
+        getTableData(projectListRef.value.searchKey)
     });
   </script>
   <style scoped lang='scss'>

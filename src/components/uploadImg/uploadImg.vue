@@ -115,11 +115,15 @@
                 infos.value.push({
                     suffix: ele.suff,
                     fileName: ele.fileName,
-                    filePath: obsUpload.urlPath,
+                    // filePath: obsUpload.urlPath,
+                    // 使用的长路径
+                    filePath: data[index],
                 });
                 files.value.push({
                     file: null,
-                    url: obsUpload.urlPath,
+                    // url: obsUpload.urlPath,
+                       // 使用的长路径
+                    url: data[index],
                 });
                 if (index === data.length - 1) {
                     fileList.value = files.value;

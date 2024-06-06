@@ -391,7 +391,6 @@
     const bindManager = (file) => {
         selectCompanyData.value = {...file}
         openManageSetModal.value = !openManageSetModal.value;
-        console.log('管理员设置',file);
     }
     // 关联公司变量
     // 关联公司表格表头

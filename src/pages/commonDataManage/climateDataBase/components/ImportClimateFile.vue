@@ -78,11 +78,16 @@ const plainOptions = [
         label: '温度',
         value: 3,
     },
+    {
+        label: '风压',
+        value: 4,
+    },
 ]
 const templateUrl = {
     1:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-雷暴模版.xlsx',
     2:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-酸雨模版.xlsx',
     3:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-温度模版.xlsx',
+    4:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-风压模版.xlsx',
 }
 const fileList = ref([]);
 const isShowRequire = ref(false);

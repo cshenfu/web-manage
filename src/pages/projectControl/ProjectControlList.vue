@@ -6,37 +6,37 @@
                     class="user-tabs-li"
                     @click="chooseTabs(null)"
                     :class="activeKey == null ? 'active' : ''"
-                    >全部({{ arr.length }})</li
+                    >全部</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(4)"
                     :class="activeKey == 4 ? 'active' : ''"
-                    >排队中({{ arr.length }})</li
+                    >排队中</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(3)"
                     :class="activeKey == 3 ? 'active' : ''"
-                    >计算中({{ arr.length }})</li
+                    >计算中</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(5)"
                     :class="activeKey == 5 ? 'active' : ''"
-                    >异常暂停({{ arr.length }})</li
+                    >异常暂停</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(6)"
                     :class="activeKey == 6 ? 'active' : ''"
-                    >已终止({{ arr.length }})</li
+                    >已终止</li
                 >
                 <li
                     class="user-tabs-li"
                     @click="chooseTabs(7)"
                     :class="activeKey == 7 ? 'active' : ''"
-                    >计算完成({{ arr.length }})</li
+                    >计算完成</li
                 >
             </ul>
         </div>

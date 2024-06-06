@@ -5,25 +5,8 @@
                 class="search-item-box"
                 placeholder="MW类别"
                 v-model:selectValue="searchKey.deviceCapacity"
-                :options="[{
-                    label: '5',
-                    value: 5
-                },{
-                    label: '6',
-                    value: 6
-                },{
-                    label: '7',
-                    value: 7
-                },{
-                    label: '8',
-                    value: 8
-                },{
-                    label: '9',
-                    value: 9
-                }, {
-                    label: '10及以上',
-                    value: 10
-                }]"
+                :options="deviceCapacityData"
+                @updateSearch="handleSearch"
             ></select-search>
             <select-search
             class="search-item-box"
@@ -39,6 +22,7 @@
                     label: '中速永磁',
                     value: 3,
                 }]"
+                @updateSearch="handleSearch"
             ></select-search>
             <a-input
                 v-model:value="searchKey.deviceModel"
@@ -51,6 +35,7 @@
                 </template>
             </a-input>
             <a-input
+                allowClear
                 v-model:value="searchKey.deviceCode"
                 placeholder="设备编号"
                 class="site-input-right search-item-box"
@@ -68,24 +53,37 @@
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
     import { reactive } from 'vue';
     const emit = defineEmits(['handleSearch', 'resetSearch']);
-    const provideData = [
+    const deviceCapacityData = [
         {
-            label: '省纬度',
-            value: '1',
+            label: '5',
+            value: '5',
         },
         {
-            label: '市纬度',
-            value: '2',
+            label: '6',
+            value: '6',
         },
         {
-            label: '区纬度',
-            value: '3',
+            label: '7',
+            value: '7',
+        },  
+        {
+            label: '8',
+            value: '8',
+        },
+        {
+            label: '9',
+            value: '9',
+        },
+        {
+            label: '10及以上',
+            value: '10',
         },
     ];
     const searchKey = reactive({
-        value2: null,
-        value3: null,
-        value5: '',
+        deviceCapacity: null,
+        deviceType: null,
+        deviceModel: '',
+        deviceCode:''
     });
     // 搜索
     const handleSearch = () => {
