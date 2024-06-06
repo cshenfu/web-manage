@@ -1,89 +1,159 @@
 <template>
     <div class="project-progress-components">
-        <div class="progress-statistics flex-horizontal">
-            <span>
-                <iconpark-icon name="shijian"></iconpark-icon>
-                累计用时：2h20m
-            </span>
-            <span> 排队时间：20m </span>
-            <span> 计算时间：2h </span>
+        <div class="progress-title-template">
+                <div class="progress-title">
+                    <div class="progress-title-left">
+                        <iconpark-icon size="24" name="jindu"></iconpark-icon>
+                        关键节点计算情况
+                    </div>
+                    <div class="progress-title-right">
+                        <span>
+                            <iconpark-icon name="shijian"></iconpark-icon>
+                            累计用时：2h28m
+                        </span>
+                        <span>排队用时：2h28m</span>
+                        <span>计算用时：2h28m</span>
+                    </div>
+                </div>
+                <ul class="progress-content">
+                    <li v-for="(item,itemIndex) in progressData" :key="itemIndex">
+                        <div class="progress-content-title">
+                            {{item.title}}
+                        </div>
+                        <div class="progress-content-list">
+                            <div :class="getClassName[subItem['state']]" v-for="(subItem,subItemIndex) in item.list || []" :key="subItemIndex">
+                                <header>
+                                    {{ subItem.title }}
+                                </header>
+                                <p>
+                                    <span>预：{{ subItem.total }}</span>
+                                    <span>用：{{ subItem.current }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
         </div>
-        <ul class="flex-horizontal" v-for="item in data">
-            <li class="flex-item" v-for="subItem in item" :key="subItem['title']">
-                <div :class="getClassName[subItem['state']]" v-html="subItem['title']"></div>
-                <p>
-                    <span v-show="subItem['state'] == 1">用时：xxx</span>
-                    <span v-show="subItem['state'] == 2">预计：xxxxxx</span>
-                    <span v-show="subItem['state'] == 2">已用：xxxs</span>
-                </p>
-            </li>
-        </ul>
     </div>
 </template>
 <style scoped lang="scss">
     .project-progress-components {
         background: #ffffff;
         padding: 24px;
-        height: calc(100vh - 110px);
-        .progress-statistics {
-            width: 960px;
-            height: 40px;
-            margin: 0 auto;
-            background: #e5f0ef;
-            border-radius: 39px;
-            line-height: 40px;
-            margin-bottom: 24px;
-            span {
-                display: flex;
-                align-items: center;
-                iconpark-icon {
-                    margin-right: 5px;
-                }
-                margin: 0 24px;
-            }
-        }
-        .flex-horizontal {
+        height: calc(100vh - 120px);
+    }
+
+    .progress-title-template{
+        .progress-title{
             display: flex;
-            justify-content: center;
-        }
-        ul {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .flex-item {
-            text-align: center;
-            margin: 0 16px;
-            div {
-                width: 130px;
-                height: 52px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            .progress-title-left{
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                border-radius: 39px;
-                &.finished {
-                    color: #ffffff;
-                    background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
-                }
-                &.progress {
-                    color: #fff;
-                    background: linear-gradient(90deg, #ffce89 0%, #fcba5f 100%);
-                }
-                &.pending {
-                    background: #f2f7f7;
-                    color: #363b4d;
-                }
-                &.noallow {
-                    background: #eeeff2;
-                    color: #7c8294;
+                font-size: 16px;
+                font-weight: 600;
+                iconpark-icon{
+                        margin-right: 12px;
+                    }
+            }
+            .progress-title-right{
+                display: flex;
+
+                >span{
+                    margin-left: 24px;
+                    display: flex;
+                    align-items: center;
+                    iconpark-icon{
+                        margin-right: 4px;
+                    }
                 }
             }
-            p {
-                margin-top: 4px;
-                font-size: 12px;
-                color: #363b4d;
-                span {
-                    margin: 0 4px;
+        }
+        .progress-content{
+            height: calc(100vh - 210px);
+            overflow: auto;
+            li {
+                display: flex;
+                justify-content: flex-start;
+                margin-bottom: 24px;
+                align-items: center;
+                div{
+                    flex: 1;
+                    background-color: #F7F7F8;
+                    &.progress-content-title{
+                        flex: none;
+                        width: 100px;
+                        text-align: left;
+                        background-color: transparent;
+                        font-weight: bold;
+                    }
+                    &.progress-content-list{
+                        display: flex;
+                        flex-wrap: wrap;
+                        padding: 10px;
+                        >div{
+                            font-size: 12px;
+                            flex: none;
+                            width: 120px;
+                            background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+                            border-radius: 4px;
+                            margin: 10px;
+                            padding: 4px 0px;
+                            height: 65px;
+                            border: 1px solid #6CB5B0;
+                            font-weight: 500; 
+                            >header{
+                                height: 32px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                text-align: center;
+                                padding: 0 8px;
+                            }
+                            p{
+                                height: 24px;
+                                line-height: 26px;
+                                border-top: 1px solid #fff;
+                                display: flex;
+                                justify-content: center;
+                                >span{
+                                    margin: 0 6px;
+                                }
+                            }
+                            &.finished {
+                                color: #036B64;
+                                border-color: #6CB5B0;
+                                background: #CCEDEB;
+                                p{
+                                    border-color: #BDDEDC;
+                                }
+                            }
+                            &.progress {
+                                color: #FF8411;
+                                border-color: #fac18a;
+                                background: #F4E8D6;
+                                p{
+                                    border-color: #E8D5BA;
+                                }
+                            }
+                            &.pending {
+                                background: #ffffff;
+                                color: #363b4d;
+                                border-color: #ffffff;
+                                p{
+                                    border-color: #EFEFEF;
+                                }
+                            }
+                            &.noallow {
+                                background: #eeeff2;
+                                color: #7c8294;
+                            }
+                        }
+                    }
                 }
+                
             }
         }
     }
@@ -258,4 +328,131 @@
         3: 'pending',
         4: 'noallow',
     });
+    const progressData = reactive([{
+        title: '基础数据',
+        list: [{
+            title: '百科数据生成',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },{
+        title: '风资源评价',
+        list: [{
+            title: '中尺度数据获取',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '中尺度数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补都快放假订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 3
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: 6,
+            state: 2
+        },{
+            title: '测风塔数据插补订正',
+            total: 12,
+            current: '-',
+            state: 3
+        }]
+    },{
+        title: '风机基础',
+        list: [{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },{
+        title: '道路线路',
+        list: [{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },{
+        title: '技经概算',
+        list: [{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },{
+        title: '财务评价',
+        list: [{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        },{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },{
+        title: '文档生成',
+        list: [{
+            title: '地勘报告数据解析',
+            total: 12,
+            current: 6,
+            state: 1
+        }]
+    },])
 </script>

@@ -216,7 +216,7 @@
         fixed: 'right',
     };
     const customHeaderCell = (columns) => {
-        console.log(columns);
+        // console.log(columns);
     };
     const dataSource = ref([
         {},
@@ -265,7 +265,7 @@
         dataSource.value.forEach((item) => {
             const isEffective = columns.value.every(ele => {
                 if (ele.required) {
-                    console.log(ele.required, item[ele.dataIndex]);
+                    // console.log(ele.required, item[ele.dataIndex]);
                     return ele.required && (item[ele.dataIndex] || item[ele.dataIndex] == 0)
                 } else {
                     return true;
@@ -273,8 +273,8 @@
             })
             isEffective && formatResult.push(item);
         });
-        console.log(dataSource.value);
-        console.log(formatResult);
+        // console.log(dataSource.value);
+        // console.log(formatResult);
         errorMsg.value = formatResult.length !== dataSource.value.length;
         return formatResult;
     };

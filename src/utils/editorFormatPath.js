@@ -39,6 +39,14 @@ const editorFormatFullPath = async(innerHtmls) => {
             if (!src.includes(':443/') && !src.includes('.com/')) {
                 await obsUpload.getFileUrl(src);
                 element.src = obsUpload.urlPath.value;
+            } else {
+                if (src.includes('.com/')) {
+                    await obsUpload.getFileUrl(src.split('?')[0].split('.com/')[1])
+                    element.src = obsUpload.urlPath.value;
+                } else {
+                    await obsUpload.getFileUrl(src.split('?')[0].split(':443/')[1])
+                    element.src = obsUpload.urlPath.value;
+                }
             }
         }
     }
