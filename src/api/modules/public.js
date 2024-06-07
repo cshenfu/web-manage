@@ -22,5 +22,5 @@ export async function getTempUrl(data) {
 }
 // 获取临时obs token凭证
 export async function getCertificate(data) {
-    return await publicService.get('/rpc-api/system/obs/get/temp-certificate',data);
+    return await publicService.get('/admin-api/system/obs/get/temp-certificate',data);
 }

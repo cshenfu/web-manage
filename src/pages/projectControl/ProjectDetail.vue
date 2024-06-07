@@ -88,15 +88,15 @@
                     <a-col :span="24">
                         <span>测风塔数据</span>
                         <div class="file-list">
-                            <template v-if="projectBuildCondition.windTowerDataList && projectBuildCondition.windTowerDataList.length">
-                                <!-- <div v-for="item in projectBuildCondition.windTowerDataList">
+                            <template v-if="projectBuildCondition.windTowerDataFiles && projectBuildCondition.windTowerDataFiles.length">
+                                <!-- <div v-for="item in projectBuildCondition.windTowerDataFiles">
                                     <h4 @click="downLoadFile(JSON.parse(item.filePath)[0]['filePath'])">{{item.fileName}}</h4>
                                     <span v-for="ele in JSON.parse(item.filePath)[0]['children']">
                                         <a-image :src="ele" alt="" />
                                     </span>
                                 </div> -->
-                                <div v-for="item in JSON.parse(projectBuildCondition.windTowerDataList[0]['filePath']) ">
-                                    <h4 @click="downLoadFile(item.filePath)">{{item.fileName}}</h4>
+                                <div v-for="item in projectBuildCondition.windTowerDataFiles ">
+                                    <h4 @click="downLoadFile(item.objectKey)">{{item.filename}}</h4>
                                 </div>
                             </template>
                             <template v-else>
@@ -106,8 +106,8 @@
                     </a-col>
                     <a-col :span="24">
                         <span>地质勘查报告</span>
-                        <template v-if="projectBuildCondition.geologicalSurveyReportPath">
-                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportPath)">{{projectBuildCondition.geologicalSurveyReportPath}}</a> </p>
+                        <template v-if="projectBuildCondition.geologicalSurveyReportFile.objectKey">
+                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -115,8 +115,8 @@
                     </a-col>
                     <a-col :span="24">
                         <span>地形图</span>
-                        <template v-if="projectBuildCondition.topographicMapPath">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.topographicMapPath)">{{ projectBuildCondition.topographicMapPath }}</a> </p>
+                        <template v-if="projectBuildCondition.topographicMapFile.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.topographicMapFile.objectKey)">{{ projectBuildCondition.topographicMapFile.filename }}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -124,8 +124,8 @@
                     </a-col>
                     <a-col :span="8">
                         <span>接入系统报告</span>
-                        <template v-if="projectBuildCondition.systemReportPath">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.systemReportPath)">{{ projectBuildCondition.systemReportPath }}</a> </p>
+                        <template v-if="projectBuildCondition.systemReportFile.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.systemReportFile.objectKey)">{{ projectBuildCondition.systemReportFile.filename }}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -141,8 +141,8 @@
                     </a-col>
                     <a-col :span="24">
                         <span>气象站相关数据</span>
-                        <template v-if="projectBuildCondition.weatherStationDataPath">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.weatherStationDataPath)">{{ projectBuildCondition.weatherStationDataPath }}</a> </p>
+                        <template v-if="projectBuildCondition.weatherStationDataFile.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.weatherStationDataFile.objectKey)">{{ projectBuildCondition.weatherStationDataFile.filename }}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -150,8 +150,8 @@
                     </a-col>
                     <a-col :span="24">
                         <span>环评报告</span>
-                        <template v-if="projectBuildCondition.eiaReportPath">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.eiaReportPath)">{{ projectBuildCondition.eiaReportPath }}</a> </p>
+                        <template v-if="projectBuildCondition.eiaReportFile.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.eiaReportFile.objectKey)">{{ projectBuildCondition.eiaReportFile.filename }}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -159,8 +159,8 @@
                     </a-col>
                     <a-col :span="24">
                         <span>水保报告</span>
-                        <template v-if="projectBuildCondition.waterConservationReportPath">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.waterConservationReportPath)">{{ projectBuildCondition.waterConservationReportPath }}</a> </p>
+                        <template v-if="projectBuildCondition.waterConservationReportFile.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.waterConservationReportFile.objectKey)">{{ projectBuildCondition.waterConservationReportFile.filename}}</a> </p>
                         </template>
                         <template v-else>
                             <p>未上传数据</p>
@@ -192,6 +192,11 @@
     import ProjectLog from './components/Log/Log.vue';
     import { getProjectDetail } from '../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
+    import {getCertificate} from '@/api/modules/public';
+    import ObsClient from 'esdk-obs-browserjs';
+    import {
+    obsClientInfo
+} from '@/assets/js/static';
     let obsUpload = useObsUpload();
     const route = useRoute();
     // 项目状态常量
@@ -450,16 +455,16 @@
     // 项目建设条件
     const projectBuildCondition = ref({
         substationRatedVoltage: '', // 拟接入变电站额定电压
-        windTowerDataList: [], // 测风塔数据
-        geologicalSurveyReportPath: '', // 地质勘查报告
+        windTowerDataFiles: [], // 测风塔数据
+        geologicalSurveyReportFile: '', // 地质勘查报告
         geologicalReportType: '', // 1本场区2临近场区
-        topographicMapPath: '', // 地形图地址
-        systemReportPath: '', // 接入系统报告
+        topographicMapFile: '', // 地形图地址
+        systemReportFile: '', // 接入系统报告
         accessSubstationName: '', // 拟接入变电站名称
         accessSubstationPoints: '', // 拟接入变电站位置经纬度
-        weatherStationDataPath: '', // 气象站相关数据
-        eiaReportPath: '', // 环评
-        waterConservationReportPath: '', // 水保
+        weatherStationDataFile: '', // 气象站相关数据
+        eiaReportFile: '', // 环评
+        waterConservationReportFile: '', // 水保
     })
     // 当前项目
     const currentProject = ref();
@@ -479,6 +484,7 @@
             ).then((res) => {
                 console.log(res);
                 if (res.code == 200) {
+                    currentProject.value = res.data.companyDetailInfo;
                     projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
                     projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
                     // 项目投资设置
@@ -534,7 +540,53 @@
     }
     // 下载文件
     const downLoadFile = async(path) => {
-        let url = await obsUpload.getFileUrl(path);
+        let obsClient
+        await getCertificate().then((res) => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                }
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+                console.log(obsClientInfo);
+            }
+        })
+        let url = await getFileUrl(decodeURIComponent(path),obsClient);
         window.open(url);
     }
+        // 获取文件的url
+        const getFileUrl = async (filePath,obsClient) => {
+        return new Promise((resolve, reject) => {
+            obsClient.getObject({
+                Bucket:'whln',
+                Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
+                SaveByType: 'file',
+            },
+            function (err, result) {
+                if (err) {
+                    console.error('Error-->' + err);
+                } else {
+                    console.log('Status-->', result.InterfaceResult);
+                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                        resolve(result.InterfaceResult.Content.SignedUrl)
+                    } else {
+                        console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            resolve(result.InterfaceResult.Content.SignedUrl)
+                        } else {
+                        }
+                    }
+                }
+            },
+        )}).then((res) => {
+            return res
+        })
+    };
 </script>

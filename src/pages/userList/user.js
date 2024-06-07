@@ -11,6 +11,11 @@ const USER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'companyName',
     },
     {
+        title: '账号',
+        width: 150,
+        dataIndex: 'companyAccount',
+    },
+    {
         title: '区域',
         width: 200,
         dataIndex: 'areaName',

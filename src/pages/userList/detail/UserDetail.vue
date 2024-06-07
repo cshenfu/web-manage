@@ -553,36 +553,36 @@
     };
     // 获取详情
     const getCompanyDetailData = async () => {
-        await getCompanyDetail(route.query.id).then(res => {
+        await getCompanyDetail(route.query.id).then(async(res) => {
             console.log(res);
             if (res.code === 200) {
                 tableDataAccount.value = [];
                 detailInfo.value = res.data;
-                getCompanyListData(res.data.companyCode);
+                await getCompanyListData(res.data.companyCode);
                 sessionStorage.setItem('companyDetail', JSON.stringify(res.data));
                 // tableDataAccount.value = [{...res.data,bindDevice:'', isFreeze:1,isStopUse:1,deviceState: 2,administrator:{contactName:'11',contactPhone:'2222'}}]
             }
             console.log(detailInfo.value);
-            console.log('--ssssss--',tableDataAccount.value,'----');
             
         }).catch(err => {});
     };
     // 根据当前信息ID获取用户列表里面数据
-    const getCompanyListData = (companyCode) => {
-        getCompanyPage({
-            companyCode: companyCode,
-            page: 1,
-            pageSize: 10
-        }).then(res => {
+    const getCompanyListData = async(companyCode) => {
+        try {
+            let res = await getCompanyPage({
+                companyCode: companyCode,
+                page: 1,
+                pageSize: 10
+            })            
             if (res.code == 200) {
                 const obj = {...res.data.list[0], ...detailInfo.value};
                 tableDataAccount.value = [obj];
             }
-        })
-    }
+        }catch(err){
+        }
+    };
     onMounted(() => {
         getCompanyDetailData();
-        getCompanyListData();
     });
     const goPackageDetail = ()=> {
         router.push({
