@@ -5,7 +5,7 @@
 </template>
 <script setup>
 import {watch} from 'vue';
-import txMap from '../../../components/txMap/txMap.vue';
+import txMap from '@/components/txMap/txMap.vue';
 const props = defineProps({
     // 数据
     dataSource: {

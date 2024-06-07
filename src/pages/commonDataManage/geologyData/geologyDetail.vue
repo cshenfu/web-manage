@@ -161,7 +161,7 @@
                 </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>
-                    <p>{{ params.bearingStratumInfo }}</p>
+                    <div style="line-height: 1.8;" v-html="params.bearingStratumInfo"></div>
                 </a-col>
             </a-row>
         </div>
