@@ -45,6 +45,9 @@
     @import '../../../assets/css/tabs.scss';
     @import '../../../assets/css/fixedGroup.scss';
 </style>
+<script>
+export default {name: "geologyList"}
+</script>
 <script setup>
     import { ref, onMounted, watch, nextTick } from 'vue';
     import searchCommon from './components/searchCommon.vue';

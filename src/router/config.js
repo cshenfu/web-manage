@@ -184,7 +184,7 @@ export const routes = [{
                 path: '/geology',
                 name: 'geology',
                 redirect: '/geology/list',
-                component: () => import('@/pages/commonDataManage/geologyData/index.vue'),
+                component: (a) => import('@/pages/commonDataManage/geologyData/index.vue'),
                 meta: {
                     title: '地质数据库',
                     showBreadcrumb: true,
@@ -199,6 +199,7 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
+                        keepAlive: true
                     },
                 }, {
                     path: '/geology/detail',
