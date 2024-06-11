@@ -106,7 +106,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>地质勘查报告</span>
-                        <template v-if="projectBuildCondition.geologicalSurveyReportFile.objectKey">
+                        <template v-if="projectBuildCondition.geologicalSurveyReportFile?.objectKey">
                             <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
                         </template>
                         <template v-else>
@@ -115,7 +115,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>地形图</span>
-                        <template v-if="projectBuildCondition.topographicMapFile.objectKey">
+                        <template v-if="projectBuildCondition.topographicMapFile?.objectKey">
                             <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.topographicMapFile.objectKey)">{{ projectBuildCondition.topographicMapFile.filename }}</a> </p>
                         </template>
                         <template v-else>
@@ -124,7 +124,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>接入系统报告</span>
-                        <template v-if="projectBuildCondition.systemReportFile.objectKey">
+                        <template v-if="projectBuildCondition.systemReportFile?.objectKey">
                             <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.systemReportFile.objectKey)">{{ projectBuildCondition.systemReportFile.filename }}</a> </p>
                         </template>
                         <template v-else>
@@ -141,7 +141,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>气象站相关数据</span>
-                        <template v-if="projectBuildCondition.weatherStationDataFile.objectKey">
+                        <template v-if="projectBuildCondition.weatherStationDataFile?.objectKey">
                             <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.weatherStationDataFile.objectKey)">{{ projectBuildCondition.weatherStationDataFile.filename }}</a> </p>
                         </template>
                         <template v-else>
@@ -150,7 +150,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>环评报告</span>
-                        <template v-if="projectBuildCondition.eiaReportFile.objectKey">
+                        <template v-if="projectBuildCondition.eiaReportFile?.objectKey">
                             <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.eiaReportFile.objectKey)">{{ projectBuildCondition.eiaReportFile.filename }}</a> </p>
                         </template>
                         <template v-else>
@@ -159,7 +159,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>水保报告</span>
-                        <template v-if="projectBuildCondition.waterConservationReportFile.objectKey">
+                        <template v-if="projectBuildCondition.waterConservationReportFile?.objectKey">
                             <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.waterConservationReportFile.objectKey)">{{ projectBuildCondition.waterConservationReportFile.filename}}</a> </p>
                         </template>
                         <template v-else>

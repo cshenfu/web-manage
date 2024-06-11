@@ -138,6 +138,10 @@
     const defaultModeType = ref('b');
     // 搜索
     const handleSearch = () => {
+        if(searchKey.source ===1) {
+            searchKey.isDisable = searchKey.status
+            delete searchKey.status
+        }
         mitt.emit('handleSearch', searchKey)
     };
     // 重置
@@ -151,6 +155,7 @@
         searchKey.modeType = defaultModeType.value;
         searchKey.rangeType = 1;
         searchKey.source = source;
+        searchKey.status = null
         mitt.emit('resetSearch', searchKey);
     };
     const isSelectOpen = ref({

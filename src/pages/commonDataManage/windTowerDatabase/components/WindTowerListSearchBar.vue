@@ -1,8 +1,8 @@
 <template>
      <div class="user-tabs">
         <ul class="user-tabs-ul">
-            <li class="user-tabs-li" @click="chooseTabs(2)" :class="searchKey.source==2?'active':''">用户数据()</li>
-            <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.source==1?'active':''">公共数据()</li>
+            <li class="user-tabs-li" @click="chooseTabs(2)" :class="searchKey.source==2?'active':''">用户数据</li>
+            <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.source==1?'active':''">公共数据</li>
         </ul>
     </div>
     <SearchBar
@@ -77,12 +77,34 @@
                 :options="analysisStatusOptons"
                 @updateSearch="handleSearch"
             ></select-search>
-            <!-- Todo 需要确认字段 -->
             <a-input
-                v-model:value="searchKey.value4"
-                placeholder="数据编号、关联项目编号、测风塔号"
+                allowClear
+                v-model:value="searchKey.windTowerCode"
+                placeholder="数据编号"
                 class="site-input-right search-item-box"
-                style="width: 240px; text-align: center"
+                style="width: 140px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                allowClear
+                v-model:value="searchKey.projectCode"
+                placeholder="关联项目编号"
+                class="site-input-right search-item-box"
+                style="width: 140px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                allowClear
+                v-model:value="searchKey.windTowerSeq"
+                placeholder="测风塔号"
+                class="site-input-right search-item-box"
+                style="width: 140px; text-align: center"
             >
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
@@ -109,7 +131,9 @@
         modeType: 'b',
         areaCode: [],
         status: null,
-        value5: '',
+        projectCode:'',
+        windTowerCode:'',
+        windTowerSeq:'',
     });
     const rangeTypeOptions = reactive([
         {

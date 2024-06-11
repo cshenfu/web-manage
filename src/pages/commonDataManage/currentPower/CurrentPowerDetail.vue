@@ -13,7 +13,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>所属区域</span>
-                        <p>{{ dataDetail.cityCode}}</p>
+                        <p>{{ dataDetail.cityName}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>数据范围</span>
@@ -37,7 +37,7 @@
                 <a-row>
                     <a-col :span="24">
                         <span>地勘报告</span>
-                        <p class="active-item">{{dataDetail.fileName}}</p>
+                        <p class="active-item" @click="downFilePath(dataDetail.filePath)">{{dataDetail.fileName?dataDetail.fileName:'--'}}</p>
                     </a-col>
                 </a-row>
             </div>
@@ -444,6 +444,11 @@ const tableLogChangePage = (page, pageSize) => {
     console.log(page);
     console.log(pageSize);
 };
+// 下载
+const downFilePath = (val)=> {
+    if (!val) return;
+    window.open(val)
+}
 onBeforeMount(() => {
     initDetail()
 });

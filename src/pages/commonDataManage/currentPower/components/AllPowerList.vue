@@ -105,7 +105,7 @@ import { POWER_TABLE_LIST_CLOUMN } from '../currentPower.js';
 import { message } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
 import _ from 'lodash';
-import { cityClomun, USER_COMMON_DATA_STATUS, PUBLIC_COMMON_STATUS } from '../../commonData';
+import { cityClomun, USER_COMMON_DATA_STATUS,PUBLIC_COMMON_STATUS } from '../../commonData';
 import { getGridList, disableGrid } from '@/api/modules/commonDataManage.js'
 import { removeEmpty } from '../../commonData.js'
 import dayjs from 'dayjs';
