@@ -20,6 +20,7 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [
         scopedSlots: 'administrator'
     }, {
         title: '操作',
+        width:270,
         scopedSlots: 'operation'
     }
 ];
@@ -93,11 +94,11 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '上次结余次数',
-        scopedSlots: 'areaCode',
+        dataIndex: 'lastNum',
     },
     {
         title: '总次数',
-        scopedSlots: 'areaCode',
+        dataIndex: 'totalNum',
     },
     {
         title: '金额/元',
@@ -113,7 +114,7 @@ const OPENGING_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '附件',
-        scopedSlots: 'attachmentNum',
+        scopedSlots: 'attachment',
     },
 
 ];

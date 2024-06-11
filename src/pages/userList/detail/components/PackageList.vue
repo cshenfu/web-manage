@@ -31,8 +31,8 @@
             <div class="status-tag finish-icon" v-if="record.isPresent ==1">赠送</div>
             <div  v-else>--</div>
         </template>
-        <template #attachmentNum="{record}">
-            <a @click="goAttachment(record)" v-if="record.attachmentNum">下载</a>
+        <template #attachment="{record}">
+            <a @click="goAttachment(record)" v-if="record.attachment?.objectKey">下载</a>
         </template>
         <template #remark="{record}">
             <a-popover overlay-class-name="name-popover-self">
@@ -109,7 +109,6 @@ const initData = async() => {
             dataList.value = res.data.list.map((m)=> {
                 return {
                     ...m,
-                    attachmentNum:m.attachment&&m.attachment.length,
                     createTimeSelf: dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
                     startTimeSelf: dayjs(m.startTime).format('YYYY-MM-DD'),
                     endTimeSelf: dayjs(m.endTime).format('YYYY-MM-DD')
@@ -125,7 +124,7 @@ const initData = async() => {
     }
 }
 const goAttachment = (val)=> {
-    console.log('附件详情',val);
+    window.open(val.attachment.objectKey)
     
 }
 watch(() => props.activeKey, (nl, ol) => {

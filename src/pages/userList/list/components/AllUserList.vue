@@ -192,9 +192,14 @@
 
     // 获取弹窗的内容
     const getModalData = (val)=> {
-        // 调用不同的接口
-        funArray[currentClickData.value.type](val)
-        openTipsModal.value = !openTipsModal.value;
+        console.log('获取弹窗的',val);
+        if(!val){
+            openTipsModal.value = !openTipsModal.value;
+        }else{
+            // 调用不同的接口
+            funArray[currentClickData.value.type](val)
+        }
+       
         console.log('获取弹窗的',val.formState);
     }
     // 编辑文件
@@ -237,6 +242,7 @@
         try {
             let res = await stopCompanyFreeze(data)
             if(res.code == 200) {
+                openTipsModal.value = !openTipsModal.value;
                 message.success('停用服务成功')
                 getTableData(userListRef.value.searchKey)
             }
@@ -264,6 +270,7 @@
         try {
             let res = await stopCompanyFreeze(data)
             if(res.code == 200) {
+                openTipsModal.value = !openTipsModal.value;
                 message.success('启用服务成功')
                 getTableData(userListRef.value.searchKey)
             }
@@ -300,6 +307,7 @@
         try {
             const res = await resetCompanyPassword(data)
             if(res.code == 200) {
+                openTipsModal.value = !openTipsModal.value;
                 message.success('重置密码成功')
             }
         }catch(err) {}
@@ -324,6 +332,7 @@
         try {
             let res = await stopCompanyStatus(data)
             if(res.code == 200) {
+                openTipsModal.value = !openTipsModal.value;
                 message.success('账户冻结成功')
                 getTableData(userListRef.value.searchKey)
             }
@@ -352,6 +361,7 @@
         try {
             let res = await stopCompanyStatus(data)
             if(res.code == 200) {
+                openTipsModal.value = !openTipsModal.value;
                 message.success('账户解冻成功')
                 getTableData(userListRef.value.searchKey)
             }
