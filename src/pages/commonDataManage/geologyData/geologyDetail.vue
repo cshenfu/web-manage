@@ -153,11 +153,11 @@
                 </a-col>
                 <a-col :span="8">
                     <span>冻土深度(m)</span>
-                    <p>{{ params.bbb }}</p>
+                    <p>{{ params.permafrostDepth }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>洪水水位(m)</span>
-                    <p>{{ params.ccc }}</p>
+                    <p>{{ params.floodWaterLevel }}</p>
                 </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>
@@ -255,6 +255,8 @@
         waterSoilErosion: '', // 水土腐蚀性
         handleKeyword: '', // 地基处理关键字 1 岩溶 2 湿陷性黄土
         groundwaterDepth: '', // 地下水埋深
+        permafrostDepth: '', // 冻土深度
+        floodWaterLevel: '', // 洪水水位
         bearingStratumInfo: '', // 持力层描述
         regionalGeologyInfo: '', // 区域地质信息
         regionalGeologyConditionEvaluation: '', // 场区地质条件与评价
