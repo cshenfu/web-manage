@@ -75,17 +75,17 @@
     const columns = ref([
         {
             title: '岩土名称',
-            width: 120,
+            width: 160,
             dataIndex: 'name',
-            align: 'center',
+            align: 'left',
             required: true,
             isText: true,
         },
         {
-            title: '厚度|(m)',
+            title: '厚度(m)',
             width: 120,
             dataIndex: 'thickness',
-            align: 'center',
+            align: 'left',
             required: true,
         },
         // {
@@ -94,37 +94,37 @@
         //     align: 'center'
         // },
         {
-            title: '重力密度|ρ(kN/cm3)',
-            width: 120,
+            title: '重力密度ρ(kN/cm3)',
+            width: 148,
             dataIndex: 'gravityDensity',
-            align: 'center',
+            align: 'left',
             required: true,
         },
         {
-            title: '压缩模量|Es(MPa)',
-            width: 120,
+            title: '压缩模量Es(MPa)',
+            width: 130,
             dataIndex: 'compressionModulus',
-            align: 'center',
+            align: 'left',
             required: true,
         },
         {
-            title: '内聚力c|G(MPa)',
+            title: '内聚力c G(MPa)',
             width: 120,
             dataIndex: 'cohesion',
-            align: 'center'
+            align: 'left'
         },
         {
-            title: '摩擦角|φ(°)',
+            title: '摩擦角 φ(°)',
             width: 120,
             dataIndex: 'angleFriction',
-            align: 'center',
+            align: 'left',
             required: true,
         },
         {
-            title: '泊松比|υ',
+            title: '泊松比 υ',
             width: 120,
             dataIndex: 'poissonRatio',
-            align: 'center',
+            align: 'left',
         },
         // {
         //     title: '凝聚力|c (kPa)',
@@ -132,79 +132,78 @@
         //     align: 'center'
         // },
         {
-            title: '承载力特征值|fak(kPa)',
-            width: 120,
+            title: '承载力特征值fak(kPa)',
+            width: 150,
             dataIndex: 'bearingCapacity',
-            align: 'center',
+            align: 'left',
             required: true,
         },
         {
-            title: '宽度承载力修正系数|ηb',
-            width: 120,
+            title: '宽度承载力修正系数ηb',
+            width: 145,
             dataIndex: 'widthBearCapacityCorrectionFactor',
-            align: 'center',
+            align: 'left',
         }, 
         {
-            title: '深度承载力修正系数|ηd',
-            width: 120,
+            title: '深度承载力修正系数ηd',
+            width: 145,
             dataIndex: 'correctionFactorDeepBearCapacity',
-            align: 'center',
+            align: 'left',
         },
         {
             title: '地基抗震承载力修正系数ζa',
-            width: 120,
+            width: 168,
             dataIndex: 'correctionSeismicBearCapacityFoundation',
-            align: 'center',
+            align: 'left',
         },
         {
-            title: '桩侧阻力标准值|qsik(kPa)',
-            width: 120,
+            title: '桩侧阻力标准值qsik(kPa)',
+            width: 130,
             dataIndex: 'standardPileSideResistance',
-            align: 'center',
+            align: 'left',
         },
         {
-            title: '桩端阻力标准值|qpk(kPa)',
-            width: 120,
+            title: '桩端阻力标准值qpk(kPa)',
+            width: 150,
             dataIndex: 'standardPileEndResistance',
-            align: 'center',
+            align: 'left',
         },
         { 
             title: '液化折减系数',
             width: 120,
             dataIndex: 'liquefactionFactor',
-            align: 'center',
+            align: 'left',
         },
         {
             title: '水平抗力比例系数m(kN/m4)',
-            width: 120,
+            width: 150,
             dataIndex: 'horizontalResistanceRatioCoefficient',
-            align: 'center',
+            align: 'left',
         },
         {
             title: '抗拔系数',
             width: 120,
             dataIndex: 'pullOutCoefficient',
-            align: 'center', 
+            align: 'left', 
         },
         {
             title: '侧阻力尺寸效应系数',
             width: 130,
             dataIndex: 'sizeEffectCoefficientLateralResistance',
-            align: 'center',
+            align: 'left',
         },
         {
             title: '端阻力尺寸效应系数',
             width: 130,
             dataIndex: 'endEffectCoefficientLateralResistance',
-            align: 'center',
+            align: 'left',
         },
         {
             title: '负摩阻力系数',
             width: 120,
             dataIndex: 'negativeFrictionResistanceCoefficient',
-            align: 'center',
+            align: 'left',
         },
-   
     ]);
     const errorMsg = ref(false);
 
@@ -318,7 +317,8 @@
     .custom-table-head {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        // align-items: center;
+        align-items: flex-start;
         span {
             position: relative;
             // &:first-child {

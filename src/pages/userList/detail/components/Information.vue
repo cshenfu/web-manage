@@ -2,7 +2,8 @@
     <div class="detail-header">
         <div class="header-info">
             <div class="logo">
-                <img :src="dataInfoDetail.logo" alt="" />
+                <a-image :src="dataInfoDetail.logo"></a-image>
+                <!-- <img :src="dataInfoDetail.logo" alt="" /> -->
             </div>
             <div class="info">
                 <h3>
@@ -37,14 +38,14 @@
                     </span> -->
                     <span>公司联系人：
                         <template v-for="(item, index) in dataInfoDetail.contactList" :key="index">
-                            <i>{{ item.contactName }}/{{ item.contactPhone }}</i>
+                            <i>{{ item.contactName }} / {{ item.contactPhone }}</i>
                             <span v-if="index !== dataInfoDetail.contactList.length - 1"></span>
                         </template>
                     </span>
                 </p>
                 <p v-if="props.showMore">
                     <span>平台地址：
-                        <i class="special">{{ dataInfoDetail.link }}</i>
+                        <i class="special">{{ dataInfoDetail.link ? dataInfoDetail.link : '--'}}</i>
                     </span>
                     <span>客户地址：
                         <i>{{dataInfoDetail.completeAdress}} {{ dataInfoDetail.companyAddress }}</i>

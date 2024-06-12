@@ -61,11 +61,11 @@
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
                 关联公司
             </h4>
-            <div class="nullPackage">
+            <div class="nullPackage" v-if="!tableDataCompany.length">
                 <img src="@/assets/img/no-result-bg.png" alt="">
                 <p>暂无分公司信息</p>
             </div>
-            <TableList
+            <TableList v-else
                 class="table-common table-account"
                 :isShowPage="false"
                 :tableData="tableDataCompany"
@@ -396,52 +396,53 @@
     // 关联公司表格表头
     const tableColumnCompany = USER_DETAIL_COMPANY_CLOUMN;
     // 关联公司表格数据（假数据）
-    const tableDataCompany = reactive([
-        {
-            name: '北京大唐科技有限公司',
-            type: 1,
-            account: 'ZGH382834',
-            isFreeze: 1,
-            bindDevice: 'D438923',
-            deviceState: 1,
-            business: '按年付费，风电可研-陆上，截止2024-09-10',
-            manage: '13000000000',
-            createTime: '2023-09-09 18:00:00',
-        },
-        {
-            name: '北京大唐科技有限公司',
-            type: 1,
-            account: 'ZGH382834',
-            isFreeze: 1,
-            bindDevice: 'D438923',
-            deviceState: 1,
-            business: '按年付费，风电可研-陆上，截止2024-09-10',
-            manage: '13000000000',
-            createTime: '2023-09-09 18:00:00',
-        },
-        {
-            name: '北京大唐科技有限公司',
-            type: 1,
-            account: 'ZGH382834',
-            isFreeze: 1,
-            bindDevice: 'D438923',
-            deviceState: 1,
-            business: '按年付费，风电可研-陆上，截止2024-09-10',
-            manage: '13000000000',
-            createTime: '2023-09-09 18:00:00',
-        },
-        {
-            name: '北京大唐科技有限公司',
-            type: 1,
-            account: 'ZGH382834',
-            isFreeze: 1,
-            bindDevice: 'D438923',
-            deviceState: 1,
-            business: '按年付费，风电可研-陆上，截止2024-09-10',
-            manage: '13000000000',
-            createTime: '2023-09-09 18:00:00',
-        },
-    ]);
+    // const tableDataCompany = reactive([
+    //     {
+    //         name: '北京大唐科技有限公司',
+    //         type: 1,
+    //         account: 'ZGH382834',
+    //         isFreeze: 1,
+    //         bindDevice: 'D438923',
+    //         deviceState: 1,
+    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
+    //         manage: '13000000000',
+    //         createTime: '2023-09-09 18:00:00',
+    //     },
+    //     {
+    //         name: '北京大唐科技有限公司',
+    //         type: 1,
+    //         account: 'ZGH382834',
+    //         isFreeze: 1,
+    //         bindDevice: 'D438923',
+    //         deviceState: 1,
+    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
+    //         manage: '13000000000',
+    //         createTime: '2023-09-09 18:00:00',
+    //     },
+    //     {
+    //         name: '北京大唐科技有限公司',
+    //         type: 1,
+    //         account: 'ZGH382834',
+    //         isFreeze: 1,
+    //         bindDevice: 'D438923',
+    //         deviceState: 1,
+    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
+    //         manage: '13000000000',
+    //         createTime: '2023-09-09 18:00:00',
+    //     },
+    //     {
+    //         name: '北京大唐科技有限公司',
+    //         type: 1,
+    //         account: 'ZGH382834',
+    //         isFreeze: 1,
+    //         bindDevice: 'D438923',
+    //         deviceState: 1,
+    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
+    //         manage: '13000000000',
+    //         createTime: '2023-09-09 18:00:00',
+    //     },
+    // ]);
+    const tableDataCompany = ref([])
     // 公司类别常量
     const companyTypeData = reactive({
         1: {
