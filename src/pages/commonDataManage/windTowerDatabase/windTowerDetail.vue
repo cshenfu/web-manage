@@ -26,7 +26,7 @@
                 </a-col>
                 <a-col :span="8">
                     <span>数据状态</span>
-                    <p>{{ baseData.analysisStatus }}</p>
+                    <p>{{ dataStatus }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>层数/最高层</span>
@@ -95,13 +95,16 @@
         initData()
     })
     const dataStatus = computed(()=>{
+        // Todo需要更改 需要判断是用户的还是公共的
         let str='',result,data
-        if(baseData.value.source === '用户上传'){
-            data = USER_COMMON_DATA_STATUS
-        }else {
-            data = PUBLIC_COMMON_STATUS
-        }
+        // if(baseData.value.source === '用户上传'){
+        //     data = USER_COMMON_DATA_STATUS
+        // }else {
+        //     data = PUBLIC_COMMON_STATUS
+        // }
+        data = PUBLIC_COMMON_STATUS
         result = data.filter((m)=>m.value == baseData.value.analysisStatus)
+        console.log(baseData.value.source,'---',result);
         return str = result && result.length > 0 ? result[0].label : ''
     })
     const initData = async()=> {

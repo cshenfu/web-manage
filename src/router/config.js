@@ -258,7 +258,7 @@ export const routes = [{
                 },
                 children: [{
                         path: '/currentPower/list',
-                        name: 'currentPower',
+                        // name: 'currentPower',
                         component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
                         meta: {
                             title: '电网现状数据库',
@@ -309,7 +309,7 @@ export const routes = [{
                         name: 'windTowerList',
                         component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
                         meta: {
-                            title: '电网现状数据库',
+                            title: '测风塔数据库列表',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
@@ -321,7 +321,7 @@ export const routes = [{
                         name: 'windTowerDetail',
                         component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerDetail.vue'),
                         meta: {
-                            title: '电网现状数据库详情',
+                            title: '测风塔数据库详情',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',

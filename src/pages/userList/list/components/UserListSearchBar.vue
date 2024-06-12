@@ -14,6 +14,7 @@
                     children: 'subList',
                 }"
                 :options="areaCodeOptions"
+                @change="changeAreaCode"
             >
                 <template #suffixIcon>
                     <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
@@ -41,6 +42,7 @@
                 placeholder="公司类别"
                 v-model:selectValue="searchKey.companyLevel"
                 :options="companyLevelOptions"
+                @updateSearch="handleSearch"
             ></select-search>
             <!-- <select-search
                 class="search-item-box"
@@ -195,12 +197,17 @@
     const isSelectOpen = ref({
         first: false,
     });
+    const changeAreaCode = (e)=> {
+        if(!e || e.length == 3) {
+            handleSearch()
+        }
+        
+    }
     const openDropDown = (open, type) => {
         isSelectOpen.value[type] = open;
     };
     // 搜索
     const handleSearch = () => {
-        console.log(searchKey, 'searchKey');
         emit('handleSearch', searchKey);
     };
     // 重置

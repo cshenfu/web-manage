@@ -17,7 +17,13 @@
                     </a-col>
                     <a-col :span="8">
                         <span>数据范围</span>
-                        <p>{{ dataDetail.rangeType }}</p>
+                        <p>{{
+                        dataDetail.suitRange == 1
+                            ? '全域通用'
+                            : dataDetail.suitRange == 2
+                              ? '拐点坐标'
+                              : '--'
+                    }}</p>
                     </a-col>
                 </a-row>
                 <!-- <a-row>
@@ -286,7 +292,6 @@ const developPlanRef = ref(null)//相关电网发展规划ref
 const isEditPowerPlanRefn = ref(false)//电源规划
 const powerPlanRef = ref(null)//电源规划ref
 const editorDetial = (val) => {
-    console.log('val', val);
     switch (val) {
         case 'isEditPower':
             isEditPower.value = !isEditPower.value;
@@ -359,20 +364,13 @@ const submitEdit = (val, type) => {
             }
             break;
     }
-    console.log('---保存--', dataDetail);
 };
 // 初始化详情接口
 const initDetail = async () => {
     const res = await getGridDetail(route.query.id)
-    console.log('res', res);
     if (res.code == 200) {
         dataDetail.value = { ...res.data }
-        // Todo 确认是否需要自己匹配数据范围
-        // RANGE_TYPE_PROVINCE
-        dataDetail.value.rangeType = RANGE_TYPE_PROVINCE.filter(item => item.value == dataDetail.value.rangeType)[0].label
     }
-    console.log('详情', dataDetail.value)
-
 };
 // 操作日志表格表头
 const tableDataLog = reactive([
