@@ -103,7 +103,18 @@
                 allowClear
                 class="site-input-right search-item-box"
                 v-model:value="searchKey.accountManagerName"
-                placeholder="客户经理姓名、手机号码"
+                placeholder="客户经理姓名"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
+            <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.accountManagerTel"
+                placeholder="客户经理手机号码"
                 style="width: 220px; text-align: center"
             >
                 <template #suffix>
@@ -178,6 +189,7 @@
         companyName: null,
         companyCode: '',
         accountManagerName: '',
+        accountManagerTel:''
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     const isSelectOpen = ref({

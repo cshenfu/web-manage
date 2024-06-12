@@ -26,9 +26,9 @@
                     <div  class="status-tag finish-icon" v-if="record.analysisStatus == 2">解析失败</div>
                     <div  class="status-tag bind-icon" v-if="record.analysisStatus == 4">系统解析</div>
                 </template>
-                <template v-if="searchKey.source == 2">
+                <template v-if="searchKey.source == 1">
                     <div  class="status-tag pending-icon" v-if="record.analysisStatus == 1">已开放</div>
-                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 2">已禁用</div>
+                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 0">已禁用</div>
                 </template>
             </template>
             <template #latOrLng="{record}">
@@ -81,13 +81,13 @@
                     <template v-if="searchKey.source == 1">
                         <div class="cloumn-btn">
                             <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
-                            <span class="operation-btn-item" @click.stop="recalculate(record, 'public')">重新计算</span>
+                            <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
+                            <!-- <span class="operation-btn-item" @click.stop="recalculate(record, 'public')">重新计算</span> -->
                         </div>
                         <div class="cloumn-btn">
-                            <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
                             <span class="operation-btn-item" v-if="record.analysisStatus == 1"
                                 @click.stop="disableFile(record)">禁用</span>
-                            <span class="operation-btn-item" v-if="record.analysisStatus == 2"
+                            <span class="operation-btn-item" v-if="record.analysisStatus == 0"
                                 @click.stop="openFile(record)">置为开放</span>
                         </div>
                     </template>
