@@ -20,7 +20,8 @@
                     name="guanbi"
                     @click="delFileItem(fileIndex)"
                 ></iconpark-icon>
-                <img :src="file.url" alt="" />
+                <!-- <img :src="file.url" alt="" /> -->
+                <a-image style="width: 50px;font-size: 12px;" :src="file.url"></a-image>
             </li>
         </ul>
     </div>

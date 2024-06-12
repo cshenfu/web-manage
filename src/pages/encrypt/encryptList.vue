@@ -12,25 +12,25 @@
                     class="encrypt-tabs-li"
                     @click="chooseTabs(1)"
                     :class="activeKey == 1 ? 'active' : ''"
-                    >全部({{ arr.length }})</li
+                    >全部</li
                 >
                 <li
                     class="encrypt-tabs-li"
                     @click="chooseTabs(2)"
                     :class="activeKey == 2 ? 'active' : ''"
-                    >未绑定({{ arr.length }})</li
+                    >未绑定</li
                 >
                 <li
                     class="encrypt-tabs-li"
                     @click="chooseTabs(3)"
                     :class="activeKey == 3 ? 'active' : ''"
-                    >已绑定({{ arr.length }})</li
+                    >已绑定</li
                 >
                 <li
                     class="encrypt-tabs-li"
                     @click="chooseTabs(4)"
                     :class="activeKey == 4 ? 'active' : ''"
-                    >已停用({{ arr.length }})</li
+                    >已停用</li
                 >
             </ul>
         </div>
