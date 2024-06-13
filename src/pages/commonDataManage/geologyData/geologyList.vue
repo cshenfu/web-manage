@@ -386,8 +386,8 @@
     const fileList1 = ref([]);
     const fileList2 = ref([]);
     const page = ref({
-        current: 1,
-        size: 10,
+        pageNo: 1,
+        pageSize: 10,
         total: 0,
     });
     const processSelf = ref(0);
@@ -419,8 +419,8 @@
     };
     // 获取页面分页
     const changePage = (val) => {
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
         emits('reGetListData');
     };
     const openTipsGeologyModal = ref(false);
