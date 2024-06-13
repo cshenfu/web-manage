@@ -37,7 +37,7 @@
         <div class="encrypt-content">
             <AllencryptList :activeKey="activeKey"></AllencryptList>
         </div>
-        <tips-modal  :width="'490px'" :tipType="'success'" class="tip-content-modal"
+        <tips-modal :width="'490px'" :tipType="'success'" class="tip-content-modal"
             :openTipsModal.sync="openTipsOpenModal"
             @handleChangeFileModal="handleChangeOpenModal">
             <template #customTitle>添加设备</template>
