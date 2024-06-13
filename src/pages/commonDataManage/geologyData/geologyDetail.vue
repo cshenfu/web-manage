@@ -22,6 +22,9 @@
                                 params.addressCode.districtName
                             }}</template>
                         </template>
+                        <template v-else>
+                            {{ params.affiliationCodeName }}
+                        </template>
                     </p>
                 </a-col>
                 <a-col :span="8">
@@ -66,12 +69,15 @@
                 <a-col :span="24">
                     <span>地形图</span>
                     <p>
-                        <a
+                        <template v-if=" filterFile(1, params.geologyFileRespList).length > 0">
+                            <a
                             @click="goJump(item.filePath)"
                             href="javascript:;"
                             v-for="item in filterFile(1, params.geologyFileRespList)"
                             >{{ item.fileName }}</a
                         >
+                        </template>
+                        <span v-else>--</span>
                     </p>
                 </a-col>
             </a-row>
@@ -79,12 +85,15 @@
                 <a-col :span="24">
                     <span>粗糙度</span>
                     <p>
-                        <a
+                        <template v-if=" filterFile(2, params.geologyFileRespList).length > 0">
+                            <a
                             @click="goJump(item.filePath)"
                             href="javascript:;"
                             v-for="item in filterFile(2, params.geologyFileRespList)"
                             >{{ item.fileName }}</a
                         >
+                        </template>
+                        <span v-else>--</span>
                     </p>
                 </a-col>
             </a-row>
@@ -312,6 +321,7 @@
                     });
                 }
             });
+            console.log('数据详情',params.value);
         }
     };
     // 过滤文件

@@ -27,8 +27,9 @@
                     <div  class="status-tag bind-icon" v-if="record.analysisStatus == 4">系统解析</div>
                 </template>
                 <template v-if="searchKey.source == 1">
-                    <div  class="status-tag pending-icon" v-if="record.analysisStatus == 1">已开放</div>
-                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 0">已禁用</div>
+                    <!-- Todo需要更改 0：已禁用 1:已开放 -->
+                    <div  class="status-tag pending-icon" v-if="record.analysisStatus == 0">已开放</div>
+                    <div  class="status-tag finish-icon" v-if="record.analysisStatus == 1">已禁用</div>
                 </template>
             </template>
             <template #latOrLng="{record}">

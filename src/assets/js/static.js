@@ -105,12 +105,6 @@ const dataServiceData = [
           headerKey:'dataServiceData'
         },
         {
-          title: '气候数据库',
-          url: '/climate',
-          key: 'climateData',
-          headerKey:'dataServiceData'
-        },
-        {
           title: '地质数据库',
           url: '/geology',
           key: 'geologicalData',
@@ -120,6 +114,18 @@ const dataServiceData = [
           title: '风电设备库',
           url: '/windEquipment',
           key: 'windTurbineData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '电网现状数据库',
+          url: '/currentPower',
+          key: 'gridCurrentData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '气候数据库',
+          url: '/climate',
+          key: 'climateData',
           headerKey:'dataServiceData'
         },
         // {
@@ -140,12 +146,6 @@ const dataServiceData = [
         //   key: 'gridDirtyData',
         //   headerKey:'dataServiceData'
         // },
-        {
-          title: '电网现状数据库',
-          url: '/currentPower',
-          key: 'gridCurrentData',
-          headerKey:'dataServiceData'
-        },
         {
           title: '水保数据库',
           url: '/waterConservayion',
