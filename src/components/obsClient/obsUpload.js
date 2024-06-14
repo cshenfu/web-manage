@@ -166,7 +166,7 @@ export function useObsUpload() {
             return new Promise(async (resolve, reject) => {
                 // await getFileUrl();
                 let file = res;
-                file.obsPath = urlPath.value;
+                file.obsPath = `https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}/${objectname.value}`;
                 resolve(file);
             });
         }).catch((err) => {

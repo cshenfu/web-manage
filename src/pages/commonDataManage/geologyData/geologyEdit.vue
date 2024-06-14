@@ -646,6 +646,7 @@
                     originResData.regionalHydrologyInfo = '';
                     originResData.conclusion = '';
                     originResData.evaluation = '';
+                    originResData.bearingStratumInfo = '';
 
                     formState.value = { ...originResData };
                     // 拐点数据json格式转换
@@ -694,6 +695,9 @@
                     });
                     editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
                         formState.value.evaluation = result;
+                    });
+                    editorFormatFullPath(res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '').then((result) => {
+                        formState.value.bearingStratumInfo = result;
                     });
 
                     // console.log(formState.value);

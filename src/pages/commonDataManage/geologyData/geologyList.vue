@@ -94,9 +94,18 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <span v-if="record.status !== 5" class="operation-btn-item" @click.stop="edit(record)">{{
-                        record.status == 4 ? '核对' : props.activeKey == 1 || record.status == 2 ? '编辑' : ''
-                    }}</span>
+                    <span
+                        v-if="record.status !== 5"
+                        class="operation-btn-item"
+                        @click.stop="edit(record)"
+                        >{{
+                            record.status == 4
+                                ? '核对'
+                                : props.activeKey == 1 || record.status == 2
+                                  ? '编辑'
+                                  : ''
+                        }}</span
+                    >
                     <span
                         class="operation-btn-item"
                         v-if="props.activeKey == 1"
@@ -133,6 +142,7 @@
             @handleChangeFileModal="handleChangeSortModal"
         >
             <template #customTitle>{{ tipTitle }}</template>
+            <!-- 粗糙度部分 -->
             <template #contentBody v-if="tipTitle !== '地形图管理'">
                 <p>目前支持 tif、shp 格式，最多上传1个文件，文件最大500M</p>
                 <a-upload
@@ -172,9 +182,15 @@
                     />
                 </ul>
             </template>
+            <!-- 地形图管理部分 -->
             <template #contentBody v-else>
                 <p class="content-body-title"> 原始数据 </p>
-                <p class="content-body-text">暂无</p>
+                <p class="content-body-text">
+                    <template v-if="fileGeo.length">
+                        <span @click="goJump(fileGeo[0]['filePath'])">{{ fileGeo[0]['fileName'] }}</span>   
+                    </template>
+                    <template v-else>暂无</template>
+                </p>
                 <p class="content-body-title"> 高程数据 </p>
                 <p class="content-body-desc"> 支持tif格式，最多上传1个文件，文件最大500M </p>
                 <a-upload
@@ -204,7 +220,7 @@
                         ></iconpark-icon>
                     </li>
                     <a-progress
-                        v-if="processSelf.value !== 100"
+                        v-if="processSelf !== 100"
                         :stroke-color="{
                             '0%': '#108ee9',
                             '100%': '#87d068',
@@ -217,7 +233,7 @@
                 <p class="content-body-desc"> 支持shp、xlsx格式，可上传多个文件，文件最大500M </p>
                 <a-upload
                     name="file"
-                    :maxCount="10"
+                    :maxCount="1"
                     :showUploadList="false"
                     :customRequest="customRequest1"
                     :before-upload="beforeUpload1"
@@ -235,13 +251,13 @@
                         <iconpark-icon name="qitawenjian"></iconpark-icon>
                         <span>{{ file['name'] || file['fileName'] }}</span>
                         <iconpark-icon
-                            @click="delFile1(fileIndex, 1)"
+                            @click="delFile(fileIndex, 1)"
                             class="file-del-icon"
                             name="shanchu"
                         ></iconpark-icon>
                     </li>
                     <a-progress
-                        v-if="processSelf1.value !== 100"
+                        v-if="processSelf1 !== 100"
                         :stroke-color="{
                             '0%': '#108ee9',
                             '100%': '#87d068',
@@ -252,14 +268,14 @@
                 </ul>
                 <a-upload
                     name="file"
-                    :maxCount="10"
+                    :maxCount="1"
                     :showUploadList="false"
                     :customRequest="customRequest2"
                     :before-upload="beforeUpload2"
                     @change="handleChange"
                     list-type="picture-card"
                     :accept="'.xlsx,.xls'"
-                    :multiple="true"
+                    :multiple="false"
                 >
                     <div>
                         <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
@@ -271,13 +287,13 @@
                         <iconpark-icon name="xlsl"></iconpark-icon>
                         <span>{{ file['name'] || file['fileName'] }}</span>
                         <iconpark-icon
-                            @click="delFile2(fileIndex, 2)"
+                            @click="delFile(fileIndex, 2)"
                             class="file-del-icon"
                             name="shanchu"
                         ></iconpark-icon>
                     </li>
                     <a-progress
-                        v-if="processSelf2.value !== 100"
+                        v-if="processSelf2 !== 100"
                         :stroke-color="{
                             '0%': '#108ee9',
                             '100%': '#87d068',
@@ -286,7 +302,16 @@
                         :percent="formatProcess(processSelf2)"
                     />
                 </ul>
-                <p class="content-body-link" @click="downloadFile('https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9D%90%E6%A0%87%E6%95%B0%E6%8D%AE%E6%A8%A1%E6%9D%BF.xlsx')">下载坐标数据模板</p>
+                <p
+                    class="content-body-link"
+                    @click="
+                        downloadFile(
+                            'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9D%90%E6%A0%87%E6%95%B0%E6%8D%AE%E6%A8%A1%E6%9D%BF.xlsx',
+                        )
+                    "
+                    >
+                    下载坐标数据模板
+                </p>
             </template>
         </tips-modal>
         <tips-modal
@@ -385,14 +410,15 @@
     const fileList = ref([]);
     const fileList1 = ref([]);
     const fileList2 = ref([]);
+    const fileGeo = ref([]);
     const page = ref({
-        pageNo: 1,
+        current: 1,
         pageSize: 10,
         total: 0,
     });
     const processSelf = ref(0);
-    const processSelf1 = ref(1);
-    const processSelf2 = ref(2);
+    const processSelf1 = ref(0);
+    const processSelf2 = ref(0);
     watch(
         [() => props.activeKey, () => props.totalNum],
         ([val, oldVal], [totalVal, oldTotalVal]) => {
@@ -419,7 +445,7 @@
     };
     // 获取页面分页
     const changePage = (val) => {
-        page.value.pageNo = val.page;
+        page.value.current = val.page;
         page.value.pageSize = val.pageSize;
         emits('reGetListData');
     };
@@ -431,31 +457,68 @@
     const obsResult2 = ref(null);
     // 地形图管理、粗糙度管理
     const fileId = ref(null);
+    const fileId1 = ref(null);
+    const fileId2 = ref(null);
     const fileManage = (typeValue, row) => {
         obsResult.value = null;
         obsResult1.value = null;
         obsResult2.value = null;
         console.log(row);
         getGeologyDetail(row.id).then((res) => {
-            console.log(res);
+            console.log('457------',res);
             currentData.value = row;
             if (typeValue == 2) {
                 // 粗糙度管理
                 tipTitle.value = '粗糙度管理';
-            } else {
-                // 地形图管理
-                tipTitle.value = '地形图管理';
-            }
-            if (res && res.code == 200) {
                 res.data.geologyFileRespList &&
                     (fileList.value = res.data.geologyFileRespList.filter(
                         (ele) => ele.fileType == typeValue,
                     ));
+            } else {
+                // 地形图管理
+                tipTitle.value = '地形图管理';
+                if (res.data.geologyFileRespList) {
+                    // 地质数据回显
+                    fileGeo.value = res.data.geologyFileRespList.filter(
+                        (ele) => ele.fileType == 3,
+                    )
+                    // 高程数据回显
+                    fileList.value = res.data.geologyFileRespList.filter(
+                        (ele) => ele.fileType == 4,
+                    )
+                    console.log(fileList.value);
+                    fileList.value.length && (obsResult.value = fileList.value[0]);
+                    // 避让区域shp回显
+                    fileList1.value = res.data.geologyFileRespList.filter(
+                        (ele) => ele.fileType == 5,
+                    )
+                    fileList1.value.length && (obsResult1.value = fileList1.value[0]);
+                    // 避让区域xlsx回显
+                    fileList2.value = res.data.geologyFileRespList.filter(
+                        (ele) => ele.fileType == 6,
+                    )
+                    fileList2.value.length && (obsResult2.value = fileList2.value[0]);
+                }
+            }
+            console.log(fileList.value);
+            console.log(fileList1.value);
+            console.log(fileList2.value);
+            if (res && res.code == 200) {
                 openTipsGeologyModal.value = !openTipsGeologyModal.value;
                 if (fileList.value.length) {
-                    processSelf.value = 100;
                     fileId.value = fileList.value[0]['id'];
                     console.log(fileId.value);
+                    processSelf.value = 100;
+                }
+                if (fileList1.value.length) {
+                    fileId1.value = fileList1.value[0]['id'];
+                    console.log(fileId1.value);
+                    processSelf1.value = 100;
+                }
+                if (fileList2.value.length) {
+                    processSelf2.value = 100;
+                    fileId2.value = fileList2.value[0]['id'];
+                    console.log(fileId2.value);
                 }
             }
         });
@@ -562,6 +625,7 @@
                 }
             });
         let uploadResult = await obsUpload.uploadFile(file, 'dz/');
+        console.log(uploadResult);
         const result = {
             filePath: uploadResult.obsPath,
             fileName: file.name,
@@ -609,18 +673,71 @@
     };
     // 进度格式处理
     const formatProcess = (data) => {
-        console.log(data.value);
-        if (data) {
+        if (data.value) {
             return data.value.toFixed(2);
         } else {
             return 0;
         }
     };
+    // 文件上传至后台
+    const pushFile = async(dataLists, typeLists) => {
+            dataLists.length && dataLists.map(async(ele, eleIndex) => {
+                if (ele) {
+                    const formData = new FormData();
+                    formData.append('fileType', typeLists[eleIndex]);
+                    formData.append('fileName', ele.fileName);
+                    formData.append('filePath', ele.filePath || '');
+                    formData.append('suffix', ele.suffix || 'tif');
+                    formData.append('geologyId', currentData.value?.id);
+                        if (eleIndex == 0) {
+                            formData.append('id', ele.id || fileId.value);
+                        } else if (eleIndex == 1) {
+                            formData.append('id', ele.id || fileId1.value);
+                        } else {
+                            formData.append('id', ele.id || fileId2.value);
+                        }
+                    try {
+                        const data = await submitFileGeology(formData);
+                        console.log(data);
+                        if (data.code == 200) {
+                            if (eleIndex == 0) {
+                                fileList.value = [];
+                                processSelf.value = 0;
+                            } else if (eleIndex == 1) {
+                                fileList1.value = [];
+                                processSelf1.value = 0;
+                            } else {
+                                fileList2.value = [];
+                                processSelf2.value = 0;
+                                message.success('上传成功');
+                                emits('reGetListData');
+                                openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                            }
+                        } else {
+                            message.error(data.msg);
+                        }
+                    } catch (error) {
+                        message.error(error);
+                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                    }
+                } else {
+                    if (eleIndex == 2) {
+                        message.success('上传成功');
+                        emits('reGetListData');
+                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                    }
+                }
+            })
 
+
+    }
     // 获取上传的文件数据
     const handleChangeSortModal = async (val) => {
         if (val) {
             console.log(fileList.value);
+            if (!fileList.value.length) {
+                return false;
+            }
             const formData = new FormData();
             formData.append('fileType', tipTitle.value == '粗糙度管理' ? 2 : 1);
             formData.append('fileName', obsResult.value.fileName);
@@ -633,27 +750,33 @@
             console.log(obsResult.value);
             console.log(obsResult1.value);
             console.log(obsResult2.value);
-            // debugger;
-            try {
-                const data = await submitFileGeology(formData);
-                console.log(data);
-                if (data.code == 200) {
-                    message.success('上传成功');
-                    emits('reGetListData');
-                    fileList.value = [];
-                    processSelf.value = 0;
+            if (tipTitle.value == '粗糙度管理') {
+                try {
+                    const data = await submitFileGeology(formData);
+                    console.log(data);
+                    if (data.code == 200) {
+                        message.success('上传成功');
+                        emits('reGetListData');
+                        fileList.value = [];
+                        processSelf.value = 0;
+                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
+                    } else {
+                        message.error(data.msg);
+                    }
+                } catch (error) {
+                    message.error(error);
                     openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                } else {
-                    message.error(data.msg);
                 }
-            } catch (error) {
-                message.error(error);
-                openTipsGeologyModal.value = !openTipsGeologyModal.value;
+            } else {
+                // debugger;
+                // 高程数据上传、避让区域文件shp、避让区域文件xlsx
+                pushFile([obsResult.value, obsResult1.value, obsResult2.value], [4,5,6])
             }
         } else {
             openTipsGeologyModal.value = !openTipsGeologyModal.value;
         }
     };
+
     // 操作部分
     const edit = (row) => {
         console.log(row);
@@ -762,6 +885,10 @@
             }
         });
     };
+    // 跳转链接
+    const goJump = (path) => {
+        window.open(path);
+    }
 
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
@@ -813,6 +940,10 @@
     .content-body-text {
         text-indent: 12px;
         margin: 8px 0;
+        span{
+            cursor: pointer;
+            color: #036B64;
+        } 
     }
     .content-body-link {
         // text-indent: 12px;
