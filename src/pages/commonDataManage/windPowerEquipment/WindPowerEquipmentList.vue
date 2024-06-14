@@ -1,9 +1,9 @@
 <template>
   <div class="wind-power-equipment">
     <div class="btn-list">
-      <div class="btn-list-item" @click="exoprtFile()"><iconpark-icon name="daochu" size="12"
+      <!-- <div class="btn-list-item" @click="exoprtFile()"><iconpark-icon name="daochu" size="12"
           class="add-icon"></iconpark-icon>
-        导出适用wt6</div>
+        导出适用wt6</div> -->
       <div class="btn-list-item" @click="exoprtFile()"><iconpark-icon name="daochu" size="12"
           class="add-icon"></iconpark-icon> 导出</div>
       <div class="btn-list-item" @click="importFile()"><iconpark-icon name="daoru" size="12"

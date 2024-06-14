@@ -2,8 +2,8 @@
     <div class="allencrypt-list-component">
         <SearchBar @handleSearch="handleSearch">
             <a-input style="width: 220px" placeholder="设备编码" v-model="searchInfo.deviceCode">
-                <template #addonAfter>
-                    <iconpark-icon name="sousuo"></iconpark-icon>
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
             </a-input>
         </SearchBar>

@@ -53,4 +53,13 @@ $white-color: #ffffff;
             visibility: hidden !important;
         }
     }
+    .require-modal-tip{
+        font-size: 14px;
+        color: #363B4D;
+        line-height: 26px;
+        span {
+            display: block;
+           color: #036B64;
+        }
+    }
 }

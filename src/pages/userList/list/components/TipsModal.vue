@@ -16,46 +16,46 @@
                     </div>
                 </template>
                 <slot name="contentBody" v-if="$slots.contentBody"></slot>                    
-                    <a-form
-                        :colon="false"
-                        v-if="showForm"
-                        class="tuning-form"
-                        ref="tuningFormRef"
-                        :model="formState"
-                    >
-                        <a-form-item
-                            label="原因"
-                            name="adjustingEarning"
-                            :rules="[{ required: true, message: '请输入原因', trigger: 'blur'}]"
+                <a-form
+                    :colon="false"
+                    v-if="showForm"
+                    class="tuning-form"
+                    ref="tuningFormRef"
+                    :model="formState"
+                >
+                    <a-form-item
+                        label="原因"
+                        name="adjustingEarning"
+                        :rules="[{ required: true, message: '请输入原因', trigger: 'blur'}]"
+                        >
+                            <a-textarea
+                                v-model:value="formState.adjustingEarning"
+                                placeholder="请输入原因"
+                            />
+                    </a-form-item>
+                    <a-form-item
+                        class="tip-form-item"
+                        label="附件"
+                        name="annex"
+                        style="margin-left: -10px"
+                        >
+                        <Upload
+                            :defaultFiles="formState.annex"
+                            :fileTypes="fileTypes" 
+                            :fileSize="50"
+                            :maxCount="5"
+                            fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式"
+                            fileSizeMessage="文件最大50M"
+                            @upFileList="getUploadFile"
                             >
-                                <a-textarea
-                                    v-model:value="formState.adjustingEarning"
-                                    placeholder="请输入原因"
-                                />
-                        </a-form-item>
-                        <a-form-item
-                            class="tip-form-item"
-                            label="附件"
-                            name="annex"
-                            style="margin-left: -10px"
-                            >
-                            <Upload
-                                :defaultFiles="formState.annex"
-                                :fileTypes="fileTypes" 
-                                :fileSize="50"
-                                :maxCount="5"
-                                fileTypeMessage="目前支持 JPG、PNG、PDF、doc、docx 格式"
-                                fileSizeMessage="文件最大50M"
-                                @upFileList="getUploadFile"
-                                >
-                                <template #tip>
-                                    <div class="tip">JPG、PNG、PDF、doc、docx格式<br/>
-                                        上限5个，单个文件最大50M
-                                    </div>
-                                </template>
-                            </Upload>
-                        </a-form-item>
-                    </a-form>
+                            <template #tip>
+                                <div class="tip">JPG、PNG、PDF、doc、docx格式<br/>
+                                    上限5个，单个文件最大50M
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                </a-form>
                 <template #footer>
                     <div class="footer-content">
                         <div class="footer-btn-cancel" v-show="props.cancelKey"  @click="handleOk(false)">{{ cancelText }}</div>

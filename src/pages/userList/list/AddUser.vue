@@ -255,6 +255,22 @@
                 </a-col>
             </a-row>
         </a-form>
+        <!-- 设备绑定 -->
+        <tips-modal
+            :width="'490px'"
+            tipType="success" 
+            class="tip-content-modal"
+            :title="requireTipsTitle"
+            :okText="okText"  
+            :openTipsModal.sync="openTipsManageModal" 
+            @handleChangeFileModal="handleSaveModal" >
+            <template #contentBody>
+                <p class="require-modal-tip">{{ requireTipsContent }}</p> 
+                <p class="require-modal-tip" v-if="isSameName">
+                    系统监测到您修改了用户主体名称，修改为：<span>{{ formState.companyName }}</span>
+                </p> 
+            </template>
+        </tips-modal>
     </div>
 </template>
 <script setup>
@@ -273,9 +289,16 @@
     import{createUser,getCompanyDetail,getCompanySimpleList,updateCompany} from '@/api/modules/user';
     import { message } from 'ant-design-vue';
     import { COMPANY_TYPE_OPTIONS} from '../user'
+    import TipsModal from './components/TipsModal.vue';
     const router = useRouter();
     const route = useRoute();
     const uploadImgEle = ref();
+    const openTipsManageModal = ref(false)
+    const requireTipsTitle = ref('新增用户')
+    const okText = ref('确定新增')
+    const requireTipsContent = ref('确定当前账号信息么?')
+    const oldCompanyName = ref('')
+    const isSameName = ref(false)
     onBeforeMount(async() => {
         sessionStorage.setItem('obsPath', 'company/user');
         await getProvince().then(res => {
@@ -294,6 +317,7 @@
             await getCompanyDetail(route.query.id).then(res => {
                 if(res.code === 200) {
                     formState.value = res.data;
+                    oldCompanyName.value = res.data.companyName;
                     formState.value.customer = {
                         accountManagerName: res.data.accountManagerName,
                         accountManagerTel: res.data.accountManagerTel
@@ -575,10 +599,33 @@
         },
         
     });
+    // 确认窗口
+    const handleSaveModal = (val)=> {
+        if(val) {
+            submitData()
+        }else {
+            openTipsManageModal.value = false
+        }
+        console.log('------',val);
+        
+    }
     const onFinish = async(values) => {
         // console.log(uploadImgEle.value.fileList);
         // console.log('Received values of form: ', values);
         // console.log('formState: ', formState);
+        requireTipsTitle.value = route.query.id? '修改用户' : '新增用户';
+        okText.value = route.query.id? '确定保存' : '确定新增';
+        requireTipsContent.value = route.query.id? '确定保存已修改的用户信息么？' : '确定当前用户账号信息么？';
+        if(oldCompanyName.value !== formState.value.companyName && route.query.id) {
+            isSameName.value = true;
+        }else {
+            isSameName.value = false;
+        }
+        openTipsManageModal.value = !openTipsManageModal.value
+        
+    };
+    // 提交数据
+    const submitData = async()=> {
         const regex = /:443\/(.*?)\?/;
         // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         const matchResult = uploadImgEle.value.getData()[0]['filePath'];
@@ -603,8 +650,10 @@
             provinceCode,
             cityCode,
             districtCode,
-            accountManagerName: formState.value.customer.accountManagerName,
-            accountManagerTel: formState.value.customer.accountManagerTel,
+            // accountManagerName: formState.value.customer.accountManagerName,
+            // accountManagerTel: formState.value.customer.accountManagerTel,
+            accountManagerName,
+            accountManagerTel,
             companyAddress: formState.value.address.companyAddress,
             companyAccount,
             companyContactList,
@@ -627,6 +676,7 @@
         try {
             const res = route.query.id? await updateCompany(data) : await createUser(data);
             if(res.code === 200) {
+                openTipsManageModal.value = false;
                 let msg = route.query.id? '修改成功' : '添加成功';
                 message.success(msg);
                 router.go(-1);
@@ -634,8 +684,7 @@
         }catch(err) {
             // console.log(err);
         }
-        
-    };
+    }
     // 取消表单操作
     const cancel = () => {
         formRef.value.resetFields();
