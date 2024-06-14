@@ -217,7 +217,10 @@
     const setPackage = (file) => {
         console.log('服务设置',file);
         router.push({
-            path: '/user/addPackage'
+            path: '/user/addPackage',
+            query: {
+                id: file.companyId
+            }
         })
     }
     // 停用服务

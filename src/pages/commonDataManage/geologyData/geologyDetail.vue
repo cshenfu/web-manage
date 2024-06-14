@@ -297,7 +297,17 @@
         if (route.query.id) {
             getGeologyDetail(route.query.id).then((res) => {
                 if (res.code == 200) {
-                    params.value = Object.assign(params.value, res.data);
+                    // 回显数据
+                    const originResData = {...res.data};
+                    // 处理富文本字段后台返回null，前端会报错情况
+                    originResData.regionalGeologyConditionEvaluation = '';
+                    originResData.regionalGeologyInfo = '';
+                    originResData.regionalHydrologyInfo = '';
+                    originResData.conclusion = '';
+                    originResData.evaluation = '';
+                    originResData.bearingStratumInfo = '';
+
+                    params.value = Object.assign(params.value, originResData);
                     // 富文本内容处理
                     editorFormatFullPath(res.data.regionalGeologyConditionEvaluation ? res.data.regionalGeologyConditionEvaluation : '').then(
                         (result) => {
@@ -319,6 +329,10 @@
                     editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
                         params.value.evaluation = result;
                     });
+                    editorFormatFullPath(res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '').then((result) => {
+                        params.value.bearingStratumInfo = result;
+                    });
+                    
                 }
             });
             console.log('数据详情',params.value);

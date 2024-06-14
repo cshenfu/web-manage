@@ -108,6 +108,7 @@
     watch(() => props.page, (nl) => {
         if (nl) {
             pageData.value = nl;
+            console.log(nl);
             if (pageData.value.current) {
                 pageData.value.pageNo = nl.current;
             }

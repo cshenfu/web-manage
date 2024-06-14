@@ -447,7 +447,7 @@
     powerData.value = chunkArray(data.value, 11);
     const title = ref({
         show: true,
-        text: '风功率密度曲线',
+        text: '功率曲线',
         left: 'center', // 或者 'right'
         bottom: '0', // 设置一个较大的值，确保标题出现在图表的上边界之
         textStyle: {
@@ -458,7 +458,7 @@
     });
     const titleCt = ref({
         show: true,
-        text: '风功率密度曲线',
+        text: '推力曲线',
         left: 'center', // 或者 'right'
         bottom: '0', // 设置一个较大的值，确保标题出现在图表的上边界之
         textStyle: {

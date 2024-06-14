@@ -110,14 +110,11 @@ export default {name: "geologyList"}
     // 获取地质列表数据
     const onInitAreaListData = () => {
         console.log(geologyListRef);
-
         let params = {
             pageNo: geologyListRef.value?.page.pageNo,
             pageSize: geologyListRef.value?.page.pageSize,
             source: activeKey.value, // 数据来源 1后台数据 2用户数据
-            // status: 0, // 状态 1开 2关闭
             rangeType: searchCont.value?.rangeType, // 数据范围 1省 2市 3区
-            // gridCode: '', // 电网编号
             progressNumber: searchCont.value?.progressNumber, // 关联项目编号
         };
         params = Object.assign(params, {
@@ -128,17 +125,14 @@ export default {name: "geologyList"}
                     : '',
         });
         getGeologyList(params).then((res) => {
-            console.log(res);
             if (res.code == 200) {
                 dataForList.value = res.data.list;
                 totalNum.value = res.data.total;
-                console.log(totalNum.value);
             }
         });
     };
     // 搜索事件
     const handleSearchEvent = (searchInfo) => {
-        console.log(searchInfo);
         searchCont.value = searchInfo;
         geologyListRef.value.page.pageNo = 1;
         geologyListRef.value.page.current = 1;

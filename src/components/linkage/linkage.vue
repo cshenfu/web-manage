@@ -258,8 +258,10 @@
     // 编辑回显
     const echo = (value) => {
         if (!areaData.length) {
+            console.log(999);
             onInitAreaData(value);
         } else {
+            console.log(888);
             // ['23', '2304', '230406']
             radioValue.value = value.length - 1;
             currentData['0'] = {
