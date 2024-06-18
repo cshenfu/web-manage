@@ -43,10 +43,15 @@
                         </template>
                     </span>
                 </p>
-                <p v-if="props.showMore">
-                    <span>平台地址：
-                        <i class="special">{{ dataInfoDetail.link ? dataInfoDetail.link : '--'}}</i>
+                <p>
+                    <span>设计公司：
+                        <i>{{ dataInfoDetail.designName}}</i>
                     </span>
+                </p>
+                <p v-if="props.showMore">
+                    <!-- <span>平台地址：
+                        <i class="special">{{ dataInfoDetail.link ? dataInfoDetail.link : '--'}}</i>
+                    </span> -->
                     <span>客户地址：
                         <i>{{dataInfoDetail.completeAdress}} {{ dataInfoDetail.companyAddress }}</i>
                     </span>

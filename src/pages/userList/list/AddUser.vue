@@ -239,6 +239,17 @@
                             </a-row>
                         </a-input-group>
                     </a-form-item>
+
+                    <a-form-item
+                        :name="`designName`"
+                        label="设计单位"
+                        :rules="[{ required: false, message: '请输入设计单位名称' }]"
+                    >
+                        <a-input
+                            v-model:value="formState['designName']"
+                            placeholder="请输入设计单位名称，不填写默认我们平台"
+                        ></a-input>
+                    </a-form-item>
                 </a-col>
             </a-row>
             <a-row>
@@ -505,7 +516,7 @@
                 },
                 trigger: 'blur',
             },
-        ],
+        ]
     };
     // 客户类型选项常量
     const customerTypeOptions = COMPANY_TYPE_OPTIONS;
@@ -542,6 +553,17 @@
             label: '四级公司',
             value: 4,
         },
+    ]);
+    // 设计单位
+    const designCompanyOptions = reactive([
+        {
+            label: '五环绿能（北京）工程科技有限公司',
+            value: 1,
+        },
+        {
+            label: '其他',
+            value: 2,
+        }
     ]);
     // 企业联系人数据常量
     const enterpriseContact = reactive([
@@ -597,6 +619,8 @@
             customerName: '',
             customerTel: '',
         },
+        designCompany: 1,
+        designName	: ''
         
     });
     // 确认窗口
@@ -611,7 +635,7 @@
     }
     const onFinish = async(values) => {
         // console.log(uploadImgEle.value.fileList);
-        // console.log('Received values of form: ', values);
+        console.log('Received values of form: ', values);
         // console.log('formState: ', formState);
         requireTipsTitle.value = route.query.id? '修改用户' : '新增用户';
         okText.value = route.query.id? '确定保存' : '确定新增';
@@ -642,7 +666,8 @@
             companyName,
             companyProfile,
             useType,
-            systemContact
+            systemContact,
+            designName
         } = {...formState.value.customer, ...formState.value};
         console.log(accountManagerName);
         console.log(formState.value.customer);
@@ -666,7 +691,8 @@
             // logo: matchResult && matchResult[1]||'',
             logo: matchResult,
             useType,
-            systemContact
+            systemContact,
+            designName
         }
         if(route.query.id) {
             data.id = formState.value.companyId;
