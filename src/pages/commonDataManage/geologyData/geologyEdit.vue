@@ -490,13 +490,13 @@
                     >
                         <ckeditor v-model:dataHtml="formState.conclusion"></ckeditor>
                     </a-form-item>
-                    <h4 class="content-title require-item">
+                    <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>评价</span>
                     </h4>
                     <a-form-item
                         name="evaluation"
-                        :rules="[{ required: true, message: '请输入描述' }]"
+                        :rules="[{ required: false, message: '请输入描述' }]"
                     >
                         <ckeditor v-model:dataHtml="formState.evaluation"></ckeditor>
                     </a-form-item>
