@@ -66,6 +66,10 @@
                         <p v-html="formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)"></p>
                     </a-col>
                     <a-col :span="24">
+                        <span>倾向轮毂高度</span>
+                        <p> {{ projectBaseInfo.preferDeviceHight ? projectBaseInfo.preferDeviceHight :'--' }}</p>
+                    </a-col>
+                    <a-col :span="24">
                         <span>风机点位坐标</span>
                         <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p>
                     </a-col>

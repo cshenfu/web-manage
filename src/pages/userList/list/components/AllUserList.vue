@@ -141,7 +141,7 @@
             createStartTime: val.dateTime ? val.dateTime[0] : '',
             createEndTime: val.dateTime ? val.dateTime[1] : '',
             areaCode: val.areaCode?val.areaCode[val.areaCode.length - 1] :'',
-            page: page.value.pageNo,
+            pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             isFreeze: props.activeKey == -1? '': props.activeKey
         }
