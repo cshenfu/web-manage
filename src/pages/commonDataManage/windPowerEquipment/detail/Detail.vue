@@ -744,24 +744,24 @@
         getwindPowerDetail(route.query.id).then(res => {
             if (res.code == 200) {
                 devicePowerInfo.value = res.data;
-                [
-                    {
-                        title: '发电机型式',
-                        dataIndex: 'deviceModel',
-                    },
-                    {
-                        title: '额定功率(kW)',
-                        dataIndex: 'ratedPower',
-                    },
-                    {
-                        title: '额定电压(V)',
-                        dataIndex: 'ratedVoltage',
-                    },
-                    {
-                        title: '额定频率(Hz)',
-                        dataIndex: 'ratedFrequency',
-                    }
-                ]
+                // [
+                //     {
+                //         title: '发电机型式',
+                //         dataIndex: 'deviceModel',
+                //     },
+                //     {
+                //         title: '额定功率(kW)',
+                //         dataIndex: 'ratedPower',
+                //     },
+                //     {
+                //         title: '额定电压(V)',
+                //         dataIndex: 'ratedVoltage',
+                //     },
+                //     {
+                //         title: '额定频率(Hz)',
+                //         dataIndex: 'ratedFrequency',
+                //     }
+                // ]
                 generatorData.value = [{
                     deviceModel: res.data.deviceModel,
                     ratedPower: res.data.ratedPower,
