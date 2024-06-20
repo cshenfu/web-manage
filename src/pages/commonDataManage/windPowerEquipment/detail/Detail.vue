@@ -219,12 +219,13 @@
                         v-for="(towerBarrel,towerBarrelIndex) in devicePowerInfo.towerBarrelList"
                         :key="towerBarrelIndex"
                         >
-                        {{ towerBarrel.hubHeight }}m<span v-if="!towerBarrel.refDeviceCode || towerBarrel.refDeviceCode == '0'">（空）</span>
+                        {{ towerBarrel.hubHeight }}m
+                        <span v-if="!devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['dataInfo'].length">（空）</span>
                         </li>
                 </ul>
             </div>
             <template v-if="devicePowerInfo">
-                <div class="toer-info">塔筒重量：{{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] }}</div>
+                <div class="toer-info">塔筒重量：{{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] ? devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] + 't'  : '暂无' }}</div>
                 <div class="toer-info" v-if="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] !== '0'">引用 {{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] }}</div>
                 <table-list
                     :isShowPage="false"
@@ -258,7 +259,8 @@
                         v-for="(towerBottomLoad,towerBottomLoadIndex) in devicePowerInfo.towerBottomLoadList"
                         :class="activeKey == towerBottomLoadIndex ? 'active' : ''"
                         >
-                         {{ towerBottomLoad.hubHeight }}m<span v-if="!towerBottomLoad.refDeviceCode">（空）</span>
+                         {{ towerBottomLoad.hubHeight }}m
+                         <span v-if="!devicePowerInfo.towerBottomLoadList[activeKey]['dataInfo'].length">（空）</span>
                         </li>
                 </ul>
             </div>

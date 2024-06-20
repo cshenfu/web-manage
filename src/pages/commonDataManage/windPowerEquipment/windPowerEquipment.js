@@ -225,7 +225,7 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         scopedSlots: 'barrelSeq',
     },
     {
-        title: '重量',
+        title: '重量(kg)',
         dataIndex: 'weight',
     },
     {
@@ -237,11 +237,11 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         dataIndex: 'centerPosition',
     },
     {
-        title: '重心处外径(mm)',
+        title: '重心处外径(m)',
         dataIndex: 'outsideDiameter',
     },
     {
-        title: '重心处内径(mm)',
+        title: '重心处内径(m)',
         dataIndex: 'insideDiameter',
     },
     {
