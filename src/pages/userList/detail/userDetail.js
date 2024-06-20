@@ -125,7 +125,7 @@ const USAGE_RECORD_TABLE_LIST_CLOUMN = [
     },
     {
         title: '项目编号',
-        dataIndex: 'projectCode',
+        scopedSlots: 'projectCode',
     },
     {
         title: '使用触发条件',

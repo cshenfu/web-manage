@@ -53,6 +53,7 @@
             <div class="search-item search-item-box">
                 <span class="search-label-self">服务截止日期</span>
                 <a-date-picker
+                    :showNow="false"
                     :locale="locale"
                     inputReadOnly
                     class="custom-time-picker"
