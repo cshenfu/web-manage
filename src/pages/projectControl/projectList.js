@@ -12,7 +12,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '项目区域',
-        width: 250,
+        width: 220,
         scopedSlots: 'provinceName',
     },
     {
@@ -27,22 +27,22 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '状态',
-        width:160,
+        width:100,
         scopedSlots: 'projectStatus',
     },
     {
         title: '队列顺序',
-        width: 150,
+        width: 100,
         dataIndex: 'queueIndex',
     },
     {
         title: '原因',
-        width:200,
+        width:150,
         scopedSlots: 'reason',
     },
     {
         title: '当前已耗时',
-        width:150,
+        width:110,
         dataIndex: 'currentCostTime',
     },
     {

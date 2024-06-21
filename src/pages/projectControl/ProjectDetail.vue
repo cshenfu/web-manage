@@ -392,7 +392,7 @@
             max: 5,
         },
         {
-            name: '征地费',
+            name: '永久征地费',
             dataIndex: 'landAcquisitionFee',
             unit: '元/亩',
             default: 2000,
@@ -400,15 +400,15 @@
             min: 100,
             max: 10000,
         },
-        // {
-        //     name: '土地经济补偿费',
-        //     dataIndex: 'landCompensation',
-        //     unit: '元/亩',
-        //     default: 1000,
-        //     price: null,
-        //     min: 0,
-        //     max: 10000,
-        // },
+        {
+            name: '永久征地补偿费',
+            dataIndex: 'landCompensation',
+            unit: '元/亩/年',
+            default: 1000,
+            price: null,
+            min: 0,
+            max: 10000,
+        },
     ]);
     // 表头常量
     const columns = reactive([
