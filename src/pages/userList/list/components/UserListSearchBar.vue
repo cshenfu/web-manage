@@ -53,14 +53,13 @@
             <div class="search-item search-item-box">
                 <span class="search-label-self">服务截止日期</span>
                 <a-date-picker
-                    :showNow="false"
+                    :showToday="false"
                     :locale="locale"
                     inputReadOnly
                     class="custom-time-picker"
                     v-model:value="searchKey.packageEndTime"
                     :format="dateFormat"
                     :valueFormat="dateFormat"
-                    show-time
                 >
                     <template #suffixIcon>
                         <iconpark-icon name="riqi"></iconpark-icon>
@@ -86,7 +85,7 @@
                 :options="companyNameOptonins"
                 :show-arrow="false"
                 :filter-option="false"
-                :not-found-content="null"
+                :not-found-content="notFoundContent"
                 @search="handleSearchCompanyName"
                 @updateSearch="handleSearch"
                 @blur="restCompanyNameOptoninsFn"
@@ -124,34 +123,36 @@
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
             </a-input>
-            <!-- <select-search
+            <select-search
                 class="search-item-box"
                 placeholder="使用方式"
                 v-model:selectValue="searchKey.useType"
                 :options="useTypeOptions"
-            ></select-search> -->
-            <!-- <select-search
+                @updateSearch="handleSearch"
+            ></select-search>
+            <select-search
                 class="search-item-box"
                 placeholder="客户类型"
                 v-model:selectValue="searchKey.companyType"
                 :options="companyTypeOptions"
-            ></select-search> -->
-            <!-- <div class="search-item search-item-box">
+                @updateSearch="handleSearch"
+            ></select-search>
+            <div class="search-item search-item-box">
                 <span class="search-label-self">创建时间</span>
                 <a-range-picker
                     :locale="locale"
                     inputReadOnly
                     class="custom-time-picker"
                     v-model:value="searchKey.dateTime"
-                    :format="dateFormat"
-                    :valueFormat="dateFormat"
+                    :format="dateFormatAll"
+                    :valueFormat="dateFormatAll"
                     show-time
                 >
                     <template #suffixIcon>
                         <iconpark-icon name="riqi"></iconpark-icon>
                     </template>
                 </a-range-picker>
-            </div> -->
+            </div>
         </a-flex>
     </SearchBar>
 </template>
@@ -179,6 +180,7 @@
     const useTypeOptions = USE_TYPE_OPTIONS
     // 用户列表
     const companyNameOptonins = ref([])
+    const notFoundContent  = ref('')
     const searchKey = reactive({
         areaCode: [],
         companyname: null,
@@ -194,7 +196,8 @@
         accountManagerName: '',
         accountManagerTel:''
     });
-    const dateFormat = 'YYYY-MM-DD HH:mm:ss';
+    const dateFormat = 'YYYY-MM-DD';
+    const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
     const isSelectOpen = ref({
         first: false,
     });
@@ -209,6 +212,7 @@
     };
     // 搜索
     const handleSearch = () => {
+        searchKey.packageEndTime = searchKey.packageEndTime? `${searchKey.packageEndTime} 23:59:59`: null
         emit('handleSearch', searchKey);
     };
     // 重置
@@ -223,6 +227,7 @@
     };
     const handleSearchCompanyName = useDebounceFn(async(val) => {
         if(!val) {
+            notFoundContent.value = ''
             companyNameOptonins.value = []
             return
         }
@@ -234,8 +239,7 @@
         }
         try {
             let res = await getCompanyPage(data)
-            if(res.code == 200) {
-                console.log('我就是看看',res);
+            if(res.data?.list.length > 0) {
                 companyNameOptonins.value = res.data?.list.map(item => {
                     return {
                         label:item.companyName,
@@ -244,6 +248,7 @@
                 })
             }else {
                 companyNameOptonins.value = []
+                notFoundContent.value = '未找到相关客户'
 
             }
 
