@@ -27,6 +27,10 @@
         <template #startTimeAndEndTime="{record}">
             {{record.startTimeSelf}}~{{ record.endTimeSelf }}
         </template>
+        <template #projectCode="{record}">
+            <div  v-if="record.projectCode =='0'">--</div>
+            <div  v-else>{{ record.projectCode }}</div>
+        </template>
         <template #isPresent="{record}">
             <div class="status-tag finish-icon" v-if="record.isPresent ==1">赠送</div>
             <div  v-else>--</div>
