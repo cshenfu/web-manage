@@ -7,7 +7,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '客户名称',
-        width:200,
+        width:160,
         dataIndex: 'companyName',
     },
     {
@@ -17,7 +17,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '项目名称',
-        width: 300,
+        width: 260,
         dataIndex: 'projectName',
     },
     {

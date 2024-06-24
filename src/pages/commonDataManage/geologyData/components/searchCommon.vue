@@ -120,7 +120,7 @@
             if (res.code == 200) {
                 areaCodeData.value = res.data.subList;
                 areaCodeOptions.value = filterAreaInfo(1, res.data.subList);
-                console.log(areaCodeOptions.value);
+                // console.log(areaCodeOptions.value);
             }
         });
     });
@@ -150,7 +150,7 @@
     };
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
-        console.log(areaCodeOptions.value);
+        // console.log(areaCodeOptions.value);
         searchInfo.value.geo = [];
         emits('handleSearchCommon', searchInfo.value);
     };

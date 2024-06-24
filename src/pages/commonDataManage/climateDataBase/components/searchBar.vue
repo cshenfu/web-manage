@@ -142,7 +142,7 @@
     };
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
-        console.log(areaCodeOptions.value);
+        // console.log(areaCodeOptions.value);
         searchKey.value.areaCode =[]
         mitt.emit('handleSearch', searchKey.value)
     };
@@ -152,7 +152,7 @@
             if(res.code === 200){
                 areaCodeData.value = res.data?.subList;
                 areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
-                console.log(areaCodeOptions.value);
+                // console.log(areaCodeOptions.value);
             }
         }catch (e) {
             console.log(e);

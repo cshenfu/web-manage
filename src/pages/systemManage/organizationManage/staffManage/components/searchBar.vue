@@ -66,7 +66,7 @@
     };
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
-        console.log(areaCodeOptions.value);
+        // console.log(areaCodeOptions.value);
         searchInfo.value.geo = [];
         emits('handleSearchCommon', searchInfo.value);
     };

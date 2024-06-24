@@ -12,7 +12,7 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '制造商',
-        width: 140,
+        width: 120,
         dataIndex: 'manufacturer',
     },
     {
@@ -37,17 +37,17 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '功率调节类型',
-        width: 200,
+        width: 160,
         dataIndex: 'powerType',
     },
     {
         title: '功率曲线',
-        width: 140,
+        width: 120,
         scopedSlots: 'devicePowerThrustCurveId',
     },
     {
         title: '叶片长度(m)',
-        width: 160,
+        width: 120,
         dataIndex: 'bladeLength',
     },
     {
@@ -122,12 +122,12 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     // },
     {
         title: '塔筒参数',
-        width: 160,
+        width: 120,
         scopedSlots: 'deviceTowerBarrelId',
     },
     {
         title: '塔架底部荷载标准值',
-        width: 180,
+        width: 120,
         scopedSlots: 'deviceTowerBottomLoadId',
     },
   
