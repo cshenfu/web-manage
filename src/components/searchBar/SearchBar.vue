@@ -2,7 +2,7 @@
     <div
         class="search-bar"
         :class="showMore ? 'search-bar-more' : ''"
-        @keyup.enter="emits('searchResult', props.searchKey)"
+        @keyup.enter="emits('handleSearch', props.searchKey)"
     >
         <div class="search-content" ref="searchCont">
             <slot></slot>
