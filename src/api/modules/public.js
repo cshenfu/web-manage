@@ -1,7 +1,7 @@
 import { publicService } from '@/api/base';
 //获取全国地址信息
 export async function getProvince() {
-    return await publicService.get('/admin-api/admin/system/basearea/all/area');
+    return await publicService.get('/admin-api/admin/system/base/area/all/area');
 }
 // 生成文档随机唯一标识
 export function uniqueIdentification() {
