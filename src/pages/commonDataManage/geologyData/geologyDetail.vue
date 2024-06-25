@@ -174,12 +174,13 @@
                 </a-col>
             </a-row>
         </div>
+      
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            区域地质信息
+            区域水文情况
         </h4>
         <editorEle
-            :dataHtml="params.regionalGeologyInfo"
+            :dataHtml="params.regionalHydrologyInfo"
             class="text-field"
             :readOnly="true"
         ></editorEle>
@@ -193,17 +194,15 @@
             class="text-field"
             :readOnly="true"
         ></editorEle>
-
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            区域水文情况
+            区域地质信息
         </h4>
         <editorEle
-            :dataHtml="params.regionalHydrologyInfo"
+            :dataHtml="params.regionalGeologyInfo"
             class="text-field"
             :readOnly="true"
         ></editorEle>
-
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             结论

@@ -444,6 +444,42 @@
                     </a-form-item>
                         </a-col>
                     </a-row>
+                    <h4 class="content-title">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>区域水文情况</span>
+                    </h4>
+                    <a-form-item
+                        name="regionalHydrologyInfo"
+                        :rules="[{ required: false, message: '请输入描述' }]"
+                    >
+                        <ckeditor v-model:dataHtml="formState.regionalHydrologyInfo"></ckeditor>
+                    </a-form-item>
+                    <!-- <h4 class="content-title require-item">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>区域地质信息</span>
+                    </h4>
+                    <a-form-item
+                        name="regionalGeologyInfo"
+                        :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
+                    >
+                        <ckeditor
+                            @blur="getHtml"
+                            ref="powerEditors"
+                            v-model:dataHtml="formState.regionalGeologyInfo"
+                        ></ckeditor>
+                    </a-form-item> -->
+                    <h4 class="content-title require-item">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        <span>场区地质条件与评价</span>
+                    </h4>
+                    <a-form-item
+                        name="regionalGeologyConditionEvaluation"
+                        :rules="[{ required: true, message: '请输入描述' }]"
+                    >
+                        <ckeditor
+                            v-model:dataHtml="formState.regionalGeologyConditionEvaluation"
+                        ></ckeditor>
+                    </a-form-item>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>区域地质信息</span>
@@ -458,28 +494,7 @@
                             v-model:dataHtml="formState.regionalGeologyInfo"
                         ></ckeditor>
                     </a-form-item>
-                    <h4 class="content-title require-item">
-                        <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>场区地质条件与评价</span>
-                    </h4>
-                    <a-form-item
-                        name="regionalGeologyConditionEvaluation"
-                        :rules="[{ required: true, message: '请输入描述' }]"
-                    >
-                        <ckeditor
-                            v-model:dataHtml="formState.regionalGeologyConditionEvaluation"
-                        ></ckeditor>
-                    </a-form-item>
-                    <h4 class="content-title">
-                        <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>区域水文情况</span>
-                    </h4>
-                    <a-form-item
-                        name="regionalHydrologyInfo"
-                        :rules="[{ required: false, message: '请输入描述' }]"
-                    >
-                        <ckeditor v-model:dataHtml="formState.regionalHydrologyInfo"></ckeditor>
-                    </a-form-item>
+                    
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>结论</span>

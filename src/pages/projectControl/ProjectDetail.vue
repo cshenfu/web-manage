@@ -14,7 +14,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>项目名称</span>
-                        <p>{{projectBaseInfo.projectName || '--'}}</p>
+                        <p style="padding-right: 24px;">{{projectBaseInfo.projectName || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>状态</span>
@@ -23,9 +23,9 @@
                     <a-col :span="8">
                         <span>项目区域</span>
                         <p>
-                            <span>{{projectBaseInfo.provinceName ? projectBaseInfo.provinceName : '--'}}</span>
-                            <span v-if="projectBaseInfo.cityName">{{'/' + projectBaseInfo.cityName}}</span>
-                            <span v-if="projectBaseInfo.districtName">{{'/' + projectBaseInfo.districtName}}</span>
+                            <span style="color: #363b4d;">{{projectBaseInfo.provinceName ? projectBaseInfo.provinceName : '--'}}</span>
+                            <span style="color: #363b4d;" v-if="projectBaseInfo.cityName">{{'/' + projectBaseInfo.cityName}}</span>
+                            <span style="color: #363b4d;" v-if="projectBaseInfo.districtName">{{'/' + projectBaseInfo.districtName}}</span>
                         </p>
                     </a-col>
                     <a-col :span="8">
@@ -507,9 +507,9 @@
             JSON.parse(data).forEach((item) => {
                 if (item.regionCode && !regionCode[item.regionCode]) {
                     regionCode[item.regionCode] = 1;
-                    str += '<span style="display:block;margin: 10px 0">第'+ item.regionCode + '场区</span>'
+                    str += '<span style="display:block;margin: 10px 0">第 '+ item.regionCode + ' 场区</span>'
                 }
-                str += `${item.latitude},${item.longitude}；`
+                str += `${item.longitude}，${item.latitude}、 `
             })
             return str;
         } else {
