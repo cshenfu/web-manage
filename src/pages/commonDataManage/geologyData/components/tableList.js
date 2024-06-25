@@ -45,7 +45,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     width: 120,
     scopedSlots: 'isHaveSeismicInfo'
 }, {
-    title: '区域水文情况',
+    title: '场地条件信息',
     width: 120,
     scopedSlots: 'isHaveRegionalHydrologyInfo'
 }, {
