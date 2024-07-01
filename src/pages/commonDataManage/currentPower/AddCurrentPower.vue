@@ -91,7 +91,7 @@
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>电网现状</span>
                     </h4>
-                    <h4 class="content-second-title require-item"><span>电网现状</span></h4>
+                    <h4 class="content-second-title require-item"><span>电网现状${4.3.1}</span></h4>
                     <a-form-item
                         name="currentPowerGrid"
                         :rules="[
@@ -159,11 +159,11 @@
                     </a-form-item> -->
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>电力发展</span>
+                        <span>电力发展${4.4.1}</span>
                     </h4>
-                    <h4 class="content-title no-require-label">
-                        <!-- <span>电力需求预测</span> -->
-                    </h4>
+                    <!-- <h4 class="content-title no-require-label">
+                        <span>电力需求预测</span>
+                    </h4> -->
                     <a-form-item name="needPrediction">
                         <ckeditor v-model:dataHtml="formState.needPrediction"></ckeditor>
                     </a-form-item>
