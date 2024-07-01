@@ -63,6 +63,8 @@ export default {name: "geologyList"}
     const geologyListRef = ref();
     const chooseTabs = (value) => {
         activeKey.value = value;
+        geologyListRef.value.page.pageNo = 1;
+
     };
     const getViewType = (value) => {
         viewTypes.value = value;
@@ -91,7 +93,6 @@ export default {name: "geologyList"}
     watch(
         [() => viewTypes, activeKey],
         ([newType, oldType]) => {
-            console.log(newType);
             if (newType.value == 2) {
                 // 加载列表数据
                 onInitAreaListData();
@@ -103,13 +104,10 @@ export default {name: "geologyList"}
         },
     );
     onMounted(() => {
-        // console.log();
         viewTypes.value = searchCommonRef.value.viewType;
-        console.log(viewTypes.value);
     });
     // 获取地质列表数据
     const onInitAreaListData = () => {
-        console.log(geologyListRef);
         let params = {
             pageNo: geologyListRef.value?.page.pageNo,
             pageSize: geologyListRef.value?.page.pageSize,

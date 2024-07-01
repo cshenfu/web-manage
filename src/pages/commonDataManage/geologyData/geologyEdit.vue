@@ -369,10 +369,7 @@
                             </a-form-item>
                         </a-col>
                         <a-col :span="11" :offset="2"
-                            ><a-form-item
-                                name="permafrostDepth"
-                                class="noRequiredFormItem"
-                            >
+                            ><a-form-item name="permafrostDepth" class="noRequiredFormItem">
                                 <template #label>
                                     <span class="self-label">冻土深度</span>
                                 </template>
@@ -411,8 +408,7 @@
                             <img src="@/assets/img/user/detail-title.png" alt="" />
                             <span>持力层描述</span>
                         </h4>
-                        <a-col :span="24"
-                            >
+                        <a-col :span="24">
                             <!-- <a-form-item
                                 name="bearingStratumInfo"
                                 :rules="[
@@ -434,21 +430,26 @@
                             </a-form-item> -->
                             <a-form-item
                                 name="bearingStratumInfo"
-                                :rules="[{ required: true, message: '请输入描述', trigger: 'blur' }]"
+                                :rules="[
+                                    { required: true, message: '请输入描述', trigger: 'blur' },
+                                ]"
                             >
                                 <ckeditor
                                     @blur="getHtml"
                                     ref="powerEditors"
                                     v-model:dataHtml="formState.bearingStratumInfo"
                                 ></ckeditor>
-                    </a-form-item>
+                            </a-form-item>
                         </a-col>
                     </a-row>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>场地条件信息（${3.1}${3.1.1}）${场区区域范围} 改为${project_township_areas}
-${风电场地形类型}改为 ${project_farm_terrain}
-${场区海拔高度}改为${project_field_elevation_range}</span>
+                        <span>
+                            场地条件信息（${3.1}${3.1.1}）${场区区域范围}
+                            改为${project_township_areas} ${风电场地形类型}改为
+                            ${project_farm_terrain}
+                            ${场区海拔高度}改为${project_field_elevation_range}
+                        </span>
                     </h4>
                     <a-form-item
                         name="regionalHydrologyInfo"
@@ -482,7 +483,7 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                             v-model:dataHtml="formState.regionalGeologyInfo"
                         ></ckeditor>
                     </a-form-item>
-                    
+
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>结论（无标题）</span>
@@ -635,14 +636,14 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                             addressCode.push(res.data.addressCode.cityCode);
                         res.data.addressCode.districtCode &&
                             addressCode.push(res.data.addressCode.districtCode);
-                            console.log(addressCode, '----地址code');
+                        console.log(addressCode, '----地址code');
                         linkageRef.value.echo(addressCode);
                     } else {
                         // 省数据没有addressCode情况
                         linkageRef.value.echo([res.data.affiliationCode]);
                     }
                     // 回显数据
-                    const originResData = {...res.data};
+                    const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况
                     originResData.regionalGeologyConditionEvaluation = '';
                     originResData.regionalGeologyInfo = '';
@@ -654,7 +655,9 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                     formState.value = { ...originResData };
                     // 拐点数据json格式转换
                     res.data.suitRange == 2 &&
-                        (formState.value.locations = JSON.parse(res.data.locations ? res.data.locations : '[]'));
+                        (formState.value.locations = JSON.parse(
+                            res.data.locations ? res.data.locations : '[]',
+                        ));
                     geologyRockSoilRespList.value = res.data.geologyRockSoilRespList || [];
                     // 文件过滤函数
                     const filterFile = (fileType) => {
@@ -682,24 +685,36 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                         console.log(geologyFileId.value);
                     }
                     // 富文本内容处理
-                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation ? res.data.regionalGeologyConditionEvaluation : '').then(
-                        (result) => {
-                            formState.value.regionalGeologyConditionEvaluation = result;
-                        },
-                    );
-                    editorFormatFullPath(res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '').then((result) => {
+                    editorFormatFullPath(
+                        res.data.regionalGeologyConditionEvaluation
+                            ? res.data.regionalGeologyConditionEvaluation
+                            : '',
+                    ).then((result) => {
+                        formState.value.regionalGeologyConditionEvaluation = result;
+                    });
+                    editorFormatFullPath(
+                        res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '',
+                    ).then((result) => {
                         formState.value.regionalGeologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
+                    editorFormatFullPath(
+                        res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '',
+                    ).then((result) => {
                         formState.value.regionalHydrologyInfo = result;
                     });
-                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then((result) => {
-                        formState.value.conclusion = result;
-                    });
-                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
-                        formState.value.evaluation = result;
-                    });
-                    editorFormatFullPath(res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '').then((result) => {
+                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then(
+                        (result) => {
+                            formState.value.conclusion = result;
+                        },
+                    );
+                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then(
+                        (result) => {
+                            formState.value.evaluation = result;
+                        },
+                    );
+                    editorFormatFullPath(
+                        res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '',
+                    ).then((result) => {
                         formState.value.bearingStratumInfo = result;
                     });
 
@@ -847,7 +862,7 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                         // conclusionEvaluation: editorFormatPath(
                         //     formState.value.conclusionEvaluation,
                         // ), // 结论评价
-                        // conclusionEvaluation: 
+                        // conclusionEvaluation:
                         //     formState.value.conclusionEvaluation
                         // , // 结论评价
                         evaluation: formState.value.evaluation, // 评价
@@ -862,8 +877,14 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                         geologyFileCondition: JSON.stringify(filesData),
                         geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
                         groundwaterDepth: formState.value.groundwaterDepth, // 地下水埋深
-                        floodWaterLevel: formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0 ? formState.value.floodWaterLevel : '', // 洪水水位
-                        permafrostDepth: formState.value.permafrostDepth || formState.value.permafrostDepth == 0 ? formState.value.permafrostDepth : '', // 冻土深度
+                        floodWaterLevel:
+                            formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0
+                                ? formState.value.floodWaterLevel
+                                : '', // 洪水水位
+                        permafrostDepth:
+                            formState.value.permafrostDepth || formState.value.permafrostDepth == 0
+                                ? formState.value.permafrostDepth
+                                : '', // 冻土深度
                         handleKeyword: formState.value.handleKeyword, // 地基处理关键字
                         ld: formState.value.ld, // 场址地震基本烈
                         id: route.query.id ? route.query.id : '', // 主键id
@@ -871,9 +892,8 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                             typeof formState.value.locations == 'string'
                                 ? formState.value.locations
                                 : JSON.stringify(formState.value.locations), // 拐点坐标
-                        regionalGeologyConditionEvaluation: 
-                            formState.value.regionalGeologyConditionEvaluation
-                        , // 地质条件评价
+                        regionalGeologyConditionEvaluation:
+                            formState.value.regionalGeologyConditionEvaluation, // 地质条件评价
                         // regionalGeologyConditionEvaluation: editorFormatPath(
                         //     formState.value.regionalGeologyConditionEvaluation,
                         // ), // 地质条件评价
@@ -882,11 +902,9 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
                         //     formState.value.regionalHydrologyInfo,
                         // ), // 区域水文情况
                         regionalGeologyInfo: formState.value.regionalGeologyInfo, // 区域地址信息
-                        regionalHydrologyInfo: 
-                            formState.value.regionalHydrologyInfo
-                        , // 区域水文情况
+                        regionalHydrologyInfo: formState.value.regionalHydrologyInfo, // 区域水文情况
                         siteClassification: formState.value.siteClassification, // 场地类别
-                        source: formState.value.source ? formState.value.source :  1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
+                        source: formState.value.source ? formState.value.source : 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
                         status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
                         suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
                         tg: formState.value.tg, // 地��动反应��特征周期
@@ -950,9 +968,9 @@ ${场区海拔高度}改为${project_field_elevation_range}</span>
 </script>
 <style scoped lang="scss">
     @import './css/geologyEdit.scss';
-    .noRequiredFormItem{
+    .noRequiredFormItem {
         :deep(.self-label) {
-            &::before{
+            &::before {
                 content: '' !important;
             }
         }

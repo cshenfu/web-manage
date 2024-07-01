@@ -177,7 +177,7 @@
       
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            场地条件信息（${3.1}${3.1.1}）
+            场地条件信息
         </h4>
         <editorEle
             :dataHtml="params.regionalHydrologyInfo"
@@ -187,7 +187,7 @@
 
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            场区地质条件与评价（${3.2}${3.2.1}）
+            场区地质条件与评价
         </h4>
         <editorEle
             :dataHtml="params.regionalGeologyConditionEvaluation"
@@ -196,7 +196,7 @@
         ></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            区域地质信息（${3.3}${3.3.1}）
+            区域地质信息
         </h4>
         <editorEle
             :dataHtml="params.regionalGeologyInfo"
@@ -205,7 +205,7 @@
         ></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            结论（无标题）
+            结论
         </h4>
         <editorEle
             :dataHtml="params.conclusion"
@@ -214,7 +214,7 @@
         ></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
-            评价（无标题）
+            评价
         </h4>
         <editorEle
             :dataHtml="params.evaluation"

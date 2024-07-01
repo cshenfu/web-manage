@@ -424,6 +424,7 @@
         ([val, oldVal], [totalVal, oldTotalVal]) => {
             if (val) {
                 console.log(props.activeKey);
+                page.value.current = 1;
             }
             page.value.total = props.totalNum;
         },
@@ -463,9 +464,7 @@
         obsResult.value = null;
         obsResult1.value = null;
         obsResult2.value = null;
-        console.log(row);
         getGeologyDetail(row.id).then((res) => {
-            console.log('457------',res);
             currentData.value = row;
             if (typeValue == 2) {
                 // 粗糙度管理
@@ -486,7 +485,6 @@
                     fileList.value = res.data.geologyFileRespList.filter(
                         (ele) => ele.fileType == 4,
                     )
-                    console.log(fileList.value);
                     fileList.value.length && (obsResult.value = fileList.value[0]);
                     // 避让区域shp回显
                     fileList1.value = res.data.geologyFileRespList.filter(
@@ -500,25 +498,19 @@
                     fileList2.value.length && (obsResult2.value = fileList2.value[0]);
                 }
             }
-            console.log(fileList.value);
-            console.log(fileList1.value);
-            console.log(fileList2.value);
             if (res && res.code == 200) {
                 openTipsGeologyModal.value = !openTipsGeologyModal.value;
                 if (fileList.value.length) {
                     fileId.value = fileList.value[0]['id'];
-                    console.log(fileId.value);
                     processSelf.value = 100;
                 }
                 if (fileList1.value.length) {
                     fileId1.value = fileList1.value[0]['id'];
-                    console.log(fileId1.value);
                     processSelf1.value = 100;
                 }
                 if (fileList2.value.length) {
                     processSelf2.value = 100;
                     fileId2.value = fileList2.value[0]['id'];
-                    console.log(fileId2.value);
                 }
             }
         });
@@ -526,14 +518,12 @@
     // 上传前拦截
     const beforeUpload = (file, fileList) => {
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        console.log(file);
         if (type == 'tif' || type == 'shp') {
             if (file.size / 1024 / 1024 > 500000) {
                 message.error('文件最大限制为500M');
                 return false || Upload.LIST_IGNORE;
             } else {
                 fileList.value = fileList;
-                console.log(fileList.value);
                 // uploadFileToObs(fileList.value[0]);
             }
         } else {
@@ -543,7 +533,6 @@
     };
     const beforeUpload1 = (file, fileList) => {
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        console.log(file);
         if (type == 'shp') {
             if (file.size / 1024 / 1024 > 500000) {
                 message.error('文件最大限制为500M');
@@ -551,7 +540,6 @@
             } else {
                 // fileList1.value = fileList;
                 fileList1.value.push(file);
-                console.log(fileList1.value);
                 // uploadFileToObs(fileList.value[0]);
             }
         } else {
@@ -560,9 +548,7 @@
         }
     };
     const beforeUpload2 = (file, fileList) => {
-        console.log(fileList);
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        console.log(file);
         if (type == 'xlsx' || type == 'xls') {
             if (file.size / 1024 / 1024 > 500000) {
                 message.error('文件最大限制为500M');
@@ -570,7 +556,6 @@
             } else {
                 fileList2.value.push(file);
                 // fileList2.value = fileList;
-                console.log(fileList2.value);
                 // uploadFileToObs(fileList.value[0]);
             }
         } else {
@@ -580,15 +565,12 @@
     };
     // 自定义上传逻辑
     const customRequest = (file) => {
-        console.log(file);
         uploadFileToObs(file.file);
     };
     const customRequest1 = (file) => {
-        console.log(file);
         uploadFileToObs1(file.file, 1);
     };
     const customRequest2 = (file) => {
-        console.log(file);
         uploadFileToObs2(file.file, 2);
     };
     // 删除文件
@@ -616,8 +598,6 @@
     };
     // obs文件上传
     const uploadFileToObs = async (file, type) => {
-        console.log(file);
-        console.log(type);
         processSelf.value = obsUpload.processSize;
             fileList.value.forEach((item) => {
                 if (item.name === file.name) {
@@ -625,7 +605,6 @@
                 }
             });
         let uploadResult = await obsUpload.uploadFile(file, 'dz/');
-        console.log(uploadResult);
         const result = {
             filePath: uploadResult.obsPath,
             fileName: file.name,
@@ -636,8 +615,6 @@
         // result后续传给后台
     };
     const uploadFileToObs1 = async (file, type) => {
-        console.log(file);
-        console.log(type);
         processSelf1.value = obsUpload1.processSize;
         fileList1.value.forEach((item) => {
             if (item.name === file.name) {
@@ -734,7 +711,6 @@
     // 获取上传的文件数据
     const handleChangeSortModal = async (val) => {
         if (val) {
-            console.log(fileList.value);
             if (!fileList.value.length) {
                 return false;
             }
@@ -747,9 +723,6 @@
             if (fileId.value) {
                 formData.append('id', fileId.value);
             }
-            console.log(obsResult.value);
-            console.log(obsResult1.value);
-            console.log(obsResult2.value);
             if (tipTitle.value == '粗糙度管理') {
                 try {
                     const data = await submitFileGeology(formData);
@@ -789,7 +762,6 @@
         });
     };
     const detail = (row) => {
-        console.log(row);
         router.push({
             path: '/geology/detail',
             query: {
@@ -869,7 +841,6 @@
     };
     // 关联项目
     const correlationProgress = (row) => {
-        console.log(row);
         sessionStorage.setItem('linkProgressInfo', JSON.stringify(row));
         router.push({
             path: '/geology/linkage',
