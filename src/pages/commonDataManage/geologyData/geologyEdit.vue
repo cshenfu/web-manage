@@ -446,7 +446,9 @@
                     </a-row>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>场地条件信息（${3.1}${3.1.1}）</span>
+                        <span>场地条件信息（${3.1}${3.1.1}）${场区区域范围} 改为${project_township_areas}
+${风电场地形类型}改为 ${project_farm_terrain}
+${场区海拔高度}改为${project_field_elevation_range}</span>
                     </h4>
                     <a-form-item
                         name="regionalHydrologyInfo"
