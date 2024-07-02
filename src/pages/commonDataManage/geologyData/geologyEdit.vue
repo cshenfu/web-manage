@@ -853,7 +853,7 @@
             .then((values) => {
                 // console.log('Received values of form: ', values);
                 // console.log(formState.value.conclusionEvaluation);
-                if (soilPropertyRef.value.formatGetData()) {
+                if (soilPropertyRef.value.formatGetData() && !soilPropertyRef.value.errorMsg) {
                     const params = {
                         affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
                         areaLevel: selectData.value.code.length, // 1省2市3区
@@ -936,6 +936,8 @@
                             })
                             .catch((e) => {});
                     }
+                }else {
+                    message.error('请完整输入岩土层厚度及承载力特征')
                 }
             })
             .catch((e) => {
