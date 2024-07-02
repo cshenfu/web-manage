@@ -90,7 +90,21 @@ const USER_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
+// 省市区对应的数据序号
+const AREA_NUMBER = {
+    'current': {
+        1:'${4.3.1}',
+        2:'${4.3.2}',
+        3:'${4.3.3}'
+    },
+    'development': {
+        1:'${4.4.1}',
+        2:'${4.4.2}',
+        3:'${4.4.3}'
+    }
+}
 export{
     POWER_TABLE_LIST_CLOUMN,
     USER_DETAIL_LOG,
+    AREA_NUMBER
 }

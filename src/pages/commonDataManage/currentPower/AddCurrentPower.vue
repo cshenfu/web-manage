@@ -91,7 +91,7 @@
                         <img src="@/assets/img/user/detail-title.png" alt="" />
                         <span>电网现状</span>
                     </h4>
-                    <h4 class="content-second-title require-item"><span>电网现状【省级${4.3.1}市级${4.3.2}县区级${4.3.3}】</span></h4>
+                    <h4 class="content-second-title require-item"><span>电网现状【标题使用{{ computedNumber('current') }}】</span></h4>
                     <a-form-item
                         name="currentPowerGrid"
                         :rules="[
@@ -159,7 +159,8 @@
                     </a-form-item> -->
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>电力发展【省级${4.4.1}市级${4.4.2}县区级${4.4.3}】</span>
+                        <!-- <span>电力发展【省级${4.4.1}市级${4.4.2}县区级${4.4.3}】</span> -->
+                        <span>电力发展【标题使用{{ computedNumber('development')  }}】</span>
                     </h4>
                     <!-- <h4 class="content-title no-require-label">
                         <span>电力需求预测</span>
@@ -202,6 +203,7 @@
     import { message } from 'ant-design-vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import {processRichText,changeEditorUrl} from '../commonData'
+    import {AREA_NUMBER} from  './currentPower'
     const currentPowerLink = ref(null)
     const obsUpload = useObsUpload();
     const route = useRoute();
@@ -214,6 +216,7 @@
         num: 12,
         noNum: 0,
     });
+    const rangeType = ref(1)
     const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
     const currentPowerFormRef = ref(null);
     let formState = reactive({
@@ -363,6 +366,7 @@
             selectData.value.code.push(data[index]['regionCode']);
         }
         selectData.value.provice = str;
+        rangeType.value =  selectData.value.code.length
     };
     const checkRequire = (vla, name) => {
         currentPowerFormRef.value.validateFields([name]);
@@ -405,10 +409,16 @@
                 res.data.rangeType == 2? [provinceCode,res.data.addressCode.cityCode]:
                 [provinceCode,res.data.addressCode.cityCode,res.data.addressCode.districtCode]
             currentPowerLink.value.echo(linkAreaCode);
+            rangeType.value = res.data.rangeType;
         }
         console.log('详情', formState)
 
     };
+    const computedNumber = (type)=> {
+        let str = '省级${4.4.1}市级${4.4.2}县区级${4.4.3}'
+        str = AREA_NUMBER[type][rangeType.value]
+        return str 
+    }
     onBeforeMount(() => {
         sessionStorage.setItem('obsPath', 'dw/');
     });
