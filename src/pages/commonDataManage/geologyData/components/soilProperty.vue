@@ -272,6 +272,7 @@ const formatGetData = () => {
 defineExpose({
     dataSource,
     formatGetData,
+    errorMsg
 });
 </script>
 <style lang="scss" scoped>
