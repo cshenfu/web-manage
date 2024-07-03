@@ -66,6 +66,11 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         scopedSlots: 'createTime',
     },
     {
+        title: '完成时间',
+        width:146,
+        scopedSlots: 'finishTime',
+    },
+    {
         title: '操作',
         scopedSlots: 'operation',
         width:164,

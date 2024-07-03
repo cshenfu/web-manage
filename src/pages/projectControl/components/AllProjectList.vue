@@ -66,6 +66,9 @@
             <template #createTime="{record}">
                 <div >{{ record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
             </template>
+            <template #finishTime="{record}">
+                <div >{{ record.finishTime ? dayjs(record.finishTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
+            </template>
             <template #operation="{record}">
                 
                 <div class="operation-btn">
