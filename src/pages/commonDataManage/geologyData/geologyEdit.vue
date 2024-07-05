@@ -115,7 +115,7 @@
                     </a-form-item>
                     <h4 class="content-title">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>岩土层厚度及承载力特征</span>
+                        <span>岩土层厚度及承载力特征【承载力特征值fak（kPa）不能为0】</span>
                     </h4>
                     <SoilProperty
                         ref="soilPropertyRef"
@@ -442,10 +442,9 @@
                             </a-form-item>
                         </a-col>
                     </a-row>
-                    <h4 class="content-title">
+                    <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>
-                            场地条件信息（${3.1}${3.1.1}）${场区区域范围}
+                        <span>场地条件信息（${3.1}${3.1.1}）${场区区域范围}
                             改为${project_township_areas} ${风电场地形类型}改为
                             ${project_farm_terrain}
                             ${场区海拔高度}改为${project_field_elevation_range}
@@ -911,7 +910,7 @@
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
                     // console.log(params);
-                    // debugger;
+                    debugger;
                     if (route.query.id) {
                         // 更新编辑操作
                         updateGeology(params).then((res) => {

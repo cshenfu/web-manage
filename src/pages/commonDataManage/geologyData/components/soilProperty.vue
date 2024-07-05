@@ -46,7 +46,7 @@
             </span>
         </div>
         <!-- <div @click="formatGetData">检验</div> -->
-        <div class="errorMsg" v-if="errorMsg">请完整输入特征数据</div>
+        <div class="errorMsg" v-if="errorMsg">请完整输入特征数据，并保证承载力特征值不能为0</div>
     </div>
 </template>
 <script setup>
@@ -253,11 +253,20 @@ onBeforeMount(() => {
 });
 const formatGetData = () => {
     const formatResult = [];
-    dataSource.value.forEach((item) => {
+    dataSource.value.forEach((item, itemIndex) => {
         const isEffective = columns.value.every(ele => {
             if (ele.required) {
-                // console.log(ele.required, item[ele.dataIndex]);
-                return ele.required && (item[ele.dataIndex] || item[ele.dataIndex] == 0)
+                if (ele.dataIndex == 'bearingCapacity') {
+                    // 承载力不能为0
+                    if (item[ele.dataIndex]) {
+                        return true;
+                    } else {
+                        item[ele.dataIndex] = null;
+                        return false;
+                    }
+                } else {
+                    return item[ele.dataIndex] || item[ele.dataIndex] == 0
+                }
             } else {
                 return true;
             }
