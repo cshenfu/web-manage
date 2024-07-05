@@ -10,10 +10,15 @@
             :tableColumn="BASICS_DETAIL"
         >
             <template #lngAndlat="{record}">
-                {{ record.lng }},{{ record.lat }}
+                {{ record.lng }}，{{ record.lat }}
             </template>
             <template #startTimeAndEndTime="{record}">
-                {{ record.rawFirstTime }}~{{ record.rawLastTime }}
+                <template v-if="record.rawFirstTime">
+                    {{ dayjs(record.rawFirstTime).format('YYYY-MM-DD HH:mm:ss') }}~{{ dayjs(record.rawLastTime).format('YYYY-MM-DD HH:mm:ss') }}
+                </template>
+                <template v-else>
+                    --
+                </template>
             </template>
             <template #windTypeList="{record}">
                 <div class="custom-cell" v-for="item in record['windTypeList']"> 
@@ -37,6 +42,7 @@
     import { reactive,onMounted,ref } from 'vue';
     import {getWindTowerDetail} from '@/api/modules/commonDataManage'
     import { useRoute,useRouter } from 'vue-router';
+    import dayjs from 'dayjs';
     const route = useRoute()
     const tableBaseData =ref([])
     const tableActualData = ref([])
