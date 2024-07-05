@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message  } from 'ant-design-vue';
   import dayjs from 'dayjs';
@@ -188,8 +188,8 @@ const emits = defineEmits(['update:openTipsManageModal'])
         }
         
     }
-        // 客户添加绑定设备
-        const companyBindDeviceSubmit = async ()=> {
+    // 客户添加绑定设备
+    const companyBindDeviceSubmit = async ()=> {
         let {companyId, pubKey, operationType, ukeyId, reason} = bindDeviceformState.value
         let data = {
             companyId, 
@@ -217,12 +217,16 @@ onBeforeMount(() => {
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
 })
-watchEffect(() => {
+watch(()=>props.openTipsManageModal,(ol,nl) => {
     if(props.openTipsManageModal) {
         bindDeviceformState.value.companyId = props.selectData.companyId
         bindDeviceformState.value.companyName = props.selectData.companyName
         bindDeviceformState.value.companyCode = props.selectData.companyCode
         getCompanyDeviceResult({companyId:props.selectData.companyId})
+    }else {
+        nextTick(()=> {
+            bindDeviceFormRef.value.resetFields()
+        })
     }
 })
 </script>

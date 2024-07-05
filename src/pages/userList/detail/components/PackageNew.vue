@@ -148,13 +148,13 @@
         }).then((res) => {
             if (res['code'] == 200) {
                 data.value = [{
-                    id: res.data.id,
-                    title: res.data.itemName,
-                    type: res.data.isTry,
-                    rangeDate: `${dayjs(res.data.startTime).format('YYYY-MM-DD')}~${dayjs(res.data.endTime).format('YYYY-MM-DD')}`,
+                    id: res.data?.id,
+                    title: res.data?.itemName,
+                    type: res.data?.isTry,
+                    rangeDate: `${dayjs(res.data?.startTime).format('YYYY-MM-DD')}~${dayjs(res.data?.endTime).format('YYYY-MM-DD')}`,
                     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
-                    residueNum: res.data.residueNum, // 剩余次数
-                    totalNum: res.data.totalNum, // 套餐总次数
+                    residueNum: res.data?.residueNum, // 剩余次数
+                    totalNum: res.data?.totalNum, // 套餐总次数
                 }]
             }
         });

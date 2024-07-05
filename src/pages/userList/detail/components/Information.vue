@@ -45,7 +45,7 @@
                 </p>
                 <p>
                     <span>设计公司：
-                        <i>{{ dataInfoDetail.designName}}</i>
+                        <i>{{ dataInfoDetail.designName? dataInfoDetail.designName : '五环绿能(北京)工程科技有限公司'}}</i>
                     </span>
                 </p>
                 <p v-if="props.showMore">
