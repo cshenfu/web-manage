@@ -910,7 +910,7 @@
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
                     // console.log(params);
-                    debugger;
+                    // debugger;
                     if (route.query.id) {
                         // 更新编辑操作
                         updateGeology(params).then((res) => {
