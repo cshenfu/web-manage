@@ -158,15 +158,15 @@
                 </a-col>
                 <a-col :span="8">
                     <span>地下水埋深(m)</span>
-                    <p>{{ params.groundwaterDepth }}</p>
+                    <p>{{ params.groundwaterDepth? params.groundwaterDepth: '--' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>冻土深度(m)</span>
-                    <p>{{ params.permafrostDepth }}</p>
+                    <p>{{ params.permafrostDepth?params.permafrostDepth:'--' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>洪水水位(m)</span>
-                    <p>{{ params.floodWaterLevel }}</p>
+                    <p>{{ params.floodWaterLevel?params.floodWaterLevel: '--' }}</p>
                 </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>

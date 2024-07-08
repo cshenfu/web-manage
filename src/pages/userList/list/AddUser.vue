@@ -692,7 +692,7 @@
             logo: matchResult,
             useType,
             systemContact,
-            designName
+            designName:designName?designName:'五环绿能(北京)工程科技有限公司'
         }
         if(route.query.id) {
             data.id = formState.value.companyId;
