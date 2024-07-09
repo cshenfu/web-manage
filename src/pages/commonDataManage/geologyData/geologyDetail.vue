@@ -236,6 +236,7 @@
     import { useRoute } from 'vue-router';
     import { getGeologyDetail } from '@/api/modules/geology.js';
     import { editorFormatPath, editorFormatFullPath } from '@/utils/editorFormatPath';
+    import {downLoadFile} from '../commonData';
     const route = useRoute();
     const params = ref({
         affiliationCodeName: '', // 所属区域name
@@ -345,7 +346,8 @@
     // 跳转链接
     const goJump = (path) => {
         console.log(path);
-        path && window.open(path, '_blank');
+        // path && window.open(path, '_blank');
+        if(path) downLoadFile(path)
     };
 </script>
 <style scoped lang="scss">

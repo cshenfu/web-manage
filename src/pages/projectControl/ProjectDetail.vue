@@ -507,10 +507,18 @@
             JSON.parse(data).forEach((item) => {
                 if (item.regionCode && !regionCode[item.regionCode]) {
                     regionCode[item.regionCode] = 1;
+                    let lastIndex = str.lastIndexOf('、');  
+                    if (lastIndex !== -1) {  
+                        str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;  
+                    }  
                     str += '<span style="display:block;margin: 10px 0">第 '+ item.regionCode + ' 场区</span>'
                 }
-                str += `${item.longitude}，${item.latitude}、 `
+                str += `${item.longitude}，${item.latitude}、`
             })
+            let lastIndex = str.lastIndexOf('、');  
+            if (lastIndex !== -1) {  
+                str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;  
+            }  
             return str;
         } else {
             return '暂无'
@@ -565,8 +573,8 @@
         let url = await getFileUrl(decodeURIComponent(path),obsClient);
         window.open(url);
     }
-        // 获取文件的url
-        const getFileUrl = async (filePath,obsClient) => {
+    // 获取文件的url
+    const getFileUrl = async (filePath,obsClient) => {
         return new Promise((resolve, reject) => {
             obsClient.getObject({
                 Bucket:'whln',
