@@ -9,7 +9,7 @@
                 </h4>
                 <p>
                     <span
-                        >服务总次数 / 剩余次数：<i>{{ card['totalNum'] }} / {{ card['residueNum'] }}</i></span
+                        >服务总次数 / 剩余次数：<i>{{ card['totalNum']?  card['totalNum']: 0}} / {{ card['residueNum']?card['residueNum']:0 }}</i></span
                     >
                 </p>
                 <p>
@@ -146,7 +146,7 @@
             itemType: props.itemType, // 第一期只有一键风电可研
             companyId: route.query.id,
         }).then((res) => {
-            if (res['code'] == 200) {
+            if (res['data']) {
                 data.value = [{
                     id: res.data?.id,
                     title: res.data?.itemName,
