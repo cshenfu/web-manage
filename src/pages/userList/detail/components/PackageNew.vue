@@ -146,7 +146,7 @@
             itemType: props.itemType, // 第一期只有一键风电可研
             companyId: route.query.id,
         }).then((res) => {
-            if (res['code'] == 200) {
+            if (res['code'] == 200 && res.data) {
                 data.value = [{
                     id: res.data?.id,
                     title: res.data?.itemName,

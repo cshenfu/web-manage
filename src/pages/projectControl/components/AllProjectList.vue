@@ -1,21 +1,25 @@
 <template>
     <div class="user-list">
-        <project-list-search-bar ref="projectListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
+        <project-list-search-bar
+            ref="projectListRef"
+            @handleSearch="handleSearch"
+            @resetSearch="resetSearch"
+        />
         <table-list
             class="user-table"
             :loading="loading"
-            :tableData="tableData" 
+            :tableData="tableData"
             :tableColumn="PROJECT_TABLE_LIST_CLOUMN"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-            <template #provinceName="{record}">
+            <template #provinceName="{ record }">
                 <span v-if="record.provinceName">{{ record.provinceName }}</span>
                 <span v-if="record.cityName">{{ '/' + record.cityName }}</span>
                 <span v-if="record.districtName">{{ '/' + record.districtName }}</span>
             </template>
-            <template #projectStatus="{record}">
+            <template #projectStatus="{ record }">
                 <!-- {
         label:'开始计算',
         value:2
@@ -46,16 +50,24 @@
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
                 <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
                 <div class="status-tag bind-icon" v-if="record.projectStatus == 4">排队中</div>
-                <div class="status-tag has-bind-icon" @click.stop="showProjectProcess(record)" v-if="record.projectStatus == 3">计算中</div>
+                <div
+                    class="status-tag has-bind-icon"
+                    @click.stop="showProjectProcess(record)"
+                    v-if="record.projectStatus == 3"
+                    >计算中</div
+                >
             </template>
-            <template #projectNode="{record}">
-                <div >{{ record.projectNode }}</div>
+            <template #projectNode="{ record }">
+                <div>{{ record.projectNode }}</div>
                 <span v-if="!record.projectNode">--</span>
             </template>
-            <template #totalProjectCapacity="{record}">
-                <div >{{ record.totalProjectCapacity ? record.totalProjectCapacity : '--' }} / {{ record.currentProjectCapacity ? record.currentProjectCapacity : '--' }}</div>
+            <template #totalProjectCapacity="{ record }">
+                <div
+                    >{{ record.totalProjectCapacity ? record.totalProjectCapacity : '--' }} /
+                    {{ record.currentProjectCapacity ? record.currentProjectCapacity : '--' }}</div
+                >
             </template>
-            <template #reason="{record}">
+            <template #reason="{ record }">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
                         {{ record.reason }}
@@ -63,25 +75,61 @@
                     <div class="ellipsis-text-name">{{ record.reason }}</div>
                 </a-popover>
             </template>
-            <template #createTime="{record}">
-                <div >{{ record.createTime ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
+            <template #createTime="{ record }">
+                <div
+                    >{{
+                        record.createTime
+                            ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss')
+                            : '--'
+                    }}
+                </div>
             </template>
-            <template #finishTime="{record}">
-                <div >{{ record.finishTime ? dayjs(record.finishTime).format('YYYY-MM-DD hh:mm:ss') : '--' }} </div>
+            <template #finishTime="{ record }">
+                <div
+                    >{{
+                        record.finishTime
+                            ? dayjs(record.finishTime).format('YYYY-MM-DD hh:mm:ss')
+                            : '--'
+                    }}
+                </div>
             </template>
-            <template #operation="{record}">
-                
+            <template #operation="{ record }">
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 7">
-                        <span class="operation-btn-item" @click.stop="download(record, 1)">word下载</span>
-                        <span class="operation-btn-item" @click.stop="download(record, 2)">PDF下载</span>
+                        <span class="operation-btn-item" @click.stop="download(record, 1)"
+                            >word下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 2)"
+                            >PDF下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 3)"
+                            >资源下载</span
+                        >
                     </template>
-                    <span v-if="(record.projectStatus == 5)||(record.projectStatus == 6)" class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                    <span
+                        v-if="record.projectStatus == 5 || record.projectStatus == 6"
+                        class="operation-btn-item"
+                        @click.stop="restart(record)"
+                        >重启计算</span
+                    >
                     <template v-if="record.projectStatus == 3">
-                        <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
-                        <span class="operation-btn-item" @click.stop="reCalculate(record)">重新计算</span>
+                        <span class="operation-btn-item" @click.stop="changeSort(record)"
+                            >调整队列</span
+                        >
+                        <span class="operation-btn-item" @click.stop="reCalculate(record)"
+                            >重新计算</span
+                        >
                     </template>
-                    <span v-if="(record.projectStatus == 4) || (record.projectStatus == 3) || (record.projectStatus == 5)" class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                    <span
+                        v-if="
+                            record.projectStatus == 4 ||
+                            record.projectStatus == 3 ||
+                            record.projectStatus == 5
+                        "
+                        class="operation-btn-item"
+                        @click.stop="terminate(record)"
+                        >终止计算</span
+                    >
                 </div>
                 <!-- <div class="operation-btn">
                         <span class="operation-btn-item" @click.stop="download(record)">word下载</span>
@@ -94,64 +142,58 @@
             </template>
         </table-list>
         <!-- 调整队列 -->
-        <tips-modal 
+        <tips-modal
             :width="'490px'"
-            :tipType= "tipModalType=='sortChange'?'success':'danger'"
-            class="tip-content-modal" 
-            :okText="tipModalType=='sortChange'?'确定调整':'确定终止'"  
-            :openTipsModal.sync="openTipsProjectModal" 
-            @handleChangeFileModal="handleChangeSortModal" 
+            :tipType="tipModalType == 'sortChange' ? 'success' : 'danger'"
+            class="tip-content-modal"
+            :okText="tipModalType == 'sortChange' ? '确定调整' : '确定终止'"
+            :openTipsModal.sync="openTipsProjectModal"
+            @handleChangeFileModal="handleChangeSortModal"
         >
-        <template #customTitle>{{ tipTitle }}</template>
-        <template #contentBody>
-            <a-form
-                :colon="false"
-                class="sort-form"
-                ref="changeSortFormRef"
-                :model="changeSortFormData"
-                :labelCol="labelCol"
-                labelAlign="left"
-            >
-                <a-form-item
-                    label="所选项目"
-                    name="name"
-                    >
-                    <div class="name-detail manage-detail">
-                        <p>{{ changeSortFormData.name }}</p>
-                        <p>{{ changeSortFormData.company }}</p>
-                    </div>
-                </a-form-item>
-                <template v-if="tipModalType =='sortChange'">
-                    <a-form-item
-                        label="当前队列"
-                        name="operationType"
-                        >
-                        <div class="operation-type">
-                            <p>第{{ changeSortFormData.currentSort}}位</p>
+            <template #customTitle>{{ tipTitle }}</template>
+            <template #contentBody>
+                <a-form
+                    :colon="false"
+                    class="sort-form"
+                    ref="changeSortFormRef"
+                    :model="changeSortFormData"
+                    :labelCol="labelCol"
+                    labelAlign="left"
+                >
+                    <a-form-item label="所选项目" name="name">
+                        <div class="name-detail manage-detail">
+                            <p>{{ changeSortFormData.name }}</p>
+                            <p>{{ changeSortFormData.company }}</p>
                         </div>
                     </a-form-item>
-                    <a-form-item
-                        label="调整位数"
-                        name="sort"
-                        :rules="[{ required: true, message: '请输入调整到第几位，如：' }]"
+                    <template v-if="tipModalType == 'sortChange'">
+                        <a-form-item label="当前队列" name="operationType">
+                            <div class="operation-type">
+                                <p>第{{ changeSortFormData.currentSort }}位</p>
+                            </div>
+                        </a-form-item>
+                        <a-form-item
+                            label="调整位数"
+                            name="sort"
+                            :rules="[{ required: true, message: '请输入调整到第几位，如：' }]"
                         >
                             <a-input
                                 style="width: 358px"
                                 v-model:value="changeSortFormData.sort"
                                 placeholder="请输入调整到第几位，如：1"
                             />
-                    </a-form-item>
-                </template>
-                <template v-if="tipModalType =='terminate'">
-                    <div class="tuning-tip">
-                        <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                        <span class="tuning-tip-title">确定终止该项目计算么？</span>
-                    </div>
-                </template>
-                <a-form-item
-                    label="原因"
-                    name="reason"
-                    :rules="[{ required: true, message: '请输入原因' }]"
+                        </a-form-item>
+                    </template>
+                    <template v-if="tipModalType == 'terminate'">
+                        <div class="tuning-tip">
+                            <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
+                            <span class="tuning-tip-title">确定终止该项目计算么？</span>
+                        </div>
+                    </template>
+                    <a-form-item
+                        label="原因"
+                        name="reason"
+                        :rules="[{ required: true, message: '请输入原因' }]"
                     >
                         <a-textarea
                             style="width: 358px"
@@ -159,63 +201,106 @@
                             v-model:value="changeSortFormData.reason"
                             placeholder="请输入原因"
                         />
-                </a-form-item>
-            </a-form>
-        </template>
+                    </a-form-item>
+                </a-form>
+            </template>
         </tips-modal>
-       
+        <!-- 资源下载显示弹窗 -->
+        <a-modal
+            ref="modalRef"
+            v-model:visible="visibleDownloadModal"
+            :wrap-style="{ overflow: 'hidden' }"
+            width="800px"
+            :footer="null"
+        >
+            <template #title>
+                <div ref="modalTitleRef" style="width: 100%">资源下载</div>
+            </template>
+            <ul class="flex-ul flex-ul-title">
+                <li>文件类型</li>
+                <li class="flex-ul-li">
+                    <p>文件名称</p>
+                    <p>操作</p>
+                </li>
+            </ul>
+            <div class="flex-ul-content">
+                <ul class="flex-ul" v-for="list in downloadModalList">
+                    <li>{{ list.fileClassifyDesc }}</li>
+                    <li>
+                        <div class="flex-ul-li" v-for="listItem in list.list">
+                            <p>{{ listItem.fileName }}</p>
+                            <p class="flex-link" @click="downLoadFile(listItem.filePath)">下载</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </a-modal>
     </div>
-  </template>
-  
-  <script setup>
-  import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
-  import ProjectListSearchBar from './ProjectListSearchBar.vue';
-  import TableList from '../../../components/tableList/TableList.vue';
-  import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
-  import {PROJECT_TABLE_LIST_CLOUMN} from '../projectList.js'
-  import { message  } from 'ant-design-vue';
-  import {useRouter} from "vue-router";
-  import dayjs from 'dayjs'
-  import { getProjectList,againProject,restartProject,stopProject,updateQueue  } from '../../../api/modules/projectManage';
-  const props = defineProps({
-    activeKey: {
-        type: Number,
-        default: 1
-    }
-  })
+</template>
 
-    const loading = ref(false)
+<script setup>
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import ProjectListSearchBar from './ProjectListSearchBar.vue';
+    import TableList from '../../../components/tableList/TableList.vue';
+    import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
+    import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
+    import { message } from 'ant-design-vue';
+    import { useRouter } from 'vue-router';
+    import dayjs from 'dayjs';
+    import {
+        getProjectList,
+        againProject,
+        restartProject,
+        stopProject,
+        updateQueue,
+        downloadReportFile,
+    } from '../../../api/modules/projectManage';
+    import {useObsUpload} from '@/components/obsClient/obsUpload';
+    import {getCertificate} from '@/api/modules/public';
+    import ObsClient from 'esdk-obs-browserjs';
+    import {obsClientInfo} from '@/assets/js/static';
+    const props = defineProps({
+        activeKey: {
+            type: Number,
+            default: 1,
+        },
+    });
+
+    const loading = ref(false);
     const router = useRouter();
-    const projectListRef = ref()
-
-    const page= ref({
+    const projectListRef = ref();
+    const visibleDownloadModal = ref(false);
+    const downloadModalList = ref({});
+    const page = ref({
         pageNo: 1,
         pageSize: 10,
-        total: 0
-    })
-    let tableData = ref([])
+        total: 0,
+    });
+    let tableData = ref([]);
 
     // 按钮操作
     const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
         page.value.pageNo = 1;
-        console.log('搜索',val,page.value);
-        getTableData(val)
-    }
+        console.log('搜索', val, page.value);
+        getTableData(val);
+    };
     // 重置
     const resetSearch = (val) => {
         handleSearch(val);
-    }
+    };
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据',val);
-        let {node,companyName,projectName} = {...val}
+        console.log('请求是数据', val);
+        let { node, companyName, projectName } = { ...val };
         getProjectList({
-            node,companyName,projectName,
+            node,
+            companyName,
+            projectName,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            projectStatus: props.activeKey
+            projectStatus: props.activeKey,
         }).then((res) => {
             console.log(res);
             if (res.code == 200) {
@@ -223,97 +308,134 @@
                 tableData.value = res.data.list || [];
                 console.log(page.value);
             }
-        })
-    }
-    watch(()=>props.activeKey,(val,oldVal)=> {
-        // if(val){
+        });
+    };
+    watch(
+        () => props.activeKey,
+        (val, oldVal) => {
+            // if(val){
             console.log(val);
             page.value.pageNo = 1;
-            getTableData(projectListRef.value.searchKey)
+            getTableData(projectListRef.value.searchKey);
             // getTableData(val);
-        // }
-    }, {
-    })
-     // 表格
-     const getRowData = (row) =>{
-        sessionStorage.setItem('currentProject', JSON.stringify(row))
+            // }
+        },
+        {},
+    );
+    // 表格
+    const getRowData = (row) => {
+        sessionStorage.setItem('currentProject', JSON.stringify(row));
         router.push({
             path: '/projectContro/detail',
             query: {
-                id: row.id, 
-            }
-        })
-        console.log('点击行',row);
-    }
+                id: row.id,
+            },
+        });
+        console.log('点击行', row);
+    };
     // 获取页面分页
-    const changePage =(val)=>{
+    const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(projectListRef.value.searchKey)
-    }
-    const openTipsProjectModal = ref(false)
-    const changeSortFormRef = ref(null)
-    const tipTitle = ref("")
+        getTableData(projectListRef.value.searchKey);
+    };
+    const openTipsProjectModal = ref(false);
+    const changeSortFormRef = ref(null);
+    const tipTitle = ref('');
     const labelCol = {
         style: {
             width: '70px',
             marginRight: '6px',
         },
     };
-    const tipModalType = ref("")
+    const tipModalType = ref('');
     const changeSortFormData = ref({
-        name: "毕节市织金县风电场工程",
-        company: "中国大唐集团有限公司",
-        currentSort: "1",
-        sort:'',
-        reason:'',
-    })
+        name: '毕节市织金县风电场工程',
+        company: '中国大唐集团有限公司',
+        currentSort: '1',
+        sort: '',
+        reason: '',
+    });
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
         currentSelectData.value = val;
-        tipModalType.value ='sortChange'
-        tipTitle.value = "调整队列";
-        openTipsProjectModal.value = !openTipsProjectModal.value
-        console.log('调整队列',val);
-    }
+        tipModalType.value = 'sortChange';
+        tipTitle.value = '调整队列';
+        openTipsProjectModal.value = !openTipsProjectModal.value;
+        console.log('调整队列', val);
+    };
     // 重启计算
     const restart = (val) => {
-        console.log('重启计算',val);
-        restartProject(val.id).then(res => {
+        console.log('重启计算', val);
+        restartProject(val.id).then((res) => {
             console.log(res);
             if (res.code == 200) {
                 message.success('重启成功');
                 getTableData(projectListRef.value.searchKey);
             }
-        })
-    }
+        });
+    };
     // 终止计算
     const terminate = (val) => {
         currentSelectData.value = val;
-        tipModalType.value ='terminate'
-        tipTitle.value = "终止计算";
-        openTipsProjectModal.value = !openTipsProjectModal.value
-        console.log('终止计算',val);
-    }
+        tipModalType.value = 'terminate';
+        tipTitle.value = '终止计算';
+        openTipsProjectModal.value = !openTipsProjectModal.value;
+        console.log('终止计算', val);
+    };
     // 重新计算
     const reCalculate = (val) => {
-        console.log('重新计算',val);
+        console.log('重新计算', val);
         againProject(val.id).then((res) => {
             if (res.code == 200) {
                 message.success('重新计算成功');
                 getTableData(projectListRef.value.searchKey);
             }
-        })
-    }
+        });
+    };
     // word下载
     const download = (val, type) => {
         if (type == 1) {
-            val.reportObjectKey && window.open(val.reportObjectKey)
-        } else {
-            val.pdfReportObjectKey && window.open(val.pdfReportObjectKey)
+            val.reportObjectKey && window.open(val.reportObjectKey);
+        } else if (type == 2) {
+            val.pdfReportObjectKey && window.open(val.pdfReportObjectKey);
+        } else if (type == 3) {
+            // 资源下载显示弹窗
+            downloadReportEvent(val);
         }
-    }
+    };
+    const formatReportFiles = (data) => {
+        if (!data || data.length == 0) {
+            return {};
+        } else {
+            const formatJson = {};
+            data.forEach((item) => {
+                if (formatJson[item.fileClassify]) {
+                    formatJson[item.fileClassify]['list'].push(item);
+                } else {
+                    formatJson[item.fileClassify] = {
+                        fileClassify: item.fileClassify,
+                        fileClassifyDesc: item.fileClassifyDesc,
+                        list: [item],
+                    };
+                }
+            });
+            return formatJson;
+        }
+    };
+    const downloadReportEvent = (val) => {
+        console.log(val);
+        downloadReportFile(val.id).then(res => {
+        // downloadReportFile(158).then((res) => {
+            if (res.code == 200 && res.data.length) {
+                visibleDownloadModal.value = true;
+                downloadModalList.value = formatReportFiles(res.data);
+            } else {
+                message.error('暂无可下载的资源！');
+            }
+        });
+    };
     // 提交调整队列
     const submitSortChange = (val) => {
         // currentSelectData.value = val;
@@ -321,161 +443,291 @@
         updateQueue({
             projectId: currentSelectData.value.id,
             reason: changeSortFormData.value.reason,
-            queueIndex: changeSortFormData.value.sort
-        }).then(res => {
-            console.log(res);
-            if (res.code == 200) {
-                message.success('调整队列成功！')
-                getTableData(projectListRef.value.searchKey);
-            }
-        }).finally(() => {
-            changeSortFormRef.value.resetFields();
-            openTipsProjectModal.value = !openTipsProjectModal.value;
+            queueIndex: changeSortFormData.value.sort,
         })
-    }
+            .then((res) => {
+                console.log(res);
+                if (res.code == 200) {
+                    message.success('调整队列成功！');
+                    getTableData(projectListRef.value.searchKey);
+                }
+            })
+            .finally(() => {
+                changeSortFormRef.value.resetFields();
+                openTipsProjectModal.value = !openTipsProjectModal.value;
+            });
+    };
     // 提交终止计算
     const submitTerminate = () => {
         console.log('提交终止计算');
         stopProject({
             projectId: currentSelectData.value.id,
-            reason: changeSortFormData.value.reason
-        }).then(res => {
-            if (res.code == 200) {
-                getTableData(projectListRef.value.searchKey);
-            }
-        }).finally(() => {
-            changeSortFormRef.value.resetFields()
-            openTipsProjectModal.value = !openTipsProjectModal.value;
+            reason: changeSortFormData.value.reason,
         })
-    }
-    // 获取调整队列
-    const handleChangeSortModal = (val)=> {
-        if(val) {
-            changeSortFormRef.value.validateFields().then(()=> {
-                console.log('检验成功',changeSortFormData.value);
-                tipModalType.value === 'sortChange'? submitSortChange(): submitTerminate()
-            }).catch((error)=> {
-                console.log('错误',error);
+            .then((res) => {
+                if (res.code == 200) {
+                    getTableData(projectListRef.value.searchKey);
+                }
             })
-        }else{
+            .finally(() => {
+                changeSortFormRef.value.resetFields();
+                openTipsProjectModal.value = !openTipsProjectModal.value;
+            });
+    };
+    // 获取调整队列
+    const handleChangeSortModal = (val) => {
+        if (val) {
+            changeSortFormRef.value
+                .validateFields()
+                .then(() => {
+                    console.log('检验成功', changeSortFormData.value);
+                    tipModalType.value === 'sortChange' ? submitSortChange() : submitTerminate();
+                })
+                .catch((error) => {
+                    console.log('错误', error);
+                });
+        } else {
             openTipsProjectModal.value = !openTipsProjectModal.value;
-            changeSortFormRef.value.resetFields()
+            changeSortFormRef.value.resetFields();
         }
-    }
+    };
     // 显示项目计算进度
     const showProjectProcess = (record) => {
         console.log(record);
         router.push({
-            path: '/projectContro/progress'
+            path: '/projectContro/progress',
+        });
+    };
+    // 下载文件
+    const downLoadFile = async(path) => {
+        const formatPath = path.split(':443/')[1].split('?')[0];
+        let obsClient = null;
+        await getCertificate().then((res) => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                }
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+                console.log(obsClientInfo);
+            }
         })
+        let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
+        window.open(url);
     }
+    // 获取文件的url
+    const getFileUrl = async (filePath,obsClient) => {
+        console.log(filePath);
+        return new Promise((resolve, reject) => {
+            obsClient.getObject({
+                Bucket:'whln',
+                Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
+                SaveByType: 'file',
+            },
+            function (err, result) {
+                if (err) {
+                    console.error('Error-->' + err);
+                } else {
+                    console.log('Status-->', result.InterfaceResult);
+                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                        resolve(result.InterfaceResult.Content.SignedUrl)
+                    } else {
+                        console.log('Status-->', result.InterfaceResult);
+                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                            resolve(result.InterfaceResult.Content.SignedUrl)
+                        } else {
+                        }
+                    }
+                }
+            },
+        )}).then((res) => {
+            return res
+        })
+    };
 
-    onBeforeMount(() => {
-    });
+    onBeforeMount(() => {});
     onMounted(() => {
-        getTableData(projectListRef.value.searchKey)
+        getTableData(projectListRef.value.searchKey);
     });
-  </script>
-  <style scoped lang='scss'>
-  .user-list {
-    padding:16px 0px 52px 0;
-    .status-tag {
-        min-width: 52px;
-        padding:0  8px;
-        height: 22px;
-        background: #FEF1DF;
-        border-radius: 2px;
-        text-align: center;
-        line-height: 22px;
-        font-size: 12px;
-    }
-    .pending-icon {
-        background: #E8F7E3;
-        color: #50B72A;
-    }
-    .long-time {
-        font-size: 12px;
-        line-height: 12px;
-        color: #7C8294;
-        margin-top: 5px;
-    }
-    .finish-icon {
-        background: #FEE9E9;
-        color: #FF3E3E;
-    }
-    .stop-icon{
-        background: #EEEFF2;
-        color:#7C8294; ;
-    }
-    .bind-icon{
-        background: #FEF1DF;
-        color: #FF8411;
-    }
-    .has-bind-icon {
-        background: #DFECFF;
-        color: #4B74FE;
-        cursor: pointer;
-    }
+</script>
+<style scoped lang="scss">
+    .user-list {
+        padding: 16px 0px 52px 0;
+        .status-tag {
+            min-width: 52px;
+            padding: 0 8px;
+            height: 22px;
+            background: #fef1df;
+            border-radius: 2px;
+            text-align: center;
+            line-height: 22px;
+            font-size: 12px;
+        }
+        .pending-icon {
+            background: #e8f7e3;
+            color: #50b72a;
+        }
+        .long-time {
+            font-size: 12px;
+            line-height: 12px;
+            color: #7c8294;
+            margin-top: 5px;
+        }
+        .finish-icon {
+            background: #fee9e9;
+            color: #ff3e3e;
+        }
+        .stop-icon {
+            background: #eeeff2;
+            color: #7c8294;
+        }
+        .bind-icon {
+            background: #fef1df;
+            color: #ff8411;
+        }
+        .has-bind-icon {
+            background: #dfecff;
+            color: #4b74fe;
+            cursor: pointer;
+        }
 
-    .tuning-tip {
-        display: flex;
-        height: 42px;
-        align-items: center;
-        padding: 8px 0 5px 0;
-        background: #FEF1DF;
-        border-radius: 4px;
-        margin-bottom: 20px;
-        .success {
-            color: #FE830F;
-            margin:0 9px 0 12px;
+        .tuning-tip {
+            display: flex;
+            height: 42px;
+            align-items: center;
+            padding: 8px 0 5px 0;
+            background: #fef1df;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            .success {
+                color: #fe830f;
+                margin: 0 9px 0 12px;
+            }
+            .tuning-tip-title {
+                font-size: 14px;
+                color: #21263f;
+                line-height: 18px;
+            }
         }
-        .tuning-tip-title {
-            font-size: 14px;
-            color: #21263F;
-            line-height: 18px;
+        .history-num {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #036b64;
+            .num-icon {
+                margin-left: 5px;
+            }
+        }
+        .name-detail {
+            width: 358px;
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 5px 0;
+            font-size: 12px;
+            line-height: 12px;
+            p {
+                color: #363b4d;
+                &:last-child {
+                    color: #7c8294;
+                    margin-top: 12px;
+                }
+            }
+        }
+        .name-tip {
+            font-size: 12px;
+            color: #7c8294;
+            line-height: 12px;
+            margin-top: 8px;
+        }
+        .has-bind-clor {
+            color: #036b64;
+        }
+        .operation-type {
+            font-size: 12px;
+            color: #363b4d;
+            line-height: 12px;
+        }
+        .manage-detail {
+            border: none;
         }
     }
-    .history-num {
+    .flex-ul {
         display: flex;
-        align-items: center;
-        cursor: pointer;
-        color: #036B64;
-        .num-icon {
-            margin-left: 5px;
-        }
-    }
-    .name-detail {
-        width: 358px;
-        background: #FFFFFF;
-        border-radius: 4px;
-        padding: 5px 0;
-        font-size: 12px;
-        line-height: 12px;
-        p{
-            color: #363B4D;
+        padding: 0 10px;
+        border: 1px solid #ddd;
+        li {
+            flex: 1;
+            &:nth-child(1) {
+                flex: none;
+                padding-top: 10px;
+                width: 180px;
+                border-right: 1px solid #ddd;
+            }
             &:last-child {
-                color: #7C8294;
-                margin-top: 12px;
+                    border: none;
+                }
+        }
+    }
+    .flex-ul-title{
+        background-color: #dfecff;
+    }
+    .flex-ul-content {
+        overflow: auto;
+        max-height: calc(100vh - 300px);
+        overflow: auto;
+        .flex-ul {
+            display: flex;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-top: none;
+            li {
+                border-right: 1px solid #ddd;
+                
+                flex: 1;
+                &:nth-child(1) {
+                    flex: none;
+                    padding-top: 10px;
+                    width: 180px;
+                }
+                &:last-child {
+                    border: none;
+                }
+                
             }
         }
     }
-    .name-tip {
-        font-size: 12px;
-        color: #7C8294;
-        line-height: 12px;
-        margin-top: 8px;
+
+    .flex-ul-li {
+        display: flex;
+        align-items: stretch;
+        p {
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+            padding: 10px 10px;
+            &:nth-child(1) {
+                border-right: 1px solid #ddd;
+            }
+            &:last-child {
+                flex: none;
+                width: 100px;
+            }
+            &.flex-link{
+                color: #036b64;
+                text-decoration: underline;
+                cursor: pointer;
+            }
+        }
+        &:last-child {
+            p {
+                border-bottom: none;
+            }
+        }
     }
-    .has-bind-clor {
-        color: #036B64;
-    }
-    .operation-type {
-        font-size: 12px;
-        color: #363B4D;
-        line-height: 12px;
-    }
-    .manage-detail {
-       border: none;
-    }
-  }
-  </style>
-  
+</style>
