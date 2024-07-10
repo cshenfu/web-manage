@@ -660,7 +660,7 @@
     }
     .flex-ul {
         display: flex;
-        padding: 0 10px;
+        padding-left: 10px;
         border: 1px solid #ddd;
         li {
             flex: 1;
@@ -676,7 +676,8 @@
         }
     }
     .flex-ul-title{
-        background-color: #dfecff;
+        background-color: #F2F7F7;
+        font-weight: bold;
     }
     .flex-ul-content {
         overflow: auto;
@@ -684,7 +685,7 @@
         overflow: auto;
         .flex-ul {
             display: flex;
-            padding: 0 10px;
+            padding-left: 10px;
             border: 1px solid #ddd;
             border-top: none;
             li {
@@ -720,7 +721,6 @@
             }
             &.flex-link{
                 color: #036b64;
-                text-decoration: underline;
                 cursor: pointer;
             }
         }
