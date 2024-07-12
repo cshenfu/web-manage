@@ -111,7 +111,7 @@
                         </a-input-group>
                     </a-form-item>
 
-                    <a-form-item :name="`companyProfile`" label="客户简介">
+                    <a-form-item :name="`companyProfile`" label="客户简介" :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]">
                         <a-textarea
                             v-model:value="formState['companyProfile']"
                             placeholder="请输入客户简介"
