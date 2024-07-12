@@ -672,7 +672,7 @@
                         }
                     };
                     // 回显拐点文件
-                    formState.value.rangeFile = filterFile(4);
+                    formState.value.rangeFile = filterFile(6);
                     // 回显地勘报告
                     formState.value.geologyFileCondition = filterFile(3);
 
@@ -794,7 +794,7 @@
                         fileName: file.name,
                         filePath: uploadResult.obsPath,
                         suffix: file.name.split('.')[file.name.split('.').length - 1],
-                        fileType: 4,
+                        fileType: 6,
                     };
                     formState.value.locations = data.data;
                     formState.value.rangeFile = [fileInfos];

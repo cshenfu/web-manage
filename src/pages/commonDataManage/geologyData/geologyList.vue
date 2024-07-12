@@ -486,7 +486,8 @@
                         (ele) => ele.fileType == 4,
                     )
                     fileList.value.length && (obsResult.value = fileList.value[0]);
-                    // 避让区域shp回显
+                    // 避让区域
+                    // shp回显
                     fileList1.value = res.data.geologyFileRespList.filter(
                         (ele) => ele.fileType == 5,
                     )
@@ -711,7 +712,9 @@
     // 获取上传的文件数据
     const handleChangeSortModal = async (val) => {
         if (val) {
+            console.log(fileList.value);
             if (!fileList.value.length) {
+                message.error('请上传文件后再进行该项操作！');
                 return false;
             }
             const formData = new FormData();

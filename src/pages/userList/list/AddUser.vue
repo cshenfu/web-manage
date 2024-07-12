@@ -1,7 +1,5 @@
 <template>
     <div class="add-user-component">
-        <!-- 新增账户
-        <button @click="Jump">回退</button> -->
         <a-form
             ref="formRef"
             name="advanced_search"
