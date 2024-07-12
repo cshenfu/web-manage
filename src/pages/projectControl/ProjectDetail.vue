@@ -493,6 +493,9 @@
                     projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
                     // 项目投资设置
                     dataSource.map(ele => {
+                        if (ele.dataIndex == 'depreciationResidual') {
+                            console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
+                        }
                         ele.price = res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
                     })
                     operationLogs.value = res.data.operationLogs;

@@ -46,15 +46,4 @@
             },
         },
     });
-
-    const data = [];
-    for (let i = 0; i < 10; i++) {
-        data.push({
-            key: i.toString(),
-            name: `Edrward ${i}`,
-            age: 32,
-            address: '',
-        });
-    }
-    const dataSource = ref(data);
 </script>

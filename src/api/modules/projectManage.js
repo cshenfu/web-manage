@@ -23,3 +23,7 @@ export async function stopProject(data) {
 export async function updateQueue(data) {
     return await publicService.put('/admin-api/system/project/update-queue', data);
 }
+// 资源下载
+export async function downloadReportFile(data) {
+    return await publicService.get('/admin-api/system/project/reportfile/get/' + data);
+}
