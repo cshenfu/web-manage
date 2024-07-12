@@ -182,7 +182,8 @@ const PACKAGE_TYPE_OPTIONS= [
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
     { value: 1, label: '国企' },
-    { value: 2, label: '私企' },
+    { value: 2, label: '央企' },
+    { value: 2, label: '民企' },
 ]
 // 使用方式
 const USE_TYPE_OPTIONS= [
