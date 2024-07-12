@@ -1,0 +1,21 @@
+.status-tag {
+    width: 52px;
+    height: 22px;
+    background: #FEF1DF;
+    border-radius: 2px;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+}
+.finish-icon{
+    background: #DFECFF;
+    color:#4B74FE; ;
+}
+.wait-icon{
+    background: #FEF1DF;
+    color: #FF8411;
+}
+.invalid-icon{
+    background: #EEEFF2;
+    color: #7C8294;
+}
