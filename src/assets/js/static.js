@@ -44,7 +44,7 @@ const operationCenterData = [
   },
   {
     title: '线索管理',
-    icon: 'xiangmuguankong',
+    icon: 'xiansuoguanli',
     key: 'clue',
     children: [
       {

@@ -30,7 +30,7 @@
                 allowClear
                 class="site-input-right search-item-box"
                 v-model:value="searchKey.companyName"
-                placeholder="企业名称"
+                placeholder="公司名称"
                 style="width: 220px; text-align: center"
             >
                 <template #suffix>
