@@ -27,6 +27,7 @@ const operationCenterData = [
         url: '/encrypt/list',
         key: 'encryptList',
       },
+      
     ]
   },
   {
@@ -41,6 +42,18 @@ const operationCenterData = [
       },
     ],
   },
+  {
+    title: '线索管理',
+    icon: 'xiangmuguankong',
+    key: 'clue',
+    children: [
+      {
+        title: '线索列表',
+        url: '/clue/list',
+        key: 'cluetList',
+      }
+    ]
+  }
   // {
   //   title: '数据报表',
   //     icon: 'shujubaobiao',

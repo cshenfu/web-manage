@@ -1,0 +1,512 @@
+<template>
+    <div class="formCom-component">
+        <a-form
+            ref="formRef"
+            name="advanced_search"
+            :model="formState"
+            autocomplete="off"
+            layout="vertical"
+            :rules="rules"
+            @finish="onFinish"
+        >
+            <a-row>
+                <a-col :span="11">
+                    <a-form-item
+                        :name="`infoSource`"
+                        label="来源渠道"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择来源渠道' }]"
+                    >
+                        <a-radio-group
+                            v-model:value="formState['infoSource']"
+                            :options="enterpriseTypeOptions"
+                        />
+                    </a-form-item>
+                    <a-form-item
+                        :name="`companyName`"
+                        label="企业名称"
+                        :rules="[{ required: true, trigger: 'blur', message: '请输入企业名称' }]"
+                    >
+                        <a-input
+                            v-model:value="formState['companyName']"
+                            placeholder="请输入企业名称，与营业执照一致"
+                        ></a-input>
+                    </a-form-item>
+
+                    <a-form-item :name="`companyMail`" label="企业邮箱">
+                        <a-input
+                            v-model:value="formState['companyMail']"
+                            placeholder="请输入企业邮箱"
+                        ></a-input>
+                    </a-form-item>
+                    <a-form-item name="logo" label="营业执照">
+                        <div class="flex-horizontal">
+                            <uploadImg ref="uploadImgEle" :maxFileLength="1"></uploadImg>
+                            <span class="illustrate"
+                                >说明：支持JPG、PNG、PDF类型，上限1个，文件最大50M</span
+                            >
+                        </div>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="11" :offset="2">
+                    <a-form-item
+                        :name="`enterpriseNature`"
+                        label="企业性质"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
+                    >
+                        <a-radio-group
+                            v-model:value="formState['enterpriseNature']"
+                            :options="customerTypeOptions"
+                        />
+                    </a-form-item>
+                    <a-form-item :name="`systemContact`" label="联系人/手机号">
+                        <a-input-group>
+                            <a-row :gutter="16">
+                                <a-col :span="10">
+                                    <a-input
+                                        placeholder="姓名"
+                                        v-model:value="formState['systemContact']['customerName']"
+                                    />
+                                </a-col>
+                                <a-form-item-rest>
+                                    <a-col :span="14">
+                                        <a-input
+                                            @blur="
+                                                (e) => {
+                                                    validateContent(e, 'systemContact');
+                                                }
+                                            "
+                                            maxLength="11"
+                                            style="width: 100%"
+                                            placeholder="联系电话"
+                                            v-model:value="formState['systemContact']['phoneNum']"
+                                        />
+                                    </a-col>
+                                </a-form-item-rest>
+                            </a-row>
+                        </a-input-group>
+                    </a-form-item>
+                    <a-form-item :name="`infos`" label="所在部门/职务">
+                        <a-input-group>
+                            <a-row :gutter="16">
+                                <a-col :span="10">
+                                    <a-input
+                                        v-model:value="formState['infos']['customerDept']"
+                                        placeholder="请输入所在部门"
+                                    ></a-input>
+                                </a-col>
+                                <a-form-item-rest>
+                                    <a-col :span="14">
+                                        <a-input
+                                            @blur="
+                                                (e) => {
+                                                    validateContent(e, 'infos');
+                                                }
+                                            "
+                                            v-model:value="formState['infos']['customerPost']"
+                                            placeholder="请输入职务"
+                                        ></a-input>
+                                    </a-col>
+                                </a-form-item-rest>
+                            </a-row>
+                        </a-input-group>
+                    </a-form-item>
+
+                    <a-form-item :name="`companyProfile`" label="客户简介">
+                        <a-textarea
+                            v-model:value="formState['companyProfile']"
+                            placeholder="请输入客户简介"
+                            :rows="3"
+                        />
+                    </a-form-item>
+                </a-col>
+            </a-row>
+            <a-row>
+                <a-col :span="18" :offset="2" style="text-align: center">
+                    <a-button
+                        class="form-button"
+                        @click="handleReset"
+                    >
+                        取消
+                    </a-button>
+                    <a-button
+                        class="form-button form-button-submit"
+                        type="primary"
+                        html-type="submit"
+                        :disabled="uploadImgEle && uploadImgEle.spinning"
+                    >
+                        提交
+                    </a-button>
+                </a-col>
+            </a-row>
+        </a-form>
+    </div>
+</template>
+<script setup>
+    import { useRoute,useRouter } from 'vue-router';
+    import { onMounted, onBeforeMount, onUnmounted } from 'vue';
+    import { reactive, ref } from 'vue';
+    import uploadImg from './components/uploadImg/uploadImg.vue';
+    import { createPotentialUser,getCustomerPotentialById,updateClue } from '@/api/modules/clue';
+    import { message } from 'ant-design-vue';
+    import { Modal } from 'ant-design-vue';
+    import { h } from 'vue';
+    const route = useRoute();
+    const router = useRouter()
+    const uploadImgEle = ref();
+    const openTipsManageModal = ref(false);
+    const isMobileKey = ref(false);
+    onBeforeMount(async () => {
+        isMobileKey.value = window.innerWidth <= 1024;
+    }),
+        onMounted(async () => {});
+    onUnmounted(() => {});
+    // 正则
+    // 1.只包含英文字母和中划线
+    const reg1 = /^[a-zA-Z-]+$/;
+    // 2.只包含英文字母（又TM要字符_-）
+    const reg2 = /^[a-zA-Z-_]+$/;
+    // 3.手机号验证
+    const reg3 = /^1[3456789]\d{9}$/;
+    // 4.固定电话验证
+    // const reg4 = /^(\+\d{1,3}[-. ]?)?\d{1,3}[-. ]?\d{4,5}[-. ]?\d{3}[-. ]?\d{4}$/;
+    // 5.邮箱验证
+    const reg5 = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    // const reg5 = /^(\w+((-\w+)|(\.\w+))*)\+\w+((-\w+)|(\.\w+))*\@[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z0-9]+$/;
+    // 验证logo文件是否上传
+    const validateLogo = async (_rult, value) => {
+        // console.log(uploadImgEle.value.getData());
+        if (uploadImgEle.value.getData().length) {
+            return Promise.resolve();
+        } else {
+            return Promise.reject('请选择要上传的公司营业执照');
+        }
+    };
+    // 验证用户账号
+    const validateAccount = async (_rult, value) => {
+        if (value) {
+            if (reg2.test(value)) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入正确格式的用户账号');
+            }
+        } else {
+            return Promise.reject('请输入用户账号');
+        }
+    };
+    // 客户经理信息、管理员信息
+    const validateCommonInfo = async (_rult, value) => {
+        if (formState.value[_rult.field][_rult.mappingData.name]) {
+            if (formState.value[_rult.field][_rult.mappingData.tel]) {
+                if (reg3.test(formState.value[_rult.field][_rult.mappingData.tel])) {
+                    return Promise.resolve();
+                } else {
+                    return Promise.reject('请输入正确格式的联系电话');
+                }
+            } else {
+                return Promise.reject('请输入联系电话');
+            }
+        } else {
+            return Promise.reject('请输入姓名');
+        }
+    };
+    // 客户所属部门、职务
+    const validateInfos = async (_rult, value) => {
+        if (formState.value[_rult.field][_rult.mappingData.customerDept]) {
+            if (formState.value[_rult.field][_rult.mappingData.customerPost]) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入职务');
+            }
+        } else {
+            return Promise.reject('请输入部门');
+        }
+    };
+
+    // 验证联系人手机号
+    const validateContactTel = async (_rult, value) => {
+        if (value) {
+            if (reg3.test(value)) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入正确格式的联系电话');
+            }
+        } else {
+            return Promise.reject('请输入联系电话');
+        }
+    };
+    // 验证企业邮箱
+    const validateMail = async (_rult, value) => {
+        if (value) {
+            if (reg5.test(value)) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入正确格式的邮箱地址');
+            }
+        } else {
+            return Promise.reject('请输入企业邮箱');
+        }
+    };
+
+    // 表单验证规格
+    const rules = {
+        logo: [
+            {
+                required: true,
+                validator: validateLogo,
+                trigger: 'change',
+            },
+        ],
+        systemContact: [
+            {
+                required: true,
+                validator: validateCommonInfo,
+                // 映射字段
+                mappingData: {
+                    name: 'customerName',
+                    tel: 'phoneNum',
+                },
+                trigger: ['change', 'blur'],
+            },
+        ],
+        infos: [
+            {
+                required: true,
+                validator: validateInfos,
+                // 映射字段
+                mappingData: {
+                    customerDept: 'customerDept',
+                    customerPost: 'customerPost',
+                },
+                trigger: ['change', 'blur'],
+            },
+        ],
+        companyMail: [
+            {
+                required: true,
+                validator: validateMail,
+                trigger: 'blur',
+            },
+        ],
+        companyAccount: [
+            {
+                required: true,
+                validator: validateAccount,
+                trigger: 'blur',
+            },
+        ],
+        contactTel: [
+            {
+                required: true,
+                validator: validateContactTel,
+                trigger: 'blur',
+            },
+        ],
+        customer: [
+            {
+                required: true,
+                validator: validateCommonInfo,
+                mappingData: {
+                    name: 'accountManagerName',
+                    tel: 'accountManagerTel',
+                },
+                trigger: 'blur',
+            },
+        ],
+    };
+    // 客户类型选项常量
+    const customerTypeOptions = [
+        {
+            label: '国企',
+            value: 1,
+        },
+        {
+            label: '央企',
+            value: 2,
+        },
+        {
+            label: '民企',
+            value: 3,
+        },
+    ];
+    // 公司类别选项常量
+    const enterpriseTypeOptions = reactive([
+        {
+            label: '会议',
+            value: 1,
+        },
+        {
+            label: '熟人介绍',
+            value: 2,
+        },
+        {
+            label: '微信公众号',
+            value: 3,
+        },
+        {
+            label: '抖音',
+            value: 4,
+        },
+        {
+            label: '官网',
+            value: 5,
+        },
+    ]);
+    // 表单元素
+    const formRef = ref();
+    // 表单初始化
+    const formState = ref({
+        infoSource: 1, // 信息来源
+        companyName: '', // 公司名称
+        enterpriseNature: 1, // 企业性质
+        useType: 1, // 客户类型
+        companyMail: '', // 企业邮箱'
+        systemContact: {
+            customerName: '',
+            phoneNum: '',
+        },
+        infos: {
+            customerDept: '',
+            customerPost: '',
+        },
+        companyProfile: '', // 公司简介
+    });
+    const onFinish = async (values) => {
+        // console.log(uploadImgEle.value.fileList);
+        // console.log('Received values of form: ', values);
+        // console.log('formState: ', formState);
+        submitData();
+    };
+    // 提交数据
+    const submitData = async () => {
+        // message.success(`恭喜您，已成功提交我们会尽快联系您！`);
+        const regex = /:443\/(.*?)\?/;
+        // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
+        const matchResult = uploadImgEle.value.getData()[0]['filePath'];
+        let {
+            companyName,
+            enterpriseNature,
+            companyMail,
+            phoneNum,
+            customerName,
+            customerDept,
+            customerPost,
+            companyProfile,
+            infoSource,
+        } = { ...formState.value.systemContact, ...formState.value.infos, ...formState.value };
+        let data = {
+            companyName,
+            enterpriseNature,
+            companyMail,
+            phoneNum,
+            customerName,
+            customerDept,
+            customerPost,
+            companyProfile,
+            infoSource,
+            businessLicensePath: matchResult,
+        };
+        // console.log(data);
+        // debugger
+        if(route.query.id) {
+            data.potentialId = route.query.id
+        }
+        try {
+            let msg = route.query.id ? '编辑线索成功' :'新增线索成功'
+            const res = route.query.id? await updateClue(data) : await createPotentialUser(data);
+            if (res.code === 200) {
+                router.push({
+                    path: '/clue/list'
+                })
+                message.success(msg)
+                // Modal.success({
+                //     title: '恭喜您，已成功提交',
+                //     content: h('div', {}, [h('p', '我们会尽快联系您！')]),
+                // });
+            }
+        } catch (err) {
+            // console.log(err);
+        }
+    };
+    // 校验部分字段
+    const validateContent = (e, type) => {
+        formRef.value.validateFields([`${type}`]);
+    };
+    const handleReset =()=> {
+        router.push({
+            path:'/clue/list'
+        })
+        console.log('取消');
+    }
+    // 获取详情
+    const getClueDetail = async()=> {
+        let params = {
+            potentialId: route.query.id
+        }
+        try {
+            let res = await getCustomerPotentialById(params)
+            if(res.data) {
+                formState.value= {...res.data}
+                formState.value.systemContact= {...res.data}
+                formState.value.infos= {...res.data}
+                uploadImgEle.value.updateFileData([res.data.businessLicensePath]);
+            }
+            console.log(formState.value,'详情接口',res);
+        } catch(err) {
+
+        }
+    }
+    onBeforeMount(() => {
+        if(route.query.id) {
+            getClueDetail()
+        }
+    })
+</script>
+<style lang="scss" scoped>
+    .formCom-component {
+        width: 100%;
+        height: 100vh;
+        background-color: #fff;
+        padding:24px 36px ;
+        // display: flex;
+        // justify-content: center;
+        :deep(input) {
+            box-shadow: none !important;
+        }
+        :deep(textarea) {
+            box-shadow: none !important;
+        }
+        :deep(.ant-form-vertical .ant-form-item-label > label) {
+            // font-size: 16.8px;
+            color: #5c6170;
+        }
+        :deep(.ant-form-item) {
+            margin-bottom: 20px;
+        }
+        :deep(.ant-radio-wrapper) {
+            margin-right: 16px;
+        }
+        :deep(.ant-form-item-explain-error) {
+            font-size: 13px;
+        }
+        :deep(.ant-btn-primary:disabled) {
+            opacity: 0.6;
+            color: #f1f1f1;
+        }
+    }
+
+    .form-button-submit {
+        background: #036B64;
+        color: #fff;
+        margin: 0 16px;
+        border: none;
+
+    }
+    .flex-horizontal {
+        display: flex;
+        align-items: center;
+        .illustrate {
+            font-size: 14px;
+            color: #7c8294;
+        }
+    }
+</style>

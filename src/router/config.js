@@ -158,6 +158,42 @@ export const routes = [{
                 ]
             },
             {
+                path: 'clue',
+                name: 'clueIndex',
+                component: () => import('@/pages/clue/Index.vue'),
+                redirect: '/clue/list',
+                meta: {
+                    title: '线索管理',
+                    showBreadcrumb: true,
+                },
+                children:[
+                    {
+                        path: '/clue/list',
+                        name: 'clueList',
+                        component: () => import('@/pages/clue/ClueList'),
+                        meta: {
+                            title: '线索列表',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'clue',
+                            activeKey: 'cluetList',
+                        },
+                    }, 
+                    {
+                        path: '/clue/add',
+                        name: 'addClue',
+                        component: () => import('@/pages/clue/AddClue'),
+                        meta: {
+                            title: '新增线索',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'clue',
+                            activeKey: 'cluetList',
+                        },
+                    }, 
+                ]
+            },
+            {
                 path: '/tagList',
                 name: 'tagList',
                 component: () => import('@/pages/dataService/tagManagement/index.vue'),

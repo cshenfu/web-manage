@@ -1,0 +1,111 @@
+import { sortedIndex } from "lodash";
+
+const CLUE_TABLE_LIST_CLOUMN = [
+    {
+        title: '线索类型', 
+        dataIndex: 'infoTypeDesc',
+    },
+    {
+        title: '来源渠道', 
+        dataIndex: 'infoSourceDesc',
+    },
+    {
+        title: '公司名称', 
+        scopedSlots: 'companyName',
+    },
+    {
+        title: '状态',
+        scopedSlots: 'infoStatusDesc',
+    },
+    {
+        title: '企业性质',
+        dataIndex: 'enterpriseNatureDesc',
+    },
+    {
+        title: '联系人/手机号码',
+         width: 200,
+        scopedSlots: 'customerNameAndphoneNum',
+    },
+    {
+        title: '企业邮箱',
+        // width: 150,
+        dataIndex: 'companyMail',
+    },
+    {
+        title: '所在部门',
+        // width: 150,
+        dataIndex: 'customerDept',
+    },
+    {
+        title: '职务',
+        // width: 150,
+        dataIndex: 'customerPost',
+    },
+    {
+        title: '营业执照',
+        // width: 150,
+        scopedSlots: 'businessLicensePath',
+    },
+    {
+        title: '企业简介',
+        // width: 150,
+        scopedSlots: 'companyProfile',
+    },
+    {
+        title: '创建时间',
+        width: 150,
+        dataIndex: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:136,
+        fixed: 'right',
+    }
+]
+const CLUE_FOLLOW_TABLE_LIST_CLOUMN = [
+    {
+        title: '跟进时间', 
+        dataIndex: 'createTime',
+    },
+    {
+        title: '跟进人', 
+        dataIndex: 'fellowName',
+    },
+    {
+        title: '状态', 
+        scopedSlots: 'fellowStatusStr',
+    },
+    {
+        title: '备注', 
+        scopedSlots: 'remark',
+    },
+    {
+        title: '附件', 
+        scopedSlots: 'filePath',
+    },
+]
+const  INFO_SOURCE_DATA= [
+    { label: '行业会议', value: 1 },
+    { label: '熟人介绍', value: 2 },
+    { label: '微信公众号', value: 3 },
+    { label: '抖音', value: 4 },
+    { label: '官网', value: 5 },
+  ];
+  const NATURE_DATA = [
+    { label: '国企', value: 1 },
+    { label: '央企', value: 2 },
+    { label: '民企', value: 3 },
+  ];
+  const INFO_STATUS = [
+    { label: '待受理', value: 1 },
+    { label: '已受理', value: 2 },
+    { label: '无效', value: 3 },
+  ];
+export {
+    CLUE_TABLE_LIST_CLOUMN,
+    INFO_SOURCE_DATA,
+    NATURE_DATA,
+    INFO_STATUS,
+    CLUE_FOLLOW_TABLE_LIST_CLOUMN
+}
