@@ -50,8 +50,7 @@
     </div>
 </template>
 <script setup>
-import { computed, defineComponent, reactive, ref, onBeforeMount, watch } from 'vue';
-import { CheckOutlined, EditOutlined } from '@ant-design/icons-vue';
+import { computed, reactive, ref, onBeforeMount, watch } from 'vue';
 import { cloneDeep } from 'lodash-es';
 const props = defineProps({
     isEdit: {

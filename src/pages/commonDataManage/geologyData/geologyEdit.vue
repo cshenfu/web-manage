@@ -850,9 +850,7 @@
         currentPowerFormRef.value
             .validateFields()
             .then((values) => {
-                // console.log('Received values of form: ', values);
-                // console.log(formState.value.conclusionEvaluation);
-                if (soilPropertyRef.value.formatGetData() && !soilPropertyRef.value.errorMsg) {
+                if (soilPropertyRef.value.formatGetData().length && !soilPropertyRef.value.errorMsg) {
                     const params = {
                         affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
                         areaLevel: selectData.value.code.length, // 1省2市3区
@@ -909,8 +907,8 @@
                         tg: formState.value.tg, // 地��动反应��特征周期
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
-                    // console.log(params);
-                    // debugger;
+                    console.log('参数----', params);
+                    debugger;
                     if (route.query.id) {
                         // 更新编辑操作
                         updateGeology(params).then((res) => {
@@ -935,7 +933,7 @@
                             })
                             .catch((e) => {});
                     }
-                }else {
+                } else {
                     message.error('请完整输入岩土层厚度及承载力特征')
                 }
             })
