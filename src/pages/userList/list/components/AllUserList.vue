@@ -214,12 +214,13 @@
         })
     }
     // 服务设置
-    const setPackage = (file) => {
-        console.log('服务设置',file);
+    const setPackage = (data) => {
+        console.log('服务设置',data);
+        sessionStorage.setItem('companyDetail', JSON.stringify(data));
         router.push({
             path: '/user/addPackage',
             query: {
-                id: file.companyId
+                id: data.companyId
             }
         })
     }

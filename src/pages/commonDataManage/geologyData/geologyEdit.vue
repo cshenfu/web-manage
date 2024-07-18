@@ -409,25 +409,6 @@
                             <span>持力层描述</span>
                         </h4>
                         <a-col :span="24">
-                            <!-- <a-form-item
-                                name="bearingStratumInfo"
-                                :rules="[
-                                    {
-                                        required: true,
-                                        message: '请输入持力层描述',
-                                        trigger: 'blur',
-                                    },
-                                ]"
-                            >
-                                <template #label>
-                                    <span class="self-label">持力层描述</span>
-                                </template>
-                                <a-textarea
-                                    :autoSize="{ minRows: 4 }"
-                                    placeholder="请输入"
-                                    v-model:value="formState.bearingStratumInfo"
-                                ></a-textarea>
-                            </a-form-item> -->
                             <a-form-item
                                 name="bearingStratumInfo"
                                 :rules="[
@@ -830,9 +811,6 @@
     // 提交表单
     const submitForm = () => {
         // console.log('--提交表单--', formState.value);
-        // console.log(soilPropertyRef.value.formatGetData());
-        // console.log(formState.value.geologyFileCondition);
-        // console.log(formState.value.rangeFile);
         const geologyFileCondition = { ...formState.value.geologyFileCondition[0] };
         geologyFileCondition.fileType = 3;
         if (route.query.id) {
@@ -908,7 +886,7 @@
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
                     };
                     console.log('参数----', params);
-                    debugger;
+                    // debugger;
                     if (route.query.id) {
                         // 更新编辑操作
                         updateGeology(params).then((res) => {
