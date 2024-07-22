@@ -34,7 +34,7 @@
         </template>
         <template #deviceBind="{record}">
             <div class="status-tag bind-icon" v-if="!record.deviceBind">待绑定</div>
-            <div class="status-tag has-bind-icon"   v-if="record.deviceBind">{{ record.deviceBind }}</div>
+            <div class="status-tag has-bind-icon" v-if="record.deviceBind">{{ record.deviceBind }}</div>
         </template>
         <template #accountManagerName="{record}">
             <p>{{ record.accountManagerName }}</p>
@@ -427,6 +427,9 @@
     .has-bind-icon {
         background: #DFECFF;
         color: #4B74FE;
+        display: inline-block;
+        width: auto;
+        padding: 0 8px;
     }
 
     .tuning-tip {

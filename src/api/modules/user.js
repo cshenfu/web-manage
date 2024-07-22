@@ -32,7 +32,14 @@ export async function getCompanySimpleList(data) {
 export async function updateCompany(data) {
     return await publicService.put('/admin-api/company/update', data);
 }
-// 查询绑定设备
+
+
+
+// 查询设备列表
+export async function getDeviceList(data) {
+    return await publicService.post(`/admin-api/company/company-ukey/page`,data);
+}
+// 查询公司已绑定设备
 export async function getCompanyDevice(data) {
     return await publicService.get(`/admin-api/company/get/company-ukey/`,data);
 }
@@ -44,6 +51,27 @@ export async function getDeviceIsBind(data) {
 export async function companyBindDevice(data) {
     return await publicService.post('/admin-api/company/rela/company-ukey', data);
 }
+// 客户添加绑定设备
+export async function addBindDevice(data) {
+    return await publicService.post('/admin-api/company/save/company-ukey', data);
+}
+// 查询未绑定的设备列表
+export async function getNoRelaListDevice() {
+    return await publicService.get(`/admin-api/company/query/company-ukey/noRelaList`);
+}
+// 更改设备状态
+export async function updateDeviceStatus(data) {
+    return await publicService.post('/admin-api/company/update/status/company-ukey', data);
+}
+// 删除绑定设备
+export async function delBindDevice(data) {
+    return await publicService.post('/admin-api/company/delete/company-ukey', data);
+}
+
+
+
+
+
 // 查询系统管理员
 export async function getAdminList(data) {
     return await publicService.get(`/admin-api/company/get/system-contact/${data}`);

@@ -1,7 +1,7 @@
 <template>
     <div class="allencrypt-list-component">
-        <SearchBar @handleSearch="handleSearch">
-            <a-input style="width: 220px" placeholder="设备编码" v-model="searchInfo.deviceCode">
+        <SearchBar @handleSearch="handleSearch" @resetSearch="resetSearch">
+            <a-input style="width: 220px" placeholder="设备编码" v-model:value="searchInfo.deviceCode">
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
@@ -14,21 +14,32 @@
             :tableData="tableDataEncrypt"
             :tableColumn="tableColumnEncrypt"
         >
-            <template #state="record">
-                <span>{{ record['state'] == 1 ? '已绑定' : '未绑定' }}</span>
-            </template>
-            <template #value2="{ record }">
-                <a-popover overlay-class-name="name-popover-self">
-                    <template #content>
-                        {{ record.value2 }}
+            <template #type="{record}">
+                <template v-if="record['status'] == 2">
+                    <a-tag color="red">已停用</a-tag> 
+                </template>
+                <template v-else>
+                    <template v-if="record['type'] == 1 || record['type'] == 2">
+                        <a-tag color="blue">已绑定</a-tag> 
                     </template>
-                    <div class="ellipsis-text-name">{{ record.value2 }}</div>
-            </a-popover>
+                    <template v-if="record['type'] == 0">
+                        <a-tag color="green">未绑定</a-tag>
+                    </template>
+                </template>
             </template>
-            <template #operation="record">
-                <span class="handle-span" @click="del(record)">删除</span>
-                <span class="handle-span"  @click="handleState(0, record)">置为停用</span>
-                <span class="handle-span" @click="handleState(1, record)">启用</span>
+            <template #createTime="{record}">
+                {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
+            </template>
+            <template #lastLoginTime="{record}">
+                <template v-if="record.lastLoginTime == null">--</template>
+                <template v-else>
+                    {{ dayjs(record.lastLoginTime).format('YYYY-MM-DD HH:mm:ss') }}
+                </template>
+            </template>
+            <template #operation="{record}">
+                <span class="handle-span" @click="del(record)"  v-if="record['status'] == 0 || record['status'] == 2">删除</span>
+                <span class="handle-span" @click="handleState(1, record)" v-if="record['status'] == 0 || record['status'] == 2">启用</span>
+                <span class="handle-span"  @click="handleState(0, record)" v-else>置为停用</span>
             </template>
         </TableList>
         <!-- 置为停用、启用 -->
@@ -90,6 +101,10 @@
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import Upload from '../../../components/upload/Upload.vue';
     import { ENCRYPY_TABLE_LIST_CLOUMN } from './AllencryptList';
+    import {getDeviceList,updateDeviceStatus,delBindDevice} from '@/api/modules/user';
+    import dayjs from 'dayjs';
+    import {delWriteKeyValue} from '../deviceAuthentication';
+import { message } from 'ant-design-vue';
     const fileTypes = ref('JPG、PNG、PDF、doc、docx')
     const props = defineProps({
         activeKey: {
@@ -97,27 +112,18 @@
             default: 1
         }
     })
-    watch(() =>props.activeKey, () => {
-        console.log(props.activeKey);
-    }, {
-        deep: true,
-        immediate: true
-    })
+    const selectCurrentData = ref(null);
     // 搜索常量
-    let searchInfo = reactive({});
-    // 搜索事件
-    const handleSearch = () => {
-        console.log(searchInfo);
-    };
-    // 重置事件
-    const resetSearch = () => {
-        searchInfo = {};
-    };
+    const searchInfo = ref({
+        deviceCode: ''
+    });
+    
+    
     // 表格变量
     // 表格表头
     const tableColumnEncrypt = ENCRYPY_TABLE_LIST_CLOUMN;
     // 表格数据
-    const tableDataEncrypt = reactive([
+    const tableDataEncrypt = ref([
         {
             code: 'DG2949503',
             codeNumber: '349238845993',
@@ -136,15 +142,13 @@
         },
     ]);
     // 表格页码常量
-    const tablePageEncrypt = reactive({
+    const tablePageEncrypt = ref({
         current: 1,
         size: 10,
-        totalNum: 100,
+        total: 100,
     });
-    // 切换页码事件
-    const tableLogChangePage = (page) => {
-        console.log(page);
-    };
+    
+    const currentSelectData = ref(null);
     // 停用、启用弹窗常量
     const formState = reactive({});
     const stateValue = ref(0);
@@ -152,7 +156,9 @@
     const tipTitle = ref('');
     const tipContent = ref('');
     const stateFormRef = ref(null);
-    const handleState = (type) => {
+    const handleState = (type, record) => {
+        console.log(record);
+        selectCurrentData.value = record;
         stateValue.value = type;
         openModal.value = true;
         tipTitle.value = type ? '启用提示' : '停用提示';
@@ -161,7 +167,7 @@
     const handleModal = (value) => {
         if (value) {
             stateFormRef.value.validate().then(() => {
-                openModal.value = false;
+                updateDeviceStatusEvent();
             });
         } else {
             stateFormRef.value.resetFields();
@@ -172,15 +178,108 @@
     const openTipsHandleModal = ref(false)
     const del = (row) => {
         console.log('删除', row);
+        currentSelectData.value = row;
         openTipsHandleModal.value = true;
     }
+    // 删除确认操作逻辑
     const tipsHandleModal = (value) => {
+        const {keyId, pubKey, companyId, reason, status, type, ukeyId} = currentSelectData.value;
         if (value) {
             openTipsHandleModal.value = false;
+            delWriteKeyValue({
+                Key: 'onlyId'
+            }).then(req => {
+                if (req.status == 200 && req.data.code == 0) {
+                    delBindDevice({
+                        keyId
+                    }).then(res => {
+                        console.log(res);
+                        if (res.code == 200) {
+                            message.success('操作成功！');
+                            getDeviceListData();
+                        }
+                    })
+                } else {
+                    message.error('删除失败，请检查加密狗运行环境是否安装，或稍后再试！');
+                }
+            })
+            
         } else {
             openTipsHandleModal.value = false;
         }
     }
+    // 获取设备列表数据
+    const getDeviceListData = () => {
+        const params = {
+            pageNo: tablePageEncrypt.value.current,
+            pageSize: tablePageEncrypt.value.size,
+            keyCode: searchInfo.value.deviceCode || searchInfo.value.deviceCode == 0 ? searchInfo.value.deviceCode : ''
+        }
+        if (props.activeKey == 2) {
+            // 未绑定
+            params.types = "[0]";
+        } else if (props.activeKey == 3) {
+            // 已绑定
+            params.types = "[1, 2]";
+        } else if (props.activeKey == 4) {
+            // 已停用
+            params.status = 2;
+        }
+        getDeviceList(params).then(res => {
+            console.log(res);
+            if (res.code == 200) {
+                tablePageEncrypt.value.total = res.data.total;
+                tableDataEncrypt.value = res.data.list || [];
+            }
+        })
+    }
+    // 搜索事件
+    const handleSearch = () => {
+        console.log(searchInfo.value);
+        tablePageEncrypt.value.current = 1;
+        getDeviceListData();
+    };
+    // 切换页码事件
+    const tableLogChangePage = (page) => {
+        console.log(page);
+        tablePageEncrypt.value.current = page.page;
+        tablePageEncrypt.value.size = page.pageSize;
+        getDeviceListData();
+    };
+    // 重置事件
+    const resetSearch = () => {
+        searchInfo.value.deviceCode = '';
+        tablePageEncrypt.value.current = 1;
+        getDeviceListData();
+    };
+    // 更新绑定设备状态
+    const updateDeviceStatusEvent = () => {
+        console.log(selectCurrentData.value);
+        updateDeviceStatus({
+            reason: formState.reason,
+            status: stateValue.value == 1 ? 1 : 2,
+            keyId: selectCurrentData.value.keyId,
+            ukeyId: selectCurrentData.value.ukeyId,
+        }).then(res => {
+            console.log(res);
+            if (res.code == 200) {
+                stateFormRef.value.resetFields();
+                openModal.value = false;
+                getDeviceListData();
+            }
+        })
+    }
+    watch(() =>props.activeKey, () => {
+        console.log(props.activeKey);
+        // 切换状态请求加密设备列表数据
+        getDeviceListData();
+    }, {
+        deep: true,
+        immediate: true
+    })
+    defineExpose({
+        getDeviceListData
+    })
 </script>
 <style scoped lang="scss">
     $primary-color: #036b64;

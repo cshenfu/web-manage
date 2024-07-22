@@ -29,7 +29,23 @@ export function getSerialNumber() {
 export function getECCSignData(data) {
     return axios.post(baseUrl +'/api/GetECCSignData',data);
 }
+// ECC公钥
+export function getECCPublicKey(data) {
+    return axios.post(baseUrl +'/api/ExportECCPublicKey',data);
+}
 // ECC公钥验签-提交后台验证
 export function getECCVerifyData(data) {
     return  publicService.post('/api/GetRandData',data);
+}
+// 写Key对应的Value
+export function setWriteKeyValue(data) {
+    return axios.post(baseUrl +'/api/WriteKeyValue',data);
+}
+// 读Key对应的Value
+export function getWriteKeyValue(data) {
+    return axios.post(baseUrl +'/api/GetKeyValue',data);
+}
+// 删Key对应的Value
+export function delWriteKeyValue(data) {
+    return axios.post(baseUrl +'/api/DeleteKey',data);
 }

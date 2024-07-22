@@ -8,11 +8,11 @@
             @finish="onFinish"
         >
             <a-form-item
-                label="厂商系列号"
-                name="number"
-                :rules="[{ required: true, message: '请输入加密设备的厂商系列号' }]"
+                label="厂商序列号"
+                name="ukeyId"
+                :rules="[{ required: true, message: '请输入加密设备的厂商序列号' }]"
             >
-                <a-input style="width: 520px;" v-model:value="formState.number" />
+                <a-input style="width: 520px;" v-model:value="formState.ukeyId" />
             </a-form-item>
 
             <a-form-item class="position-bottom">
@@ -23,11 +23,17 @@
     </div>
 </template>
 <script setup>
-    import { reactive } from 'vue';
+    import { onBeforeUnmount, reactive } from 'vue';
     import { useRouter } from 'vue-router';
+    import { onBeforeMount } from 'vue';
+    import { addBindDevice } from '@/api/modules/user';
+import { message } from 'ant-design-vue';
 
     const router = useRouter();
-    const formState = reactive({});
+    const formState = reactive({
+        ukeyId: '',
+        pubKey: ''
+    });
     const goEncryptList = () => {
         router.push({
             path: '/encrypt'
@@ -35,7 +41,25 @@
     }
     const onFinish = () => {
         // 添加设备接口逻辑
+        addBindDevice({
+            ukeyId: formState.ukeyId,
+            pubKey: formState.pubKey
+        }).then(res => {
+            if (res.code == 200) {
+                message.success('添加成功');
+            }
+        })
     }
+    onBeforeMount(() => {
+        if (sessionStorage.getItem('ukeyInfo')) {
+            const { ukeyId, pubKey } = JSON.parse(sessionStorage.getItem('ukeyInfo'));
+            formState.ukeyId = ukeyId;
+            formState.pubKey = pubKey;
+        }
+    })
+    onBeforeUnmount(() => {
+        sessionStorage.removeItem('ukeyInfo');
+    })
 </script>
 <style scoped lang="scss">
     .add-device-components {
