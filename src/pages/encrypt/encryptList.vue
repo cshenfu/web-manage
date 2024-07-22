@@ -143,7 +143,7 @@
                     //     pbData: res.data.result,
                     // });
                     let req = await getECCPublicKey();
-                    debugger;
+                    // debugger;
                     console.log(req);
                     if (req.status == 200 && req.data.code == 0) {
                         getWriteKeyValue({
