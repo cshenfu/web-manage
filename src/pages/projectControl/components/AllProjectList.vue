@@ -45,7 +45,7 @@
         value:7
     } -->
                 <div v-if="record.projectStatus == 7" class="status-content">
-                    <div class="status-tag pending-icon">计算完成</div>
+                    <div class="status-tag pending-icon">待审核</div>
                 </div>
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
                 <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
@@ -56,6 +56,9 @@
                     v-if="record.projectStatus == 3"
                     >计算中</div
                 >
+                <div v-if="record.projectStatus == 9" class="status-content">
+                    <div class="status-tag pending-icon">计算完成</div>
+                </div>
             </template>
             <template #projectNode="{ record }">
                 <div>{{ record.projectNode }}</div>
