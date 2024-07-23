@@ -1,29 +1,29 @@
 const ENCRYPY_TABLE_LIST_CLOUMN = [{
     title: '设备编码',
-    dataIndex: 'code'
+    dataIndex: 'keyCode'
 }, 
 {
     title: '厂商序列号',
-    dataIndex: 'codeNumber'
+    dataIndex: 'ukeyId'
 },
 {
     title: '绑定状态',
-    scopedSlots: 'state'
+    scopedSlots: 'type'
 }, 
 {
     title: '绑定账号',
-    dataIndex: 'account'
+    dataIndex: 'companyCode'
 },
 {
     title: '原因',
-    scopedSlots: 'value2'
+    dataIndex: 'reason'
 },
 {
     title: '最近登录时间',
-    dataIndex: 'lastTime'
+    scopedSlots: 'lastLoginTime'
 }, {
     title: '创建时间',
-    dataIndex: 'createTime'
+    scopedSlots: 'createTime'
 }, {
     title: '操作',
     scopedSlots: 'operation'

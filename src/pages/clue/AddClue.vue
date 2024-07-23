@@ -113,9 +113,12 @@
 
                     <a-form-item :name="`companyProfile`" label="客户简介" :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]">
                         <a-textarea
+                            :autosize="false"
+                            :maxlength="200"
+                            showCount
                             v-model:value="formState['companyProfile']"
                             placeholder="请输入客户简介"
-                            :rows="3"
+                            :rows="4"
                         />
                     </a-form-item>
                 </a-col>
