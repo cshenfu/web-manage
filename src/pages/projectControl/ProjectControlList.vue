@@ -38,6 +38,12 @@
                     :class="activeKey == 7 ? 'active' : ''"
                     >计算完成</li
                 >
+                <li
+                    class="user-tabs-li"
+                    @click="chooseTabs(9)"
+                    :class="activeKey == 9 ? 'active' : ''"
+                    >审核完成</li
+                >
             </ul>
         </div>
         <AllProjectList :activeKey="activeKey"></AllProjectList>

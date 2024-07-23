@@ -27,3 +27,7 @@ export async function updateQueue(data) {
 export async function downloadReportFile(data) {
     return await publicService.get('/admin-api/system/project/reportfile/get/' + data);
 }
+// 审核项目
+export async function updateStatus(data) {
+    return await publicService.put(`/admin-api/system/project/update-status/${data}`);
+}

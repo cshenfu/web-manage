@@ -95,7 +95,8 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <template v-if="record.projectStatus == 7">
+                    
+                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9" >
                         <span class="operation-btn-item" @click.stop="download(record, 1)"
                             >word下载</span
                         >
@@ -104,6 +105,9 @@
                         >
                         <span class="operation-btn-item" @click.stop="download(record, 3)"
                             >资源下载</span
+                        >
+                        <span class="operation-btn-item" v-if="record.projectStatus == 7" @click.stop="checkFile(record)"
+                            >审核完成</span
                         >
                     </template>
                     <span
@@ -254,6 +258,7 @@
         stopProject,
         updateQueue,
         downloadReportFile,
+        updateStatus,
     } from '../../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate} from '@/api/modules/public';
@@ -491,6 +496,19 @@
             changeSortFormRef.value.resetFields();
         }
     };
+    // 审核完成
+    const checkFile = async(record)=> {
+        console.log('recod');
+        try {
+            let res = await updateStatus(record.id)
+            if(res.data) {
+                message.success('审核成功')
+            }
+
+        }catch(err) {
+            console.log('----',err);
+        }
+    }
     // 显示项目计算进度
     const showProjectProcess = (record) => {
         console.log(record);
