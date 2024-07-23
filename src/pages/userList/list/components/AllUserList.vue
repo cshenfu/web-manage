@@ -94,7 +94,7 @@
   import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
   import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user'
-  import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
+  import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,filterData} from '../../user'
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -372,11 +372,6 @@
         }catch(err) {
             console.log(err);
         }
-    }
-    // 根据传入的key与数据源，筛选出对应的数据
-    const filterData = (key, data) => {
-        let result  = data.filter(item => item.value == key)
-        return  result.length > 0 ?result[0].label : '--'
     }
     onBeforeMount(() => {
         sessionStorage.setItem('obsPath', 'company/user');

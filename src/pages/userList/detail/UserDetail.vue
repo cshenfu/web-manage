@@ -26,13 +26,14 @@
                         >{{ isStopUseStateData[record['isStopUse']]['name'] }}</a-tag
                     >
                 </template>
-                <template #deviceState="{record}">
+                <template #deviceStatus="{record}">
                     <a-tag
-                        v-if="record['deviceState']"
-                        :color="deviceStateData[record['deviceState']]['bg']"
-                        :style="{ color: deviceStateData[record['deviceState']]['color'] }"
-                        >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
+                         v-if="record['deviceStatus'] !=='-'"
+                        :color="deviceStateData[record['deviceStatus']]['bg']"
+                        :style="{ color: deviceStateData[record['deviceStatus']]['color'] }"
+                        >{{ deviceStateData[record['deviceStatus']]['name'] }}</a-tag
                     >
+                    <span v-else>{{record.deviceStatus}}</span>
                 </template>
                 <template #administrator="{record}">
                     <span>{{ record['administrator'].contactName }}/{{ record['administrator'].contactPhone }}</span>
@@ -92,18 +93,22 @@
                         >{{ isStopUseStateData[record['isStopUse']]['name'] }}</a-tag
                     >
                 </template>
-                <template #deviceState="{record}">
+                <template #deviceStatus="{record}">
                     <a-tag
-                        :color="deviceStateData[record['deviceState']]['bg']"
-                        :style="{ color: deviceStateData[record['deviceState']]['color'] }"
-                        >{{ deviceStateData[record['deviceState']]['name'] }}</a-tag
+                         v-if="record['deviceStatus'] !=='-'"
+                        :color="deviceStateData[record['deviceStatus']]['bg']"
+                        :style="{ color: deviceStateData[record['deviceStatus']]['color'] }"
+                        >{{ deviceStateData[record['deviceStatus']]['name'] }}</a-tag
                     >
+                    <span v-else>{{record.deviceStatus}}</span>
                 </template>
-                <template #manage="{record}">
-                    <span>{{ record['manageName'] }}/{{ record['manageTel'] }}</span>
-                </template>
-                <template #business="{record}">
-                    <span>{{ record['business'] }}</span>
+                <template #packageInfo="{record}">
+                    <a-popover overlay-class-name="name-popover-self">
+                        <template #content>
+                            {{ record.packageInfo}}
+                        </template>
+                        <div class="ellipsis-text-name">{{ record.packageInfo}}</div>
+                    </a-popover>
                 </template>
             </TableList>
             <h4 class="content-title">
@@ -174,11 +179,12 @@
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '../list/components/TipsModal.vue';
     import ServiceStatusModal from '../list/components/ServiceStatusModal.vue';
-    import {getCompanyDetail,stopCompanyStatus,stopCompanyFreeze,getCompanyPage} from '@/api/modules/user';
+    import {getCompanyDetail,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import BindDeviceModal from '../list/components/BindDeviceModal.vue';
     import BindManagersModal from '../list/components/BindManagersModal.vue';
-
+    import {filterData,COMPANY_TYPE_OPTIONS} from '../user'
+    import dayjs from 'dayjs';
     import {
         USER_DETAIL_ACCOUNT_CLOUMN,
         USER_DETAIL_COMPANY_CLOUMN,
@@ -203,7 +209,7 @@
     // 账户表格数据
     const tableDataAccount = ref([]);
     // 账号状态常量
-    const isFreezeStateData = reactive({
+    const isFreezeStateData = {
         0: {
             name: '正常',
             bg: '#E8F7E3',
@@ -219,9 +225,9 @@
             bg: '#FEF1DF',
             color: '#FF8411',
         },
-    });
+    }
     // 服务状态常量
-    const isStopUseStateData = reactive({
+    const isStopUseStateData = {
         0: {
             name: '正常',
             bg: '#E8F7E3',
@@ -232,20 +238,20 @@
             bg: '#FF3E3E',
             color: '#FFF',
         },
-    });
+    }
     // 设备状态常量
-    const deviceStateData = reactive({
+    const deviceStateData = {
         1: {
             name: '正常',
             bg: '#E8F7E3',
             color: '#50B72A',
         },
         2: {
-            name: '待绑定',
+            name: '禁用',
             bg: '#FF8411',
             color: '#fff',
         },
-    });
+    }
     const funArray = {
         'stopService':(val)=> submitStopService(val),
         'startService':(val)=> submitStartService(val),
@@ -395,53 +401,7 @@
     // 关联公司变量
     // 关联公司表格表头
     const tableColumnCompany = USER_DETAIL_COMPANY_CLOUMN;
-    // 关联公司表格数据（假数据）
-    // const tableDataCompany = reactive([
-    //     {
-    //         name: '北京大唐科技有限公司',
-    //         type: 1,
-    //         account: 'ZGH382834',
-    //         isFreeze: 1,
-    //         bindDevice: 'D438923',
-    //         deviceState: 1,
-    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
-    //         manage: '13000000000',
-    //         createTime: '2023-09-09 18:00:00',
-    //     },
-    //     {
-    //         name: '北京大唐科技有限公司',
-    //         type: 1,
-    //         account: 'ZGH382834',
-    //         isFreeze: 1,
-    //         bindDevice: 'D438923',
-    //         deviceState: 1,
-    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
-    //         manage: '13000000000',
-    //         createTime: '2023-09-09 18:00:00',
-    //     },
-    //     {
-    //         name: '北京大唐科技有限公司',
-    //         type: 1,
-    //         account: 'ZGH382834',
-    //         isFreeze: 1,
-    //         bindDevice: 'D438923',
-    //         deviceState: 1,
-    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
-    //         manage: '13000000000',
-    //         createTime: '2023-09-09 18:00:00',
-    //     },
-    //     {
-    //         name: '北京大唐科技有限公司',
-    //         type: 1,
-    //         account: 'ZGH382834',
-    //         isFreeze: 1,
-    //         bindDevice: 'D438923',
-    //         deviceState: 1,
-    //         business: '按年付费，风电可研-陆上，截止2024-09-10',
-    //         manage: '13000000000',
-    //         createTime: '2023-09-09 18:00:00',
-    //     },
-    // ]);
+ 
     const tableDataCompany = ref([])
     // 公司类别常量
     const companyTypeData = reactive({
@@ -457,6 +417,11 @@
         },
         3: {
             name: '三级公司',
+            bg: '#FEF1DF',
+            color: '#FF8411', 
+        },
+        4: {
+            name: '四级公司',
             bg: '#FEF1DF',
             color: '#FF8411', 
         },
@@ -559,28 +524,21 @@
             if (res.code === 200) {
                 tableDataAccount.value = [];
                 detailInfo.value = res.data;
-                await getCompanyListData(res.data.companyCode);
+                let {companyAccount,isFreeze,isStopUse,deviceBind,deviceStatus,administrator} = res.data
+                tableDataAccount.value = [{companyAccount,'isFreeze':isFreeze?isFreeze:0,'isStopUse':isStopUse?isStopUse:0,deviceBind,deviceStatus,administrator}];
+                tableDataCompany.value  = res.data.relationCompanyList.map((item)=> {
+                    return {
+                        ...item,
+                        'companyTypeName':filterData(item.companyType,COMPANY_TYPE_OPTIONS),
+                        'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                    }
+                })
                 sessionStorage.setItem('companyDetail', JSON.stringify(res.data));
-                // tableDataAccount.value = [{...res.data,bindDevice:'', isFreeze:1,isStopUse:1,deviceState: 2,administrator:{contactName:'11',contactPhone:'2222'}}]
+                console.log(tableDataAccount.value,'详情接口',res);
             }
             console.log(detailInfo.value);
             
         }).catch(err => {});
-    };
-    // 根据当前信息ID获取用户列表里面数据
-    const getCompanyListData = async(companyCode) => {
-        try {
-            let res = await getCompanyPage({
-                companyCode: companyCode,
-                page: 1,
-                pageSize: 10
-            })            
-            if (res.code == 200) {
-                const obj = {...res.data.list[0], ...detailInfo.value};
-                tableDataAccount.value = [obj];
-            }
-        }catch(err){
-        }
     };
     onMounted(() => {
         getCompanyDetailData();

@@ -79,7 +79,7 @@
                 <div
                     >{{
                         record.createTime
-                            ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss')
+                            ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
                             : '--'
                     }}
                 </div>
@@ -88,7 +88,7 @@
                 <div
                     >{{
                         record.finishTime
-                            ? dayjs(record.finishTime).format('YYYY-MM-DD hh:mm:ss')
+                            ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss')
                             : '--'
                     }}
                 </div>
@@ -208,7 +208,7 @@
         <!-- 资源下载显示弹窗 -->
         <a-modal
             ref="modalRef"
-            v-model:visible="visibleDownloadModal"
+            v-model:open="visibleDownloadModal"
             :wrap-style="{ overflow: 'hidden' }"
             width="800px"
             :footer="null"
