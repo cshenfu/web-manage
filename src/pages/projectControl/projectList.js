@@ -27,7 +27,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '状态',
-        width:100,
+        width:110,
         scopedSlots: 'projectStatus',
     },
     {

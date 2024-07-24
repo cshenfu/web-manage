@@ -36,7 +36,7 @@
                     class="user-tabs-li"
                     @click="chooseTabs(7)"
                     :class="activeKey == 7 ? 'active' : ''"
-                    >待审核</li
+                    >完成待审核</li
                 >
                 <li
                     class="user-tabs-li"
