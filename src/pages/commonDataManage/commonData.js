@@ -1,9 +1,6 @@
 import { getProvince,getCertificate } from '@/api/modules/public';
 import ObsClient from 'esdk-obs-browserjs';
-import {obsClientInfo}  from "@/assets/js/static"
-import {
-obsClientInfo
-} from '@/assets/js/static';
+import {obsClientInfo}  from "@/assets/js/static";
 // 数据范围
 const RANGE_TYPE_PROVINCE = [
     {
