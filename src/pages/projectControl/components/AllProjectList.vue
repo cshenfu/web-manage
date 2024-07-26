@@ -549,7 +549,8 @@
         console.log(filePath);
         return new Promise((resolve, reject) => {
             obsClient.getObject({
-                Bucket:'whln',
+                // Bucket:'whln',
+                Bucket:obsClientInfo.privateBucketname,
                 Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
                 SaveByType: 'file',
             },

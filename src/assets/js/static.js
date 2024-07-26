@@ -266,8 +266,9 @@ const menumData = {
 const obsClientInfo = {
   'ak': 'WOGGKSOY0GZHUPNQIRFI',
   'sk': 'DqvvV3kRrrK6aESxZQWabO45ufXuOkdz7B3iYB2W',
-  // 'bucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
-  'bucketname': 'whln-public',
+  'bucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
+  'privateBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
+  // 'bucketname': 'whln-public',
   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
   'endPointShort': 'obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
