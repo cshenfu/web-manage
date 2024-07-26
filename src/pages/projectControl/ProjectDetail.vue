@@ -199,7 +199,6 @@
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {
-    obsClientInfo,
     obsClientInfo
 } from '@/assets/js/static';
     let obsUpload = useObsUpload();
