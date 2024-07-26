@@ -1,6 +1,6 @@
 <template>
     <a-modal
-        v-model:visible="props.isVisibile"
+        v-model:oepn="props.isVisibile"
         :title="'添加关联'"
         :confirm-loading="confirmLoading"
         @ok="handleOk"

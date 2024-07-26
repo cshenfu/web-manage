@@ -46,23 +46,23 @@
                         size="18"
                         class="file-icon"
                     ></iconpark-icon>
-                    <template v-if="item.processSelf !=='100'">
-                        <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
-                    </template>
-                    <div
-                        @mouseover="showDelteBtn(index)"
-                        @mouseleave="hideDelteBtn()"
-                        class="up-load-file-title"
-                    >
-                        {{ item.fileName || item.name }}
-                        <iconpark-icon
-                            v-show="showDelteBtnIndex == index"
-                            name="shanchu"
-                            size="14"
-                            class="upload-shanchu"
-                            @click="deleteItem(index)"
-                        ></iconpark-icon>
-                    </div>
+                        <template v-if="item.processSelf !=='100'">
+                            <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
+                        </template>
+                        <div
+                            @mouseover="showDelteBtn(index)"
+                            @mouseleave="hideDelteBtn()"
+                            class="up-load-file-title"
+                        >
+                            {{ item.fileName || item.name }}
+                            <iconpark-icon
+                                v-show="showDelteBtnIndex == index"
+                                name="shanchu"
+                                size="14"
+                                class="upload-shanchu"
+                                @click="deleteItem(index)"
+                            ></iconpark-icon>
+                        </div>
                     </div>
                     <!-- <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf}}文件上传中…</span></div> -->
                     

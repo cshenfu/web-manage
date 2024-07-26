@@ -45,7 +45,7 @@
         value:7
     } -->
                 <div v-if="record.projectStatus == 7" class="status-content">
-                    <div class="status-tag pending-icon">计算完成</div>
+                    <div class="status-tag pending-icon">完成待审核</div>
                 </div>
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
                 <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
@@ -56,6 +56,9 @@
                     v-if="record.projectStatus == 3"
                     >计算中</div
                 >
+                <div v-if="record.projectStatus == 9" class="status-content">
+                    <div class="status-tag pending-icon">计算完成</div>
+                </div>
             </template>
             <template #projectNode="{ record }">
                 <div>{{ record.projectNode }}</div>
@@ -79,7 +82,7 @@
                 <div
                     >{{
                         record.createTime
-                            ? dayjs(record.createTime).format('YYYY-MM-DD hh:mm:ss')
+                            ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
                             : '--'
                     }}
                 </div>
@@ -88,14 +91,15 @@
                 <div
                     >{{
                         record.finishTime
-                            ? dayjs(record.finishTime).format('YYYY-MM-DD hh:mm:ss')
+                            ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss')
                             : '--'
                     }}
                 </div>
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <template v-if="record.projectStatus == 7">
+                    
+                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9" >
                         <span class="operation-btn-item" @click.stop="download(record, 1)"
                             >word下载</span
                         >
@@ -104,6 +108,9 @@
                         >
                         <span class="operation-btn-item" @click.stop="download(record, 3)"
                             >资源下载</span
+                        >
+                        <span class="operation-btn-item" v-if="record.projectStatus == 7" @click.stop="checkFile(record)"
+                            >审核通过</span
                         >
                     </template>
                     <span
@@ -208,7 +215,7 @@
         <!-- 资源下载显示弹窗 -->
         <a-modal
             ref="modalRef"
-            v-model:visible="visibleDownloadModal"
+            v-model:open="visibleDownloadModal"
             :wrap-style="{ overflow: 'hidden' }"
             width="800px"
             :footer="null"
@@ -254,6 +261,7 @@
         stopProject,
         updateQueue,
         downloadReportFile,
+        updateStatus,
     } from '../../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate} from '@/api/modules/public';
@@ -491,6 +499,20 @@
             changeSortFormRef.value.resetFields();
         }
     };
+    // 审核完成
+    const checkFile = async(record)=> {
+        console.log('recod');
+        try {
+            let res = await updateStatus(record.id)
+            if(res.data) {
+                message.success('审核通过')
+                getTableData(projectListRef.value.searchKey);
+            }
+
+        }catch(err) {
+            console.log('----',err);
+        }
+    }
     // 显示项目计算进度
     const showProjectProcess = (record) => {
         console.log(record);
@@ -527,7 +549,8 @@
         console.log(filePath);
         return new Promise((resolve, reject) => {
             obsClient.getObject({
-                Bucket:'whln',
+                // Bucket:'whln',
+                Bucket:obsClientInfo.privateBucketname,
                 Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
                 SaveByType: 'file',
             },
@@ -561,7 +584,7 @@
     .user-list {
         padding: 16px 0px 52px 0;
         .status-tag {
-            min-width: 52px;
+            // min-width: 52px;
             padding: 0 8px;
             height: 22px;
             background: #fef1df;

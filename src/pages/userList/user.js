@@ -190,6 +190,11 @@ const USE_TYPE_OPTIONS= [
     { value: 1, label: '公有云' },
     { value: 2, label: '私有部署' },
 ]
+// 根据传入的key与数据源，筛选出对应的数据
+const filterData = (key, data) => {
+    let result  = data.filter(item => item.value == key)
+    return  result.length > 0 ?result[0].label : '--'
+}
 export{
     USER_TABLE_LIST_CLOUMN,
     DRAFT_TABLE_LIST_CLOUMN,
@@ -199,5 +204,6 @@ export{
     COMPANY_TYPE_OPTIONS,
     PACKAGE_TYPE_OPTIONS,
     USE_TYPE_OPTIONS,
-    USER_STATUS_OPTIONS
+    USER_STATUS_OPTIONS,
+    filterData
 }

@@ -199,6 +199,7 @@
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {
+    obsClientInfo,
     obsClientInfo
 } from '@/assets/js/static';
     let obsUpload = useObsUpload();
@@ -580,7 +581,8 @@
     const getFileUrl = async (filePath,obsClient) => {
         return new Promise((resolve, reject) => {
             obsClient.getObject({
-                Bucket:'whln',
+                // Bucket:'whln',
+                Bucket:obsClientInfo.privateBucketname,
                 Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
                 SaveByType: 'file',
             },

@@ -1,6 +1,6 @@
 <template>
     <a-modal
-        v-model:visible="props.isVisibile"
+        v-model:open="props.isVisibile"
         :title="props.isEdit ? '编辑员工' : '添加员工'"
         :confirm-loading="confirmLoading"
         @ok="handleOk"

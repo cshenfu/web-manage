@@ -13,7 +13,7 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [{
         dataIndex: 'deviceBind'
     }, {
         title: '设备状态',
-        scopedSlots: 'deviceState' // Todo需要确认的字段
+        scopedSlots: 'deviceStatus' // Todo需要确认的字段
     }, {
         title: '管理员',
         scopedSlots: 'administrator'
@@ -26,29 +26,40 @@ const USER_DETAIL_ACCOUNT_CLOUMN = [{
 
 const USER_DETAIL_COMPANY_CLOUMN = [{
     title: '分公司名称',
-    dataIndex: 'name'
-}, {
+    dataIndex: 'companyName'
+}, 
+{
     title: '公司类别',
-    scopedSlots: 'type'
-}, {
+    dataIndex: 'companyTypeName'
+},
+{
     title: '账号',
-    dataIndex: 'account'
-}, {
+    dataIndex: 'companyAccount'
+},
+{
     title: '账号状态',
-    scopedSlots: 'accountState'
-}, {
+    scopedSlots: 'isFreeze'
+},
+{
     title: '设备绑定',
-    dataIndex: 'bindDevice'
-}, {
+    dataIndex: 'deviceBind'
+}, 
+{
     title: '设备状态',
-    scopedSlots: 'deviceState',
+    scopedSlots: 'deviceStatus',
 }, {
     title: '服务',
-    scopedSlots: 'business'
-}, {
+    scopedSlots: 'isStopUse'
+}, 
+{
+    title:'套餐',
+    scopedSlots: 'packageInfo'
+},
+{
     title: '管理员手机号',
-    dataIndex: 'manage'
-}, {
+    scopedSlots: 'manage'
+},
+{
     title: '创建时间',
     dataIndex: 'createTime'
 }];
