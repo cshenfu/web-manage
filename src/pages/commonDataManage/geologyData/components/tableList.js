@@ -16,11 +16,23 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '数据状态',
     width: 120,
     scopedSlots: 'status'
+},, {
+    title: '地勘引用',
+    width: 120,
+    scopedSlots: 'geologicalSurveyCite'
+},, {
+    title: '地形引用',
+    width: 120,
+    scopedSlots: 'terrainCite'
 },{
     title: '拐点坐标',
     width: 120,
     scopedSlots: 'isHaveLocationFile'
 }, {
+    title: '地勘报告附件',
+    width: 120,
+    scopedSlots: 'isHaveExplorationFile'
+},{
     title: '地形图文件',
     width: 120,
     scopedSlots: 'isHaveTopographicFile'
@@ -52,11 +64,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
     title: '结论与建议',
     width: 120,
     scopedSlots: 'isHaveConclusionEvaluation'
-}, {
-    title: '地勘报告附件',
-    width: 120,
-    scopedSlots: 'isHaveExplorationFile'
-}, {
+},  {
     title: '更新时间',
     width: 150,
     scopedSlots: 'updateTime'

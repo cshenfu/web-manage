@@ -20,7 +20,7 @@
             }}</p>
             <p>
                 <span>{{ packageInfo.itemName }}</span>
-                <span>按次付费</span>
+                <span>{{ packageInfo.isTry ? '试用服务': ' 按次付费' }}</span>
                 <span
                     >（{{ dayjs(packageInfo.startTime).format('YYYY-MM-DD') }}~{{
                         dayjs(packageInfo.endTime).format('YYYY-MM-DD')
@@ -74,6 +74,7 @@
                             <a-select-option
                                 v-for="option in packageTypeOptions"
                                 :value="option['value']"
+                                :disabled="option['disabled']"
                                 >{{ option['label'] }}</a-select-option
                             >
                         </a-select>
@@ -390,12 +391,24 @@
         }).then((res) => {
             if (res.code == 200) {
                 packageInfo.value = res.data;
+                console.log(res.data);
                 currentPackageData.value = [
                     {
                         type: res.data.itemType,
                         rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
                         rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
                         count: res.data.residueNum,
+                    },
+                ];
+                packageTypeOptions.value = [
+                    {
+                        label: '按次付费',
+                        value: 2,
+                    },
+                    {
+                        label: '试用服务',
+                        value: 1,
+                        // disabled: res.data.isValid && res.data.isTry ? true : false,
                     },
                 ];
             }
@@ -474,7 +487,7 @@
         // },
     ]);
     // 服务类型常量
-    const packageTypeOptions = reactive([
+    const packageTypeOptions = ref([
         {
             label: '按次付费',
             value: 2,

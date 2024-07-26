@@ -1,0 +1,581 @@
+<template>
+    <div class="geography-manage-template">
+        <h4 class="content-title">
+            <img src="../../../assets/img/user/detail-title.png" alt="" />
+            地形数据管理
+        </h4>
+        <div class="flex-box">
+            <p>原始数据</p>
+            <div class="box-content">
+                <div class="file-handle-list">
+                    <a-row :gutter="16">
+                        <a-col :span="8">
+                            <div
+                                class="handle-list-item handle-list-item-simple"
+                                v-if="geologyFile"
+                            >
+                                <p
+                                    style="cursor: pointer"
+                                    @click="downloadFileEvent(geologyFile.filePath)"
+                                >
+                                    <iconpark-icon size="18" name="qitawenjian"></iconpark-icon>
+                                    {{ geologyFile.fileName }}
+                                </p>
+                            </div>
+                            <div class="handle-list-item handle-list-item-simple" v-else>
+                                <p style="color: #999">暂无</p>
+                            </div>
+                        </a-col>
+                    </a-row>
+                </div>
+            </div>
+        </div>
+        <div class="flex-box">
+            <p>高程数据</p>
+            <fileGroup
+                ref="elevationFileGroupRef"
+                :simple="true"
+                :maxFileSize="3072"
+                :file-up-desc="'支持tif格式，最多上传1个文件，文件最大3GB'"
+                :maxNum="1"
+                :acceptFileType="'.tif'"
+                :essentialFileType="['.tif']"
+            ></fileGroup>
+        </div>
+        <div class="flex-box">
+            <p>避让数据</p>
+            <fileGroup
+                ref="avoidFileGroupRef"
+                :maxGroupNum="5"
+                :maxFileSize="50"
+                :acceptFileType="acceptFileTypes"
+                :essentialFileType="['.shp', '.shx', '.prj', '.dbf']"
+            ></fileGroup>
+        </div>
+        <div class="flex-box">
+            <p>已有道路</p>
+            <fileGroup
+                ref="roadFileGroupRef"
+                :maxGroupNum="5"
+                :maxFileSize="50"
+                :acceptFileType="acceptFileTypes"
+                :file-up-desc="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）.xml/.sbx/.cpg/.sbn文件格式组成。最多上传5个shp文件，文件最大50M。场区范围不能包含避让区域内'"
+                :essentialFileType="['.shp', '.shx', '.prj', '.dbf']"
+                :showRoadType="true"
+            ></fileGroup>
+        </div>
+        <div class="flex-box">
+            <p>可布机区域</p>
+            <fileGroup
+                ref="deployFileGroupRef"
+                :maxGroupNum="5"
+                :maxFileSize="50"
+                :acceptFileType="acceptFileTypes"
+                :essentialFileType="['.shp', '.shx', '.prj', '.dbf']"
+            ></fileGroup>
+        </div>
+        <div class="flex-box">
+            <p>粗糙度</p>
+            <fileGroup
+                ref="coarseFileGroupRef"
+                :simple="true"
+                :file-up-desc="'支持tif格式，最多上传1个文件，文件最大500M'"
+                :maxFileSize="500"
+                :maxNum="1"
+                :acceptFileType="'.tif'"
+                :essentialFileType="['.tif']"
+            ></fileGroup>
+        </div>
+        <div align="center">
+            <a-button style="margin-right: 32px" @click="goBack">取消</a-button>
+            <a-button type="primary" @click="submitBefore">保存</a-button>
+        </div>
+    </div>
+    <div class="loading-template" v-if="loading">
+        <a-spin size="large" />
+        <span>
+            正在上传 第 {{ finishUploadFilesLength + 1 }} 个文件，共
+            {{ waitingUploadFilesLength }} 个文件
+        </span>
+    </div>
+</template>
+<script setup>
+    import { message } from 'ant-design-vue';
+    import { ref, onMounted } from 'vue';
+    import { useRouter, useRoute } from 'vue-router';
+    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    import fileGroup from './components/geographyComponents/fileGroup.vue';
+    import {
+        submitFileGeology,
+        getGeologyDetail,
+        deleteGeology,
+        updateGeologyStatus,
+        calculateGeologyStatus,
+    } from '@/api/modules/geology.js';
+    import { downLoadFile } from '../commonData';
+    const geologyFile = ref(null);
+    const obsUpload = useObsUpload();
+    const acceptFileTypes = ref('.shp,.shx,.prj,.dbf,.xml,.sbx,.cpg,.sbn');
+    // 高程ref
+    const elevationFileGroupRef = ref(null);
+    // 避让ref
+    const avoidFileGroupRef = ref(null);
+    // 道路ref
+    const roadFileGroupRef = ref(null);
+    // 粗糙度ref
+    const coarseFileGroupRef = ref(null);
+    // 可布机区域ref
+    const deployFileGroupRef = ref(null);
+    // 记载中
+    const loading = ref(false);
+    const router = useRouter();
+    const route = useRoute();
+    const goBack = () => {
+        router.go(-1);
+    };
+    const formatUploadFileData = ref({});
+    // 等待上传数量
+    const waitingUploadFilesLength = ref(0);
+    // 已完成上传数量
+    const finishUploadFilesLength = ref(0);
+    // 数据整理好后提交至后台
+    const postData = async (data, currentCount) => {
+        console.log('最后给后台的数据结构', data, currentCount);
+        const res = await submitFileGeology(data);
+        if (res.code == 200) {
+            currentCount == 1 && message.success('操作成功');
+            router.go(-1);
+        }
+    };
+    const submit = async () => {
+        let dataGroupLength = Object.keys(formatUploadFileData.value).length;
+        // debugger
+        for (const key in formatUploadFileData.value) {
+            console.log(key);
+            if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
+                const element = formatUploadFileData.value[key];
+                if (element) {
+                    console.log(element);
+                    const formatsSubFiles = [];
+                    let fileType = '';
+                    switch (key) {
+                        case '已有道路':
+                            fileType = 7;
+                            break;
+                        case '避让数据':
+                            fileType = 5;
+                            break;
+                        case '可布机区域':
+                            fileType = 8;
+                            break;
+                        case '粗糙度':
+                            fileType = 2;
+                            break;
+                        case '高程数据':
+                            fileType = 4;
+                            break;
+                        default:
+                            break;
+                    }
+                    for (const subKey in element) {
+                        if (Object.hasOwnProperty.call(element, subKey)) {
+                            const subElement = element[subKey];
+                            const formatData = [];
+                            subElement.fileList.map((e, eIndex) => {
+                                formatData.push({
+                                    fileName: e.name,
+                                    filePath: subElement['filePath'][eIndex],
+                                    fileSuffix: subElement['fileTypes'][eIndex],
+                                });
+                            });
+                            const obj = {
+                                fileName: subKey,
+                                files: formatData,
+                            };
+                            if (key == '已有道路') {
+                                obj['roadType'] = element[subKey]['roadType'];
+                            }
+                            formatsSubFiles.push(obj);
+                        }
+                    }
+                    dataGroupLength--;
+                    await postData({
+                        filePath: JSON.stringify(formatsSubFiles),
+                        fileType: fileType,
+                        geologyId: route.query.id,
+                    }, dataGroupLength);
+                }
+            }
+        }
+    };
+    const uploadFileToOBS = async (itemTypeData, originKey) => {
+        if (!itemTypeData) {
+            return false;
+        }
+        for (const key in itemTypeData) {
+            if (Object.hasOwnProperty.call(itemTypeData, key)) {
+                const element = itemTypeData[key];
+                if (element.fileList.length) {
+                    element.fileList.map(async (ele, eleIndex) => {
+                        await uploadItemToOBS(
+                            ele,
+                            eleIndex,
+                            key,
+                            originKey,
+                            element.fileList.length,
+                        );
+                        // debugger
+                        // uploadFileToOBS( itemTypeData, originKey);
+                    });
+                }
+            }
+        }
+    };
+    const uploadItemToOBS = async (file, subIndex, subKey, originKey) => {
+        try {
+            console.log(formatUploadFileData.value);
+            console.log('文件----', file.name, subIndex, subKey, originKey);
+            sessionStorage.setItem('obsPath', 'dz/dx/' + route.query.id + '/' + originKey + '/');
+            if (formatUploadFileData.value[originKey][subKey]['filePath'][subIndex]) {
+            } else {
+                // 原本数据没有路径情况下再去上传OBS
+                let uploadResult = await obsUpload.uploadFile(file);
+                const result = {
+                    filePath: uploadResult.obsPath,
+                    fileName: file.name,
+                    suffix: file.name.split('.')[1],
+                };
+                formatUploadFileData.value[originKey][subKey]['filePath'][subIndex] = result;
+                console.log(formatUploadFileData.value, '---结果');
+                console.log(finishUploadFilesLength.value);
+            }
+            finishUploadFilesLength.value++;
+            if (
+                finishUploadFilesLength.value !== 0 &&
+                waitingUploadFilesLength.value === finishUploadFilesLength.value
+            ) {
+                // 代表文件全部上传完毕
+                loading.value = false;
+                submit();
+            }
+        } catch (error) {
+            loading.value = false;
+        }
+    };
+    // 判断用户提交的文件格式是否有误
+    const submitIsRight = () => {
+        let isRight = true;
+        const arrs = [
+            elevationFileGroupRef.value,
+            avoidFileGroupRef.value,
+            roadFileGroupRef.value,
+            coarseFileGroupRef.value,
+            deployFileGroupRef.value,
+        ];
+        arrs.map((ele) => {
+            if (!ele.fileAllCheckKey) {
+                isRight = false;
+            }
+        });
+        return isRight;
+    };
+    const submitBefore = async () => {
+        if (!submitIsRight()) {
+            message.error('请先完善文件信息');
+            return false;
+        }
+        waitingUploadFilesLength.value = 0;
+        finishUploadFilesLength.value = 0;
+        const arrsDesc = ['高程数据', '避让数据', '已有道路', '粗糙度', '可布机区域'];
+        const arrs = [
+            elevationFileGroupRef.value,
+            avoidFileGroupRef.value,
+            roadFileGroupRef.value,
+            coarseFileGroupRef.value,
+            deployFileGroupRef.value,
+        ];
+        const length = arrs.length;
+        formatUploadFileData.value = {};
+        for (let i = 0; i < length; i++) {
+            const item = arrs[i].formatFileData;
+            formatUploadFileData.value[arrsDesc[i]] = item;
+            for (const key in item) {
+                if (!item[key]['filePath']) {
+                    item[key]['filePath'] = [];
+                }
+                waitingUploadFilesLength.value += item[key]['fileList'].length;
+            }
+        }
+        console.log(formatUploadFileData.value, arrsDesc.value);
+        if (waitingUploadFilesLength.value == 0) {
+            message.error('当前未上传任何文件！');
+            return false;
+        }
+        loading.value = true;
+        for (const key in formatUploadFileData.value) {
+            if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
+                const element = formatUploadFileData.value[key];
+                await uploadFileToOBS(element, key);
+            }
+        }
+    };
+    const filterDetailFiles = (fileItem, fileType, filesData) => {
+        const formatData = filesData.filter((ele) => ele.fileType == fileType);
+        console.log(formatData, '---过滤结果', fileType);
+        if (fileType == 1) {
+            // 地形图数据
+            geologyFile.value = formatData[0];
+            console.log(geologyFile.value, '---地形图数据');
+            return false;
+        }
+        formatUploadFileData.value[fileItem] = {};
+        formatData.map((ele) => {
+            const originFiles = ele.filePath ? JSON.parse(ele.filePath) : [];
+            originFiles.length &&
+                originFiles.map((item) => {
+                    console.log(item.files);
+                    const files = [];
+                    const fileTypes = [];
+                    const lackfileTypes = [];
+                    const filePath = [];
+                    if (item.files && item.files.length) {
+                        item.files.map((subFile) => {
+                            files.push({
+                                name: subFile.fileName,
+                                filePath: subFile.filePath,
+                            });
+                            fileTypes.push(subFile.fileSuffix);
+                            filePath.push(subFile.filePath);
+                        });
+                        formatUploadFileData.value[fileItem][item.fileName] = {
+                            name: item.fileName,
+                            fileList: files,
+                            fileTypes: fileTypes,
+                            lackfileTypes: lackfileTypes,
+                            filePath: filePath,
+                            geologyId: ele.geologyId,
+                            id: ele.id,
+                            fileType: ele.fileType,
+                        };
+                        if (item.roadType) {
+                            // 道路数据类型回填
+                            formatUploadFileData.value[fileItem][item.fileName]['roadType'] =
+                                item.roadType;
+                        }
+                    }
+                });
+            // if (fileType == 7) {
+            //     // 代表已有道路数据，需要补充进去道路类型
+            //     formatUploadFileData.value[fileItem][ele.fileName]['roadType'] = ele.roadType;
+            // }
+        });
+        elevationFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['高程数据'],
+            route.query.id,
+            4,
+        );
+
+        avoidFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['避让数据'],
+            route.query.id,
+            5,
+        );
+
+        roadFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['已有道路'],
+            route.query.id,
+            7,
+        );
+
+        coarseFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['粗糙度'],
+            route.query.id,
+            2,
+        );
+        deployFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['可布机区域'],
+            route.query.id,
+            8,
+        );
+    };
+    const downloadFileEvent = (path) => {
+        if (path) {
+            downLoadFile(path);
+        }
+    };
+    const echoFileDataEvent = () => {
+        getGeologyDetail(route.query.id).then((res) => {
+            // 请求详情回显地形图数据
+            console.log(res);
+            // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域
+            if (res.code == 200) {
+                const filesData = res.data.geologyFileRespList || [];
+                filesData.length &&
+                    filesData.map((ele) => {
+                        switch (ele.fileType) {
+                            case 4:
+                                filterDetailFiles('高程数据', 4, filesData);
+                                break;
+                            case 5:
+                                filterDetailFiles('避让数据', 5, filesData);
+                                break;
+                            case 7:
+                                filterDetailFiles('已有道路', 7, filesData);
+                                break;
+                            case 8:
+                                filterDetailFiles('可布机区域', 8, filesData);
+                                break;
+                            case 2:
+                                filterDetailFiles('粗糙度', 2, filesData);
+                                break;
+                            case 1:
+                                filterDetailFiles('地形图', 1, filesData);
+                        }
+                        // }
+                    });
+                console.log(formatUploadFileData.value, '-----回显处理完的数据格式');
+            }
+        });
+    };
+    onMounted(() => {
+        formatUploadFileData.value = {};
+        if (route.query.id) {
+            echoFileDataEvent();
+        }
+    });
+</script>
+<style scoped lang="scss">
+    .geography-manage-template {
+        background: #fff;
+        padding: 20px 24px;
+        h4 {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            img {
+                margin-right: 8px;
+                height: 14px;
+            }
+        }
+        .flex-box {
+            > p {
+                margin-right: 16px;
+                color: #363b4d;
+                margin-bottom: 12px;
+            }
+        }
+        .file-handle {
+            // width: 52px;
+            // height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            :deep(.ant-upload.ant-upload-select) {
+                flex: none;
+                width: 52px;
+                height: 52px;
+            }
+            :deep(.ant-upload-wrapper.ant-upload-picture-card-wrapper) {
+                height: 52px;
+                flex: none;
+                width: 52px;
+            }
+            .file-handle-desc {
+                font-size: 12px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+        .file-limit-desc {
+            font-size: 12px;
+            color: #999;
+            margin-left: 16px;
+        }
+        .file-handle-list {
+            margin-top: 12px;
+            .handle-list-item {
+                background-color: #fafafa;
+                padding: 10px 16px;
+                font-size: 12px;
+                position: relative;
+                border-radius: 4px;
+                margin-bottom: 24px;
+                p {
+                    margin-bottom: 12px;
+                    display: flex;
+                    align-items: center;
+                    font-size: 12px;
+                    color: #21263f;
+                    iconpark-icon {
+                        margin-right: 8px;
+                    }
+                }
+                .close {
+                    position: absolute;
+                    width: 14px;
+                    height: 14px;
+                    right: -7px;
+                    top: -6px;
+                    opacity: 0.5;
+                    cursor: pointer;
+                }
+            }
+            .list-item-select {
+                position: absolute;
+                top: 14px;
+                right: 16px;
+                iconpark-icon {
+                    margin-left: 5px;
+                }
+                a {
+                    color: #7c8294;
+                }
+            }
+            .handle-list-item-simple {
+                background-color: transparent;
+                padding: 10px 0;
+                margin-top: -4px;
+                p {
+                    position: absolute;
+                    margin: 0;
+                    .close {
+                        width: 14px;
+                        height: 14px;
+                        position: absolute;
+                        width: 14px;
+                        height: 14px;
+                        right: -20px;
+                        top: -6px;
+                        opacity: 0.5;
+                        cursor: pointer;
+                        // display: none;
+                    }
+                    &:hover {
+                        .close {
+                            display: block;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    .loading-template {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        background-color: rgba($color: #fff, $alpha: 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9;
+        transition: all 0.4s;
+        flex-direction: column;
+        span {
+            font-size: 14px;
+            margin-top: 16px;
+        }
+    }
+</style>

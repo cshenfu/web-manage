@@ -161,7 +161,6 @@
                                     Key: 'onlyId',
                                     Value: onlyId,
                                 }).then((rek) => {
-                                    console.log(rek);
                                     if (rek.status == 200 && rek.data.code == 0) {
                                         handleCheckEncry({
                                             ukeyId: res.data.result,

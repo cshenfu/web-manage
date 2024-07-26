@@ -84,7 +84,7 @@
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.geologyCode"
+                v-model:value="searchInfo.geologyCode"
                 placeholder="数据编号"
                 allowClear
             >
@@ -92,7 +92,7 @@
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.progressNumber"
+                v-model:value="searchInfo.projectCode"
                 placeholder="关联项目编号"
                 allowClear
             >
@@ -188,6 +188,8 @@
     const searchInfo = ref({
         rangeType: '1',
         geo: [],
+        geologyCode: '',
+        projectCode: ''
     });
     // 切换视图类型
     const onChangeViewType = () => {

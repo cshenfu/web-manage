@@ -37,3 +37,7 @@ export async function updateGeologyStatus(data) {
 export async function calculateGeologyStatus(data) {
     return await publicService.get('/admin-api/system/geology/geologyCalculationOperation', data);
 }
+// 修改地勘地形数据引用状态
+export async function updateGeologyCite(data) {
+    return await publicService.post('/admin-api/system/geology/updateGeologyCite', data);
+}

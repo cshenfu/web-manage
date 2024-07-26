@@ -266,10 +266,12 @@ const menumData = {
 const obsClientInfo = {
   'ak': 'WOGGKSOY0GZHUPNQIRFI',
   'sk': 'DqvvV3kRrrK6aESxZQWabO45ufXuOkdz7B3iYB2W',
-  'bucketname': 'whln-public',
+  'bucketname': process.env.NODE_ENV == 'production' ? 'whln-prod-public' : 'whln-public',
   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
   'endPointShort': 'obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
+
+console.log(process.env.NODE_ENV, '----环境')
 
 
 export {

@@ -89,6 +89,16 @@
                     :name="Boolean(record.isHaveExplorationFile) ? 'you' : 'wu'"
                 ></iconpark-icon>
             </template>
+            <template #geologicalSurveyCite="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.geologicalSurveyCite) ? 'you' : 'wu'"
+                ></iconpark-icon>
+            </template>
+            <template #terrainCite="{ record }">
+                <iconpark-icon
+                    :name="Boolean(record.terrainCite) ? 'you' : 'wu'"
+                ></iconpark-icon>
+            </template>
             <template #updateTime="{ record }">
                 {{ dayjs(record.updateTime).format('YYYY-MM-DD HH:mm:ss') }}
             </template>
@@ -123,197 +133,15 @@
                     <span class="operation-btn-item" @click.stop="updateStatus(record, true)"
                         >删除</span
                     >
-                    <span class="operation-btn-item" @click.stop="fileManage(1, record)"
-                        >地形图管理</span
+                    <span class="operation-btn-item" @click.stop="goGeography(record)"
+                        >地形数据</span
                     >
-                    <span class="operation-btn-item" @click.stop="fileManage(2, record)"
-                        >粗糙度管理</span
+                    <span class="operation-btn-item" @click.stop="updateGeologyVite(record)"
+                        >引用设置</span
                     >
                 </div>
             </template>
         </table-list>
-        <!-- 地形图、粗糙度管理 -->
-        <tips-modal
-            :width="'490px'"
-            :tipType="'success'"
-            class="tip-content-modal"
-            :okText="'保存'"
-            :openTipsModal.sync="openTipsGeologyModal"
-            @handleChangeFileModal="handleChangeSortModal"
-        >
-            <template #customTitle>{{ tipTitle }}</template>
-            <!-- 粗糙度部分 -->
-            <template #contentBody v-if="tipTitle !== '地形图管理'">
-                <p>目前支持 tif、shp 格式，最多上传1个文件，文件最大500M</p>
-                <a-upload
-                    name="file"
-                    :maxCount="1"
-                    :showUploadList="false"
-                    v-model:file-list="fileList"
-                    :customRequest="customRequest"
-                    :before-upload="beforeUpload"
-                    @change="handleChange"
-                    list-type="picture-card"
-                    :accept="'.tif,.shp'"
-                >
-                    <div>
-                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">上传数据</div>
-                    </div>
-                </a-upload>
-                <ul v-if="fileList.length">
-                    <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
-                        <iconpark-icon name="qitawenjian"></iconpark-icon>
-                        <span>{{ file['name'] || file['fileName'] }}</span>
-                        <iconpark-icon
-                            @click="delFile(fileIndex, 0)"
-                            class="file-del-icon"
-                            name="shanchu"
-                        ></iconpark-icon>
-                    </li>
-                    <a-progress
-                        v-if="processSelf !== 100"
-                        :stroke-color="{
-                            '0%': '#108ee9',
-                            '100%': '#87d068',
-                        }"
-                        status="active"
-                        :percent="formatProcess(processSelf)"
-                    />
-                </ul>
-            </template>
-            <!-- 地形图管理部分 -->
-            <template #contentBody v-else>
-                <p class="content-body-title"> 原始数据 </p>
-                <p class="content-body-text">
-                    <template v-if="fileGeo.length">
-                        <span @click="goJump(fileGeo[0]['filePath'])">{{ fileGeo[0]['fileName'] }}</span>   
-                    </template>
-                    <template v-else>暂无</template>
-                </p>
-                <p class="content-body-title"> 高程数据 </p>
-                <p class="content-body-desc"> 支持tif格式，最多上传1个文件，文件最大500M </p>
-                <a-upload
-                    name="file"
-                    :maxCount="1"
-                    :showUploadList="false"
-                    v-model:file-list="fileList"
-                    :customRequest="customRequest"
-                    :before-upload="beforeUpload"
-                    @change="handleChange"
-                    list-type="picture-card"
-                    :accept="'.tif'"
-                >
-                    <div>
-                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">上传数据</div>
-                    </div>
-                </a-upload>
-                <ul v-if="fileList.length">
-                    <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
-                        <iconpark-icon name="qitawenjian"></iconpark-icon>
-                        <span>{{ file['name'] || file['fileName'] }}</span>
-                        <iconpark-icon
-                            @click="delFile(fileIndex, 0)"
-                            class="file-del-icon"
-                            name="shanchu"
-                        ></iconpark-icon>
-                    </li>
-                    <a-progress
-                        v-if="processSelf !== 100"
-                        :stroke-color="{
-                            '0%': '#108ee9',
-                            '100%': '#87d068',
-                        }"
-                        status="active"
-                        :percent="formatProcess(processSelf)"
-                    />
-                </ul>
-                <p class="content-body-title">避让区域</p>
-                <p class="content-body-desc"> 支持shp、xlsx格式，可上传多个文件，文件最大500M </p>
-                <a-upload
-                    name="file"
-                    :maxCount="1"
-                    :showUploadList="false"
-                    :customRequest="customRequest1"
-                    :before-upload="beforeUpload1"
-                    @change="handleChange"
-                    list-type="picture-card"
-                    :accept="'.shp'"
-                >
-                    <div>
-                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">上传shp数据</div>
-                    </div>
-                </a-upload>
-                <ul v-if="fileList1.length">
-                    <li v-for="(file, fileIndex) in fileList1" :key="fileIndex" class="file-list">
-                        <iconpark-icon name="qitawenjian"></iconpark-icon>
-                        <span>{{ file['name'] || file['fileName'] }}</span>
-                        <iconpark-icon
-                            @click="delFile(fileIndex, 1)"
-                            class="file-del-icon"
-                            name="shanchu"
-                        ></iconpark-icon>
-                    </li>
-                    <a-progress
-                        v-if="processSelf1 !== 100"
-                        :stroke-color="{
-                            '0%': '#108ee9',
-                            '100%': '#87d068',
-                        }"
-                        status="active"
-                        :percent="formatProcess(processSelf1)"
-                    />
-                </ul>
-                <a-upload
-                    name="file"
-                    :maxCount="1"
-                    :showUploadList="false"
-                    :customRequest="customRequest2"
-                    :before-upload="beforeUpload2"
-                    @change="handleChange"
-                    list-type="picture-card"
-                    :accept="'.xlsx,.xls'"
-                    :multiple="false"
-                >
-                    <div>
-                        <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                        <div style="margin-top: 8px">上传坐标数据</div>
-                    </div>
-                </a-upload>
-                <ul v-if="fileList2.length">
-                    <li v-for="(file, fileIndex) in fileList2" :key="fileIndex" class="file-list">
-                        <iconpark-icon name="xlsl"></iconpark-icon>
-                        <span>{{ file['name'] || file['fileName'] }}</span>
-                        <iconpark-icon
-                            @click="delFile(fileIndex, 2)"
-                            class="file-del-icon"
-                            name="shanchu"
-                        ></iconpark-icon>
-                    </li>
-                    <a-progress
-                        v-if="processSelf2 !== 100"
-                        :stroke-color="{
-                            '0%': '#108ee9',
-                            '100%': '#87d068',
-                        }"
-                        status="active"
-                        :percent="formatProcess(processSelf2)"
-                    />
-                </ul>
-                <p
-                    class="content-body-link"
-                    @click="
-                        downloadFile(
-                            'https://whln-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%9D%90%E6%A0%87%E6%95%B0%E6%8D%AE%E6%A8%A1%E6%9D%BF.xlsx',
-                        )
-                    "
-                    >
-                    下载坐标数据模板
-                </p>
-            </template>
-        </tips-modal>
         <tips-modal
             :width="'490px'"
             class="tip-content-modal"
@@ -354,11 +182,80 @@
                 </a-form>
             </template>
         </tips-modal>
+        <!-- 引用设置弹窗 -->
+        <tips-modal
+            :width="'490px'"
+            class="tip-content-modal"
+            :tipType="'success'"
+            :okText="'保存'"
+            :openTipsModal.sync="openCiteUpdateStatus"
+            @handleChangeFileModal="handleChangeCite"
+        >
+            <template #customTitle>
+                <div class="openTitle"> 引用设置 </div>
+            </template>
+            <template #contentBody>
+                <a-form
+                    :colon="false"
+                    class="sort-form"
+                    ref="openFormCiteRef"
+                    :model="openCiteFormData"
+                    :labelCol="{
+                        style: {
+                            width: '100px',
+                            marginRight: '0',
+                        },
+                    }"
+                    labelAlign="left"
+                >
+                    <a-form-item
+                        label="地勘数据"
+                        name="geologicalSurveyCite"
+                        :rules="[{ required: true, message: '请选择是否地勘数据' }]"
+                    >
+                        <a-radio-group
+                            v-model:value="openCiteFormData.geologicalSurveyCite"
+                            :disabled="!currentData.isHaveExplorationFile"
+                            :options="[
+                                {
+                                    value: 1,
+                                    label: '引用',
+                                },
+                                {
+                                    value: 0,
+                                    label: '不引用',
+                                },
+                            ]"
+                        />
+                    </a-form-item>
+                    <a-form-item
+                        label="地形数据"
+                        name="terrainCite"
+                        :rules="[{ required: true, message: '请选择是否地形数据' }]"
+                    >
+                        <a-radio-group
+                            v-model:value="openCiteFormData.terrainCite"
+                            :disabled="!currentData.isHaveTopographicFile"
+                            :options="[
+                                {
+                                    value: 1,
+                                    label: '引用',
+                                },
+                                {
+                                    value: 0,
+                                    label: '不引用',
+                                },
+                            ]"
+                        />
+                    </a-form-item>
+                </a-form>
+            </template>
+        </tips-modal>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onMounted, watch } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
@@ -371,6 +268,7 @@
         deleteGeology,
         updateGeologyStatus,
         calculateGeologyStatus,
+        updateGeologyCite
     } from '@/api/modules/geology.js';
     import dayjs from 'dayjs';
     const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
@@ -390,14 +288,12 @@
             default: 0,
         },
     });
+    const openFormCiteRef = ref(null);
     const openFormRef = ref(null);
     const openFormData = ref({
         reason: '',
     });
     const emits = defineEmits(['reGetListData']);
-    let obsUpload = useObsUpload();
-    let obsUpload1 = useObsUpload();
-    let obsUpload2 = useObsUpload();
     const labelCol = {
         style: {
             width: '70px',
@@ -405,20 +301,17 @@
         },
     };
     const loading = ref(false);
+    const openCiteUpdateStatus = ref(false);
+    const openCiteFormData = ref({
+        geologicalSurveyCite: 0, // 地勘数据引用
+        terrainCite: 0, // 地形数据引用
+    });
     const router = useRouter();
-    const projectListRef = ref();
-    const fileList = ref([]);
-    const fileList1 = ref([]);
-    const fileList2 = ref([]);
-    const fileGeo = ref([]);
     const page = ref({
         current: 1,
         pageSize: 10,
         total: 0,
     });
-    const processSelf = ref(0);
-    const processSelf1 = ref(0);
-    const processSelf2 = ref(0);
     watch(
         [() => props.activeKey, () => props.totalNum],
         ([val, oldVal], [totalVal, oldTotalVal]) => {
@@ -436,13 +329,12 @@
 
     // 表格
     const getRowData = (row) => {
-        // router.push({
-        //     path: '/projectContro/detail',
-        //     query: {
-        //         id: row.value1,
-        //     },
-        // });
-        detail(row);
+        router.push({
+            path: '/geology/detail',
+            query: {
+                id: row.id,
+            },
+        });
     };
     // 获取页面分页
     const changePage = (val) => {
@@ -450,306 +342,39 @@
         page.value.pageSize = val.pageSize;
         emits('reGetListData');
     };
-    const openTipsGeologyModal = ref(false);
-    const tipTitle = ref('');
     const currentData = ref(null);
-    const obsResult = ref(null);
-    const obsResult1 = ref(null);
-    const obsResult2 = ref(null);
-    // 地形图管理、粗糙度管理
-    const fileId = ref(null);
-    const fileId1 = ref(null);
-    const fileId2 = ref(null);
-    const fileManage = (typeValue, row) => {
-        obsResult.value = null;
-        obsResult1.value = null;
-        obsResult2.value = null;
-        getGeologyDetail(row.id).then((res) => {
-            currentData.value = row;
-            if (typeValue == 2) {
-                // 粗糙度管理
-                tipTitle.value = '粗糙度管理';
-                res.data.geologyFileRespList &&
-                    (fileList.value = res.data.geologyFileRespList.filter(
-                        (ele) => ele.fileType == typeValue,
-                    ));
-            } else {
-                // 地形图管理
-                tipTitle.value = '地形图管理';
-                if (res.data.geologyFileRespList) {
-                    // 地质数据回显
-                    fileGeo.value = res.data.geologyFileRespList.filter(
-                        (ele) => ele.fileType == 3,
-                    )
-                    // 高程数据回显
-                    fileList.value = res.data.geologyFileRespList.filter(
-                        (ele) => ele.fileType == 4,
-                    )
-                    fileList.value.length && (obsResult.value = fileList.value[0]);
-                    // 避让区域
-                    // shp回显
-                    fileList1.value = res.data.geologyFileRespList.filter(
-                        (ele) => ele.fileType == 5,
-                    )
-                    fileList1.value.length && (obsResult1.value = fileList1.value[0]);
-                    // 避让区域xlsx回显
-                    fileList2.value = res.data.geologyFileRespList.filter(
-                        (ele) => ele.fileType == 6,
-                    )
-                    fileList2.value.length && (obsResult2.value = fileList2.value[0]);
-                }
-            }
-            if (res && res.code == 200) {
-                openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                if (fileList.value.length) {
-                    fileId.value = fileList.value[0]['id'];
-                    processSelf.value = 100;
-                }
-                if (fileList1.value.length) {
-                    fileId1.value = fileList1.value[0]['id'];
-                    processSelf1.value = 100;
-                }
-                if (fileList2.value.length) {
-                    processSelf2.value = 100;
-                    fileId2.value = fileList2.value[0]['id'];
-                }
-            }
-        });
-    };
-    // 上传前拦截
-    const beforeUpload = (file, fileList) => {
-        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        if (type == 'tif' || type == 'shp') {
-            if (file.size / 1024 / 1024 > 500000) {
-                message.error('文件最大限制为500M');
-                return false || Upload.LIST_IGNORE;
-            } else {
-                fileList.value = fileList;
-                // uploadFileToObs(fileList.value[0]);
-            }
-        } else {
-            message.error('请上传tif、shp格式文件');
-            return false || Upload.LIST_IGNORE;
-        }
-    };
-    const beforeUpload1 = (file, fileList) => {
-        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        if (type == 'shp') {
-            if (file.size / 1024 / 1024 > 500000) {
-                message.error('文件最大限制为500M');
-                return false || Upload.LIST_IGNORE;
-            } else {
-                // fileList1.value = fileList;
-                fileList1.value.push(file);
-                // uploadFileToObs(fileList.value[0]);
-            }
-        } else {
-            message.error('请上传shp格式文件');
-            return false || Upload.LIST_IGNORE;
-        }
-    };
-    const beforeUpload2 = (file, fileList) => {
-        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        if (type == 'xlsx' || type == 'xls') {
-            if (file.size / 1024 / 1024 > 500000) {
-                message.error('文件最大限制为500M');
-                return false || Upload.LIST_IGNORE;
-            } else {
-                fileList2.value.push(file);
-                // fileList2.value = fileList;
-                // uploadFileToObs(fileList.value[0]);
-            }
-        } else {
-            message.error('请上传xlsx或xls格式文件');
-            return false || Upload.LIST_IGNORE;
-        }
-    };
-    // 自定义上传逻辑
-    const customRequest = (file) => {
-        uploadFileToObs(file.file);
-    };
-    const customRequest1 = (file) => {
-        uploadFileToObs1(file.file, 1);
-    };
-    const customRequest2 = (file) => {
-        uploadFileToObs2(file.file, 2);
-    };
-    // 删除文件
-    const delFile = (index, type) => {
-        if (type) {
-            if (type == 1) {
-                fileList1.value.splice(index, 1);
-                obsUpload1.abortUpload();
-            } else {
-                fileList2.value.splice(index, 1);
-                obsUpload2.abortUpload();
-            }
-        } else {
-            fileList.value.splice(index, 1);
-            obsUpload.abortUpload();
-        }
-    };
-    const handleChange = (info) => {
-        if (info.file.status == 'uploading') {
-            // fileList.value.push({
-            //     name: info.file.name,
-            //     file: info.file,
-            // });
-        }
-    };
-    // obs文件上传
-    const uploadFileToObs = async (file, type) => {
-        processSelf.value = obsUpload.processSize;
-            fileList.value.forEach((item) => {
-                if (item.name === file.name) {
-                    item.processSelf = processSelf.value;
-                }
-            });
-        let uploadResult = await obsUpload.uploadFile(file, 'dz/');
-        const result = {
-            filePath: uploadResult.obsPath,
-            fileName: file.name,
-            suffix: file.name.split('.')[1],
-        };
-        obsResult.value = result;
-        console.log(result, '---结果');
-        // result后续传给后台
-    };
-    const uploadFileToObs1 = async (file, type) => {
-        processSelf1.value = obsUpload1.processSize;
-        fileList1.value.forEach((item) => {
-            if (item.name === file.name) {
-                item.processSelf = processSelf1.value;
-            }
-        });
-        let uploadResult = await obsUpload1.uploadFile(file, 'dz/');
-        const result = {
-            filePath: uploadResult.obsPath,
-            fileName: file.name,
-            suffix: file.name.split('.')[1],
-        };
-        obsResult1.value = result;
-        console.log(result, '---结果');
-        // result后续传给后台
-    };
-    const uploadFileToObs2 = async (file, type) => {
-        processSelf2.value = obsUpload2.processSize;
-        fileList2.value.forEach((item) => {
-            if (item.name === file.name) {
-                item.processSelf = processSelf2.value;
-            }
-        });
-        let uploadResult = await obsUpload2.uploadFile(file, 'dz/');
-        const result = {
-            filePath: uploadResult.obsPath,
-            fileName: file.name,
-            suffix: file.name.split('.')[1],
-        };
-        obsResult2.value = result;
-        console.log(result, '---结果');
-        // result后续传给后台
-    };
-    // 进度格式处理
-    const formatProcess = (data) => {
-        if (data.value) {
-            return data.value.toFixed(2);
-        } else {
-            return 0;
-        }
-    };
-    // 文件上传至后台
-    const pushFile = async(dataLists, typeLists) => {
-            dataLists.length && dataLists.map(async(ele, eleIndex) => {
-                if (ele) {
-                    const formData = new FormData();
-                    formData.append('fileType', typeLists[eleIndex]);
-                    formData.append('fileName', ele.fileName);
-                    formData.append('filePath', ele.filePath || '');
-                    formData.append('suffix', ele.suffix || 'tif');
-                    formData.append('geologyId', currentData.value?.id);
-                        if (eleIndex == 0) {
-                            formData.append('id', ele.id || fileId.value);
-                        } else if (eleIndex == 1) {
-                            formData.append('id', ele.id || fileId1.value);
-                        } else {
-                            formData.append('id', ele.id || fileId2.value);
-                        }
-                    try {
-                        const data = await submitFileGeology(formData);
-                        console.log(data);
-                        if (data.code == 200) {
-                            if (eleIndex == 0) {
-                                fileList.value = [];
-                                processSelf.value = 0;
-                            } else if (eleIndex == 1) {
-                                fileList1.value = [];
-                                processSelf1.value = 0;
-                            } else {
-                                fileList2.value = [];
-                                processSelf2.value = 0;
-                                message.success('上传成功');
-                                emits('reGetListData');
-                                openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                            }
-                        } else {
-                            message.error(data.msg);
-                        }
-                    } catch (error) {
-                        message.error(error);
-                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                    }
-                } else {
-                    if (eleIndex == 2) {
-                        message.success('上传成功');
-                        emits('reGetListData');
-                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                    }
-                }
-            })
-
-
+    const updateGeologyVite = (row) => {
+        openCiteUpdateStatus.value = true;
+        currentData.value = row;
+        openCiteFormData.value.geologicalSurveyCite = currentData.value.geologicalSurveyCite;
+        openCiteFormData.value.terrainCite = currentData.value.terrainCite;
     }
-    // 获取上传的文件数据
-    const handleChangeSortModal = async (val) => {
-        if (val) {
-            console.log(fileList.value);
-            if (!fileList.value.length) {
-                message.error('请上传文件后再进行该项操作！');
-                return false;
+    const handleChangeCite = (isOk) => {
+        console.log(isOk);
+        if (isOk) {
+            // 提交数据请求接口
+            const params = {
+                    id: currentData.value.id,
+                    geologicalSurveyCite: openCiteFormData.value.geologicalSurveyCite,
+                    terrainCite: openCiteFormData.value.terrainCite,
             }
-            const formData = new FormData();
-            formData.append('fileType', tipTitle.value == '粗糙度管理' ? 2 : 1);
-            formData.append('fileName', obsResult.value.fileName);
-            formData.append('filePath', obsResult.value.filePath || '');
-            formData.append('suffix', obsResult.value.suffix || 'tif');
-            formData.append('geologyId', currentData.value?.id);
-            if (fileId.value) {
-                formData.append('id', fileId.value);
-            }
-            if (tipTitle.value == '粗糙度管理') {
-                try {
-                    const data = await submitFileGeology(formData);
-                    console.log(data);
-                    if (data.code == 200) {
-                        message.success('上传成功');
+            console.log(params);
+            // debugger
+            try {
+                updateGeologyCite(params).then(res => {
+                    if (res.code == 200) {
+                        message.success('操作成功');
                         emits('reGetListData');
-                        fileList.value = [];
-                        processSelf.value = 0;
-                        openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                    } else {
-                        message.error(data.msg);
+                        openFormCiteRef.value.resetFields();
+                        openCiteUpdateStatus.value = false;
                     }
-                } catch (error) {
-                    message.error(error);
-                    openTipsGeologyModal.value = !openTipsGeologyModal.value;
-                }
-            } else {
-                // debugger;
-                // 高程数据上传、避让区域文件shp、避让区域文件xlsx
-                pushFile([obsResult.value, obsResult1.value, obsResult2.value], [4,5,6])
+                })
+            } catch (error) {
+                console.log(error);
             }
         } else {
-            openTipsGeologyModal.value = !openTipsGeologyModal.value;
+            openFormCiteRef.value.resetFields();
+            openCiteUpdateStatus.value = false;
         }
     };
 
@@ -760,14 +385,6 @@
             path: '/geology/edit',
             query: {
                 sourceType: props.activeKey,
-                id: row.id,
-            },
-        });
-    };
-    const detail = (row) => {
-        router.push({
-            path: '/geology/detail',
-            query: {
                 id: row.id,
             },
         });
@@ -859,10 +476,15 @@
             }
         });
     };
-    // 跳转链接
-    const goJump = (path) => {
-        window.open(path);
-    }
+    // 跳转地形管理链接
+    const goGeography = (row) => {
+        router.push({
+            path: '/geology/geography',
+            query: {
+                id: row.id,
+            },
+        });
+    };
 
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
@@ -870,10 +492,6 @@
     const getPageInfo = () => {
         return page.value;
     };
-    // 下载模板文件
-    const downloadFile = (path) => {
-        window.open(path);
-    }
     defineExpose({
         page,
         getPageInfo,
@@ -914,10 +532,10 @@
     .content-body-text {
         text-indent: 12px;
         margin: 8px 0;
-        span{
+        span {
             cursor: pointer;
-            color: #036B64;
-        } 
+            color: #036b64;
+        }
     }
     .content-body-link {
         // text-indent: 12px;

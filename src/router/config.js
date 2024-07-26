@@ -281,6 +281,17 @@ export const routes = [{
                         menuKey: 'commonDataManage',
                         activeKey: 'geologicalData',
                     },
+                }, {
+                    path: '/geology/geography',
+                    name: 'geographyManage',
+                    component: () => import('@/pages/commonDataManage/geologyData/geographyManage.vue'),
+                    meta: {
+                        title: '地形数据管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'commonDataManage',
+                        activeKey: 'geologicalData',
+                    },
                 }]
             },
             {

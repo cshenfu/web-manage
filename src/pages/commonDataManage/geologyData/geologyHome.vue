@@ -113,8 +113,10 @@ export default {name: "geologyList"}
             pageSize: geologyListRef.value?.page.pageSize,
             source: activeKey.value, // 数据来源 1后台数据 2用户数据
             rangeType: searchCont.value?.rangeType, // 数据范围 1省 2市 3区
-            progressNumber: searchCont.value?.progressNumber, // 关联项目编号
+            projectCode: searchCont.value?.projectCode, // 关联项目编号
+            geologyCode: searchCont.value?.geologyCode, // 数据编号
         };
+        console.log(params);
         params = Object.assign(params, {
             status: searchCont.value?.status,
             cityCode:
@@ -132,6 +134,7 @@ export default {name: "geologyList"}
     // 搜索事件
     const handleSearchEvent = (searchInfo) => {
         searchCont.value = searchInfo;
+        console.log('搜索事件', searchInfo);
         geologyListRef.value.page.pageNo = 1;
         geologyListRef.value.page.current = 1;
         onInitAreaListData();
