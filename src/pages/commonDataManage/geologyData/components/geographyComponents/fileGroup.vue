@@ -42,12 +42,13 @@
                                 `${item['lackfileTypes']}`
                             }}文件，请上传对应的文件，或删除该shp文件
                         </p>
+                        <!-- 用于可用道路 -->
                         <div class="list-item-select" v-if="props.showRoadType">
                             <a-dropdown :trigger="['click']">
                                 <a class="ant-dropdown-link" @click.prevent>
                                     道路类型：{{
                                         roadTypeData[item.name]
-                                            ? computedRoadType(roadTypeData[item.name]['roadType'])
+                                            ? computedRoadType(roadTypeData[item.name]['type'])
                                             : ' '
                                     }}
                                     <iconpark-icon size="10" name="youjianxia"></iconpark-icon>
@@ -58,6 +59,30 @@
                                             <a
                                                 href="javascript:;"
                                                 @click="changeRoadType(types.value, item)"
+                                                >{{ types.label }}</a
+                                            >
+                                        </a-menu-item>
+                                    </a-menu>
+                                </template>
+                            </a-dropdown>
+                        </div>
+                        <!-- 用于避让区域 -->
+                        <div class="list-item-select" v-if="props.showAvoidanceType">
+                            <a-dropdown :trigger="['click']">
+                                <a class="ant-dropdown-link" @click.prevent>
+                                    区域类型：{{
+                                        avoidanceTypeData[item.name]
+                                            ? computedAvoidanceType(avoidanceTypeData[item.name]['type'])
+                                            : ' '
+                                    }}
+                                    <iconpark-icon size="10" name="youjianxia"></iconpark-icon>
+                                </a>
+                                <template #overlay>
+                                    <a-menu @click="avoidanceTypeClickEvent">
+                                        <a-menu-item v-for="types in avoidanceType" :key="types.value">
+                                            <a
+                                                href="javascript:;"
+                                                @click="changeAvoidanceType(types.value, item)"
                                                 >{{ types.label }}</a
                                             >
                                         </a-menu-item>
@@ -218,6 +243,10 @@
             type: Boolean,
             default: false,
         },
+        showAvoidanceType: {
+            type: Boolean,
+            default: false,
+        },
         // 接受文件上传类型
         acceptFileType: {
             type: String,
@@ -234,6 +263,29 @@
     // 上传的文件验证是否不缺少必要文件
     const fileAllCheckKey = ref(true);
     const formatFileData = ref(null);
+    const avoidanceType = ref([
+        {
+            label: '不可用',
+            value: 1,
+        },
+        {
+            label: '房屋',
+            value: 2,
+        },
+        {
+            label: '电线杆',
+            value: 3,
+        },
+        {
+            label: '水系',
+            value: 4,
+        },
+        {
+            label: '独立地物',
+            value: 5,
+        },
+    ]);
+    const avoidanceTypeData = ref({});
     const roadType = ref([
         {
             label: '高速',
@@ -262,6 +314,10 @@
         {
             label: '小路',
             value: 7,
+        },
+        {
+            label: '铁路',
+            value: 8,
         },
     ]);
     const roadTypeData = ref({});
@@ -302,11 +358,6 @@
             console.log(key);
             if (Object.hasOwnProperty.call(formatFileData.value, key)) {
                 const element = formatFileData.value[key];
-                console.log(element);
-                // 如果有道理类型需要添加到数据里面
-                // if (roadTypeData.value[key]['roadType']) {
-                //     element['roadType'] = roadTypeData.value[key]['roadType'];
-                // }
                 fileList.value = fileList.value.concat(element.fileList);
                 if (element.lackfileTypes.length > 0) {
                     fileAllCheckKey.value = false;
@@ -356,10 +407,18 @@
                     };
                     if (props.showRoadType) {
                         // 在不存在文件组路型数据时进行初始化
-                        if (!roadTypeData.value[fileNameFormat] || !roadTypeData.value[fileNameFormat]['roadType']) {
+                        if (!roadTypeData.value[fileNameFormat] || !roadTypeData.value[fileNameFormat]['type']) {
                             roadTypeData.value[fileNameFormat] = {};
-                            roadTypeData.value[fileNameFormat]['roadType'] = 1;
-                            formatFileData.value[fileNameFormat]['roadType'] = 1;
+                            roadTypeData.value[fileNameFormat]['type'] = 1;
+                            formatFileData.value[fileNameFormat]['type'] = 1;
+                        }
+                    }
+                    if (props.showAvoidanceType) {
+                        // 在不存在文件组路型数据时进行初始化
+                        if (!avoidanceTypeData.value[fileNameFormat] || !avoidanceTypeData.value[fileNameFormat]['type']) {
+                            avoidanceTypeData.value[fileNameFormat] = {};
+                            avoidanceTypeData.value[fileNameFormat]['type'] = 1;
+                            formatFileData.value[fileNameFormat]['type'] = 1;
                         }
                     }
                     formatFileData.value[fileNameFormat]['fileList'].push(
@@ -398,30 +457,58 @@
     const roadTypeClickEvent = ({ key }) => {
         console.log(key);
     };
+    const avoidanceTypeClickEvent = ({ key }) => {
+        console.log(key);
+    };
     const changeRoadType = (key, item) => {
         console.log(key);
         console.log(item);
         if (!roadTypeData.value[item.name]) {
             roadTypeData.value[item.name] = {};
         }
-        roadTypeData.value[item.name]['roadType'] = key;
-        formatFileData.value[item.name]['roadType'] = key;
+        roadTypeData.value[item.name]['type'] = key;
+        formatFileData.value[item.name]['type'] = key;
         
         for (const key in formatFileData.value) {
             if (Object.hasOwnProperty.call(formatFileData.value, key)) {
                 const element = formatFileData.value[key];
-                if (!element.roadType) {
+                if (!element.type) {
                     // 默认道路类型高速
-                    element.roadType = 1;
+                    element.type = 1;
                 }
             }
         }
         console.log(roadTypeData.value);
         console.log(formatFileData.value);
     };
+    const changeAvoidanceType = (key, item) => {
+        console.log(key);
+        console.log(item);
+        if (!avoidanceTypeData.value[item.name]) {
+            avoidanceTypeData.value[item.name] = {};
+        }
+        avoidanceTypeData.value[item.name]['type'] = key;
+        formatFileData.value[item.name]['type'] = key;
+        
+        for (const key in formatFileData.value) {
+            if (Object.hasOwnProperty.call(formatFileData.value, key)) {
+                const element = formatFileData.value[key];
+                if (!element.type) {
+                    // 默认区域类型 不可用
+                    element.type = 1;
+                }
+            }
+        }
+        console.log(avoidanceTypeData.value);
+        console.log(formatFileData.value);
+    };
     const computedRoadType = (value) => {
         const index = roadType.value.findIndex((ele) => ele.value === value);
         return index !== -1 ? roadType.value[index].label : ' ';
+    };
+    const computedAvoidanceType = (value) => {
+        const index = avoidanceType.value.findIndex((ele) => ele.value === value);
+        return index !== -1 ? avoidanceType.value[index].label : ' ';
     };
     const delFile = (item) => {
         if (formatFileData.value[item.name]['fileList'].length) {
@@ -446,13 +533,16 @@
         formatFileData.value = data || null;
         fileList.value = [];
         roadTypeData.value = {};
+        avoidanceTypeData.value = {};
         if (data && Object.keys(data).length) {
             for (const key in data) {
                 if (Object.hasOwnProperty.call(data, key)) {
                     const element = data[key];
                     fileList.value = fileList.value.concat(element.fileList);
                     roadTypeData.value[key] = {};
-                    roadTypeData.value[key]['roadType'] = element.roadType;
+                    avoidanceTypeData.value[key] = {};
+                    roadTypeData.value[key]['type'] = element.type;
+                    avoidanceTypeData.value[key]['type'] = element.type;
                 }
             }
         }
