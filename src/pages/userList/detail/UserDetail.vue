@@ -524,8 +524,8 @@
             if (res.code === 200) {
                 tableDataAccount.value = [];
                 detailInfo.value = res.data;
-                let {companyAccount,isFreeze,isStopUse,deviceBind,deviceStatus,administrator} = res.data
-                tableDataAccount.value = [{companyAccount,'isFreeze':isFreeze?isFreeze:0,'isStopUse':isStopUse?isStopUse:0,deviceBind,deviceStatus,administrator}];
+                let {companyAccount,isFreeze,isStopUse,deviceBind,deviceStatus,administrator,companyId} = res.data
+                tableDataAccount.value = [{companyId,companyAccount,'isFreeze':isFreeze?isFreeze:0,'isStopUse':isStopUse?isStopUse:0,deviceBind,deviceStatus,administrator}];
                 tableDataCompany.value  = res.data.relationCompanyList.map((item)=> {
                     return {
                         ...item,
