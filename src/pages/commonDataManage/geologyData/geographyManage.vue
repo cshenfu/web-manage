@@ -142,6 +142,7 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
+        debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             currentCount == 1 && message.success('操作成功');
@@ -180,11 +181,13 @@
                     for (const subKey in element) {
                         if (Object.hasOwnProperty.call(element, subKey)) {
                             const subElement = element[subKey];
+                            console.log(subElement);
                             const formatData = [];
                             subElement.fileList.map((e, eIndex) => {
                                 formatData.push({
                                     fileName: e.name,
-                                    filePath: subElement['filePath'][eIndex],
+                                    // 如果filePath是个对象就给对象，如果是数组就给数组项
+                                    filePath: subElement['filePath'][eIndex]['filePath'] ? subElement['filePath'][eIndex]['filePath'] : subElement['filePath'][eIndex],
                                     fileSuffix: subElement['fileTypes'][eIndex],
                                 });
                             });
@@ -344,6 +347,7 @@
                     const filePath = [];
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
+                            console.log(subFile, '------');
                             files.push({
                                 name: subFile.fileName,
                                 filePath: subFile.filePath,
