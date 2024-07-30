@@ -11,7 +11,7 @@ const GEOLOGY_TABLE_LIST_CLOUMN = [{
 }, {
     title: '关联项目编号',
     width: 120,
-    scopedSlots: 'progressNumber'
+    dataIndex: 'relaProjectCodes'
 }, {
     title: '数据状态',
     width: 120,

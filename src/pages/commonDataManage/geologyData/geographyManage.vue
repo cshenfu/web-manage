@@ -50,6 +50,7 @@
                 :maxFileSize="50"
                 :acceptFileType="acceptFileTypes"
                 :essentialFileType="['.shp', '.shx', '.prj', '.dbf']"
+                :showAvoidanceType="true"
             ></fileGroup>
         </div>
         <div class="flex-box">
@@ -94,7 +95,7 @@
     <div class="loading-template" v-if="loading">
         <a-spin size="large" />
         <span>
-            正在上传 第 {{ finishUploadFilesLength + 1 }} 个文件，共
+            正在上传 第 {{ finishUploadFilesLength }} 个文件，共
             {{ waitingUploadFilesLength }} 个文件
         </span>
     </div>
@@ -141,10 +142,10 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
+        debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             currentCount == 1 && message.success('操作成功');
-            router.go(-1);
         }
     };
     const submit = async () => {
@@ -180,11 +181,13 @@
                     for (const subKey in element) {
                         if (Object.hasOwnProperty.call(element, subKey)) {
                             const subElement = element[subKey];
+                            console.log(subElement);
                             const formatData = [];
                             subElement.fileList.map((e, eIndex) => {
                                 formatData.push({
                                     fileName: e.name,
-                                    filePath: subElement['filePath'][eIndex],
+                                    // 如果filePath是个对象就给对象，如果是数组就给数组项
+                                    filePath: subElement['filePath'][eIndex]['filePath'] ? subElement['filePath'][eIndex]['filePath'] : subElement['filePath'][eIndex],
                                     fileSuffix: subElement['fileTypes'][eIndex],
                                 });
                             });
@@ -192,13 +195,14 @@
                                 fileName: subKey,
                                 files: formatData,
                             };
-                            if (key == '已有道路') {
-                                obj['roadType'] = element[subKey]['roadType'];
+                            if (key == '已有道路' || key == '避让数据') {
+                                obj['type'] = element[subKey]['type'];
                             }
                             formatsSubFiles.push(obj);
                         }
                     }
                     dataGroupLength--;
+                    console.log(dataGroupLength,'数量');
                     await postData({
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
@@ -215,6 +219,7 @@
         for (const key in itemTypeData) {
             if (Object.hasOwnProperty.call(itemTypeData, key)) {
                 const element = itemTypeData[key];
+                console.log(element.fileList.length, '---数量');
                 if (element.fileList.length) {
                     element.fileList.map(async (ele, eleIndex) => {
                         await uploadItemToOBS(
@@ -237,6 +242,7 @@
             console.log('文件----', file.name, subIndex, subKey, originKey);
             sessionStorage.setItem('obsPath', 'dz/dx/' + route.query.id + '/' + originKey + '/');
             if (formatUploadFileData.value[originKey][subKey]['filePath'][subIndex]) {
+                // 存在路径情况下不去上传文件到OBS
             } else {
                 // 原本数据没有路径情况下再去上传OBS
                 let uploadResult = await obsUpload.uploadFile(file);
@@ -246,16 +252,17 @@
                     suffix: file.name.split('.')[1],
                 };
                 formatUploadFileData.value[originKey][subKey]['filePath'][subIndex] = result;
-                console.log(formatUploadFileData.value, '---结果');
-                console.log(finishUploadFilesLength.value);
             }
             finishUploadFilesLength.value++;
+            console.log(formatUploadFileData.value, '---结果');
+            console.log(waitingUploadFilesLength.value, finishUploadFilesLength.value);
             if (
                 finishUploadFilesLength.value !== 0 &&
-                waitingUploadFilesLength.value === finishUploadFilesLength.value
+                waitingUploadFilesLength.value === (finishUploadFilesLength.value)
             ) {
                 // 代表文件全部上传完毕
                 loading.value = false;
+                console.log('进来了吗');
                 submit();
             }
         } catch (error) {
@@ -340,6 +347,7 @@
                     const filePath = [];
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
+                            console.log(subFile, '------');
                             files.push({
                                 name: subFile.fileName,
                                 filePath: subFile.filePath,
@@ -357,10 +365,10 @@
                             id: ele.id,
                             fileType: ele.fileType,
                         };
-                        if (item.roadType) {
+                        if (item.type) {
                             // 道路数据类型回填
-                            formatUploadFileData.value[fileItem][item.fileName]['roadType'] =
-                                item.roadType;
+                            formatUploadFileData.value[fileItem][item.fileName]['type'] =
+                                item.type;
                         }
                     }
                 });
