@@ -2,39 +2,27 @@ const THUNDER_TABLE_LIST_CLOUMN = [
     {
         title: '数据编号',
         width: 120,
-        dataIndex: 'value1',
-        selfHeader: 'selfName',
+        dataIndex: 'codeNo',
     },
     {
         title: '所属区域',
         width: 150,
-        dataIndex: 'value2',
-    },
-    
-    {
-        title: '市总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value4',
-    },
-    {
-        title: '区总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value5',
+        dataIndex: 'areaName',
     },
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'value6',
+        dataIndex: 'dataType',
     },
     {
         title: '雷暴日',
         width: 180,
-        scopedSlots: 'value7',
+        dataIndex: 'thunderstormDays',
     },
     {
         title: '更新时间',
         width: 180,
-        scopedSlots: 'value8',
+        scopedSlots: 'updateTime',
     },
     {
         title: '操作',
@@ -96,33 +84,28 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
     {
         title: '数据编号',
         width: 120,
-        dataIndex: 'value1',
+        dataIndex: 'codeNo',
         selfHeader: 'selfName',
     },
     {
         title: '所属区域',
         width: 150,
-        dataIndex: 'value2',
-    },
-    {
-        title: '市总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value4',
-    },
-    {
-        title: '区总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value5',
+        dataIndex: 'areaName',
     },
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'value6',
+        dataIndex: 'dataType',
     },
     {
         title: '降雨pH均值',
         width: 150,
-        scopedSlots: 'value7',
+        scopedSlots: 'ph56SamplesNum',
+    },
+    {
+        title: 'ph<5.6样本数',
+        width: 150,
+        dataIndex: 'ph56SamplesNum',
     },
     {
         title: '更新时间',
@@ -140,68 +123,58 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
     {
         title: '数据编号',
         width: 120,
-        dataIndex: 'value1',
+        dataIndex: 'codeNo',
         selfHeader: 'selfName',
     },
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'value2',
-    },
-    {
-        title: '市总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value4',
-    },
-    {
-        title: '区总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value5',
+        dataIndex: 'areaName',
     },
     {
         title: '数据类型',
         width: 100,
-        dataIndex: 'value6',
+        dataIndex: 'dataType',
     },
     {
         title: '冬季通风室外计算温度',
         width: 180,
-        scopedSlots: 'value7',
+        dataIndex: 'winterOutdoorTemperature',
     },
     {
         title: '冬季采暖室外计算温度',
         width: 180,
-        scopedSlots: 'value7',
+        dataIndex: 'winterIndoorTemperature',
     },
     {
         title: '夏季通风室外计算温度',
         width: 180,
-        scopedSlots: 'value7',
+        dataIndex: 'summerOutdoorTemperature',
     },
     {
         title: '夏季空调室外计算干球温度',
         width: 210,
-        scopedSlots: 'value7',
+        dataIndex: 'summerIndoorTemperature',
     },
     {
         title: '历年极端最高气温',
         width: 150,
-        scopedSlots: 'value7',
+        dataIndex: 'highExtremeTemperature',
     },
     {
         title: '极端最低气温',
         width: 150,
-        scopedSlots: 'value7',
+        dataIndex: 'lowExtremeTemperature',
     },
     {
         title: '多年平均气温',
         width: 150,
-        scopedSlots: 'value7',
+        dataIndex: 'avgTemperature',
     },
     {
         title: '更新时间',
         width: 150,
-        scopedSlots: 'value8',
+        scopedSlots: 'updateTime',
     },
     {
         title: '操作',
