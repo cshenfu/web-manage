@@ -207,6 +207,7 @@
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
                         geologyId: route.query.id,
+                        status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
                     }, dataGroupLength);
                 }
             }

@@ -381,13 +381,37 @@
     // 操作部分
     const edit = (row) => {
         console.log(row);
-        router.push({
-            path: '/geology/edit',
-            query: {
-                sourceType: props.activeKey,
-                id: row.id,
-            },
-        });
+        if (row.status == 4) {
+            // 核对状态下
+            // 判断有无地勘数据引用，有：跳转到地勘数据编辑；无：跳转到地形数据页面
+            if (row.geologicalSurveyCite) {
+                router.push({
+                    path: '/geology/edit',
+                    query: {
+                        sourceType: props.activeKey,
+                        id: row.id,
+                        status: row.status,
+                    },
+                });
+            } else {
+                router.push({
+                    path: '/geology/geography',
+                    query: {
+                        sourceType: props.activeKey,
+                        id: row.id,
+                        status: row.status,
+                    },
+                });
+            }
+        } else {
+            router.push({
+                path: '/geology/edit',
+                query: {
+                    sourceType: props.activeKey,
+                    id: row.id,
+                },
+            });
+        }
     };
     // 删除、禁用操作提示窗
     const openTipsUpdateStatus = ref(false);
