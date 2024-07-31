@@ -144,13 +144,16 @@
         try {
             const res = await getCompanyDevice(id);
             if (res.code == 200) {
-                bindDeviceformState.value.operationType = res.data.ukeyId ? 'update' : 'add';
-                (bindDeviceformState.value.ukeyId = res.data.ukeyId || null),
+                // 兼容没有数据的情况
+                if(res.data) {
+                    bindDeviceformState.value.operationType = res.data.ukeyId ? 'update' : 'add';
+                    (bindDeviceformState.value.ukeyId = res.data.ukeyId || null),
                     (bindDeviceformState.value.pubKey = res.data.pubKey || null),
                     (bindDeviceformState.value.isBind = res.data.ukeyId ? true : false),
                     (bindDeviceformState.value.hasBind = res.data.ukeyId);
+                }
                 console.log('bindDeviceformState', bindDeviceformState.value);
-                if (res.data.pubKey) {
+                if (res.data?.pubKey) {
                     // 如果有绑定设备，要把当前数据手动添加到未绑定设备数据里面
                     deviceList.value.push(res.data);
                     bindDeviceformState.value.ukeyId = res.data.ukeyId;

@@ -57,7 +57,7 @@ const USER_DETAIL_COMPANY_CLOUMN = [{
 },
 {
     title: '管理员手机号',
-    scopedSlots: 'manage'
+    scopedSlots: 'administrator'
 },
 {
     title: '创建时间',
