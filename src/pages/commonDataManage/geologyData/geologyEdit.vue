@@ -883,7 +883,7 @@
                         regionalHydrologyInfo: formState.value.regionalHydrologyInfo, // 区域水文情况
                         siteClassification: formState.value.siteClassification, // 场地类别
                         source: formState.value.source ? formState.value.source : 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
-                        status: 2, // 数据状态 1系统解析2已经核对(无论编辑还是核对都是将数据状态变更为2)
+                        status: route.query.sourceType == 2 ? (route.query.status == 4 ? 5 : 2) : 2, // 数据状态 1系统解析2已经核对 5待核对(列表过来的核对操作需要改状态为5，编辑操作需要改状态为2)
                         suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
                         tg: formState.value.tg, // 地��动反应��特征周期
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
