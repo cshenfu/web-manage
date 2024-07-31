@@ -1,48 +1,22 @@
 <template>
     <div class="user-list">
         <table-list
+            v-if="clomun.length > 0"
             class="user-table"
             :loading="loading"
-            :tableData="data"
+            :tableData="tableData"
             :tableColumn="clomun"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-            <template #value4="record">
-                <div v-if="record.value4 == 1" class="status-content">
-                    <div class="status-tag pending-icon">正常</div>
-                </div>
-                <div class="status-tag finish-icon" v-if="record.value4 == 2">已冻结</div>
-                <div class="status-tag stop-icon" v-if="record.value4 == 3">已停用</div>
+            <template #ph56SamplesNum="{record}">
+                {{ record.minAcidRainValue }}~{{ record.maxAcidRainValue }}
             </template>
-            <template #value5="record">
-                <div class="status-tag bind-icon" v-if="record.value4 == 1">待绑定</div>
-                <div class="status-tag has-bind-icon" v-if="record.value4 == 2">已绑定</div>
+            <template #updateTime="{record}">
+                {{getTimeFormat(record.updateTime) }}
             </template>
-            <template #value6="record">
-                <div>{{ record.value6 }}</div>
-                <span v-if="!record.value6">--</span>
-            </template>
-            <template #value7="record">
-                <div>{{ record.value7 }}</div>
-                <span v-if="!record.value7">--</span>
-            </template>
-            <template #value8="record">
-                <div>{{ record.value8 }}</div>
-                <span v-if="!record.value8">--</span>
-            </template>
-            <template #value9="record">
-                <div @click.stop="goToHistory(record)" class="history-num">
-                    {{ record.value9 }}
-                    <iconpark-icon
-                        name="chakan"
-                        size="12"
-                        v-if="record.value9 > 0"
-                        class="num-icon"
-                    ></iconpark-icon>
-                </div>
-            </template>
+
             <template #operation="record">
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="editFile(record)"> 编辑 </span>
@@ -76,11 +50,9 @@
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
+    import {getThunderstormList,getDryRainList,getTemperatureList,getWindPressureList} from "@/api/modules/climate";
+    import dayjs from 'dayjs';
     const props = defineProps({
-        activeKey: {
-            type: Number,
-            default: 1,
-        },
     });
     const TABLE_COLUMNS = {
         1: THUNDER_TABLE_LIST_CLOUMN,
@@ -91,66 +63,14 @@
     };
     const router = useRouter();
     const userListRef = ref();
-    const areaType= ref('1')
-    const data = [
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '1',
-            value5: '1',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 3,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-        {
-            status: 1,
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '2',
-            value5: '2',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 0,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '3',
-            value5: '1',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 0,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-        },
-    ];
+    const tableData = ref([])
     const clomun = ref([]);
     const searchKey = ref({})
     const page = ref({
-        current: 1,
-        size: 10,
-        totalNum: 10,
+        pageNo: 1,
+        pageSize: 10,
+        total: 0,
     });
-    watch(
-        () => props.activeKey,
-        (val, oldVal) => {
-
-            initColumn(val)
-            if (val) {
-                getTableData(searchKey.value);
-            }
-        },
-    );
     // 根据activeKey获取改变column值
     const initColumn = (val) => {
         clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);    
@@ -160,18 +80,26 @@
     const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
-        console.log('搜索', val, page.value);
         getTableData(val);
     };
     // 重置
     const resetSearch = (val) => {
-        page.value.current = 1;
-        page.value.size = 10;
+        page.value.pageNo = 1;
+        page.value.pageSize = 10;
         handleSearch(val);
     };
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据', val);
+        tableData.value = []
+        let params = {
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+            ...val,
+            affiliationCode: val.affiliationCode ? val.affiliationCode[val.affiliationCode?.length - 1] : '',
+        }
+        delete params.activeKey
+        delete params.modeType
+        allListFn(params,val.activeKey)
     };
     // 表格
     const getRowData = (row) => {
@@ -180,24 +108,55 @@
             path: '/climate/detail',
             query: { 
                 id: row.id,
-                type: props.activeKey,
-                areaType: areaType.value
+                type: searchKey.value.activeKey,
             }
         })
     };
     // 获取页面分页
     const changePage = (val) => {
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
         getTableData(userListRef.value.searchKey.value);
     };
+    // 汇总所有的数据
+    const allListFn =async(params,type)=> {
+        let res 
+        try {
+            switch (type) {
+                case 1:
+                    res = await getThunderstormList(params)
+                    break;
+                case 2:
+                    res = await getDryRainList(params)
+                    break;
+                case 3:
+                    res = await getTemperatureList(params)
+                    break;
+                case 4:
+                    res = await getWindPressureList(params)
+                    break;
+                default:
+                    break;
+            }
+            if(res.data.list?.length  > 0) {
+                tableData.value = res.data.list
+                console.log(res,'我就是看看', tableData.value);
+            }
+        } catch (error) {
+            message.err(error.msg)
+        }
+    }
+    // 更改日期格式
+    const getTimeFormat= (val)=> {
+        return  dayjs(val).format('YYYY-MM-DD HH:mm:ss')
+    }
     // 编辑文件
     const editFile = (file) => {
         console.log('编辑', file);
         router.push({
             path: '/climate/edit',
             query: {
-                type: props.activeKey,
+                type: searchKey.value.activeKey,
                 id: file.id,
 
             },
@@ -228,10 +187,12 @@
     const initMitt =()=> {
         mitt.on('handleSearch',(val)=>{
             searchKey.value = val
+            initColumn(val.activeKey)
             handleSearch(val);
         });
         mitt.on('resetSearch', (val) => {
             searchKey.value = val
+            initColumn(val.activeKey)
             resetSearch(val);
         });
         mitt.on('updateListData', (val) => {
@@ -244,15 +205,10 @@
         mitt.off('resetSearch');
         mitt.off('updateListData');
     }
-    onBeforeMount(() => {
-        initColumn(props.activeKey)
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
-    });
     onMounted(() => {
         initMitt()
     });
     onActivated(()=>{
-        initColumn(props.activeKey)
         initMitt()
     })
     onDeactivated(()=> {

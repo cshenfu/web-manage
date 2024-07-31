@@ -51,6 +51,9 @@
                         name="rangeFile"
                         v-if="formState.suitRange == 2"
                         style="margin-top: -20px"
+                        :rules="[
+                            { required: true, message: '请上传拐点坐标文件附件', trigger: ['blur'] },
+                        ]"
                     >
                         <p class="tip-download"
                             >点击这里先
