@@ -110,6 +110,9 @@
                         <div class="ellipsis-text-name">{{ record.packageInfo}}</div>
                     </a-popover>
                 </template>
+                <template #administrator="{record}">
+                    {{ record.administrator.contactPhone}}
+                </template>
             </TableList>
             <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
