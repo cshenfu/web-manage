@@ -116,6 +116,8 @@
                                   : ''
                         }}</span
                     >
+                    <!-- 针对已核对待计算状态数据 -->
+                    <span v-else class="operation-btn-item" @click.stop="edit(record)">编辑</span>
                     <span
                         class="operation-btn-item"
                         v-if="props.activeKey == 1"
@@ -409,6 +411,7 @@
                 query: {
                     sourceType: props.activeKey,
                     id: row.id,
+                    status: row.status,
                 },
             });
         }

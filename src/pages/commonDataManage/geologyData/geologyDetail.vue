@@ -345,8 +345,6 @@
     };
     // 跳转链接
     const goJump = (path) => {
-        console.log(path);
-        // path && window.open(path, '_blank');
         if(path) downLoadFile(path)
     };
 </script>

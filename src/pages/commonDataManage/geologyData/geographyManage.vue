@@ -156,19 +156,17 @@
                     mitt.emit('reGetListData');
                 }
             }
-            console.log(currentCount, 'currentCount');
             currentCount == 0 && message.success('操作成功');
+            router.go(-1);
         }
     };
     const submit = async () => {
         let dataGroupLength = Object.values(formatUploadFileData.value).filter(item => !!item).length;
-        debugger
+        // debugger
         for (const key in formatUploadFileData.value) {
-            console.log(key);
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
                 const element = formatUploadFileData.value[key];
                 if (element) {
-                    console.log(element);
                     const formatsSubFiles = [];
                     let fileType = '';
                     switch (key) {
@@ -193,7 +191,6 @@
                     for (const subKey in element) {
                         if (Object.hasOwnProperty.call(element, subKey)) {
                             const subElement = element[subKey];
-                            console.log(subElement);
                             const formatData = [];
                             subElement.fileList.map((e, eIndex) => {
                                 formatData.push({
@@ -214,7 +211,6 @@
                         }
                     }
                     dataGroupLength--;
-                    console.log(dataGroupLength,'数量');
                     await postData({
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
