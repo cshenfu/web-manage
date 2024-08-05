@@ -33,9 +33,9 @@ export async function deleteGeology(data) {
 export async function updateGeologyDisable(data) {
     return await publicService.post('/admin-api/system/geology/updateGeologyDisable', data);
 }
-// 更新地质数据状态
+// 更新地质数据单状态
 export async function updateGeologyStatus(data) {
-    return await publicService.post('/admin-api/system/geology/updateGeologyStatus', data);
+    return await publicService.post('/admin-api/system/geology/update/geology/status', data);
 }
 // 用户地质数据发送计算
 export async function calculateGeologyStatus(data) {
