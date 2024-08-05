@@ -106,6 +106,7 @@
     import { useRouter, useRoute } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import fileGroup from './components/geographyComponents/fileGroup.vue';
+    import mitt from '@/utils/eventBus';
     import {
         submitFileGeology,
         getGeologyDetail,
@@ -151,13 +152,17 @@
                     geologyId: route.query.id,
                     status: 5
                 })
+                if (rew.code == 200) {
+                    mitt.emit('reGetListData');
+                }
             }
-            currentCount == 1 && message.success('操作成功');
+            console.log(currentCount, 'currentCount');
+            currentCount == 0 && message.success('操作成功');
         }
     };
     const submit = async () => {
-        let dataGroupLength = Object.keys(formatUploadFileData.value).length;
-        // debugger
+        let dataGroupLength = Object.values(formatUploadFileData.value).filter(item => !!item).length;
+        debugger
         for (const key in formatUploadFileData.value) {
             console.log(key);
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {

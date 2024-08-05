@@ -49,12 +49,13 @@
 export default {name: "geologyList"}
 </script>
 <script setup>
-    import { ref, onMounted, watch, nextTick } from 'vue';
+    import { ref, onMounted, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
     import searchCommon from './components/searchCommon.vue';
     import geologyList from './geologyList.vue';
     import geologyMap from './geologyMap.vue';
     import { useRouter } from 'vue-router';
     import { getGeologyList } from '@/api/modules/geology';
+    import mitt from '@/utils/eventBus';
     const router = useRouter();
     let activeKey = ref(1);
     let viewTypes = ref(1);
@@ -103,9 +104,27 @@ export default {name: "geologyList"}
             deep: true,
         },
     );
-    onMounted(() => {
+    onMounted(async() => {
+        initMitt()
         viewTypes.value = searchCommonRef.value.viewType;
     });
+    onActivated(()=> {
+        initMitt()
+    })
+    onBeforeUnmount(() => {
+        deletMitt()
+    }),
+    onDeactivated(()=> {
+        deletMitt()
+    })
+    const initMitt =()=> {
+        mitt.on('reGetListData',()=>{
+            onInitAreaListData();
+        });
+    }
+    const deletMitt=() => {
+        mitt.off('reGetListData');
+    }
     // 获取地质列表数据
     const onInitAreaListData = () => {
         let params = {
