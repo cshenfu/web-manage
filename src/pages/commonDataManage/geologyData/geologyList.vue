@@ -266,7 +266,7 @@
         submitFileGeology,
         getGeologyDetail,
         deleteGeology,
-        updateGeologyStatus,
+        updateGeologyDisable,
         calculateGeologyStatus,
         updateGeologyCite
     } from '@/api/modules/geology.js';
@@ -441,7 +441,7 @@
                     .validateFields()
                     .then(() => {
                         // 置为开放、禁用
-                        updateGeologyStatus({
+                        updateGeologyDisable({
                             id: currentData.value.id,
                             isDisable: openTipsType.value,
                             reason: openFormData.value.reason,

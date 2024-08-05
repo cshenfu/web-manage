@@ -142,9 +142,16 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        debugger
+        // debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
+            // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
+            if (route.query.sourceType == 2 && route.query.status == 4) {
+                const rew = await updateGeologyStatus({
+                    geologyId: route.query.id,
+                    status: 5
+                })
+            }
             currentCount == 1 && message.success('操作成功');
         }
     };
@@ -207,7 +214,6 @@
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
                         geologyId: route.query.id,
-                        status: route.query.sourceType == 2 ? (route.query.status == 4 ? 5 : 2) : 2, // 数据状态 1系统解析2已经核对 5待核对(列表过来的核对操作需要改状态为5，编辑操作需要改状态为2)
                     }, dataGroupLength);
                 }
             }
