@@ -1,61 +1,57 @@
 <template>
     <div class="user-list">
         <!-- <div class="fixed-group">
-            <a-button type="primary">
+            <a-button type="primary" @click="addTemplate">
                 <iconpark-icon name="xinzeng"></iconpark-icon>
                 新增模板
             </a-button>
         </div> -->
         <searchBar
-            ref="userListRef"
+            ref="templateListRef"
             @handleSearch="handleSearch"
             @resetSearch="resetSearch"
         ></searchBar>
         <table-list
             class="user-table"
             :loading="loading"
-            :tableData="data"
-            :tableColumn="USER_TABLE_LIST_CLOUMN"
+            :tableData="templateTableData"
+            :tableColumn="TEMPLATE_TABLE_LIST_CLOUMN"
             :page="page"
             @getRowData="getRowData"
             @changePage="changePage"
         >
-            <template #value4="record">
-                <div v-if="record.value4 == 1" class="status-content">
-                    <div class="status-tag pending-icon">正常</div>
-                </div>
-                <div class="status-tag finish-icon" v-if="record.value4 == 2">已冻结</div>
-                <div class="status-tag stop-icon" v-if="record.value4 == 3">已停用</div>
-            </template>
-            <template #value5="record">
-                <div class="status-tag bind-icon" v-if="record.value4 == 1">待绑定</div>
-                <div class="status-tag has-bind-icon" v-if="record.value4 == 2">已绑定</div>
-            </template>
-            <template #value6="record">
-                <div>{{ record.value6 }}</div>
-                <span v-if="!record.value6">--</span>
-            </template>
-            <template #value7="record">
-                <div>{{ record.value7 }}</div>
-                <span v-if="!record.value7">--</span>
-            </template>
-            <template #value8="record">
-                <div>{{ record.value8 }}</div>
-                <span v-if="!record.value8">--</span>
-            </template>
-            <template #value9="record">
-                <div @click.stop="goToHistory(record)" class="history-num">
-                    {{ record.value9 }}
-                    <iconpark-icon
-                        name="chakan"
-                        size="12"
-                        v-if="record.value9 > 0"
-                        class="num-icon"
-                    ></iconpark-icon
-                ></div>
+            <template #name="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.name}}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.name}}</div>
+                </a-popover>
             </template>
             <template #operation="{record, index}">
                 <div class="operation-btn">
+                    <template  v-if=" props.activeKey ==1">
+                        <span
+                            class="operation-btn-item"
+                            @click.stop="updateHandleRecord(record)"
+                        >
+                            更新
+                        </span>
+                        <span
+                            class="operation-btn-item"
+                            @click.stop="goHistoryTemplate(record)"
+                        >
+                            历史
+                        </span>
+                    </template>
+                    <span
+                        class="operation-btn-item"
+                        @click.stop="downTemplate(record)"
+                    >
+                        下载
+                    </span>
+                </div>
+                <!-- <div class="operation-btn">
                     <a-popover
                         placement="bottomLeft"
                         v-model:visible="record.visibleCopy"
@@ -84,7 +80,7 @@
                             >复制</span
                         >
                     </a-popover>
-                    <!-- <a-popover
+                    <a-popover
                         placement="bottomLeft"
                         v-model:visible="record.visible"
                         title="保存到"
@@ -105,7 +101,7 @@
                             </p>
                         </template>
                         <span class="operation-btn-item" @click.stop="editFile(record)">保存</span>
-                    </a-popover> -->
+                    </a-popover>
                     <span
                         class="operation-btn-item"
                         @click.stop="handleRecord(1, record)"
@@ -148,9 +144,75 @@
                     >
                         发布
                     </span>
-                </div>
+                </div> -->
             </template>
         </table-list>
+        <!-- 更新模版 -->
+        <tips-modal
+            :width="'490px'"
+            :tipType="'success'"
+            :disabled="disabledSave"
+             class="template-content-modal"
+            :okText="'确定'"
+            :openTipsModal.sync="addTemplateModal"
+            @handleChangeFileModal="handleAddTemplateModal"
+        >
+            <template #customTitle>更新模板</template>
+            <template #contentBody>
+                <a-form
+                    :colon="false"
+                    class="tuning-form"
+                    ref="addTemplateFormRef"
+                    :model="formState"
+                >
+                <a-form-item
+                        class="tip-form-item"
+                        label="上传模版"
+                        name="templateFile"
+                        :rules="[
+                            {
+                                required: true,
+                                trigger: 'blur',
+                                validator: validateTemplateFile,
+                            },
+                        ]"
+                        >
+                        <Upload
+                            :isImmediatelyUpload="false"
+                            :defaultFiles="formState.templateFile"
+                            :fileTypes="fileTypes" 
+                            :fileSize="500"
+                            :maxCount="1"
+                            fileTypeMessage="（支持.docx、.doc 格式）"
+                            fileSizeMessage="文件最大500M"
+                            @upFileList="getUploadFile"
+                            >
+                            <template #tip>
+                                <div class="tip">Jdoc、docx格式<br/>
+                                    上限1个，单个文件最大500M
+                                </div>
+                            </template>
+                        </Upload>
+                    </a-form-item>
+                    <a-form-item
+                        class="tip-form-item"
+                        label="$符号数量"
+                        name="numberSymbols"
+                        :rules="[{ required: true, trigger: 'blur', message:'符号数量'}]"
+                    >
+                        <a-input v-model:value="formState.numberSymbols" style="width: 320px" placeholder="请输入符号数量"/>
+                    </a-form-item>
+                    <a-form-item
+                        class="tip-form-item"
+                        label="解析数量"
+                        name="paramTotal"
+                        :rules="[{ required: true, trigger: 'blur', message:'解析数量'}]"
+                    >
+                        <a-input v-model:value="formState.paramTotal" disabled style="width: 320px" placeholder="$符号数量"/>
+                    </a-form-item>
+                </a-form>
+            </template>
+        </tips-modal>
         <!-- 模板信息弹窗 -->
         <tips-modal
             :width="'490px'"
@@ -250,94 +312,96 @@
     import { ref, reactive, onBeforeMount, onMounted, watch, computed } from 'vue';
     import searchBar from './searchBar.vue';
     import TableList from '../../../../components/tableList/TableList.vue';
-    import { USER_TABLE_LIST_CLOUMN } from './allList';
+    import { TEMPLATE_TABLE_LIST_CLOUMN,TEMPLATE_TUPES } from './allList';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
+    import Upload from '@/components/upload/Upload'
     import { message } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
+    import {templateUpload,templateList,templateUpdate,templateCancel,templateHistory} from '@/api/modules/template'
+    import {getTempDownloadUrl} from '@/api/modules/public'
+    import {useRouter, useRoute} from 'vue-router';
+    import dayjs from 'dayjs';
+    const router = useRouter()
+    const route = useRoute()
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
-    const router = useRouter();
-    const userListRef = ref();
-    const data = ref([
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '1',
-            value5: '1',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 3,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-            visibleCopy: false
-        },
-        {
-            status: 1,
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '2',
-            value5: '2',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 0,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-            visibleCopy: false
-        },
-        {
-            value1: 'FDL0767899',
-            value2: '毕节市织金县风电场工程',
-            value3: '贵州省/毕节市/织金县',
-            value4: '3',
-            value5: '1',
-            value6: '10,000 万元',
-            value7: '20%',
-            value8: '10%',
-            value9: 0,
-            value10: '2023-11-18 09:00',
-            value11: '2023-11-18 09:00',
-            visibleCopy: false
-        },
-    ]);
+    const disabledSave =ref(false)
+    const chooseTemplateInfo = ref({})
+    const templateListRef = ref();
+    const validateTemplateFile=  (rule, value, callback) => {
+        if (!value.length) {
+            return Promise.reject('请上传文件');
+        } else {
+            return Promise.resolve();
+        }
+    }
+    const fileTypes = "doc,docx"
+    const addTemplateFormRef = ref(null)
+    const formState = ref({
+        numberSymbols:'',
+        paramTotal:'',
+        paramNum:'',
+        templateFile: [],
+        objectKey:'',
+    })
+    const templateTableData = ref([]);
     const page = ref({
-        current: 1,
-        size: 10,
-        totalNum: 10000,
+        pageNo: 1,
+        pageSize: 10,
+        total: 0,
     });
-    watch(
-        () => props.activeKey,
-        (val, oldVal) => {
-            if (val) {
-                getTableData(userListRef.value.searchKey);
-            }
-        },
-    );
+    // watch(
+    //     () => props.activeKey,
+    //     (val, oldVal) => {
+    //         if (val) {
+    //             getTableData(templateListRef.value.searchKey);
+    //         }
+    //     },
+    // );
     const loading = ref(false);
 
     // 按钮操作
     const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
-        console.log('搜索', val, page.value);
+        page.value.pageNo = 1;
         getTableData(val);
     };
     // 重置
     const resetSearch = (val) => {
-        page.value.current = 1;
-        page.value.size = 10;
         handleSearch(val);
     };
     // 获取表格数据
-    const getTableData = (val) => {
+    const getTableData = async(val) => {
         console.log('请求是数据', val);
+        let data = {
+            ...val,
+            type: 3,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        }
+        if(props.activeKey ==1) {
+            data.itemType= route.query.type * 1 + 1
+        }
+        if(props.activeKey ==2) {
+            data.templateId= route.query.id
+        }
+        try {
+            let res = props.activeKey ==1 ? await templateList(data) : await templateHistory(data)
+            if(res.code == 200 && res.data.list.length > 0 ) {
+                templateTableData.value = res.data.list.map((m)=> {
+                    return {
+                        ...m,
+                        'createTimeCheck': dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                    }
+                });
+            }
+        }catch(err) {
+
+        }
     };
     // 表格
     const getRowData = (row) => {
@@ -345,10 +409,126 @@
     };
     // 获取页面分页
     const changePage = (val) => {
-        page.value.current = val.page;
-        page.value.size = val.pageSize;
-        getTableData(userListRef.value.searchKey);
+        page.value.pageNo = val.page;
+        page.value.pageSize = val.pageSize;
+        getTableData(templateListRef.value.searchKey);
     };
+    // 新增模版弹窗
+    const addTemplateModal = ref(false);
+    // 新增模板
+    const addTemplate = () => {
+        addTemplateModal.value =  !addTemplateModal.value;
+    }
+    const getUploadFile = (val)=> {
+        formState.value.templateFile = [val]
+        if(formState.value.templateFile.length > 0) {
+            uploadTemplateFn()
+        }
+    }
+    // 上传文件,回显值
+    const uploadTemplateFn = async() =>{
+        disabledSave.value = true
+        try {
+            const formData = new FormData();
+            formData.append('file', formState.value.templateFile[0]);
+            let res = await templateUpload(formData)
+            if(res.code ==200 && res.data) {
+                formState.value.objectKey = res.data.objectKey
+                formState.value.paramNum = res.data.paramNum
+                formState.value.paramTotal = res.data.paramTotal
+                disabledSave.value = false
+            }else{
+                disabledSave.value = false
+            }
+            
+        }catch(err) {
+
+            console.log('上传出错',err);
+        }
+    }
+    // 更新模版
+    const updateHandleRecord = (val)=> {
+        addTemplateModal.value =  !addTemplateModal.value;
+        chooseTemplateInfo.value = val
+    }
+    // 下载模版
+    const downTemplate = async(record) => {
+        let data = `objectKey=${record.filePath? record.filePath : record.objectKey}`
+        try {
+            let res = await getTempDownloadUrl(data)
+            if(res.code ===200 && res.data) {
+                window.open(res.data,'_blank')
+            }
+        }catch(err) {
+
+        }
+    }
+    // 关闭新增模版弹窗
+    const handleAddTemplateModal = (value) => {
+        if(value){
+            if(disabledSave.value) {
+                message.error('文件解析中,请稍等再提交')
+                return
+            }
+            addTemplateFormRef.value.validate().then(async() => {
+                if(formState.value.paramTotal !== Number(formState.value.numberSymbols)) {
+                    message.error('参数数量不一致，请核对')
+                    return
+                }
+                let data = {
+                    objectKey: formState.value.objectKey,
+                    id:chooseTemplateInfo.value.id,
+                    paramNum: formState.value.paramNum,
+                    paramTotal: formState.value.numberSymbols,
+                }
+                let res = await templateUpdate(data)
+                if(res.data) {
+                    message.success('更新成功')
+                    addTemplateModal.value =  !addTemplateModal.value;
+                }
+
+            }).catch((err) => {
+                addTemplateFormRef.value.scrollToField(err.errorFields[0].name);
+            })
+        }else {
+            if(!formState.value.objectKey){
+                addTemplateModal.value =  !addTemplateModal.value;
+                return
+            }
+            cancelSaveData()
+        }
+    }
+    // 取消上传
+    const cancelSaveData= async()=> {
+        try {
+            let data = {
+                objectKey:formState.value.objectKey,
+            }
+            let res = await templateCancel(data)
+            if(res.code ===200 && res.data) {
+                addTemplateModal.value =  !addTemplateModal.value;
+            }
+        }catch(err){
+
+        }
+    }
+    // 模板历史记录
+    const goHistoryTemplate = (val)=> {
+        router.push({
+            path: '/template/list/history',
+            query: {
+                id: val.id
+            }
+        })
+    }
+    // 根据id筛选出数组对象中的label
+    const filterLabel = (arr, id) => {
+        let result = [];
+        result = arr.filter((item) => item.value === id);
+        return result[0] && result[0].label;
+    } 
+    // 历史记录
+
     // 单条数据操作
     const openTipsHandleModal = ref(false);
     const tipHandleTitle = ref('');
@@ -432,6 +612,7 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
+        handleSearch(templateListRef.value.searchKey);
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
 </script>
@@ -538,6 +719,14 @@
         button {
             &:first-child {
                 margin-right: 16px;
+            }
+        }
+    }
+    .template-content-modal {
+        .tip-form-item {
+            :deep(.ant-form-item-label){
+                min-width: 90px !important;
+                margin-right:   10px
             }
         }
     }

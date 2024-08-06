@@ -24,3 +24,7 @@ export async function getTempUrl(data) {
 export async function getCertificate(data) {
     return await publicService.get('/admin-api/system/obs/get/temp-certificate',data);
 }
+// 获取临时下载地址
+export async function getTempDownloadUrl(data) {
+    return await publicService.get(`/admin-api/system/obs/get/temp-url?${data}`);
+}

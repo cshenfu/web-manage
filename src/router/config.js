@@ -495,8 +495,19 @@ export const routes = [{
                         menuKey: 'projectTemplateManage',
                         activeKey: 'projectTemplate',
                     },
-                }]
-            }, {
+                }, {
+                    path: '/template/list/history',
+                    name: 'templateHistoryList',
+                    component: () => import('@/pages/dataService/templateManagement/templateHistoryList.vue'),
+                    meta: {
+                        title: '历史版本',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'projectTemplateManage',
+                        activeKey: 'projectTemplate',
+                    },
+                }
+            ]}, {
                 path: '/climate',
                 name: 'climate',
                 component: () => import('@/pages/commonDataManage/climateDataBase/Index.vue'),

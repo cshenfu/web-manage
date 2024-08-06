@@ -421,3 +421,6 @@ $primary-color:#036B64;
   position: relative;
   min-height: calc(100vh - 120px);
 }
+.ant-modal div[aria-hidden="true"] {
+  display: none !important;
+}

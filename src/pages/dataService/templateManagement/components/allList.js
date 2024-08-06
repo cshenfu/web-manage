@@ -1,34 +1,25 @@
-const USER_TABLE_LIST_CLOUMN= [
-    {
-        title: '适用项目', 
-        width:120,
-        dataIndex: 'value1',
-        selfHeader:'selfName'
-    },
-    {
-        title: '模板ID',
-        dataIndex: 'value2',
-    },
+const TEMPLATE_TABLE_LIST_CLOUMN= [
     {
         title: '模板名称',
-        dataIndex: 'value3',
+        scopedSlots: 'name',
     },
-    // {
-    //     title: '模板分类',
-    //     scopedSlots: 'value4',
-    // },
+    
     {
         title: '版本',
-        scopedSlots: 'value5',
+        dataIndex: 'version',
+    },
+    
+    {
+        title: '总参数',
+        dataIndex: 'paramTotal',
     },
     {
-        title: '模板状态',
-        width: 150,
-        dataIndex: 'value6',
+        title: '去重参数',
+        dataIndex: 'paramNum',
     },
     {
-        title: '模板介绍',
-        scopedSlots: 'value7',
+        title: '上传时间', 
+        dataIndex: 'createTimeCheck',
     },
     {
         title: '操作',
@@ -37,6 +28,13 @@ const USER_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+const TEMPLATE_TUPES= [
+    {
+        value: 1,
+        label: '一键式可研',
+    }
+]
 export{
-    USER_TABLE_LIST_CLOUMN
+    TEMPLATE_TABLE_LIST_CLOUMN,
+    TEMPLATE_TUPES
 }

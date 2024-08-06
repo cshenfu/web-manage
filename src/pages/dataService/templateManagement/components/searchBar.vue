@@ -2,18 +2,15 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <!-- <a-select
-                v-model:value="searchKey.value1"
+                v-model:value="searchKey.type"
                 style="width: 140px; margin-right: 10px"
                 placeholder="模板分类"
             >
-                <a-select-option value="jack">Jack</a-select-option>
-                <a-select-option value="lucy">Lucy</a-select-option>
-                <a-select-option value="disabled" disabled>Disabled</a-select-option>
-                <a-select-option value="Yiminghe">yiminghe</a-select-option>
+                <a-select-option :value="item.value" v-for="item in TEMPLATE_TUPES">{{ item.label }}</a-select-option>
             </a-select> -->
             <a-input
-                v-model:value="searchKey.value2"
-                placeholder="模板名称、模板ID"
+                v-model:value="searchKey.name"
+                placeholder="模板名称"
                 class="site-input-right"
                 style="width: 220px; text-align: center"
             >
@@ -27,13 +24,11 @@
 <script setup>
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import { reactive } from 'vue';
+    import {TEMPLATE_TUPES} from './allList'
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     const searchKey = reactive({
-        value1: '',
-        value2: '',
-        value3: 'US',
-        value4: 'US',
-        value5: '',
+        // type: 1,
+        name: '',
     });
     const dateFormat = 'YYYY-MM-DD HH:mm:ss';
     // 搜索

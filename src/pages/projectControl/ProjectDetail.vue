@@ -126,6 +126,42 @@
                             <p>未上传数据</p>
                         </template>
                     </a-col>
+                    <a-col :span="24">
+                        <span>避让区域</span>
+                        <template v-if="projectBuildCondition.geologicalSurveyReportFile?.objectKey">
+                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
+                    </a-col>
+                    <a-col :span="24">
+                        <span>可布机区域</span>
+                        <template v-if="projectBuildCondition.geologicalSurveyReportFile?.objectKey">
+                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
+                        </template>
+                        <template v-else>
+                            <p>未上传数据</p>
+                        </template>
+                    </a-col>
+                    <a-col :span="8">
+                        <span>线路铺设方式</span>
+                        <template v-if="projectBuildCondition.cableLayingMethodDesc">
+                            <p>{{ projectBuildCondition.cableLayingMethodDesc }}</p>
+                        </template>
+                    </a-col>
+                    <a-col :span="8">
+                        <span>覆冰厚度</span>
+                        <template v-if="projectBuildCondition.iceThicknessDesc">
+                            <p>{{ projectBuildCondition.iceThicknessDesc }}</p>
+                        </template>
+                    </a-col>
+                    <a-col :span="8">
+                        <span>电网污秽等级</span>
+                        <template v-if="projectBuildCondition.powerGridDirtLevelDesc">
+                            <p>{{ projectBuildCondition.powerGridDirtLevelDesc }}</p>
+                        </template>
+                    </a-col>
                     <a-col :span="8">
                         <span>接入系统报告</span>
                         <template v-if="projectBuildCondition.systemReportFile?.objectKey">
@@ -469,6 +505,9 @@
         weatherStationDataFile: '', // 气象站相关数据
         eiaReportFile: '', // 环评
         waterConservationReportFile: '', // 水保
+        cableLayingMethodDesc:'',//线路铺设方式
+        iceThicknessDesc: '', // 覆冰厚度
+        powerGridDirtLevelDesc: '', //电网污秽等级
     })
     // 当前项目
     const currentProject = ref();

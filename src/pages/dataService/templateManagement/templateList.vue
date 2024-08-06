@@ -1,14 +1,14 @@
 <template>
     <div class="user-list-content">
-      <div class="user-tabs">
+      <!-- <div class="user-tabs">
           <ul class="user-tabs-ul">
-              <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">草稿</li>
-              <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">运营专用</li>
-              <li class="user-tabs-li" @click="chooseTabs(3)" :class="activeKey==3?'active':''">通用模板</li>
+              <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey==1?'active':''">已发布</li>
+              <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey==2?'active':''">历史版本</li>
+              <li class="user-tabs-li" @click="chooseTabs(3)" :class="activeKey==3?'active':''">历史版本</li>
               <li class="user-tabs-li" @click="chooseTabs(4)" :class="activeKey==4?'active':''">已下架</li>
               <li class="user-tabs-li" @click="chooseTabs(5)" :class="activeKey==5?'active':''">已上架</li>
             </ul>
-      </div>
+      </div> -->
       <div class="user-content">
           <List :activeKey="activeKey"></List>
       </div>
