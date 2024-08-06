@@ -28,7 +28,7 @@
   const router = useRouter()
   const route = useRoute()
   onMounted(() => {
-    route.query.type !== null && chooseTabs(route.query.type * 1 + 1)
+    // route.query.type !== null && chooseTabs(route.query.type * 1 + 1)
   })
   const goPath = () => {
     router.push({path: '/user/add'})

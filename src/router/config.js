@@ -465,7 +465,7 @@ export const routes = [{
                 path: '/template',
                 name: 'template',
                 component: () => import('@/pages/dataService/templateManagement/index.vue'),
-                redirect: '/template/home',
+                redirect: '/template/list',
                 meta: {
                     title: '模板管理',
                     showBreadcrumb: true,

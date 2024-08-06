@@ -188,7 +188,7 @@
                             @upFileList="getUploadFile"
                             >
                             <template #tip>
-                                <div class="tip">Jdoc、docx格式<br/>
+                                <div class="tip">doc、docx格式<br/>
                                     上限1个，单个文件最大500M
                                 </div>
                             </template>
@@ -325,7 +325,7 @@
     const props = defineProps({
         activeKey: {
             type: Number,
-            default: 1,
+            default: 1,    // 1.一键可研列表，2.历史版本列表
         },
     });
     const disabledSave =ref(false)
@@ -384,7 +384,7 @@
             pageSize: page.value.pageSize,
         }
         if(props.activeKey ==1) {
-            data.itemType= route.query.type * 1 + 1
+            data.itemType= 1   // 1.一键可研
         }
         if(props.activeKey ==2) {
             data.templateId= route.query.id
