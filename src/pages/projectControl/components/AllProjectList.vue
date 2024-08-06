@@ -20,36 +20,15 @@
                 <span v-if="record.districtName">{{ '/' + record.districtName }}</span>
             </template>
             <template #projectStatus="{ record }">
-                <!-- {
-        label:'开始计算',
-        value:2
-    },
-    {
-        label:'计算中',
-        value:3
-    },
-    {
-        label:'排队中',
-        value:4
-    },
-    {
-        label:'异常暂停',
-        value:5
-    },
-    {
-        label:'计算终止',
-        value:6
-    },
-    {
-        label:'计算完成',
-        value:7
-    } -->
                 <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">完成待审核</div>
                 </div>
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
                 <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
                 <div class="status-tag bind-icon" v-if="record.projectStatus == 4">排队中</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 2">初始化</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 8">文件待解析</div>
+                <div class="status-tag" v-if="record.projectStatus == 1">草稿</div>
                 <div
                     class="status-tag has-bind-icon"
                     @click.stop="showProjectProcess(record)"
@@ -587,7 +566,8 @@
             // min-width: 52px;
             padding: 0 8px;
             height: 22px;
-            background: #fef1df;
+            background: #f1f1f1;
+            color: #7c8294;
             border-radius: 2px;
             text-align: center;
             line-height: 22px;

@@ -116,6 +116,8 @@
                                   : ''
                         }}</span
                     >
+                    <!-- 针对已核对待计算状态数据 -->
+                    <span v-else class="operation-btn-item" @click.stop="edit(record)">编辑</span>
                     <span
                         class="operation-btn-item"
                         v-if="props.activeKey == 1"
@@ -266,7 +268,7 @@
         submitFileGeology,
         getGeologyDetail,
         deleteGeology,
-        updateGeologyStatus,
+        updateGeologyDisable,
         calculateGeologyStatus,
         updateGeologyCite
     } from '@/api/modules/geology.js';
@@ -409,6 +411,7 @@
                 query: {
                     sourceType: props.activeKey,
                     id: row.id,
+                    status: row.status,
                 },
             });
         }
@@ -441,7 +444,7 @@
                     .validateFields()
                     .then(() => {
                         // 置为开放、禁用
-                        updateGeologyStatus({
+                        updateGeologyDisable({
                             id: currentData.value.id,
                             isDisable: openTipsType.value,
                             reason: openFormData.value.reason,

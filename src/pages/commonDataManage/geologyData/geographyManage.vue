@@ -106,6 +106,7 @@
     import { useRouter, useRoute } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import fileGroup from './components/geographyComponents/fileGroup.vue';
+    import mitt from '@/utils/eventBus';
     import {
         submitFileGeology,
         getGeologyDetail,
@@ -142,21 +143,30 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        debugger
+        // debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
-            currentCount == 1 && message.success('操作成功');
+            // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
+            if (route.query.sourceType == 2 && route.query.status == 4) {
+                const rew = await updateGeologyStatus({
+                    geologyId: route.query.id,
+                    status: 5
+                })
+                if (rew.code == 200) {
+                    mitt.emit('reGetListData');
+                }
+            }
+            currentCount == 0 && message.success('操作成功');
+            router.go(-1);
         }
     };
     const submit = async () => {
-        let dataGroupLength = Object.keys(formatUploadFileData.value).length;
+        let dataGroupLength = Object.values(formatUploadFileData.value).filter(item => !!item).length;
         // debugger
         for (const key in formatUploadFileData.value) {
-            console.log(key);
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
                 const element = formatUploadFileData.value[key];
                 if (element) {
-                    console.log(element);
                     const formatsSubFiles = [];
                     let fileType = '';
                     switch (key) {
@@ -181,7 +191,6 @@
                     for (const subKey in element) {
                         if (Object.hasOwnProperty.call(element, subKey)) {
                             const subElement = element[subKey];
-                            console.log(subElement);
                             const formatData = [];
                             subElement.fileList.map((e, eIndex) => {
                                 formatData.push({
@@ -202,12 +211,10 @@
                         }
                     }
                     dataGroupLength--;
-                    console.log(dataGroupLength,'数量');
                     await postData({
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
                         geologyId: route.query.id,
-                        status: route.query.sourceType == 2 ? (route.query.status == 4 ? 5 : 2) : 2, // 数据状态 1系统解析2已经核对 5待核对(列表过来的核对操作需要改状态为5，编辑操作需要改状态为2)
                     }, dataGroupLength);
                 }
             }

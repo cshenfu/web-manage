@@ -4,34 +4,65 @@
             <iconpark-icon name="fengdian" size="24"></iconpark-icon>
             <i>风电-陆上</i>
         </h1>
-        <a-row>
-            <a-col
-                @click="goJump(0, item)"
-                v-for="item in fanTemplateData"
-                :span="6"
-                class="flex-item"
-            >
-                <h2>{{ item.count }}</h2>
-                <h4>{{ item.title }}</h4>
-                <iconpark-icon name="heiyoujiantou"></iconpark-icon>
-            </a-col>
-        </a-row>
-        <h1>
+        <div class="flex-box">
+            <div>
+                <header>一键可研</header>
+                <a-row>
+                    <a-col :span="8" @click="goJump(1, 1)">
+                        <h2>{{ fanTemplateData.waitting }}</h2>
+                        <h4>待发布</h4>
+                    </a-col>
+                    <a-col :span="8" @click="goJump(1, 2)">
+                        <h2>{{ fanTemplateData.publish }}</h2>
+                        <h4>已发布</h4>
+                    </a-col>
+                    <a-col :span="8" @click="goJump(1, 3)">
+                        <h2>{{ fanTemplateData.history }}</h2>
+                        <h4>历史版本</h4>
+                    </a-col>
+                </a-row>
+            </div>
+            <!-- <div>
+                <header>自动布机</header>
+                <a-row>
+                    <a-col :span="8">
+                        <h2>{{ automaticData.waitting }}</h2>
+                        <h4>待发布</h4>
+                    </a-col>
+                    <a-col :span="8">
+                        <h2>{{ automaticData.publish }}</h2>
+                        <h4>已发布</h4>
+                    </a-col>
+                    <a-col :span="8">
+                        <h2>{{ automaticData.history }}</h2>
+                        <h4>历史版本</h4>
+                    </a-col>
+                </a-row>
+            </div> -->
+        </div>
+        <!-- <h1>
             <iconpark-icon name="guangfu" size="24"></iconpark-icon>
             <i>光伏-陆上</i>
         </h1>
-        <a-row>
-            <a-col
-                @click="goJump(1, item)"
-                v-for="item in sunTemplateData"
-                class="flex-item"
-                :span="6"
-            >
-                <h2>{{ item.count }}</h2>
-                <h4>{{ item.title }}</h4>
-                <iconpark-icon name="heiyoujiantou"></iconpark-icon>
-            </a-col>
-        </a-row>
+        <div class="flex-box">
+            <div>
+                <header>一键可研</header>
+                <a-row>
+                    <a-col :span="8">
+                        <h2>{{ sunTemplateData.waitting }}</h2>
+                        <h4>待发布</h4>
+                    </a-col>
+                    <a-col :span="8">
+                        <h2>{{ sunTemplateData.publish }}</h2>
+                        <h4>已发布</h4>
+                    </a-col>
+                    <a-col :span="8">
+                        <h2>{{ sunTemplateData.history }}</h2>
+                        <h4>历史版本</h4>
+                    </a-col>
+                </a-row>
+            </div>
+        </div> -->
     </div>
 </template>
 <style scoped lang="scss">
@@ -43,6 +74,7 @@
             display: flex;
             align-items: center;
             font-size: 14px;
+            margin-bottom: 16px;
             iconpark-icon {
                 margin-right: 12px;
             }
@@ -51,104 +83,83 @@
                 font-weight: 500;
             }
         }
-        .flex-item {
-            flex: 1;
-            background: #f2f7f7;
-            border-radius: 4px;
-            height: 122px;
+        .flex-box { 
             display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #3d435d;
-            flex-direction: column;
-            margin: 16px 24px 16px 0;
-            position: relative;
-            cursor: pointer;
-            &:first-child {
-                margin-left: 0;
-            }
-            &:last-child {
-                margin-right: 0;
-            }
-            h2 {
-                font-size: 32px;
-                font-weight: bold;
-                margin-bottom: 10px;
-            }
-            > h4 {
-                font-size: 12px;
-            }
-            iconpark-icon {
-                position: absolute;
-                top: 50%;
-                right: 16px;
-                margin-top: -4px;
-                display: none;
-                transition: all linear 0.3s;
-            }
-            &:hover {
-                iconpark-icon {
-                    display: block;
+            margin-bottom: 16px;
+            >div{
+                flex: none;
+                width: 49%;
+                background: #F2F7F7;
+                padding: 20px 24px;
+                &:first-child{
+                    margin-right: 2%;
                 }
-                background: url(../../../assets/img/template/card-active-bg.png) no-repeat;
-                background-size: 100% 100%;
-                box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
+                &:hover{
+                    background: url(../../../assets/img/template/card-active.png);
+                    background-size: cover;
+                }
+                header{
+                    font-size: 16px;
+                    font-weight: 500;
+                    margin-bottom: 24px;
+                }
+                .ant-col{
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: flex-end;
+                    cursor: pointer;
+                    &:nth-child(2) {
+                        border-left: 1px solid #EAEAEA;
+                        border-right: 1px solid #EAEAEA;
+                    }
+                    h2{
+                        line-height: 32px;
+                        font-size: 32px;
+                        color: #3D435D;
+                        &:hover{
+                            color: #036B64;
+                            font-size: 40px;
+                        }
+                    }
+                    h4{
+                        font-size: 12px;
+                        margin-top: 10px;
+                    }
+                }
             }
-        }
+        }  
+        
     }
 </style>
 <script setup>
-    import { reactive } from 'vue';
+    import { ref } from 'vue';
     import { useRouter } from 'vue-router';
     const router = useRouter();
 
-    const fanTemplateData = reactive([
-        {
-            title: '已发布模板',
-            count: 2,
-            type: 0
-        },
-        {
-            title: '通用模板库',
-            count: 2,
-            type: 1
-        },
-        {
-            title: '运营专用',
-            count: 2,
-            type: 2
-        },
-        {
-            title: '草稿模板',
-            count: 2,
-            type: 3
-        },
-    ]);
-    const sunTemplateData = reactive([
-        {
-            title: '已发布模板',
-            count: 2,
-        },
-        {
-            title: '通用模板库',
-            count: 2,
-        },
-        {
-            title: '运营专用',
-            count: 2,
-        },
-        {
-            title: '草稿模板',
-            count: 2,
-        },
-    ]);
+    const fanTemplateData = ref({
+        waitting: 3,
+        publish: 2,
+        history: 2,
+    });
+    const sunTemplateData = ref({
+        waitting: 3,
+        publish: 2,
+        history: 2,
+    });
+    const automaticData = ref({
+        waitting: 3,
+        publish: 2,
+        history: 2,
+    });
 
     const goJump = (type, item) => {
         router.push({
             path: '/template/list',
             query: {
-                type: item.type
-            }
+                type: type,
+                classify: item
+            },
         });
     };
 </script>

@@ -10,6 +10,12 @@
                 >
                 <li
                     class="user-tabs-li"
+                    @click="chooseTabs(8)"
+                    :class="activeKey == 8 ? 'active' : ''"
+                    >文件待解析</li
+                >
+                <li
+                    class="user-tabs-li"
                     @click="chooseTabs(4)"
                     :class="activeKey == 4 ? 'active' : ''"
                     >排队中</li
