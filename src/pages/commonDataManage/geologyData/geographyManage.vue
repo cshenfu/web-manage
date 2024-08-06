@@ -154,10 +154,13 @@
                 })
                 if (rew.code == 200) {
                     mitt.emit('reGetListData');
+                    currentCount == 0 && message.success('操作成功');
+                    router.go(-1);
                 }
+            } else {
+                currentCount == 0 && message.success('操作成功');
+                router.go(-1);
             }
-            currentCount == 0 && message.success('操作成功');
-            router.go(-1);
         }
     };
     const submit = async () => {

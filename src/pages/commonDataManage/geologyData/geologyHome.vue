@@ -119,6 +119,7 @@ export default {name: "geologyList"}
     })
     const initMitt =()=> {
         mitt.on('reGetListData',()=>{
+            console.log('重新获取列表数据');
             onInitAreaListData();
         });
     }
