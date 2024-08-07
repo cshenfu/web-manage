@@ -104,7 +104,7 @@
                                 </div>
                             </template>
                             <template v-else>
-                                <div>未上传数据</div>
+                                <p>未上传数据</p>
                             </template>
                         </div>
                     </a-col>
@@ -134,7 +134,7 @@
                             </p>
                         </template>
                         <template v-else>
-                            <div>未上传数据</div>
+                            <p>未上传数据</p>
                         </template>
                     </a-col>
                     <a-col :span="24">
@@ -145,7 +145,7 @@
                             </p>
                         </template>
                         <template v-else>
-                            <div>未上传数据</div>
+                            <p>未上传数据</p>
                         </template>
                     </a-col>
                     <a-col :span="8">
