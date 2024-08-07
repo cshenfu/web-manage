@@ -104,7 +104,7 @@
                                 </div>
                             </template>
                             <template v-else>
-                                <div>暂无<h4></h4></div>
+                                <div>未上传数据</div>
                             </template>
                         </div>
                     </a-col>
@@ -128,20 +128,24 @@
                     </a-col>
                     <a-col :span="24">
                         <span>避让区域</span>
-                        <template v-if="projectBuildCondition.geologicalSurveyReportFile?.objectKey">
-                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
+                        <template v-if="projectBuildCondition.avoidAreasFiles && projectBuildCondition.avoidAreasFiles.length">
+                            <p>
+                                <span class="area-name" v-for="item in projectBuildCondition.avoidAreasFiles" @click="downLoadFile(item.objectKey)">{{item.filename}}</span>
+                            </p>
                         </template>
                         <template v-else>
-                            <p>未上传数据</p>
+                            <div>未上传数据</div>
                         </template>
                     </a-col>
                     <a-col :span="24">
                         <span>可布机区域</span>
-                        <template v-if="projectBuildCondition.geologicalSurveyReportFile?.objectKey">
-                            <p>{{'(' + projectBuildCondition.geologicalReportType + ') '}}<a href="javascript:;" @click="downLoadFile(projectBuildCondition.geologicalSurveyReportFile.objectKey)">{{projectBuildCondition.geologicalSurveyReportFile.filename}}</a> </p>
+                        <template v-if="projectBuildCondition.canDeployableAreaFiles && projectBuildCondition.canDeployableAreaFiles.length">
+                            <p>
+                                <span class="area-name" v-for="item in projectBuildCondition.canDeployableAreaFiles" @click="downLoadFile(item.objectKey)">{{item.filename}}</span>
+                            </p>
                         </template>
                         <template v-else>
-                            <p>未上传数据</p>
+                            <div>未上传数据</div>
                         </template>
                     </a-col>
                     <a-col :span="8">
@@ -232,7 +236,7 @@
     import ProjectLog from './components/Log/Log.vue';
     import { getProjectDetail } from '../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
-    import {getCertificate} from '@/api/modules/public';
+    import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {
     obsClientInfo
@@ -508,6 +512,8 @@
         cableLayingMethodDesc:'',//线路铺设方式
         iceThicknessDesc: '', // 覆冰厚度
         powerGridDirtLevelDesc: '', //电网污秽等级
+        avoidAreasFiles:[], // 避让区域
+        canDeployableAreaFiles: [], // 可布机区域
     })
     // 当前项目
     const currentProject = ref();
@@ -539,9 +545,9 @@
                     // 项目投资设置
                     dataSource.value.map(ele => {
                         if (ele.dataIndex == 'depreciationResidual') {
-                            console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
+                            // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
                         }
-                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
+                        ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
                     })
                     operationLogs.value = res.data.operationLogs;
 
@@ -633,26 +639,36 @@
     }
     // 下载文件
     const downLoadFile = async(path) => {
-        let obsClient
-        await getCertificate().then((res) => {
-            if (res && res.data) {
-                const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
-                    endPoint: obsClientInfo.endPoint,
-                }
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-                console.log(obsClientInfo);
+        let data = `objectKey=${path}`
+        console.log('下载文件',data);
+        try {
+            let res = await getTempDownloadUrl(data)
+            if(res.code ===200 && res.data) {
+                window.open(res.data,'_blank')
             }
-        })
-        let url = await getFileUrl(decodeURIComponent(path),obsClient);
-        window.open(url);
+        }catch(err) {
+
+        }
+        // let obsClient
+        // await getCertificate().then((res) => {
+        //     if (res && res.data) {
+        //         const infos = {
+        //             ak: res.data.access,
+        //             sk: res.data.secret,
+        //             securityToken: res.data.securityToken,
+        //             endPoint: obsClientInfo.endPoint,
+        //         }
+        //         obsClient = new ObsClient({
+        //             access_key_id: infos['ak'], // ak
+        //             secret_access_key: infos['sk'], // sk
+        //             security_token: infos['securityToken'],
+        //             server: infos['endPoint'], // endPoint
+        //         });
+        //         console.log(obsClientInfo);
+        //     }
+        // })
+        // let url = await getFileUrl(decodeURIComponent(path),obsClient);
+        // window.open(url);
     }
     // 获取文件的url
     const getFileUrl = async (filePath,obsClient) => {

@@ -4,7 +4,12 @@ $primary-color: #036B64;
     // height: calc(100vh - 105px);
     // overflow-y: auto;
     padding-bottom: 24px;
-
+    .area-name{
+        margin-right: 10px;
+        cursor: pointer;
+        color: #036B64 !important;
+        font-weight: 500;
+    }
     .detail-component {
         background: #ffffff;
         padding: 24px;
