@@ -16,14 +16,14 @@
                 >
                 <li
                     class="user-tabs-li"
-                    @click="chooseTabs(4)"
-                    :class="activeKey == 4 ? 'active' : ''"
+                    @click="chooseTabs(3)"
+                    :class="activeKey == 3 ? 'active' : ''"
                     >排队中</li
                 >
                 <li
                     class="user-tabs-li"
-                    @click="chooseTabs(3)"
-                    :class="activeKey == 3 ? 'active' : ''"
+                    @click="chooseTabs(4)"
+                    :class="activeKey == 4 ? 'active' : ''"
                     >计算中</li
                 >
                 <li

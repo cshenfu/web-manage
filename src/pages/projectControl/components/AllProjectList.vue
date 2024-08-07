@@ -25,14 +25,14 @@
                 </div>
                 <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
                 <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
-                <div class="status-tag bind-icon" v-if="record.projectStatus == 4">排队中</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 3">排队中</div>
                 <div class="status-tag bind-icon" v-if="record.projectStatus == 2">初始化</div>
                 <div class="status-tag bind-icon" v-if="record.projectStatus == 8">文件待解析</div>
                 <div class="status-tag" v-if="record.projectStatus == 1">草稿</div>
                 <div
                     class="status-tag has-bind-icon"
                     @click.stop="showProjectProcess(record)"
-                    v-if="record.projectStatus == 3"
+                    v-if="record.projectStatus == 4"
                     >计算中</div
                 >
                 <div v-if="record.projectStatus == 9" class="status-content">
