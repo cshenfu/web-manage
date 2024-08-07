@@ -254,7 +254,7 @@
     }
 
     // 数据源常量
-    const dataSource = reactive([
+    const dataSource = ref([
         {
             name: '项目资金比例',
             dataIndex: 'fundingRatio',
@@ -266,9 +266,9 @@
         },
         {
             name: '风电机组5MW',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'windGroupJson',
             unit: '元/台',
-            default: 20,
+            default: '--',
             price: null,
             min: 1300,
             max: 1800,
@@ -276,9 +276,9 @@
         },
         {
             name: '塔筒387.21t',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'towerJson',
             unit: '元/台',
-            default: 20,
+            default: '--',
             price: null,
             min: 9800,
             max: 10800,
@@ -286,27 +286,27 @@
         },
         {
             name: '主变压器SZ18-100000/110',
-            dataIndex: 'fundingRatio',
+            dataIndex: 'boosterJson',
             unit: '元/台',
-            default: 20,
+            default: '--',
             price: null,
             min: 20,
             max: 100,
             isEdit: true,
         },
-        {
-            name: '110kV GIS组合电器',
-            dataIndex: 'fundingRatio',
-            unit: '元/套',
-            default: 20,
-            price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
-        },
+        // {
+        //     name: '110kV GIS组合电器',
+        //     dataIndex: 'fundingRatio',
+        //     unit: '元/套',
+        //     default: 20,
+        //     price: null,
+        //     min: 20,
+        //     max: 100,
+        //     isEdit: true,
+        // },
         {
             name: `无功补偿装置SVG（±20Mvar，35kV）`,
-            dataIndex: 'fundingRatio',
+            dataIndex: 'svgGroupJson',
             unit: '元/套',
             default: 20,
             price: null,
@@ -527,23 +527,62 @@
             getDetailInfo();
         }
     })
+    // 根据字段名称查找对应的index
+    const getIndex = (dataIndex) => {
+        const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
+        return index;
+    };
     const getDetailInfo = () => {
         getProjectDetail(
                 route.query.id
             ).then((res) => {
                 console.log(res);
                 if (res.code == 200) {
+                    const projectDetail = res.data.projectInvestmentSetup || {};
                     currentProject.value = res.data.companyDetailInfo;
                     projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
                     projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
                     // 项目投资设置
-                    dataSource.map(ele => {
+                    dataSource.value.map(ele => {
                         if (ele.dataIndex == 'depreciationResidual') {
                             // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
                         }
                         ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
                     })
                     operationLogs.value = res.data.operationLogs;
+
+                    // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
+                    const formatSpeParData = (sourceData, dataIndexArr) => {
+                        dataIndexArr.map((ele) => {
+                            const index = getIndex(ele);
+                            if (sourceData[ele]) {
+                                const jsons = JSON.parse(sourceData[ele]);
+                                if (index > -1) {
+                                    dataSource.value[index].isEdit = true;
+                                    dataSource.value[index].default = jsons.equipmentFee;
+                                    dataSource.value[index].name = jsons.name;
+                                    dataSource.value[index].unit = jsons.unit;
+                                    dataSource.value[index].price = null;
+                                    // 主变压器数据需要单独设置最大值最小值；
+                                    if (ele == 'boosterJson') {
+                                        dataSource.value[index].min = jsons.equipmentFee * 0.95;
+                                        dataSource.value[index].max = jsons.equipmentFee * 1.1;
+                                    }
+                                }
+                            } else {
+                                // 没有字段的，需要删除这条字段数据
+                                dataSource.value.splice(index, 1);
+                            }
+                        });
+                    };
+                    formatSpeParData(projectDetail,[
+                        'windGroupJson',
+                        'towerJson',
+                        'boosterJson',
+                        'svgGroupJson',
+                    ])
+
+
                 }
             })
     }
