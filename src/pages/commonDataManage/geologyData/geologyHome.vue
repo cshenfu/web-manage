@@ -118,8 +118,11 @@ export default {name: "geologyList"}
         deletMitt()
     })
     const initMitt =()=> {
+        if (sessionStorage.getItem('reGetListData')) {
+            sessionStorage.removeItem('reGetListData');
+            onInitAreaListData();
+        }
         mitt.on('reGetListData',()=>{
-            console.log('重新获取列表数据');
             onInitAreaListData();
         });
     }

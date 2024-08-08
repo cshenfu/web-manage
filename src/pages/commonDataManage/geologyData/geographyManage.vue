@@ -154,6 +154,7 @@
                 })
                 if (rew.code == 200) {
                     mitt.emit('reGetListData');
+                    sessionStorage.setItem('reGetListData', true);
                     currentCount == 0 && message.success('操作成功');
                     router.go(-1);
                 }
