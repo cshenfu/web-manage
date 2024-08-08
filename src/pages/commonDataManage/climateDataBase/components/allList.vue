@@ -62,7 +62,6 @@
         4: WIND_PRESSURE_TABLE_LIST_CLOUMN,
     };
     const router = useRouter();
-    const userListRef = ref();
     const tableData = ref([])
     const clomun = ref([]);
     const searchKey = ref({})
@@ -76,10 +75,10 @@
         clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);    
     }
     const loading = ref(false);
-    // 按钮操作
-    const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
+        page.value.pageNo = 1;
+        searchKey.value = val
         getTableData(val);
     };
     // 重置
@@ -116,7 +115,7 @@
     const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(userListRef.value.searchKey.value);
+        getTableData(searchKey.value);
     };
     // 汇总所有的数据
     const allListFn =async(params,type)=> {
@@ -140,7 +139,10 @@
             }
             if(res.data.list?.length  > 0) {
                 tableData.value = res.data.list
-                console.log(res,'我就是看看', tableData.value);
+                page.value.total = res.data.total
+            }else {
+                tableData.value = []
+                page.value.total = 0
             }
         } catch (error) {
             message.err(error.msg)
