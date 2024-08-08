@@ -1,10 +1,6 @@
 const thunderDetail= {
     infoList: [
         {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
-        {
             title: '所属区域',
             fields: 'areaName',
         },
@@ -37,10 +33,6 @@ const thunderDetail= {
 }
 const acidRainDetail= {
     infoList: [
-        {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -96,13 +88,9 @@ const acidRainDetail= {
         },
     ],
 }
-// 
+
 const temperatureDetail =  {
     infoList: [
-        {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -156,51 +144,27 @@ const temperatureDetail =  {
 const  windPressureDetail = {
     infoList: [
         {
-            title: '数据编号',
-            data: 'WHHFHDJJF',
-            fields: 'value1',
-        },
-        {
-            title: '所属区域',
-            data: 'WHHFHDJJF',
-            fields: 'value2',
-        },
-        {
             title: '数据类型',
-            data: 'WHHFHDJJF',
-            fields: 'value3',
+            fields: 'dataType',
         },
         {
             title: 'n=10',
-            data: 'WHHFHDJJF',
-            fields: 'value4',
+            fields: 'n10',
         },
         {
             title: 'n=50',
-            data: 'WHHFHDJJF',
-            fields: 'value5',
+            fields: 'n50',
         },
         {
             title: 'n=100',
-            data: 'WHHFHDJJF',
-            fields: 'value6',
+            fields: 'n100',
         }
     ],
     fileList: [
         {
             title: '数据来源',
             type: 'file',
-            fields: 'value10',
-            data: [
-                {
-                    name: '《基于信息扩散论的贵州》',
-                    url: 'xxxx',
-                },
-                {
-                    name: '《基于信息扩散论的贵州酸雨分析》',
-                    url: 'xxxx',
-                },
-            ],
+            fields: 'remark',
         }
     ],
 }
