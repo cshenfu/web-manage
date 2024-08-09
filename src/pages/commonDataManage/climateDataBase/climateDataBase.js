@@ -1,9 +1,5 @@
 const thunderDetail= {
     infoList: [
-        // {
-        //     title: '数据编号',
-        //     fields: 'id',
-        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -37,10 +33,6 @@ const thunderDetail= {
 }
 const acidRainDetail= {
     infoList: [
-        // {
-        //     title: '数据编号',
-        //     fields: 'id',
-        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -96,13 +88,9 @@ const acidRainDetail= {
         },
     ],
 }
-// 
+
 const temperatureDetail =  {
     infoList: [
-        // {
-        //     title: '数据编号',
-        //     fields: 'id',
-        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -155,34 +143,20 @@ const temperatureDetail =  {
 }
 const  windPressureDetail = {
     infoList: [
-        // {
-        //     title: '数据编号',
-        //     data: 'WHHFHDJJF',
-        //     fields: 'id',
-        // },
-        {
-            title: '所属区域',
-            data: 'WHHFHDJJF',
-            fields: 'areaName',
-        },
         {
             title: '数据类型',
-            data: 'WHHFHDJJF',
             fields: 'dataType',
         },
         {
             title: 'n=10',
-            data: 'WHHFHDJJF',
             fields: 'n10',
         },
         {
             title: 'n=50',
-            data: 'WHHFHDJJF',
             fields: 'n50',
         },
         {
             title: 'n=100',
-            data: 'WHHFHDJJF',
             fields: 'n100',
         }
     ],
@@ -190,17 +164,7 @@ const  windPressureDetail = {
         {
             title: '数据来源',
             type: 'file',
-            fields: 'dataType',
-            data: [
-                {
-                    name: '《基于信息扩散论的贵州》',
-                    url: 'xxxx',
-                },
-                {
-                    name: '《基于信息扩散论的贵州酸雨分析》',
-                    url: 'xxxx',
-                },
-            ],
+            fields: 'remark',
         }
     ],
 }

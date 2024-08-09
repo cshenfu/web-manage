@@ -1,9 +1,4 @@
 const THUNDER_TABLE_LIST_CLOUMN = [
-    // {
-    //     title: '数据编号',
-    //     width: 120,
-    //     dataIndex: 'id',
-    // },
     {
         title: '所属区域',
         width: 150,
@@ -32,12 +27,6 @@ const THUNDER_TABLE_LIST_CLOUMN = [
     },
 ];
 const CING_TABLE_LIST_CLOUMN = [
-    // {
-    //     title: '数据编号',
-    //     width: 120,
-    //     dataIndex: 'id',
-    //     selfHeader: 'selfName',
-    // },
     {
         title: '所属区域',
         width: 150,
@@ -81,12 +70,6 @@ const CING_TABLE_LIST_CLOUMN = [
     },
 ];
 const ACID_RAIN_TABLE_LIST_CLOUMN = [
-    // {
-    //     title: '数据编号',
-    //     width: 120,
-    //     dataIndex: 'id',
-    //     selfHeader: 'selfName',
-    // },
     {
         title: '所属区域',
         width: 150,
@@ -120,12 +103,6 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
     },
 ];
 const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
-    // {
-    //     title: '数据编号',
-    //     width: 120,
-    //     dataIndex: 'id',
-    //     selfHeader: 'selfName',
-    // },
     {
         title: '所属区域',
         width: 120,
@@ -184,12 +161,6 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
     },
 ];
 const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
-    // {
-    //     title: '数据编号',
-    //     width: 120,
-    //     dataIndex: 'id',
-    //     selfHeader: 'selfName',
-    // },
     {
         title: '所属区域',
         width: 120,

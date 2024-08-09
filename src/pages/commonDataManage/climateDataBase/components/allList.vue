@@ -62,7 +62,6 @@
         4: WIND_PRESSURE_TABLE_LIST_CLOUMN,
     };
     const router = useRouter();
-    const userListRef = ref();
     const tableData = ref([])
     const clomun = ref([]);
     const searchKey = ref({})
@@ -78,10 +77,10 @@
         page.value.pageNo = 1;    
     }
     const loading = ref(false);
-    // 按钮操作
-    const currentClickData = ref({});
     // 搜索
     const handleSearch = (val) => {
+        page.value.pageNo = 1;
+        searchKey.value = val
         getTableData(val);
     };
     // 重置
@@ -142,9 +141,11 @@
                     break;
             }
             if(res.data.list?.length  > 0) {
-                tableData.value = res.data.list;
-                page.value.total = res.data.total;
-                console.log(res,'我就是看看', tableData.value);
+                tableData.value = res.data.list
+                page.value.total = res.data.total
+            }else {
+                tableData.value = []
+                page.value.total = 0
             }
         } catch (error) {
             message.err(error.msg)
