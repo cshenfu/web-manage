@@ -1,9 +1,9 @@
 const thunderDetail= {
     infoList: [
-        {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
+        // {
+        //     title: '数据编号',
+        //     fields: 'id',
+        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -17,7 +17,7 @@ const thunderDetail= {
             fields: 'thunderstormDays',
         },
         {
-            title: '省数据',
+            title: '区域等级',
             fields: 'areaLevel',
         },
        
@@ -26,7 +26,7 @@ const thunderDetail= {
         {
             title: '数据来源',
             type: 'file',
-            fields: 'value10',
+            fields: 'dataType',
         },
         {
             title: '雷暴分布图',
@@ -37,10 +37,10 @@ const thunderDetail= {
 }
 const acidRainDetail= {
     infoList: [
-        {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
+        // {
+        //     title: '数据编号',
+        //     fields: 'id',
+        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -99,10 +99,10 @@ const acidRainDetail= {
 // 
 const temperatureDetail =  {
     infoList: [
-        {
-            title: '数据编号',
-            fields: 'codeNo',
-        },
+        // {
+        //     title: '数据编号',
+        //     fields: 'id',
+        // },
         {
             title: '所属区域',
             fields: 'areaName',
@@ -155,42 +155,42 @@ const temperatureDetail =  {
 }
 const  windPressureDetail = {
     infoList: [
-        {
-            title: '数据编号',
-            data: 'WHHFHDJJF',
-            fields: 'value1',
-        },
+        // {
+        //     title: '数据编号',
+        //     data: 'WHHFHDJJF',
+        //     fields: 'id',
+        // },
         {
             title: '所属区域',
             data: 'WHHFHDJJF',
-            fields: 'value2',
+            fields: 'areaName',
         },
         {
             title: '数据类型',
             data: 'WHHFHDJJF',
-            fields: 'value3',
+            fields: 'dataType',
         },
         {
             title: 'n=10',
             data: 'WHHFHDJJF',
-            fields: 'value4',
+            fields: 'n10',
         },
         {
             title: 'n=50',
             data: 'WHHFHDJJF',
-            fields: 'value5',
+            fields: 'n50',
         },
         {
             title: 'n=100',
             data: 'WHHFHDJJF',
-            fields: 'value6',
+            fields: 'n100',
         }
     ],
     fileList: [
         {
             title: '数据来源',
             type: 'file',
-            fields: 'value10',
+            fields: 'dataType',
             data: [
                 {
                     name: '《基于信息扩散论的贵州》',

@@ -56,12 +56,12 @@
                 </template>
             </a-cascader>
 
-            <a-input v-model:value="searchKey.codeNo" placeholder="数据编号" class="site-input-right search-item-box"
+            <!-- <a-input v-model:value="searchKey.codeNo" placeholder="数据编号" class="site-input-right search-item-box"
                 style="width: 240px; text-align: center" allowClear>
                 <template #suffix>
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
-            </a-input>
+            </a-input> -->
         </a-flex>
     </SearchBar>
 </template>
@@ -72,7 +72,7 @@ import { reactive, ref, onActivated, onBeforeUnmount, onDeactivated, onMounted, 
 import { getProvince } from '@/api/modules/public';
 import { USER_COMMON_DATA_STATUS, PUBLIC_COMMON_STATUS, filterAreaInfo, RANGE_TYPE_PROVINCE } from '../../commonData'
 import mitt from '@/utils/eventBus';
-const emit = defineEmits(['getModeType']);
+const emit = defineEmits(['getModeType', 'addEvent', 'importFileEvent']);
 const searchKey = ref({
     activeKey: 1,
     modeType: 'b',
@@ -84,7 +84,7 @@ const searchKey = ref({
 const rangeTypeOptions = RANGE_TYPE_PROVINCE;
 const areaCodeData = ref([]);
 const areaCodeOptions = ref([]);
-const defaultModeType = ref('a')
+const defaultModeType = ref('b')
 const dateFormat = 'YYYY-MM-DD HH:mm:ss';
 const statusData = computed(() => {
     searchKey.value.status = null;
@@ -98,11 +98,11 @@ const chooseTabs = (index) => {
 };
 // 新增数据弹窗
 const importFile =()=> {
-    openAddClimateTipsModal.value = true;
+    // openAddClimateTipsModal.value = true;
+    emit('importFileEvent');
 }
 const add = () => {
-    openTipsOpenModal.value = true;
-    tipTitle.value = '新增数据';
+    emit('addEvent', '新增数据');
 };
 // 搜索
 const handleSearch = () => {
@@ -110,6 +110,7 @@ const handleSearch = () => {
 };
 // 重置
 const resetSearch = () => {
+    searchKey.value.affiliationCode = [];
     searchKey.value.modeType = defaultModeType.value;
     searchKey.value.value1 = '1';
     searchKey.value.value2 = '';

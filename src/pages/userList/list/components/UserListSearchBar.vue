@@ -84,7 +84,7 @@
                 v-model:selectValue="searchKey.companyName"
                 :options="companyNameOptonins"
                 :show-arrow="false"
-                :filter-option="false"
+                :filter-option="true"
                 :not-found-content="notFoundContent"
                 @search="handleSearchCompanyName"
                 @updateSearch="handleSearch"
@@ -233,7 +233,7 @@
         }
         console.log('search',val);
         let data  = {
-            companyName:val,
+            // companyName:val,
             page: 1,
             pageSize: 100,
         }

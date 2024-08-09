@@ -156,11 +156,11 @@
                     mitt.emit('reGetListData');
                     sessionStorage.setItem('reGetListData', true);
                     currentCount == 0 && message.success('操作成功');
-                    router.go(-1);
+                    goBack();
                 }
             } else {
                 currentCount == 0 && message.success('操作成功');
-                router.go(-1);
+                goBack();
             }
         }
     };

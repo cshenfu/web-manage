@@ -12,7 +12,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     },
     {
         title: '项目区域',
-        width: 220,
+        width: 160,
         scopedSlots: 'provinceName',
     },
     {

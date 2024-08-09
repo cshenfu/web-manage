@@ -1,7 +1,7 @@
 <template>
     <div class="climate-list-content">
         <div class="climate-content">
-            <searchBar ref="climateListRef" @getModeType="getModeType"></searchBar>
+            <searchBar ref="climateListRef" @getModeType="getModeType" @addEvent="showAddModal" @importFileEvent="showImportFileModal"></searchBar>
             <climateMap v-if="modeType =='a'"></climateMap>
             <List  v-if="modeType =='b'"></List>
         </div>
@@ -77,6 +77,10 @@
     const handleChangeAddClimateModal = (val) => {
         console.log('关闭新增', val);
     };
+    // 显示导入弹窗
+    const showImportFileModal = () => {
+        openAddClimateTipsModal.value = true;
+    }
 
     // 新增操作
     const openFormRef = ref(null);
@@ -85,6 +89,11 @@
     let openFormData = reactive({
         type: '1',
     });
+    // 显示新增弹窗
+    const showAddModal = (title) => {
+        tipTitle.value = title;
+        openTipsOpenModal.value = true;
+    }
     const handleChangeOpenModal = (value) => {
         if (value) {
             router.push({

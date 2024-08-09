@@ -18,7 +18,7 @@
                 </div>
                 <template v-if="!problemList.length">
                     <div class="tuning-example"
-                        >导入前请先下载数据模版，<span @click="downloadFile()">下载模版</span></div
+                        >导入前请先下载数据模版，<span @click="downloadFile('https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx')">下载模版</span></div
                     >
                     <a-upload
                         class="content-add-upload"
@@ -216,6 +216,7 @@
 
         span {
             color: #036b64;
+            cursor: pointer;
         }
     }
 

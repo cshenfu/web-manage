@@ -73,7 +73,9 @@
     });
     // 根据activeKey获取改变column值
     const initColumn = (val) => {
-        clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);    
+        clomun.value = _.cloneDeep(TABLE_COLUMNS[val]);
+        page.value.total = 0;
+        page.value.pageNo = 1;    
     }
     const loading = ref(false);
     // 按钮操作
@@ -114,9 +116,10 @@
     };
     // 获取页面分页
     const changePage = (val) => {
+        console.log(val);
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(userListRef.value.searchKey.value);
+        getTableData(searchKey.value);
     };
     // 汇总所有的数据
     const allListFn =async(params,type)=> {
@@ -139,7 +142,8 @@
                     break;
             }
             if(res.data.list?.length  > 0) {
-                tableData.value = res.data.list
+                tableData.value = res.data.list;
+                page.value.total = res.data.total;
                 console.log(res,'我就是看看', tableData.value);
             }
         } catch (error) {

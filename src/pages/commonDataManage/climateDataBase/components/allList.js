@@ -1,9 +1,9 @@
 const THUNDER_TABLE_LIST_CLOUMN = [
-    {
-        title: '数据编号',
-        width: 120,
-        dataIndex: 'codeNo',
-    },
+    // {
+    //     title: '数据编号',
+    //     width: 120,
+    //     dataIndex: 'id',
+    // },
     {
         title: '所属区域',
         width: 150,
@@ -32,16 +32,16 @@ const THUNDER_TABLE_LIST_CLOUMN = [
     },
 ];
 const CING_TABLE_LIST_CLOUMN = [
-    {
-        title: '数据编号',
-        width: 120,
-        dataIndex: 'value1',
-        selfHeader: 'selfName',
-    },
+    // {
+    //     title: '数据编号',
+    //     width: 120,
+    //     dataIndex: 'id',
+    //     selfHeader: 'selfName',
+    // },
     {
         title: '所属区域',
         width: 150,
-        dataIndex: 'value2',
+        dataIndex: 'areaName',
     },
     {
         title: '市总量/覆盖量/覆盖率',
@@ -56,7 +56,7 @@ const CING_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'value6',
+        dataIndex: 'dataType',
     },
     {
         title: '数据文件',
@@ -81,12 +81,12 @@ const CING_TABLE_LIST_CLOUMN = [
     },
 ];
 const ACID_RAIN_TABLE_LIST_CLOUMN = [
-    {
-        title: '数据编号',
-        width: 120,
-        dataIndex: 'codeNo',
-        selfHeader: 'selfName',
-    },
+    // {
+    //     title: '数据编号',
+    //     width: 120,
+    //     dataIndex: 'id',
+    //     selfHeader: 'selfName',
+    // },
     {
         title: '所属区域',
         width: 150,
@@ -97,11 +97,11 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
         width: 150,
         dataIndex: 'dataType',
     },
-    {
-        title: '降雨pH均值',
-        width: 150,
-        scopedSlots: 'ph56SamplesNum',
-    },
+    // {
+    //     title: '降雨pH均值',
+    //     width: 150,
+    //     scopedSlots: 'ph56SamplesNum',
+    // },
     {
         title: 'ph<5.6样本数',
         width: 150,
@@ -120,12 +120,12 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
     },
 ];
 const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
-    {
-        title: '数据编号',
-        width: 120,
-        dataIndex: 'codeNo',
-        selfHeader: 'selfName',
-    },
+    // {
+    //     title: '数据编号',
+    //     width: 120,
+    //     dataIndex: 'id',
+    //     selfHeader: 'selfName',
+    // },
     {
         title: '所属区域',
         width: 120,
@@ -184,41 +184,41 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
     },
 ];
 const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
-    {
-        title: '数据编号',
-        width: 120,
-        dataIndex: 'value1',
-        selfHeader: 'selfName',
-    },
+    // {
+    //     title: '数据编号',
+    //     width: 120,
+    //     dataIndex: 'id',
+    //     selfHeader: 'selfName',
+    // },
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'value2',
+        dataIndex: 'areaName',
     },
     {
         title: '数据类型',
         width: 120,
-        dataIndex: 'value1',
+        dataIndex: 'dataType',
     },
     {
         title: 'n=10',
         width: 120,
-        dataIndex: 'value2',
+        dataIndex: 'n10',
     },
     {
         title: 'n=50',
         width: 120,
-        dataIndex: 'value2',
+        dataIndex: 'n50',
     },
     {
         title: 'n=100',
         width: 120,
-        dataIndex: 'value2',
+        dataIndex: 'n100',
     },
     {
         title: '更新时间',
         width: 120,
-        dataIndex: 'value2',
+        scopedSlots: 'updateTime',
     },
     {
         title: '操作',
