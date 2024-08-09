@@ -143,7 +143,7 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        // debugger
+        debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
@@ -156,11 +156,17 @@
                     mitt.emit('reGetListData');
                     sessionStorage.setItem('reGetListData', true);
                     currentCount == 0 && message.success('操作成功');
-                    goBack();
+                    // goBack();
+                    router.push({
+                        path: '/geology/list'
+                    })
                 }
             } else {
                 currentCount == 0 && message.success('操作成功');
-                goBack();
+                // goBack();
+                router.push({
+                        path: '/geology/list'
+                    })
             }
         }
     };
