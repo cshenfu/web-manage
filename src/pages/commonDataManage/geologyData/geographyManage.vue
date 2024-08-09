@@ -116,6 +116,7 @@
     } from '@/api/modules/geology.js';
     import { downLoadFile } from '../commonData';
     const geologyFile = ref(null);
+    const geologyId = ref('');
     const obsUpload = useObsUpload();
     const acceptFileTypes = ref('.shp,.shx,.prj,.dbf,.xml,.sbx,.cpg,.sbn');
     // 高程ref
@@ -143,13 +144,13 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        debugger
+        // debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
             if (route.query.sourceType == 2 && route.query.status == 4) {
                 const rew = await updateGeologyStatus({
-                    geologyId: route.query.id,
+                    geologyId: route.query.id ? route.query.id : sessionStorage.getItem('geologyId'),
                     status: 5
                 })
                 if (rew.code == 200) {
@@ -224,7 +225,7 @@
                     await postData({
                         filePath: JSON.stringify(formatsSubFiles),
                         fileType: fileType,
-                        geologyId: route.query.id,
+                        geologyId: route.query.id ? route.query.id : sessionStorage.getItem('geologyId'),
                     }, dataGroupLength);
                 }
             }
@@ -466,6 +467,7 @@
     onMounted(() => {
         formatUploadFileData.value = {};
         if (route.query.id) {
+            sessionStorage.setItem('geologyId', route.query.id);
             echoFileDataEvent();
         }
     });
