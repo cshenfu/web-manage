@@ -35,11 +35,11 @@
             <fileGroup
                 ref="elevationFileGroupRef"
                 :simple="true"
-                :maxFileSize="3072"
-                :file-up-desc="'支持tif格式，最多上传1个文件，文件最大3GB'"
+                :maxFileSize="1024*5"
+                :file-up-desc="'支持zip格式，最多上传1个文件，文件最大500M'"
                 :maxNum="1"
-                :acceptFileType="'.tif'"
-                :essentialFileType="['.tif']"
+                :acceptFileType="'.zip'"
+                :essentialFileType="['.zip']"
             ></fileGroup>
         </div>
         <div class="flex-box">
@@ -95,7 +95,7 @@
     <div class="loading-template" v-if="loading">
         <a-spin size="large" />
         <span>
-            正在上传 第 {{ finishUploadFilesLength }} 个文件，共
+            正在上传 第 {{ (finishUploadFilesLength + 1) <= waitingUploadFilesLength ? (finishUploadFilesLength + 1) : waitingUploadFilesLength }} 个文件，共
             {{ waitingUploadFilesLength }} 个文件
         </span>
     </div>
