@@ -67,7 +67,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>倾向轮毂高度</span>
-                        <p> {{ projectBaseInfo.preferDeviceHight ? projectBaseInfo.preferDeviceHight :'--' }}</p>
+                        <p> {{ projectBaseInfo.preferHubHeight ? projectBaseInfo.preferHubHeight :'--' }}</p>
                     </a-col>
                     <a-col :span="24">
                         <span>风机点位坐标</span>
@@ -87,7 +87,8 @@
                 <a-row>
                     <a-col :span="24">
                         <span>拟接入变电站额定电压</span>
-                        <p>{{projectBuildCondition.substationRatedVoltage == 1 ? '110kV' :projectBuildCondition.substationRatedVoltage == 2 ? '220kV' : '--'}}</p>
+                        <!-- <p>{{projectBuildCondition.substationRatedVoltage == 1 ? '110kV' :projectBuildCondition.substationRatedVoltage == 2 ? '220kV' : '--'}}</p> -->
+                        <p>{{projectBuildCondition.substationRatedVoltage}}kV</p>
                     </a-col>
                     <a-col :span="24">
                         <span>测风塔数据</span>
