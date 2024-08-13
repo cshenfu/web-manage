@@ -35,7 +35,7 @@
             <fileGroup
                 ref="elevationFileGroupRef"
                 :simple="true"
-                :maxFileSize="1024*5"
+                :maxFileSize="1024 * 5"
                 :file-up-desc="'支持zip格式，最多上传1个文件，文件最大500M'"
                 :maxNum="1"
                 :acceptFileType="'.zip'"
@@ -69,9 +69,10 @@
             <p>可布机区域</p>
             <fileGroup
                 ref="deployFileGroupRef"
-                :maxGroupNum="5"
+                :maxGroupNum="1"
                 :maxFileSize="50"
                 :acceptFileType="acceptFileTypes"
+                :file-up-desc="'支持shp文件，一个shp通常有.shp/.shx/.prj/.dbf（这4个格式必须有）.xml/.sbx/.cpg/.sbn文件格式组成。最多上传1个shp文件，文件最大50M'"
                 :essentialFileType="['.shp', '.shx', '.prj', '.dbf']"
             ></fileGroup>
         </div>
@@ -95,8 +96,13 @@
     <div class="loading-template" v-if="loading">
         <a-spin size="large" />
         <span>
-            正在上传 第 {{ (finishUploadFilesLength + 1) <= waitingUploadFilesLength ? (finishUploadFilesLength + 1) : waitingUploadFilesLength }} 个文件，共
-            {{ waitingUploadFilesLength }} 个文件
+            正在上传 第
+            {{
+                finishUploadFilesLength + 1 <= waitingUploadFilesLength
+                    ? finishUploadFilesLength + 1
+                    : waitingUploadFilesLength
+            }}
+            个文件，共 {{ waitingUploadFilesLength }} 个文件
         </span>
     </div>
 </template>
@@ -116,7 +122,6 @@
     } from '@/api/modules/geology.js';
     import { downLoadFile } from '../commonData';
     const geologyFile = ref(null);
-    const geologyId = ref('');
     const obsUpload = useObsUpload();
     const acceptFileTypes = ref('.shp,.shx,.prj,.dbf,.xml,.sbx,.cpg,.sbn');
     // 高程ref
@@ -144,36 +149,38 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        // debugger
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
             if (route.query.sourceType == 2 && route.query.status == 4) {
                 const rew = await updateGeologyStatus({
-                    geologyId: route.query.id ? route.query.id : sessionStorage.getItem('geologyId'),
-                    status: 5
-                })
+                    geologyId: route.query.id
+                        ? route.query.id
+                        : sessionStorage.getItem('geologyId'),
+                    status: 5,
+                });
                 if (rew.code == 200) {
                     mitt.emit('reGetListData');
                     sessionStorage.setItem('reGetListData', true);
                     currentCount == 0 && message.success('操作成功');
                     // goBack();
                     router.push({
-                        path: '/geology/list'
-                    })
+                        path: '/geology/list',
+                    });
                 }
             } else {
                 currentCount == 0 && message.success('操作成功');
                 // goBack();
                 router.push({
-                        path: '/geology/list'
-                    })
+                    path: '/geology/list',
+                });
             }
         }
     };
     const submit = async () => {
-        let dataGroupLength = Object.values(formatUploadFileData.value).filter(item => !!item).length;
-        // debugger
+        let dataGroupLength = Object.values(formatUploadFileData.value).filter(
+            (item) => !!item,
+        ).length;
         for (const key in formatUploadFileData.value) {
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
                 const element = formatUploadFileData.value[key];
@@ -207,7 +214,9 @@
                                 formatData.push({
                                     fileName: e.name,
                                     // 如果filePath是个对象就给对象，如果是数组就给数组项
-                                    filePath: subElement['filePath'][eIndex]['filePath'] ? subElement['filePath'][eIndex]['filePath'] : subElement['filePath'][eIndex],
+                                    filePath: subElement['filePath'][eIndex]['filePath']
+                                        ? subElement['filePath'][eIndex]['filePath']
+                                        : subElement['filePath'][eIndex],
                                     fileSuffix: subElement['fileTypes'][eIndex],
                                 });
                             });
@@ -222,11 +231,16 @@
                         }
                     }
                     dataGroupLength--;
-                    await postData({
-                        filePath: JSON.stringify(formatsSubFiles),
-                        fileType: fileType,
-                        geologyId: route.query.id ? route.query.id : sessionStorage.getItem('geologyId'),
-                    }, dataGroupLength);
+                    await postData(
+                        {
+                            filePath: JSON.stringify(formatsSubFiles),
+                            fileType: fileType,
+                            geologyId: route.query.id
+                                ? route.query.id
+                                : sessionStorage.getItem('geologyId'),
+                        },
+                        dataGroupLength,
+                    );
                 }
             }
         }
@@ -240,17 +254,28 @@
                 const element = itemTypeData[key];
                 console.log(element.fileList.length, '---数量');
                 if (element.fileList.length) {
-                    element.fileList.map(async (ele, eleIndex) => {
+                    // element.fileList.map(async (ele, eleIndex) => {
+                    //     await uploadItemToOBS(
+                    //         ele,
+                    //         eleIndex,
+                    //         key,
+                    //         originKey,
+                    //         element.fileList.length,
+                    //     );
+                    //     console.log('刷卡缴费',eleIndex);
+                    //     // debugger
+                    //     // uploadFileToOBS( itemTypeData, originKey);
+                    // });
+                    for (let index = 0; index < element.fileList.length; index++) {
+                        const ele = element.fileList[index];
                         await uploadItemToOBS(
                             ele,
-                            eleIndex,
+                            index,
                             key,
                             originKey,
                             element.fileList.length,
                         );
-                        // debugger
-                        // uploadFileToOBS( itemTypeData, originKey);
-                    });
+                    }
                 }
             }
         }
@@ -265,6 +290,7 @@
             } else {
                 // 原本数据没有路径情况下再去上传OBS
                 let uploadResult = await obsUpload.uploadFile(file);
+                console.log('文件路径', uploadResult.obsPath);
                 const result = {
                     filePath: uploadResult.obsPath,
                     fileName: file.name,
@@ -277,11 +303,10 @@
             console.log(waitingUploadFilesLength.value, finishUploadFilesLength.value);
             if (
                 finishUploadFilesLength.value !== 0 &&
-                waitingUploadFilesLength.value === (finishUploadFilesLength.value)
+                waitingUploadFilesLength.value === finishUploadFilesLength.value
             ) {
                 // 代表文件全部上传完毕
                 loading.value = false;
-                console.log('进来了吗');
                 submit();
             }
         } catch (error) {
@@ -386,8 +411,7 @@
                         };
                         if (item.type) {
                             // 道路数据类型回填
-                            formatUploadFileData.value[fileItem][item.fileName]['type'] =
-                                item.type;
+                            formatUploadFileData.value[fileItem][item.fileName]['type'] = item.type;
                         }
                     }
                 });
