@@ -67,7 +67,7 @@
                     </a-col>
                     <a-col :span="24">
                         <span>倾向轮毂高度</span>
-                        <p> {{ projectBaseInfo.preferDeviceHight ? projectBaseInfo.preferDeviceHight :'--' }}</p>
+                        <p> {{ projectBaseInfo.preferHubHeight ? projectBaseInfo.preferHubHeight :'--' }}</p>
                     </a-col>
                     <a-col :span="24">
                         <span>风机点位坐标</span>
@@ -87,7 +87,8 @@
                 <a-row>
                     <a-col :span="24">
                         <span>拟接入变电站额定电压</span>
-                        <p>{{projectBuildCondition.substationRatedVoltage == 1 ? '110kV' :projectBuildCondition.substationRatedVoltage == 2 ? '220kV' : '--'}}</p>
+                        <!-- <p>{{projectBuildCondition.substationRatedVoltage == 1 ? '110kV' :projectBuildCondition.substationRatedVoltage == 2 ? '220kV' : '--'}}</p> -->
+                        <p>{{projectBuildCondition.substationRatedVoltage}}kV</p>
                     </a-col>
                     <a-col :span="24">
                         <span>测风塔数据</span>
@@ -318,7 +319,7 @@
             name: '定员人数',
             dataIndex: 'fixNumPerson',
             unit: '人',
-            default: 12,
+            default: 10,
             price: null,
             min: 1,
             max: 100,
@@ -336,7 +337,7 @@
             name: '长期贷款利率',
             dataIndex: 'longLoanRate',
             unit: '%',
-            default: 4.9,
+            default: 4.25,
             price: null,
             min: 0,
             max: 20,
@@ -345,7 +346,7 @@
             name: '短期贷款利率',
             dataIndex: 'shortLoanRate',
             unit: '%',
-            default: 3.2,
+            default: 3.55,
             price: null,
             min: 0,
             max: 20,
@@ -417,7 +418,7 @@
             name: '折旧年限',
             dataIndex: 'depreciationPeriod',
             unit: '年',
-            default: 20,
+            default: 5,
             price: null,
             min: 5,
             max: 20,
