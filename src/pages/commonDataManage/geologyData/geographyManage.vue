@@ -36,7 +36,7 @@
                 ref="elevationFileGroupRef"
                 :simple="true"
                 :maxFileSize="1024 * 5"
-                :file-up-desc="'支持zip格式，最多上传1个文件，文件最大500M'"
+                :file-up-desc="'支持zip格式，最多上传1个文件，文件最大5G'"
                 :maxNum="1"
                 :acceptFileType="'.zip'"
                 :essentialFileType="['.zip']"
