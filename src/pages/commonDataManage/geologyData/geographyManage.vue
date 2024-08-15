@@ -188,19 +188,19 @@
                     const formatsSubFiles = [];
                     let fileType = '';
                     switch (key) {
-                        case '已有道路':
+                        case 'ExistingRoad':
                             fileType = 7;
                             break;
-                        case '避让数据':
+                        case 'AreaOfAvoidance':
                             fileType = 5;
                             break;
-                        case '可布机区域':
+                        case 'MachineArea':
                             fileType = 8;
                             break;
-                        case '粗糙度':
+                        case 'Roughness':
                             fileType = 2;
                             break;
-                        case '高程数据':
+                        case 'ElevationData':
                             fileType = 4;
                             break;
                         default:
@@ -224,7 +224,7 @@
                                 fileName: subKey,
                                 files: formatData,
                             };
-                            if (key == '已有道路' || key == '避让数据') {
+                            if (key == 'ExistingRoad' || key == 'AreaOfAvoidance') {
                                 obj['type'] = element[subKey]['type'];
                             }
                             formatsSubFiles.push(obj);
@@ -337,7 +337,7 @@
         }
         waitingUploadFilesLength.value = 0;
         finishUploadFilesLength.value = 0;
-        const arrsDesc = ['高程数据', '避让数据', '已有道路', '粗糙度', '可布机区域'];
+        const arrsDesc = ['ElevationData', 'AreaOfAvoidance', 'ExistingRoad', 'Roughness', 'MachineArea'];
         const arrs = [
             elevationFileGroupRef.value,
             avoidFileGroupRef.value,
@@ -427,24 +427,24 @@
         );
 
         avoidFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['避让数据'],
+            formatUploadFileData.value['AreaOfAvoidance'],
             route.query.id,
             5,
         );
 
         roadFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['已有道路'],
+            formatUploadFileData.value['ExistingRoad'],
             route.query.id,
             7,
         );
 
         coarseFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['粗糙度'],
+            formatUploadFileData.value['Roughness'],
             route.query.id,
             2,
         );
         deployFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['可布机区域'],
+            formatUploadFileData.value['MachineArea'],
             route.query.id,
             8,
         );
@@ -465,19 +465,19 @@
                     filesData.map((ele) => {
                         switch (ele.fileType) {
                             case 4:
-                                filterDetailFiles('高程数据', 4, filesData);
+                                filterDetailFiles('ElevationData', 4, filesData);
                                 break;
                             case 5:
-                                filterDetailFiles('避让数据', 5, filesData);
+                                filterDetailFiles('AreaOfAvoidance', 5, filesData);
                                 break;
                             case 7:
-                                filterDetailFiles('已有道路', 7, filesData);
+                                filterDetailFiles('ExistingRoad', 7, filesData);
                                 break;
                             case 8:
-                                filterDetailFiles('可布机区域', 8, filesData);
+                                filterDetailFiles('MachineArea', 8, filesData);
                                 break;
                             case 2:
-                                filterDetailFiles('粗糙度', 2, filesData);
+                                filterDetailFiles('Roughness', 2, filesData);
                                 break;
                             case 1:
                                 filterDetailFiles('地形图', 1, filesData);
