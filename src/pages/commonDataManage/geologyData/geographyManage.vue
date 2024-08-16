@@ -421,7 +421,7 @@
             // }
         });
         elevationFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['高程数据'],
+            formatUploadFileData.value['ElevationData'],
             route.query.id,
             4,
         );
