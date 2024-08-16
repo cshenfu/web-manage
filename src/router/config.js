@@ -143,7 +143,20 @@ export const routes = [{
                             menuKey: 'project',
                             activeKey: 'projectList',
                         },
-                    }, {
+                    }, 
+                    {
+                        path: '/projectContro/autoDetail',
+                        name: 'autoProjectDetail',
+                        component: () => import('@/pages/projectControl/AutoProjectDetail.vue'),
+                        meta: {
+                            title: '自动布机项目详情',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
+                        },
+                    }, 
+                    {
                         path: '/projectContro/progress',
                         name: 'projectProgress',
                         component: () => import('@/pages/projectControl/ProjectProgress.vue'),

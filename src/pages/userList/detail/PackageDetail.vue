@@ -1,10 +1,11 @@
 <template>
   <div class="my-package">
     <template v-if="isHasBuy">
+      <!-- Todo -->
       <ul class="my-package-tab">
         <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电可研</li>
-        <!-- <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">风电厂项目建议书</li>
-        <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
+        <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">自动布机</li>
+        <!-- <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
       </ul>
       <div class="package-content">
         <iconpark-icon name="fuwucishu" class="fuwu-cishu"></iconpark-icon>

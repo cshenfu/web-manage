@@ -6,6 +6,11 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         selfHeader:'selfName'
     },
     {
+        title: '项目类型', 
+        width: 120,
+        dataIndex: 'projectType', //Todo需要更改字段
+    },
+    {
         title: '客户名称',
         width:160,
         dataIndex: 'companyName',

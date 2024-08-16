@@ -455,16 +455,17 @@
         modalUlData.value = true;
         openTipsModal.value = true;
     };
+    // Todo需要确认值
     // 包含功能常量
     const featureOptions = reactive([
         {
             label: '一键风电可研',
             value: 1,
         },
-        // {
-        //     label: '风电场项目建议书',
-        //     value: 2,
-        // },
+        {
+            label: '自动布机',
+            value: 2,
+        },
         // {
         //     label: '风电场资源评价',
         //     value: 3,

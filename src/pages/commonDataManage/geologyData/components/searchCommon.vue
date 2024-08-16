@@ -45,6 +45,7 @@
                 :fieldNames="{ label: 'regionName', value: 'regionCode', children: 'subList' }"
                 v-model:value="searchInfo.geo"
                 :options="areaCodeOptions"
+                @change="handleSearchEvent"
                 placeholder="省市区"
             />
             <select-search

@@ -131,18 +131,28 @@ const goAttachment = (val)=> {
     window.open(val.attachment.objectKey)
     
 }
-watch(() => props.activeKey, (nl, ol) => {
-    page.value.pageNo = 1
-    searchKey.value.dataTime = []
-    searchKey.value.projectId = ''
-    if (nl == 1) {
-        tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
-    } else {
-        tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN
-
-    }
-    initData()
-},{immediate:true})
+watch(
+    [() => props.activeKey, () => props.packageType],
+        (nl, ol) => {
+            console.log(nl);
+            dataList.value = [];
+            page.value.pageNo = 1;
+            if (nl[0] == 1) {
+                tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN;
+            } else {
+                tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
+            }
+            //  Todo需要传值
+            if (nl[1] == 1) {
+                initData();
+            } else {
+            }
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+)
 onBeforeMount(() => {
     // tableColumn.value = OPENGING_RECORD_TABLE_LIST_CLOUMN
 })
