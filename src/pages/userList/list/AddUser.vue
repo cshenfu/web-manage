@@ -614,8 +614,8 @@
         ],
         // contactTel: [{ name: '', tel: '' }],
         customer: {
-            customerName: '',
-            customerTel: '',
+            accountManagerName: '屈付鹏',
+            accountManagerTel: '15562598617',
         },
         designCompany: 1,
         designName	: ''
