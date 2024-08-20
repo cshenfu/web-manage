@@ -617,6 +617,8 @@
             path: '/geology/geography',
             query: {
                 id: row.id,
+                sourceType: props.activeKey,
+                status: row.status
             },
         });
     };
