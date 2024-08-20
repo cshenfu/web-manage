@@ -45,3 +45,7 @@ export async function calculateGeologyStatus(data) {
 export async function updateGeologyCite(data) {
     return await publicService.post('/admin-api/system/geology/updateGeologyCite', data);
 }
+// 复制地质数据（公共）
+export async function copyGeologyData(data) {
+    return await publicService.post('/admin-api/system/geology/copyGeology', data);
+}
