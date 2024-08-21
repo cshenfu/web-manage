@@ -395,7 +395,7 @@
                 templateTableData.value = res.data.list.map((m)=> {
                     return {
                         ...m,
-                        'createTimeCheck': dayjs(m.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                        'updateTimeCheck': dayjs(m.updateTime).format('YYYY-MM-DD HH:mm:ss'),
                     }
                 });
             }

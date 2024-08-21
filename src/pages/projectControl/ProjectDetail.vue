@@ -41,15 +41,12 @@
                     <a-col :span="24">
                         <span>场区地形</span>
                         <p>--</p>
-                        <!-- <p>山地</p>
+                        <!-- <p>山地</p> -->
                         <div class="file-list">
-                            <span>
-                                <a-image src="../../assets/img/login/login-logo.png" alt="" />
-                            </span>
-                            <span>
-                                <a-image src="../../assets/img/login/login-logo.png" alt="" />
-                            </span>
-                        </div> -->
+                            <div class="file-list-imgs">
+                                <a-image style="width: 50px;height:50px;font-size: 12px;" v-for="(m,childIndex) in projectBuildCondition.terrainFiles" :src="m.obsPath" :key="childIndex"></a-image>
+                            </div>
+                        </div>
                     </a-col>
                     <a-col :span="24">
                         <span>储能系统</span>
@@ -512,6 +509,8 @@
         powerGridDirtLevelDesc: '', //电网污秽等级
         avoidAreasFiles:[], // 避让区域
         canDeployableAreaFiles: [], // 可布机区域
+        terrainFiles: [], // 地形现场图片
+
     })
     // 当前项目
     const currentProject = ref();
@@ -579,12 +578,17 @@
                         'boosterJson',
                         'svgGroupJson',
                     ])
-                    projectBuildCondition.value.windTowerDataFiles.forEach(item => {
+                    projectBuildCondition.value.terrainFiles && projectBuildCondition.value.terrainFiles.forEach(async(item) => {
+                            let path = await getTowerImg(item.objectKey)
+                            item.obsPath = path
+                    })
+                    projectBuildCondition.value.windTowerDataFiles && projectBuildCondition.value.windTowerDataFiles.forEach(item => {
                         item.attachments.forEach(async(m) => {
                             let path = await getTowerImg(m.objectKey)
                             m.obsPath = path
                         })
                     })
+                    console.log('数据呢',projectBuildCondition.value.terrainFiles);
 
                 }
             })

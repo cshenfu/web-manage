@@ -75,11 +75,11 @@ $primary-color: #036B64;
                             color: $primary-color;
                             margin-bottom: 14px;
                         }
-                        .file-list-imgs {
-                            margin-bottom: 14px;
-                            :deep(.ant-image ) {
-                                margin-right: 10px;
-                            }
+                    }
+                    .file-list-imgs {
+                        margin-bottom: 14px;
+                        :deep(.ant-image ) {
+                            margin-right: 10px;
                         }
                     }
 
