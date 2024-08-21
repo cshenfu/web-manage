@@ -19,7 +19,7 @@ const TEMPLATE_TABLE_LIST_CLOUMN= [
     },
     {
         title: '上传时间', 
-        dataIndex: 'createTimeCheck',
+        dataIndex: 'updateTimeCheck',
     },
     {
         title: '操作',
