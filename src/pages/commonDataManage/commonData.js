@@ -65,6 +65,9 @@ const removeEmpty = (obj) => {
 const filterAreaInfo = (type,val) => {    
     let result = [];
     switch (type) {
+        case 0:
+            result = val;
+            break;
         case 1:
             result = val.map((item)=> {
                 return {

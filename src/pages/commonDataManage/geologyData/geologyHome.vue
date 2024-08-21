@@ -145,7 +145,7 @@ export default {name: "geologyList"}
             cityCode:
                 searchCont.value && searchCont.value.geo
                     ? searchCont.value.geo[searchCont.value.geo.length - 1]
-                    : '',
+                    : '0',
         });
         getGeologyList(params).then((res) => {
             if (res.code == 200) {

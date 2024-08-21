@@ -120,16 +120,16 @@
         getProvince().then((res) => {
             if (res.code == 200) {
                 areaCodeData.value = res.data.subList;
-                areaCodeOptions.value = filterAreaInfo(1, res.data.subList);
+                areaCodeOptions.value = filterAreaInfo(0, res.data.subList);
                 // console.log(areaCodeOptions.value);
             }
         });
     });
     const provideData = [
-        // {
-        //     label: '全部维度',
-        //     value: '0'
-        // },
+        {
+            label: '全部维度',
+            value: '0'
+        },
         {
             label: '省维度',
             value: '1',
@@ -187,7 +187,7 @@
         console.log(searchInfo.value.geo);
     };
     const searchInfo = ref({
-        rangeType: '1',
+        rangeType: '0',
         geo: [],
         geologyCode: '',
         projectCode: ''

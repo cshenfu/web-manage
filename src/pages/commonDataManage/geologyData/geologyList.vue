@@ -114,8 +114,8 @@
                                 : props.activeKey == 1 || record.status == 2
                                   ? '编辑'
                                   : ''
-                        }}</span
-                    >
+                        }}
+                        </span>
                     <!-- 针对已核对待计算状态数据 -->
                     <span v-else class="operation-btn-item" @click.stop="edit(record)">编辑</span>
                     <span
@@ -132,6 +132,7 @@
                         @click.stop="toCalculation(record)"
                         >发送计算</span
                     >
+                    <span v-if="props.activeKey == 1" class="operation-btn-item" @click.stop="copy(record)">复制</span>
                     <span class="operation-btn-item" @click.stop="updateStatus(record, true)"
                         >删除</span
                     >
@@ -253,6 +254,55 @@
                 </a-form>
             </template>
         </tips-modal>
+        <!-- 复制弹窗 -->
+        <tips-modal
+            :width="'400px'"
+            class="tip-content-modal"
+            :tipType="'success'"
+            :okText="'保存'"
+            :openTipsModal.sync="openCopyModel"
+            @handleChangeFileModal="handleChangeCopy"
+        >
+            <template #customTitle>
+                <div class="openTitle"> 数据复制 </div>
+            </template>
+            <template #contentBody>
+                <div style="margin-bottom: 16px;">
+                    <span style="margin: 0 16px 0 10px;">数据源</span>
+                    {{ currentData.provinceName }}
+                    <span v-if="currentData.cityName">/ {{ currentData.cityName }}</span>
+                    <span v-if="currentData.districtName"> / {{ currentData.districtName }}</span>
+                </div>
+                <a-form
+                    :colon="false"
+                    class="sort-form"
+                    ref="openFormCopyRef"
+                    :model="openCopyFormData"
+                    :labelCol="{
+                        style: {
+                            width: '70px',
+                            marginRight: '0',
+                        },
+                    }"
+                    labelAlign="left"
+                >
+                    <a-form-item
+                        label="复制到"
+                        name="cityCode"
+                        :rules="[{ required: true, message: '请选择要复制到的城市' }]"
+                    >
+                    <a-cascader
+                        class="search-item-box"
+                        change-on-select
+                        :fieldNames="{ label: 'regionName', value: 'regionCode', children: 'subList' }"
+                        v-model:value="openCopyFormData.cityCode"
+                        :options="areaCodeOptions"
+                        placeholder="省市区"
+                    />
+                    </a-form-item>
+                </a-form>
+            </template>
+        </tips-modal>
     </div>
 </template>
 
@@ -270,9 +320,11 @@
         deleteGeology,
         updateGeologyDisable,
         calculateGeologyStatus,
-        updateGeologyCite
+        updateGeologyCite,
+        copyGeologyData
     } from '@/api/modules/geology.js';
     import dayjs from 'dayjs';
+    import { getProvince } from '@/api/modules/public';
     const thArr = ref(GEOLOGY_TABLE_LIST_CLOUMN);
     const props = defineProps({
         activeKey: {
@@ -292,6 +344,7 @@
     });
     const openFormCiteRef = ref(null);
     const openFormRef = ref(null);
+    const openFormCopyRef = ref(null);
     const openFormData = ref({
         reason: '',
     });
@@ -314,6 +367,11 @@
         pageSize: 10,
         total: 0,
     });
+    const openCopyModel = ref(false);
+    const openCopyFormData = ref({
+        cityCode: []
+    })
+    const areaCodeOptions = ref([]);
     watch(
         [() => props.activeKey, () => props.totalNum],
         ([val, oldVal], [totalVal, oldTotalVal]) => {
@@ -416,6 +474,11 @@
             });
         }
     };
+    const copy = (row) => {
+        currentData.value = row;
+        openCopyModel.value = true;
+        openCopyFormData.value.cityCode = [];
+    }
     // 删除、禁用操作提示窗
     const openTipsUpdateStatus = ref(false);
     const openTipsTitle = ref('');
@@ -486,6 +549,51 @@
             }
         }
     };
+    // 复制地勘数据
+    const handleChangeCopy = (value) => {
+        console.log(value);
+        if (value) {
+            openFormCopyRef.value
+            .validate()
+            .then(() => {
+                console.log('验证通过');
+                console.log(openCopyFormData.value.cityCode, openCopyFormData.value.cityCode[- 1]);
+                copyGeologyData({
+                    sourceGeologyId: currentData.value.id,
+                    targetCityCode: openCopyFormData.value.cityCode[openCopyFormData.value.cityCode.length - 1],
+                    targetParentCityCode:openCopyFormData.value.cityCode.length > 1 ? openCopyFormData.value.cityCode[openCopyFormData.value.cityCode.length - 2] : '0',
+                }).then((res) => {
+                    if (res && res.code == 200) {
+                        message.success('复制成功');
+                        emits('reGetListData');
+                        openCopyModel.value = false;
+                    }
+                })
+            })
+            // console.log(openCopyFormData.value.cityCode, openCopyFormData.value.cityCode[- 1]);
+            // if (openCopyFormData.value.cityCode && openCopyFormData.value.cityCode.length > 0) {
+            //     copyGeologyData({
+            //         sourceGeologyId: currentData.value.id,
+            //         targetCityCode: openCopyFormData.value.cityCode[openCopyFormData.value.cityCode.length - 1],
+            //         targetParentCityCode:openCopyFormData.value.cityCode.length > 1 ? openCopyFormData.value.cityCode[openCopyFormData.value.cityCode.length - 2] : '0',
+            //     }).then((res) => {
+            //         if (res && res.code == 200) {
+            //             message.success('复制成功');
+            //             emits('reGetListData');
+            //             openCopyModel.value = false;
+            //         }
+            //     })
+            // }
+            // if ()
+        //             {
+        // "sourceGeologyId": 0,
+        // "targetCityCode": "",
+        // "targetParentCityCode": ""
+        // }
+        } else {
+            openCopyModel.value = false;
+        }
+    }
     // 关联项目
     const correlationProgress = (row) => {
         sessionStorage.setItem('linkProgressInfo', JSON.stringify(row));
@@ -509,11 +617,19 @@
             path: '/geology/geography',
             query: {
                 id: row.id,
+                sourceType: props.activeKey,
+                status: row.status
             },
         });
     };
 
     onMounted(() => {
+        getProvince().then((res) => {
+            if (res.code == 200) {
+                areaCodeOptions.value = res.data.subList;
+                // console.log(areaCodeOptions.value);
+            }
+        });
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     const getPageInfo = () => {
