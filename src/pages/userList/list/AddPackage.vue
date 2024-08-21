@@ -14,19 +14,23 @@
                 <span class="type">{{ companyLevel[detailInfo.companyLevel] }}</span>
             </h6>
         </div>
-        <div v-if="packageInfo">
-            <p class="package-state">{{
-                packageInfo.isValid ? '当前生效中服务' : '当前服务失效'
-            }}</p>
-            <p>
-                <span>{{ packageInfo.itemName }}</span>
-                <span>{{ packageInfo.isTry ? '试用服务': ' 按次付费' }}</span>
-                <span
-                    >（{{ dayjs(packageInfo.startTime).format('YYYY-MM-DD') }}~{{
-                        dayjs(packageInfo.endTime).format('YYYY-MM-DD')
-                    }}）</span
-                >
-                <span>余{{ packageInfo.residueNum || 0 }}</span>
+        <div v-if="packageInfo.length">
+            <p v-for="packageItem in packageInfo">
+                <template v-if="packageItem">
+                    <span>{{ packageItem.itemName }}</span>
+                    <span>{{ packageItem.isTry ? '试用服务' : ' 按次付费' }}</span>
+                    <span>
+                        （{{ dayjs(packageItem.startTime).format('YYYY-MM-DD') }}~{{
+                            dayjs(packageItem.endTime).format('YYYY-MM-DD')
+                        }}）
+                    </span>
+                    <span>余{{ packageItem.residueNum || 0 }}</span>
+                    <span
+                        class="package-state"
+                        :style="{ color: packageItem.isValid ? 'green' : 'red' }"
+                        v-html="packageItem.isValid ? '当前服务生效中' : '当前服务失效'"
+                    ></span>
+                </template>
             </p>
         </div>
         <div v-else style="font-size: 16px; color: #999"> 当前无任何服务信息 </div>
@@ -276,9 +280,7 @@
                                     {{ dayjs().format('YYYY-MM-DD') }}
                                 </template>
                             </template>
-                            <template v-else>
-                                {{ formState.rangeDate[0] }} </template
-                            >~
+                            <template v-else> {{ formState.rangeDate[0] }} </template>~
                             <template
                                 v-if="
                                     formatCurrentPackage(item) &&
@@ -362,7 +364,7 @@
     const route = useRoute();
     console.log('新增服务', route.query);
     const detailInfo = ref(null);
-    const packageInfo = ref(null);
+    const packageInfo = ref([]);
     const companyLevel = {
         1: '总公司',
         2: '二级公司',
@@ -373,6 +375,52 @@
         1: '国企',
         2: '私企',
     };
+    // 包含功能常量
+    const featureOptions = reactive([
+        {
+            label: '一键风电可研',
+            value: 1,
+        },
+        {
+            label: '自动布机',
+            value: 2,
+        },
+        // {
+        //     label: '风电场项目建议书',
+        //     value: 2,
+        // },
+        // {
+        //     label: '风电场资源评价',
+        //     value: 3,
+        // },
+        // {
+        //     label: '风电场经济评价',
+        //     value: 4,
+        // },
+        // {
+        //     label: '一键集中式光伏可研',
+        //     value: 5,
+        // },
+        // {
+        //     label: '一键分布式光伏可研',
+        //     value: 6,
+        // },
+        // {
+        //     label: '光伏项目建议书',
+        //     value: 7,
+        // },
+    ]);
+    // 服务类型常量
+    const packageTypeOptions = ref([
+        {
+            label: '按次付费',
+            value: 2,
+        },
+        {
+            label: '试用服务',
+            value: 1,
+        },
+    ]);
     onMounted(() => {
         if (sessionStorage.getItem('companyDetail')) {
             // 用户详情
@@ -384,35 +432,35 @@
         }
         // errorPackage();
     });
-    const getCurrentPackageDetail = () => {
-        packageDetail({
-            companyId: route.query.id,
-            itemType: 1, // 第一期只有风电服务
-        }).then((res) => {
+    const getCurrentPackageDetail = async () => {
+        packageInfo.value = [];
+        currentPackageData.value = [];
+        packageTypeOptions.value = [
+            {
+                label: '按次付费',
+                value: 2,
+            },
+            {
+                label: '试用服务',
+                value: 1,
+            },
+        ];
+        for (let index = 0; index < featureOptions.length; index++) {
+            const element = featureOptions[index];
+            const res = await packageDetail({
+                itemType: element.value,
+                companyId: route.query.id,
+            });
             if (res.code == 200) {
-                packageInfo.value = res.data;
-                console.log(res.data);
-                currentPackageData.value = [
-                    {
-                        type: res.data.itemType,
-                        rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
-                        rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
-                        count: res.data.residueNum,
-                    },
-                ];
-                packageTypeOptions.value = [
-                    {
-                        label: '按次付费',
-                        value: 2,
-                    },
-                    {
-                        label: '试用服务',
-                        value: 1,
-                        // disabled: res.data.isValid && res.data.isTry ? true : false,
-                    },
-                ];
+                packageInfo.value.push(res.data);
+                currentPackageData.value.push({
+                    type: res.data.itemType,
+                    rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
+                    rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
+                    count: res.data.residueNum,
+                });
             }
-        });
+        }
     };
     const currentPackageData = ref([
         //     {
@@ -455,48 +503,7 @@
         modalUlData.value = true;
         openTipsModal.value = true;
     };
-    // 包含功能常量
-    const featureOptions = reactive([
-        {
-            label: '一键风电可研',
-            value: 1,
-        },
-        // {
-        //     label: '风电场项目建议书',
-        //     value: 2,
-        // },
-        // {
-        //     label: '风电场资源评价',
-        //     value: 3,
-        // },
-        // {
-        //     label: '风电场经济评价',
-        //     value: 4,
-        // },
-        // {
-        //     label: '一键集中式光伏可研',
-        //     value: 5,
-        // },
-        // {
-        //     label: '一键分布式光伏可研',
-        //     value: 6,
-        // },
-        // {
-        //     label: '光伏项目建议书',
-        //     value: 7,
-        // },
-    ]);
-    // 服务类型常量
-    const packageTypeOptions = ref([
-        {
-            label: '按次付费',
-            value: 2,
-        },
-        {
-            label: '试用服务',
-            value: 1,
-        },
-    ]);
+
     // 重置表单事件
     const resetForm = () => {
         formRef.value.resetFields();
@@ -529,7 +536,7 @@
         openTipsModal.value = true;
     };
     // 弹窗内容反馈
-    const handleChangeModal = (value) => {
+    const handleChangeModal = async(value) => {
         console.log(value);
         console.log(formState.value.file);
         if (value) {
@@ -596,16 +603,22 @@
                     });
                 });
                 console.log(formatParams);
-                // debugger
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
-                createPackage(formatParams[0]).then((res) => {
-                    if (res.code == 200) {
-                        message.success('操作成功！');
-                        getCurrentPackageDetail();
-                        openTipsModal.value = false;
-                        resetForm();
-                    }
-                });
+                for (let index = 0; index < formatParams.length; index++) {
+                    const element = formatParams[index];
+                    const res = await createPackage(element); 
+                    if (res.code === 200) {
+                        const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
+                        if (subIndex > -1) {
+                            message.success( featureOptions[subIndex]['value'] + '服务添加成功', 5);
+                        }
+                        if (index === formatParams.length - 1) {
+                            getCurrentPackageDetail();
+                            openTipsModal.value = false;
+                            resetForm();
+                        }
+                    }   
+                }
             } else {
                 openTipsModal.value = false;
             }
