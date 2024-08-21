@@ -18,7 +18,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>状态</span>
-                        <p>{{state[projectBaseInfo.projectStatus] || '--'}}</p>
+                        <p>{{projectBaseInfo.projectStatusStr || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目区域</span>
@@ -30,11 +30,17 @@
                     </a-col>
                     <a-col :span="8">
                         <span>规划总容量</span>
-                        <p>{{(projectBaseInfo.totalProjectCapacity || '--')}}</p>
+                        <template v-if="projectBaseInfo.capacityMode ==1">
+                            <p v-if="projectBaseInfo.spareDeviceNum">
+                                {{`${projectBaseInfo.currentProjectCapacity}(备选${projectBaseInfo.spareDeviceNum}台)`}}
+                            </p>
+                            <p v-else>{{(projectBaseInfo.currentProjectCapacity || '--')}}</p>
+                        </template>
+                        <template v-else>--</template>
                     </a-col>
                     <a-col :span="8">
                         <span>项目类型</span>
-                        <p>{{projectBaseInfo.projectType || '--'}}</p>
+                        <p>{{projectBaseInfo.itemTypeStr || '--'}}</p>
                     </a-col>
                 </a-row>
                 <a-row>
@@ -60,6 +66,9 @@
                             <template v-if="projectBuildCondition.windTowerDataFiles && projectBuildCondition.windTowerDataFiles.length">
                                 <div v-for="item in projectBuildCondition.windTowerDataFiles ">
                                     <h4 @click="downLoadFile(item.objectKey)">{{item.filename}}</h4>
+                                    <div class="file-list-imgs">
+                                        <a-image style="width: 50px;height:50px;font-size: 12px;" v-for="(m,childIndex) in item.attachments " :src="m.obsPath" :key="childIndex"></a-image>
+                                    </div>
                                 </div>
                             </template>
                             <template v-else>
@@ -120,6 +129,7 @@
     import { getProjectDetail } from '../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
+    import {getTowerImg} from './projectList'
     const route = useRoute();
     // 项目状态常量
     const state = {
@@ -130,237 +140,12 @@
         6: '计算终止',
         7: '计算完成',
     }
-
-    // 数据源常量
-    const dataSource = ref([
-        {
-            name: '项目资金比例',
-            dataIndex: 'fundingRatio',
-            unit: '%',
-            default: 20,
-            price: null,
-            min: 20,
-            max: 100,
-        },
-        {
-            name: '风电机组5MW',
-            dataIndex: 'windGroupJson',
-            unit: '元/台',
-            default: '--',
-            price: null,
-            min: 1300,
-            max: 1800,
-            isEdit: true,
-        },
-        {
-            name: '塔筒387.21t',
-            dataIndex: 'towerJson',
-            unit: '元/台',
-            default: '--',
-            price: null,
-            min: 9800,
-            max: 10800,
-            isEdit: true,
-        },
-        {
-            name: '主变压器SZ18-100000/110',
-            dataIndex: 'boosterJson',
-            unit: '元/台',
-            default: '--',
-            price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
-        },
-        // {
-        //     name: '110kV GIS组合电器',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/套',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
-        {
-            name: `无功补偿装置SVG（±20Mvar，35kV）`,
-            dataIndex: 'svgGroupJson',
-            unit: '元/套',
-            default: 20,
-            price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
-        },
-        {
-            name: '定员人数',
-            dataIndex: 'fixNumPerson',
-            unit: '人',
-            default: 10,
-            price: null,
-            min: 1,
-            max: 100,
-        },
-        {
-            name: '人工工资（不含福利）',
-            dataIndex: 'wages',
-            unit: '人/年',
-            default: 80000,
-            price: null,
-            min: 0,
-            max: 1000000,
-        },
-        {
-            name: '长期贷款利率',
-            dataIndex: 'longLoanRate',
-            unit: '%',
-            default: 4.25,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '短期贷款利率',
-            dataIndex: 'shortLoanRate',
-            unit: '%',
-            default: 3.55,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '风机质保期',
-            dataIndex: 'deviceWarranty',
-            unit: '年',
-            default: 5,
-            price: null,
-            min: 1,
-            max: 50,
-        },
-        {
-            name: '材料费（质保期内）',
-            dataIndex: 'warrantyInMaterial',
-            unit: '元/kM',
-            default: 5,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '材料费（质保期外）',
-            dataIndex: 'warrantyOutMaterial',
-            unit: '元/kM',
-            default: 11,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '其他费',
-            dataIndex: 'otherFee',
-            unit: '元/kM',
-            default: 30,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '保险费率',
-            dataIndex: 'safeRate',
-            unit: '%',
-            default: 0.25,
-            price: null,
-            min: 0,
-            max: 1,
-        },
-        {
-            name: '修理费（质保期内）',
-            dataIndex: 'warrantyInFix',
-            unit: '元/kM',
-            default: 16,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '修理费（质保期外）',
-            dataIndex: 'warrantyOutFix',
-            unit: '元/kM',
-            default: 40,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '折旧年限',
-            dataIndex: 'depreciationPeriod',
-            unit: '年',
-            default: 5,
-            price: null,
-            min: 5,
-            max: 20,
-        },
-        {
-            name: '折旧残值',
-            dataIndex: 'depreciationResidual',
-            unit: '%',
-            default: 5,
-            price: null,
-            min: 0,
-            max: 5,
-        },
-        {
-            name: '永久征地费',
-            dataIndex: 'landAcquisitionFee',
-            unit: '元/亩',
-            default: 246790,
-            price: null,
-            min: 25000,
-            max: 800000,
-        },
-        {
-            name: '永久征地补偿费',
-            dataIndex: 'landCompensation',
-            unit: '元/亩/年',
-            default: 213440,
-            price: null,
-            min: 2000,
-            max: 250000,
-        },
-    ]);
-    // 表头常量
-    const columns = reactive([
-        {
-            title: '费用项',
-            dataIndex: 'name',
-            width: '25%',
-            align: 'center',
-        },
-        {
-            title: '单位',
-            dataIndex: 'unit',
-            width: '25%',
-            align: 'center',
-        },
-        {
-            title: '默认值/单价(元)',
-            dataIndex: 'default',
-            width: '25%',
-            align: 'center',
-        },
-        {
-            title: '调整值/单价(元)',
-            dataIndex: 'price',
-            width: '25%',
-            align: 'center',
-            type: 1,
-        },
-    ]);
     // 项目基本信息
     const projectBaseInfo = ref({
         projectCode: '',
         projectName: '',
         projectStatus: '',
+        projectStatusStr: '',
         totalProjectCapacity: '',
         currentProjectCapacity: '',
         projectType: '',
@@ -373,6 +158,7 @@
         preferDeviceCodes: '', // 倾向使用风机
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
+        itemTypeStr:'', //项目类型
     })
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -403,7 +189,12 @@
                     projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
                     projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
                     operationLogs.value = res.data.operationLogs;
-
+                    projectBuildCondition.value.windTowerDataFiles.forEach(item => {
+                        item.attachments.forEach(async(m) => {
+                            let path = await getTowerImg(m.objectKey)
+                            m.obsPath = path
+                        })
+                    })
                 }
             })
     }
@@ -440,7 +231,6 @@
             datas.forEach((item, itemIndex) => {
                 str += item.split(',')[0] + ' ' + item.split(',')[1] + (itemIndex == datas.length - 1 ? '' : '、')
             })
-            console.log(str);
             return str + '（手动填写）';
         } else {    
             return '暂无';

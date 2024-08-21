@@ -12,7 +12,7 @@
         <select-search 
             class="search-item-box"  
             placeholder="项目类型" 
-            v-model:selectValue="searchKey.projectType" 
+            v-model:selectValue="searchKey.itemType" 
             :options="projectTypeData"
             @updateSearch="handleSearch"
         >
@@ -109,20 +109,19 @@ const computedNodeData = [
         value: '15',
     }
 ]
-// Todo需要确认映射
 const projectTypeData = [
     {
         label: '一键可研',
-        value: '1',
+        value: 1,
     },
     {
         label: '自动布机',
-        value: '2',
+        value: 2,
     }
 ]
 const searchKey = reactive({
     node: null,
-    projectType:null,
+    itemType:null,
     companyName:'',
     projectName:''
 });

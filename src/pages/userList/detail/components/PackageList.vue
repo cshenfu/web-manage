@@ -60,6 +60,9 @@ import dayjs from 'dayjs';
 const props = defineProps({
     activeKey: {
         type: Number,
+    },
+    itemType: {
+        type: Number,
     }
 
 })
@@ -98,6 +101,7 @@ const changePage = (val) => {
 // 初始化数据
 const initData = async() => { 
     let data = {
+        itemType: props.itemType,
         companyId: route.query.companyId,
         pageNo: page.value.pageNo,
         pageSize: page.value.pageSize,
@@ -132,7 +136,7 @@ const goAttachment = (val)=> {
     
 }
 watch(
-    [() => props.activeKey, () => props.packageType],
+    [() => props.activeKey,()=>props.itemType],
         (nl, ol) => {
             console.log(nl);
             dataList.value = [];
@@ -142,11 +146,7 @@ watch(
             } else {
                 tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
             }
-            //  Todo需要传值
-            if (nl[1] == 1) {
-                initData();
-            } else {
-            }
+            initData();
         },
         {
             deep: true,

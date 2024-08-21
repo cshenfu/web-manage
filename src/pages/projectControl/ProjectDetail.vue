@@ -18,7 +18,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>状态</span>
-                        <p>{{state[projectBaseInfo.projectStatus] || '--'}}</p>
+                        <p>{{projectBaseInfo.projectStatusStr || '--'}}</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目区域</span>
@@ -34,7 +34,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>项目类型</span>
-                        <p>{{projectBaseInfo.projectType || '--'}}</p>
+                        <p>{{projectBaseInfo.itemTypeStr || '--'}}</p>
                     </a-col>
                 </a-row>
                 <a-row>
@@ -102,6 +102,9 @@
                                 </div> -->
                                 <div v-for="item in projectBuildCondition.windTowerDataFiles ">
                                     <h4 @click="downLoadFile(item.objectKey)">{{item.filename}}</h4>
+                                    <div class="file-list-imgs">
+                                        <a-image style="width: 50px;height:50px;font-size: 12px;" v-for="(m,childIndex) in item.attachments " :src="m.obsPath" :key="childIndex"></a-image>
+                                    </div>
                                 </div>
                             </template>
                             <template v-else>
@@ -238,21 +241,13 @@
     import { getProjectDetail } from '../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
+    import {getTowerImg} from './projectList'
     import ObsClient from 'esdk-obs-browserjs';
     import {
     obsClientInfo
 } from '@/assets/js/static';
     let obsUpload = useObsUpload();
     const route = useRoute();
-    // 项目状态常量
-    const state = {
-        2: '开始计算',
-        3: '排队中',
-        4: '计算中',
-        5: '异常暂停',
-        6: '计算终止',
-        7: '计算完成',
-    }
 
     // 数据源常量
     const dataSource = ref([
@@ -484,6 +479,7 @@
         projectCode: '',
         projectName: '',
         projectStatus: '',
+        projectStatusStr: '',
         totalProjectCapacity: '',
         currentProjectCapacity: '',
         projectType: '',
@@ -496,6 +492,7 @@
         preferDeviceCodes: '', // 倾向使用风机
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
+        itemTypeStr:'' //项目类型
     })
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -582,7 +579,12 @@
                         'boosterJson',
                         'svgGroupJson',
                     ])
-
+                    projectBuildCondition.value.windTowerDataFiles.forEach(item => {
+                        item.attachments.forEach(async(m) => {
+                            let path = await getTowerImg(m.objectKey)
+                            m.obsPath = path
+                        })
+                    })
 
                 }
             })

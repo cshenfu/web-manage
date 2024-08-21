@@ -280,8 +280,9 @@
     // 获取表格数据
     const getTableData = (val) => {
         console.log('请求是数据', val);
-        let { node, companyName, projectName } = { ...val };
+        let { node, companyName, projectName,itemType } = { ...val };
         getProjectList({
+            itemType,
             node,
             companyName,
             projectName,
@@ -312,7 +313,7 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = row.projectType ==1? '/projectContro/detail':'/projectContro/autoDetail'
+        let path = row.itemType ==1? '/projectContro/detail':'/projectContro/autoDetail'
         router.push({
             path: path,
             query: {

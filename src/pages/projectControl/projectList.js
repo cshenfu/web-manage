@@ -1,3 +1,4 @@
+import {getTempDownloadUrl} from '@/api/modules/public';
 const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '项目编号', 
@@ -8,7 +9,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '项目类型', 
         width: 120,
-        dataIndex: 'projectType', //Todo需要更改字段
+        dataIndex: 'itemTypeStr',
     },
     {
         title: '客户名称',
@@ -82,8 +83,22 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
-
+// 回显图片接口
+const getTowerImg = async (path) => {
+    let result =''
+    let data = `objectKey=${path}`
+    try {
+        let res = await getTempDownloadUrl(data)
+        if(res.code ===200 && res.data) {
+            result = res.data
+        }
+    } catch (error) {
+        console.log('获取图片失败',error);
+    }
+    return result
+}
 export{
     PROJECT_TABLE_LIST_CLOUMN,
+    getTowerImg
 
 }

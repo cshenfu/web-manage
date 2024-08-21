@@ -47,7 +47,7 @@
 <script setup>
     import { onMounted, reactive, ref, watch } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
-    import { packageDetail } from '@/api/modules/package';
+    import { packageDetail,packageList } from '@/api/modules/package';
     import dayjs from 'dayjs';
     const router = useRouter();
     const emit = defineEmits(['cancelPackage', 'goJumpPackage']);
@@ -59,54 +59,32 @@
         },
     });
     // 用户服务数据
-    const data = ref([
-        // {
-        //     title: '一键风电可研',
-        //     type: 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
-        //     typeName: 1,
-        //     rangeDate: '2023-09-10~2024-09-10',
-        //     limit: '1年',
-        //     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
-        // },
-        // {
-        //     title: '一键风电可研',
-        //     type: 1, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
-        //     typeName: 1,
-        //     rangeDate: '2023-09-10~2024-09-10',
-        //     limit: '1年',
-        //     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
-        // },
-        // {
-        //     title: '风电场项目建议书',
-        //     type: 2, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
-        //     typeName: 2,
-        //     rangeDate: '2023-09-10~2024-09-10',
-        //     limit: '1年',
-        //     state: 2, // 1 已生效 2 待生效 3 已取消 4 已结束
-        // },
-        // {
-        //     title: '风电场资源评价',
-        //     type: 3, // 1 按年付费 2 按半年付 3 按季付费 4 按次付费 5 试用一个月
-        //     typeName: 3,
-        //     rangeDate: '2023-09-10~2024-09-10',
-        //     limit: '1年',
-        //     state: 3, // 1 已生效 2 待生效 3 已取消 4 已结束
-        // },
-    ]);
+    const data = ref([]);
     // 控制服务是否显示更多
     let showMoreKey = ref(false);
-    const typeData = reactive({
-        1: '按年付费',
-        2: '按半年付',
-        3: '按季付费',
-        4: '按次付费',
-        5: '试用一个月',
-    });
-    const typeNameData = reactive({
-        1: '风电可研-陆上',
-        2: '光伏可研-陆上',
-        3: '风电可研-陆上，光伏可研-陆上',
-    });
+    // 所有的服务数据
+    const allDataFn = async()=> {
+    try {
+        let res = await packageList(route.query.id)
+        if (res['code'] == 200 && res.data?.length >0) {
+            res.data.forEach(element => {
+                data.value.push({
+                    id: element?.id,
+                    title: element?.itemName,
+                    type: element?.isTry,
+                    rangeDate: `${dayjs(element?.startTime).format('YYYY-MM-DD')}~${dayjs(element?.endTime).format('YYYY-MM-DD')}`,
+                    state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
+                    residueNum: element?.residueNum, // 剩余次数
+                    totalNum: element?.totalNum, // 套餐总次数
+                }) 
+            });
+        }else {
+            data.value = []
+        }
+    } catch (error) {
+        
+    }
+    }
     const stateData = reactive({
         1: {
             icon: 'yishengxiao',
@@ -161,20 +139,21 @@
     };
 
     onMounted(() => {
+        allDataFn()
         showMoreKey.value = data.length > 4;
     });
-    watch(
-        () => props.itemType,
-        (newVal) => {
-            // Todo 需要重置一下数据
-            if (newVal) {
-                // data.value = newVal
-                // data.value = []
-                getUserPackage()
-            }
-        },
-        { immediate: true, deep: true },
-    );
+    // watch(
+    //     () => props.itemType,
+    //     (newVal) => {
+    //         // Todo 需要重置一下数据
+    //         if (newVal) {
+    //             // data.value = newVal
+    //             // data.value = []
+    //             // getUserPackage()
+    //         }
+    //     },
+    //     { immediate: true, deep: true },
+    // );
 </script>
 <style scoped lang="scss">
     @import './PackageNew.scss';

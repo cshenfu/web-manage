@@ -3,9 +3,7 @@
     <template v-if="isHasBuy">
       <!-- Todo -->
       <ul class="my-package-tab">
-        <li :class="tabIndex == 1 ? 'tab-active' : ''" @click="chooseTab(1)">一键式风电可研</li>
-        <li :class="tabIndex == 2 ? 'tab-active' : ''" @click="chooseTab(2)">自动布机</li>
-        <!-- <li :class="tabIndex == 3 ? 'tab-active' : ''" @click="chooseTab(3)">风电厂资源评价</li> -->
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.name}}</li>
       </ul>
       <div class="package-content">
         <iconpark-icon name="fuwucishu" class="fuwu-cishu"></iconpark-icon>
@@ -18,7 +16,7 @@
           <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
-      <package-list :activeKey="activeKey"></package-list>
+      <package-list :activeKey="activeKey" :itemType="tabIndex"></package-list>
     </template>
     <!-- <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
@@ -32,15 +30,24 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 import { useRoute, useRouter } from 'vue-router';
 import PackageList from './components/PackageList.vue';
 import {getCompanyServiceDetail} from "@/api/modules/user"
-
-/**
-* 路由对象
-*/
+import {packageList} from '@/api/modules/package'
+const ALL_PACAKAGE_DATA = [
+  {
+    name:'一键可研',
+    value:1,
+  },
+  {
+    name:'自动布机',
+    value:2,
+  }
+]
+const tabLists = ref([])
 const route = useRoute();
 const isHasBuy=ref(true)
 const tabIndex = ref(1);
 const chooseTab = (index) => {
   tabIndex.value = index;
+  initData()
 }
 const activeKey = ref(1);
 const choosePackageTabs = (index) => {
@@ -54,6 +61,25 @@ const infoData = ref({
   totalNum:0,
   residueNum:0
 })
+// 所有的服务数据
+const allDataFn = async()=> {
+  try {
+    let res = await packageList(route.query.companyId)
+    if(res.data&& res.data.length) {
+      let data = []
+      res.data.forEach(item => {
+        data.push(item.itemType)
+      })
+      tabLists.value = ALL_PACAKAGE_DATA.filter(m => data.includes(m.value));
+      tabIndex.value = tabLists.value[0]['value']
+    }else{
+      tabLists.value = []
+      tabIndex.value= 0
+    }
+  } catch (error) {
+    
+  }
+}
 const initData = async()=> {
   let data = {
     companyId: route.query.companyId,
@@ -63,7 +89,9 @@ const initData = async()=> {
     let res = await getCompanyServiceDetail(data)
     if(res.data) {
       infoData.value = res.data
-      console.log('获取到详情',res);
+    }else{
+      infoData.value.totalNum =0;
+      infoData.value.residueNum =0;
     }
   }catch(err) {
     console.log('获取详情失败',err);
@@ -72,6 +100,7 @@ const initData = async()=> {
 }
 onBeforeMount(() => {
   initData()
+  allDataFn()
 })
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
