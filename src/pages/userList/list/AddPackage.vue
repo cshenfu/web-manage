@@ -452,13 +452,15 @@
                 companyId: route.query.id,
             });
             if (res.code == 200) {
-                packageInfo.value.push(res.data);
-                currentPackageData.value.push({
-                    type: res.data.itemType,
-                    rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
-                    rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
-                    count: res.data.residueNum,
-                });
+                if (res.data) {
+                    packageInfo.value.push(res.data);
+                    currentPackageData.value.push({
+                        type: res.data.itemType,
+                        rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
+                        rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
+                        count: res.data.residueNum,
+                    });
+                }
             }
         }
     };
@@ -603,6 +605,7 @@
                     });
                 });
                 console.log(formatParams);
+                // debugger;
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
                 for (let index = 0; index < formatParams.length; index++) {
                     const element = formatParams[index];
@@ -610,7 +613,7 @@
                     if (res.code === 200) {
                         const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
                         if (subIndex > -1) {
-                            message.success( featureOptions[subIndex]['value'] + '服务添加成功', 5);
+                            message.success( featureOptions[subIndex]['label'] + '服务添加成功', 5);
                         }
                         if (index === formatParams.length - 1) {
                             getCurrentPackageDetail();

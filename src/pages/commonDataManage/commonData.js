@@ -3,6 +3,10 @@ import ObsClient from 'esdk-obs-browserjs';
 import {obsClientInfo}  from "@/assets/js/static";
 // 数据范围
 const RANGE_TYPE_PROVINCE = [
+    // {
+    //     label: '全部维度',
+    //     value: 0,
+    // },
     {
         label: '省数据',
         value: 1,
