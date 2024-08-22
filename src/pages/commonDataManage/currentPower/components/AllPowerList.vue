@@ -154,7 +154,9 @@ const page = ref({
 });
 // 搜索
 const handleSearch = (val,) => {
+    console.log(val);
     page.value.pageNo = 1;
+    // val.rangeType = val.rangeType + '';
     getTableData(val);
 };
 // 重置

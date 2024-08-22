@@ -27,6 +27,7 @@
             @viewType="getViewType"
             @handleSearchCommon="handleSearchEvent"
             @resetSearchCommon="resetSearchEvent"
+            :activeKey="activeKey"
         ></searchCommon>
         <geologyMap :dataSource="dataForMap" v-if="viewTypes == 1"></geologyMap>
 
@@ -147,6 +148,10 @@ export default {name: "geologyList"}
                     ? searchCont.value.geo[searchCont.value.geo.length - 1]
                     : '0',
         });
+        if (activeKey.value == 1) {
+            params.isDisable = params.status;
+            delete params.status;
+        }
         getGeologyList(params).then((res) => {
             if (res.code == 200) {
                 dataForList.value = res.data.list;
@@ -156,6 +161,7 @@ export default {name: "geologyList"}
     };
     // 搜索事件
     const handleSearchEvent = (searchInfo) => {
+        console.log(searchInfo);
         searchCont.value = searchInfo;
         console.log('搜索事件', searchInfo);
         geologyListRef.value.page.pageNo = 1;
