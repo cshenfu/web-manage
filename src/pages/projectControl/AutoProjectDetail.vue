@@ -36,7 +36,7 @@
                             </p>
                             <p v-else>{{(projectBaseInfo.currentProjectCapacity || '--')}}</p>
                         </template>
-                        <template v-else>--</template>
+                        <p v-else>--</p>
                     </a-col>
                     <a-col :span="8">
                         <span>项目类型</span>
