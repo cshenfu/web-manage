@@ -109,14 +109,13 @@
     import { getProvince } from '@/api/modules/public';
     const emit = defineEmits(['getModeType']);
     const router = useRouter()
-    const arr = [1,2,3,4,4,4,4,4,4,4,4]
     const rangeTypeOptions = RANGE_TYPE_PROVINCE;
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const searchKey = reactive({
         source:1,
         modeType: 'b',
-        rangeType: 1,
+        rangeType: 0,
         areaCode: [],
         status: null,
         projectCode: '',
@@ -138,7 +137,7 @@
     const defaultModeType = ref('b');
     // 搜索
     const handleSearch = () => {
-        if(searchKey.source ===1) {
+        if(searchKey.source === 1) {
             searchKey.isDisable = searchKey.status
             delete searchKey.status
         }
@@ -153,7 +152,7 @@
             }
         }
         searchKey.modeType = defaultModeType.value;
-        searchKey.rangeType = 1;
+        searchKey.rangeType = 0;
         searchKey.source = source;
         searchKey.status = null
         mitt.emit('resetSearch', searchKey);

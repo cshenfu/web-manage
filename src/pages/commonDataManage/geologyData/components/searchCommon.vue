@@ -155,7 +155,7 @@
         searchInfo.value.geo = [];
         emits('handleSearchCommon', searchInfo.value);
     };
-    const dataState = reactive({
+    const dataState = ref({
         0: [
             {
                 label: '系统解析',
@@ -173,11 +173,11 @@
         1: [
             {
                 label: '已开放',
-                value: 1,
+                value: 0,
             },
             {
                 label: '已禁用',
-                value: 2,
+                value: 1,
             },
         ],
     });
