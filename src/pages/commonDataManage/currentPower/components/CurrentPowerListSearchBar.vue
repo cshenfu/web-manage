@@ -137,10 +137,10 @@
     const defaultModeType = ref('b');
     // 搜索
     const handleSearch = () => {
-        if(searchKey.source === 1) {
-            searchKey.isDisable = searchKey.status
-            delete searchKey.status
-        }
+        // if(searchKey.source === 1) {
+        //     searchKey.isDisable = searchKey.status
+        //     delete searchKey.status
+        // }
         mitt.emit('handleSearch', searchKey)
     };
     // 重置
@@ -180,7 +180,7 @@
             const res = await getProvince();
             if(res.code === 200){
                 areaCodeData.value = res.data?.subList;
-                areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+                areaCodeOptions.value = filterAreaInfo(0, areaCodeData.value);
             }
         }catch (e) {
             console.log(e);

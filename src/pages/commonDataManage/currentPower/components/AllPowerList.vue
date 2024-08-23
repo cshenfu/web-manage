@@ -167,6 +167,7 @@ const resetSearch = (val) => {
 };
 // 获取表格数据
 const getTableData = async (val) => {
+    console.log(val);
     dataList.value = []
     try {
         let data = {
