@@ -55,7 +55,10 @@
                     </a-col>
                     <a-col :span="24">
                         <span>场区坐标</span>
-                        <p v-html="formatCoordinate( projectBaseInfo.coordinate )"></p>
+                        <template v-if="projectBuildCondition.coordinateFile?.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.coordinateFile.objectKey)">{{ projectBuildCondition.coordinateFile.filename }}</a> </p>
+                        </template>
+                        <p v-html="formatCoordinate( projectBaseInfo.coordinate )" v-else></p>
                     </a-col>
                     <a-col :span="24">
                         <span>倾向使用风机</span>
@@ -68,7 +71,11 @@
                     </a-col>
                     <a-col :span="24">
                         <span>风机点位坐标</span>
-                        <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p>
+                        <template v-if="projectBuildCondition.windTurbineFile?.objectKey">
+                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.windTurbineFile.objectKey)">{{ projectBuildCondition.windTurbineFile.filename }}</a> </p>
+                        </template>
+                        <p v-html="formatCoordinate( projectBaseInfo.devicePoints )" v-else></p>
+                        <!-- <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p> -->
                     </a-col>
                     <a-col :span="24">
                         <span>升压站坐标</span>
@@ -510,6 +517,8 @@
         avoidAreasFiles:[], // 避让区域
         canDeployableAreaFiles: [], // 可布机区域
         terrainFiles: [], // 地形现场图片
+        coordinateFile:[], // 场区坐标
+        windTurbineFile: [] // 风机点位
 
     })
     // 当前项目

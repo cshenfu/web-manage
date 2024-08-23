@@ -358,7 +358,7 @@
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import UploadEle from '@/components/upload/Upload.vue';
     import TipsModal from './components/TipsModal.vue';
-    import { createPackage, packageDetail } from '@/api/modules/package';
+    import { createPackage,packageComboCreate, packageDetail,packageList } from '@/api/modules/package';
     dayjs.locale('zh-cn');
     const router = useRouter();
     const route = useRoute();
@@ -428,10 +428,30 @@
         }
         if (route.query.id) {
             // 当前套餐信息
-            getCurrentPackageDetail();
+            getAllPackage()
         }
         // errorPackage();
     });
+    // 获取所有的套餐
+    const getAllPackage = async () => {
+        try {
+            let res = await packageList(route.query.id)
+            if(res.data && res.data.length){
+                res.data.forEach(item => {
+                    packageInfo.value.push(item);
+                    currentPackageData.value.push({
+                        type: item.itemType,
+                        rangeDateStart: dayjs(item.startTime).format('YYYY-MM-DD'),
+                        rangeDateEnd: dayjs(item.endTime).format('YYYY-MM-DD'),
+                        count: item.residueNum,
+                    });
+                })
+            }
+        } catch (error) {
+            console.log('出错了',error);
+            
+        }
+    }
     const getCurrentPackageDetail = async () => {
         packageInfo.value = [];
         currentPackageData.value = [];
@@ -604,24 +624,32 @@
                         startTime: startTime,
                     });
                 });
-                console.log(formatParams);
+                // console.log(formatParams);
                 // debugger;
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
-                for (let index = 0; index < formatParams.length; index++) {
-                    const element = formatParams[index];
-                    const res = await createPackage(element); 
+                // for (let index = 0; index < formatParams.length; index++) {
+                //     const element = formatParams[index];
+                //     const res = await createPackage(element); 
+                //     if (res.code === 200) {
+                //         const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
+                //         if (subIndex > -1) {
+                //             message.success( featureOptions[subIndex]['label'] + '服务添加成功', 5);
+                //         }
+                //         if (index === formatParams.length - 1) {
+                //             // getCurrentPackageDetail();
+                //             getAllPackage()
+                //             openTipsModal.value = false;
+                //             resetForm();
+                //         }
+                //     }   
+                // }
+                const res = await packageComboCreate(formatParams);
                     if (res.code === 200) {
-                        const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
-                        if (subIndex > -1) {
-                            message.success( featureOptions[subIndex]['label'] + '服务添加成功', 5);
-                        }
-                        if (index === formatParams.length - 1) {
-                            getCurrentPackageDetail();
-                            openTipsModal.value = false;
-                            resetForm();
-                        }
+                        message.success('服务添加成功', 3);
+                        // getAllPackage()
+                        openTipsModal.value = false;
+                        resetForm();
                     }   
-                }
             } else {
                 openTipsModal.value = false;
             }
