@@ -21,3 +21,7 @@ export async function packageOrder(data) {
 export async function packageDetailList(data) {
     return await publicService.get('/admin-api/company/package/detail/page', data);
 }
+// 新增组合套餐
+export async function packageComboCreate(data) {
+    return await publicService.post('/admin-api/company/package/order/packCreate', data);
+}

@@ -18,7 +18,7 @@ export async function requestInterceptor(config) {
     config.headers['Content-Type'] = config.__isModifyHeader ?
         'multipart/form-data' :
         'application/json';
-    console.log(config.headers);
+    // console.log(config.headers);
     return config;
 }
 export async function responseInterceptor(response, val) {
@@ -79,6 +79,6 @@ const removeLoading = () => {
 
 export function responseInterceptorRejected(err) {
     removeLoading();
-    console.log('请求错误', err.config.__isRefreshToken);
+    console.log('请求错误', err);
     return Promise.reject(err);
 }
