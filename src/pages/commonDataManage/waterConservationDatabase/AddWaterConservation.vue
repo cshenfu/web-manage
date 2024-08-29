@@ -337,11 +337,6 @@
                 });  
             formState.rangeFile = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 2)
             formState.filePath = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 1)
-            let provinceCode = res.data?.addressCode.provinceCode
-            let  linkAreaCode = res.data.rangeType == 1 ?[provinceCode]:
-                res.data.rangeType == 2? [provinceCode,res.data.addressCode.cityCode]:
-                [provinceCode,res.data.addressCode.cityCode,res.data.addressCode.districtCode]
-            waterConservationLink.value.echo(linkAreaCode);
         }
         console.log('详情', formState)
 

@@ -39,34 +39,38 @@
         </div>
         <div class="up-list" v-if="showUploadList">
             <ul>
-                <li v-for="(item, index) in fileList" :key="item.name">
-                    <div class="name-icon">
-                        <iconpark-icon
-                        :name="fileIconList[fileType] ||fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  ||'txt'"
-                        size="18"
-                        class="file-icon"
-                    ></iconpark-icon>
-                        <template v-if="item.processSelf !=='100'">
-                            <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
-                        </template>
-                        <div
-                            @mouseover="showDelteBtn(index)"
-                            @mouseleave="hideDelteBtn()"
-                            class="up-load-file-title"
-                        >
-                            {{ item.fileName || item.name }}
+                <template v-for="(item, index) in fileList" :key="item.name">
+                    <li v-if="name !=='pic'" class="file-list">
+                        <div class="name-icon">
                             <iconpark-icon
-                                v-show="showDelteBtnIndex == index"
-                                name="shanchu"
-                                size="14"
-                                class="upload-shanchu"
-                                @click="deleteItem(index)"
-                            ></iconpark-icon>
+                            :name="fileIconList[fileType] || fileIconList[item.fileSuffix] ||fileIconList[item.suffix]  || 'txt'"
+                            size="18"
+                            class="file-icon"
+                        ></iconpark-icon>
+                            <template v-if="item.processSelf !=='100'">
+                                <div class="loading-mark" v-if="item.processSelf">{{item.processSelf?Math.floor(item.processSelf):0}}</div>
+                            </template>
+                            <div
+                                @mouseover="showDelteBtn(index)"
+                                @mouseleave="hideDelteBtn()"
+                                class="up-load-file-title"
+                            >
+                                {{ item.fileName || item.name }}
+                                <iconpark-icon
+                                    v-show="showDelteBtnIndex == index"
+                                    name="shanchu"
+                                    size="14"
+                                    class="upload-shanchu"
+                                    @click="deleteItem(index)"
+                                ></iconpark-icon>
+                            </div>
                         </div>
-                    </div>
                     <!-- <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf}}文件上传中…</span></div> -->
-                    
-                </li>
+                    </li>
+                    <li v-else class="img-list">
+                        <a-image style="width: 50px;font-size: 12px;" :src="item.filePath"></a-image>
+                    </li>
+                </template>
             </ul>
         </div>
     </div>
@@ -154,11 +158,11 @@
     let processSelf = ref(0);
 
     watch(
-        () => props.defaultFiles,
+        () => props.defaultFiles.length,
         (nl) => {
             console.log('观察',nl);
             
-        fileList.value = nl;
+        fileList.value = props.defaultFiles;
         },
         { deep: true, immediate: true },
     );
@@ -313,7 +317,7 @@
     }
     .up-list {
         ul {
-            li {
+            .file-list {
                 height: 18px;
                 font-size: 12px;
                 color: #363b4d;
@@ -349,6 +353,9 @@
                     color: #fff;
                     font-size: 10px;
                 }
+            }
+            .img-list  {
+                width: 50px;
             }
         }
     }

@@ -6,59 +6,58 @@
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目基本信息
             </h4>
-            <a-form ref="currentPowerFormRef" name="advanced_search" :rules="rules" layout="vertical" :model="formState"
-                @finish="onFinish">
+            <a-form ref="temperatureFormRef" name="advanced_search" :rules="rules" layout="vertical" :model="formState">
                 <a-row>
                     <a-col :span="12">
-                        <a-form-item name="range" label="数据格式">
-                            <a-radio-group v-model:value="formState.range" name="radioGroup" @change="getModeType">
-                                <a-radio value="1">标准数据</a-radio>
-                                <a-radio value="2">矢量地图类数据</a-radio>
+                        <a-form-item name="dataType" label="数据格式">
+                            <a-radio-group v-model:value="formState.dataType" name="radioGroup" @change="getModeType">
+                                <a-radio :value="0">标准数据</a-radio>
+                                <a-radio :value="1">矢量地图类数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
                     </a-col>
-                    <template v-if="formState.range == 1">
+                    <template v-if="formState.dataType == 0">
                         <a-col :span="12">
-                            <a-form-item label="冬季通风室外计算温度" name="winterWindTemperature">
+                            <a-form-item label="冬季通风室外计算温度" name="winterOutdoorTemperature">
                                 <a-input style="width: 380px" suffix="℃" :controls="false"
-                                    v-model:value.trim="formState.winterWindTemperature" placeholder="请输入冬季通风室外计算温度">
+                                    v-model:value.trim="formState.winterOutdoorTemperature" placeholder="请输入冬季通风室外计算温度">
                                 </a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="冬季采暖室外计算温度" name="winterHeatingTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.winterHeatingTemperature"
+                            <a-form-item label="冬季采暖室外计算温度" name="winterIndoorTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.winterIndoorTemperature"
                                     placeholder="请输入冬季采暖室外计算温度">
                                 </a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="夏季通风室外计算温度" name="summerWindTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.summerWindTemperature"
+                            <a-form-item label="夏季通风室外计算温度" name="summerOutdoorTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.summerOutdoorTemperature"
                                     placeholder="请输入夏季通风室外计算温度"></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="夏季空调室外计算干球温度" name="summerHeatingTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.summerHeatingTemperature"
+                            <a-form-item label="夏季空调室外计算干球温度" name="summerIndoorTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.summerIndoorTemperature"
                                     placeholder="请输入夏季空调室外计算干球温度"></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="历年极端最高气温" name="overYearsTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.overYearsTemperature"
+                            <a-form-item label="历年极端最高气温" name="highExtremeTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.highExtremeTemperature"
                                     placeholder="请输入历年极端最高气温"></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="极端最低气温" name="minTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.minTemperature"
+                            <a-form-item label="极端最低气温" name="lowExtremeTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.lowExtremeTemperature"
                                     placeholder="请输入极端最低气温"></a-input>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="多年平均气温" name="averageTemperature">
-                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.averageTemperature"
+                            <a-form-item label="多年平均气温" name="avgTemperature">
+                                <a-input style="width: 380px" suffix="℃" v-model:value.trim="formState.avgTemperature"
                                     placeholder="请输入多年平均气温"></a-input>
                             </a-form-item>
                         </a-col>
@@ -79,6 +78,7 @@
                                         ]">
                                         <div class="add-upload-file ">
                                             <Upload 
+                                                name="pic"
                                                 v-model:defaultFiles="item.data" 
                                                 :fileTypes="fileTypes" 
                                                 :fileSize="upFileSize" 
@@ -95,7 +95,7 @@
                                                                     v-model:value.trim="item.fileName"
                                                                     style="width: 312px"></a-input>
                                                             </a-form-item>
-                                                            <template v-if="formState.range == 1">
+                                                            <template v-if="formState.dataType == 0">
                                                                 <iconpark-icon class="add-icon" name="shanjian" size="16"
                                                                     @click="deleteMap(index, 'thunder')"
                                                                     v-show="formState.thunderMap.length > 1"></iconpark-icon>
@@ -188,18 +188,17 @@ import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
 import Upload from '../../../../../components/upload/Upload.vue';
 
 import {temperaturePattern, DATA_SOURCE_FILE_TYPES, MAP_FILE_TYPES,VECTOR_MAP_FILE_TYPES } from './add'
-
+import {addTemperature,updateTemperature,getTemperatureDetail} from '@/api/modules/climate'
+import {message} from 'ant-design-vue';
+const props = defineProps({
+    selectData: {
+        type: Object,
+    }
+})
 const route = useRoute();
-
 const router = useRouter();
-
-const selectData = ref({
-    provice: '天津',
-    num: 12,
-    noNum: 10,
-});
-
-const currentPowerFormRef = ref(null);
+const isAddOrEdit = ref(route.query.id ? true : false);
+const temperatureFormRef = ref(null);
 const checkReuqired = (mes)=> {
     return (rule, value, callback) => {
         if(!value) return Promise.reject(mes);
@@ -242,14 +241,14 @@ const validateFileName = (rule, value, callback) => {
     }
 }
 const formState = ref({
-    range: '1',
-    winterWindTemperature: '',
-    winterHeatingTemperature: '',
-    summerWindTemperature: '',
-    summerHeatingTemperature: '',
-    overYearsTemperature: '',
-    minTemperature: '',
-    averageTemperature: '',
+    dataType: 0,
+    winterOutdoorTemperature: '',
+    winterIndoorTemperature: '',
+    summerOutdoorTemperature: '',
+    summerIndoorTemperature: '',
+    highExtremeTemperature: '',
+    lowExtremeTemperature: '',
+    avgTemperature: '',
     thunderMap: [
         {
             data: [],
@@ -272,8 +271,8 @@ const fileTypeMessage = ref('目前支持 JPG、PNG 格式');
 const fileTypes = ref(MAP_FILE_TYPES);
 const placeholderTip = ref('请输入图片名称');
 const getModeType = (val) => {
-    currentPowerFormRef.value.resetFields();
-    formState.value.range = val.target.value;
+    temperatureFormRef.value.resetFields();
+    formState.value.dataType = val.target.value;
     formState.value.thunderMap =  [
         {
             data: [],
@@ -298,20 +297,20 @@ const getModeType = (val) => {
 }
 const saveIndex = (e, index, type) => {
     if (type == 'thunder') {
-        currentPowerFormRef.value.validateFields([['thunderMap', index]]);
+        temperatureFormRef.value.validateFields([['thunderMap', index]]);
     } else {
-        currentPowerFormRef.value.validateFields([['dataSources', index]]);
+        temperatureFormRef.value.validateFields([['dataSources', index]]);
     }
 }
 const rules = {
-    range: [{ required: true, message: '请选择', trigger: 'change' }],
-    winterWindTemperature: [{ required: true,  trigger: 'blur',validator:checkReuqired('请输入冬季通风室外计算温度')}],
-    winterHeatingTemperature: [{ required: true,  trigger: 'blur',validator:checkReuqired('请输入冬季采暖室外计算温度') }],
-    summerWindTemperature: [{ required: true,trigger: 'blur',validator:checkReuqired('请输入夏季通风室外计算温度') }],
-    summerHeatingTemperature: [{ required: true,trigger: 'blur',validator:checkReuqired('请输入夏季采暖室外计算温度') }],
-    overYearsTemperature: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入历年极端最高气温') }],
-    minTemperature: [{ required: true,trigger: 'blur', validator:checkReuqired('请输入极端最低气温') }],
-    averageTemperature: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入多年平均气温') }],
+    dataType: [{ required: true, message: '请选择', trigger: 'change' }],
+    winterOutdoorTemperature: [{ required: true,  trigger: 'blur',validator:checkReuqired('请输入冬季通风室外计算温度')}],
+    winterIndoorTemperature: [{ required: true,  trigger: 'blur',validator:checkReuqired('请输入冬季采暖室外计算温度') }],
+    summerOutdoorTemperature: [{ required: true,trigger: 'blur',validator:checkReuqired('请输入夏季通风室外计算温度') }],
+    summerIndoorTemperature: [{ required: true,trigger: 'blur',validator:checkReuqired('请输入夏季采暖室外计算温度') }],
+    highExtremeTemperature: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入历年极端最高气温') }],
+    lowExtremeTemperature: [{ required: true,trigger: 'blur', validator:checkReuqired('请输入极端最低气温') }],
+    avgTemperature: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入多年平均气温') }],
 }
 
 // 新增分布图
@@ -340,36 +339,131 @@ const deleteMap = (index, type) => {
 // 获取文件
 const getUploadFile = (val, index, type) => {
     if (type == 'thunder') {
-        formState.value.thunderMap[index]['data'] = val;
+        formState.value.thunderMap[index]['data'] = [val];
 
-        currentPowerFormRef.value.validateFields([['thunderMap', index,]]);
+        temperatureFormRef.value.validateFields([['thunderMap', index,]]);
     } else {
-        formState.value.dataSources[index]['data'] = val;
-        currentPowerFormRef.value.validateFields([['dataSources', index,]]);
+        formState.value.dataSources[index]['data'] = [val];
+        temperatureFormRef.value.validateFields([['dataSources', index,]]);
     }
     console.log('--或缺文件--', val);
 };
 
 // 重置表单
 const resetForm = () => {
-    currentPowerFormRef.value.resetFields();
+    temperatureFormRef.value.resetFields();
     router.go(-1);
     console.log('--重置表单--', formState.value);
 };
 const onFinish = () => {
     console.log('表单', formState.value);
 };
-onMounted(() => { });
-const checkRequire = (vla, name) => {
-    currentPowerFormRef.value.validateFields([name]);
-};
+onMounted(() => { 
+    if(isAddOrEdit.value) {
+        getTemperatureDetailData()
+    }
+});
 const saveData = () => {
-    currentPowerFormRef.value.validateFields().then(() => {
+    temperatureFormRef.value.validateFields().then(() => {
         console.log('保存数据', formState.value);
+        submitData()
     }).catch((err) => {
         console.log('err', err);
 
     })
+}
+// 提交数据
+const submitData = async () => {
+    try {
+        let { 
+            dataType,
+            avgTemperature,
+            highExtremeTemperature,
+            lowExtremeTemperature,
+            summerIndoorTemperature,
+            summerOutdoorTemperature,
+            winterIndoorTemperature,
+            winterOutdoorTemperature
+        } = formState.value;
+        let mapImage = {
+            fileName: '',
+            filePath: '',
+        }
+        formState.value.thunderMap.forEach(item => {
+            mapImage.fileName = item.fileName
+            mapImage.filePath = item.data.length && item.data[0].filePath
+        })
+        // Todo 来源需要联调
+        let params = {
+            dataType,
+            avgTemperature,
+            highExtremeTemperature,
+            lowExtremeTemperature,
+            summerIndoorTemperature,
+            summerOutdoorTemperature,
+            winterIndoorTemperature,
+            winterOutdoorTemperature,
+            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            remark: '',
+            mapImage
+        }
+        if (isAddOrEdit.value) {
+            params.id = formState.value.id
+        }
+        console.log('--提交的数据--', params);
+        let res = isAddOrEdit.value ? await updateTemperature(params) : await addTemperature(params)
+        if (res.code == 200 && res.data) {
+            message.success('提交成功');
+            temperatureFormRef.value.resetFields();
+            router.go(-1)
+        }
+    } catch (error) {
+        console.log('报错', error);
+    }
+}
+// 获取详情
+const getTemperatureDetailData = async (id) => {
+    try {
+        let id =route.query.id;
+        let res = await getTemperatureDetail(id)
+        if(res.code ==200 && res.data) {
+            let {
+                dataType,
+                avgTemperature,
+                highExtremeTemperature,
+                lowExtremeTemperature,
+                summerIndoorTemperature,
+                summerOutdoorTemperature,
+                winterIndoorTemperature,
+                winterOutdoorTemperature,
+                remark,
+                id,
+                areaCode
+            } = res.data;
+            // Todo 需要联调
+            console.log('详情', res.data);
+            formState.value = {
+                dataType,
+                avgTemperature,
+                highExtremeTemperature,
+                lowExtremeTemperature,
+                summerIndoorTemperature,
+                summerOutdoorTemperature,
+                winterIndoorTemperature,
+                winterOutdoorTemperature,
+                remark,
+                id,
+                areaCode
+            } 
+            formState.value.thunderMap = [{
+                data: [res.data.mapImage],
+                fileName: res.data.mapImage.fileName
+            }]
+            console.log('详情', formState.value);
+        }
+    } catch (error) {
+        
+    }
 }
 </script>
 <style scoped lang="scss">

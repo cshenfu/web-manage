@@ -612,19 +612,19 @@
                 if (res && res.code == 200) {
                     // 省市区左侧回显
                     const addressCode = [];
-                    if (res.data.addressCode) {
-                        res.data.addressCode.provinceCode &&
-                            addressCode.push(res.data.addressCode.provinceCode);
-                        res.data.addressCode.cityCode &&
-                            addressCode.push(res.data.addressCode.cityCode);
-                        res.data.addressCode.districtCode &&
-                            addressCode.push(res.data.addressCode.districtCode);
-                        console.log(addressCode, '----地址code');
-                        linkageRef.value.echo(addressCode);
-                    } else {
-                        // 省数据没有addressCode情况
-                        linkageRef.value.echo([res.data.affiliationCode]);
-                    }
+                    // if (res.data.addressCode) {
+                    //     res.data.addressCode.provinceCode &&
+                    //         addressCode.push(res.data.addressCode.provinceCode);
+                    //     res.data.addressCode.cityCode &&
+                    //         addressCode.push(res.data.addressCode.cityCode);
+                    //     res.data.addressCode.districtCode &&
+                    //         addressCode.push(res.data.addressCode.districtCode);
+                    //     console.log(addressCode, '----地址code');
+                    //     linkageRef.value.echo(addressCode);
+                    // } else {
+                    //     // 省数据没有addressCode情况
+                    //     linkageRef.value.echo([res.data.affiliationCode]);
+                    // }
                     // 回显数据
                     const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况

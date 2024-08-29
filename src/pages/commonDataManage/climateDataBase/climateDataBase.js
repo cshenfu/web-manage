@@ -6,7 +6,7 @@ const thunderDetail= {
         },
         {
             title: '数据类型',
-            fields: 'dataType',
+            fields: 'dataTypeStr',
         },
         {
             title: '雷暴日',
@@ -22,12 +22,12 @@ const thunderDetail= {
         {
             title: '数据来源',
             type: 'file',
-            fields: 'dataType',
+            fields: 'remark',
         },
         {
             title: '雷暴分布图',
             type: 'img',
-            fields: 'value11',
+            fields: 'mapImage',
         },
     ],
 }
@@ -39,7 +39,7 @@ const acidRainDetail= {
         },
         {
             title: '数据类型',
-            fields: 'dataType',
+            fields: 'dataTypeStr',
         },
         {
             title: '样本数',
@@ -59,32 +59,12 @@ const acidRainDetail= {
         {
             title: '数据来源',
             type: 'file',
-            fields: 'value10',
-            data: [
-                {
-                    name: '《基于信息扩散论的贵州》',
-                    url: 'xxxx',
-                },
-                {
-                    name: '《基于信息扩散论的贵州酸雨分析》',
-                    url: 'xxxx',
-                },
-            ],
+            fields: 'remark',
         },
         {
             title: '酸雨分布图',
             type: 'img',
-            fields: 'value11',
-            data: [
-                {
-                    name: 'xxxxx.jpg',
-                    url: 'xxxx',
-                },
-                {
-                    name: 'yyyyxx.jpg',
-                    url: 'xxxx',
-                },
-            ],
+            fields: 'mapImage',
         },
     ],
 }
@@ -97,7 +77,7 @@ const temperatureDetail =  {
         },
         {
             title: '数据类型',
-            fields: 'dataType',
+            fields: 'dataTypeStr',
         },
         {
             title: '冬季通风室外计算温度',
@@ -145,7 +125,7 @@ const  windPressureDetail = {
     infoList: [
         {
             title: '数据类型',
-            fields: 'dataType',
+            fields: 'dataTypeStr',
         },
         {
             title: 'n=10',

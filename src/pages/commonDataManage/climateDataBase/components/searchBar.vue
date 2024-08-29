@@ -40,7 +40,7 @@
                     </div>
                 </a-radio-button>
             </a-radio-group>
-            <select-search :allowClear="false" class="search-item-box" placeholder="省市区"
+            <select-search :allowClear="true" class="search-item-box" placeholder="省市区"
                 v-model:selectValue="searchKey.areaLevel" :options="rangeTypeOptions"
                 @changeAreaData="changeAreaData"></select-search>
             <a-cascader @dropdownVisibleChange="(e) => openDropDown(e, 'first')" v-model:value="searchKey.affiliationCode"
@@ -136,12 +136,15 @@ onMounted(async () => {
         const res = await getProvince();
         if (res.code === 200) {
             areaCodeData.value = res.data?.subList;
-            areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);d
+            areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
         }
     } catch (e) {
         console.log(e);
     }
     handleSearch()
+})
+onActivated(()=>{
+    mitt.emit('handleSearch', searchKey.value)
 })
 defineExpose({
     searchKey,
