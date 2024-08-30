@@ -1,5 +1,5 @@
 <template>
-    <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
+    <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch" class="">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <!-- <a-select
                 v-model:value="searchKey.type"
@@ -50,6 +50,9 @@
     });
 </script>
 <style lang="scss" scoped>
+.my-project-list-search{
+    margin-top: 12px
+}
     .search-item {
         display: flex;
         justify-content: space-around;

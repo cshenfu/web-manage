@@ -157,6 +157,18 @@ export const routes = [{
                         },
                     }, 
                     {
+                        path: '/projectContro/proposalDetail',
+                        name: 'projectProposalDetail',
+                        component: () => import('@/pages/projectControl/ProjectProposalDetail.vue'),
+                        meta: {
+                            title: '项目建议书详情',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
+                        },
+                    }, 
+                    {
                         path: '/projectContro/progress',
                         name: 'projectProgress',
                         component: () => import('@/pages/projectControl/ProjectProgress.vue'),

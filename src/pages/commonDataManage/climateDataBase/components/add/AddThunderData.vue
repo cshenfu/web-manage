@@ -1,29 +1,30 @@
 <template>
     <div class="add-power-right">
-        <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
+        <!-- <linkage v-show="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage> -->
         <div class="add-power-right-content">
+            <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目基本信息
             </h4>
-            <a-form ref="currentPowerFormRef"  name="advanced_search" :rules="rules"
-                class="ant-advanced-search-form" layout="vertical" :model="formState" @finish="onFinish">
+            <a-form ref="thunderFormRef"  name="advanced_search" :rules="rules"
+                class="ant-advanced-search-form" layout="vertical" :model="formState">
                 <a-row>
-                    <a-col :span="12">
-                        <a-form-item name="range" label="数据格式">
-                            <a-radio-group v-model:value="formState.range" name="radioGroup" @change="getModeType">
-                                <a-radio value="1">标准数据</a-radio>
-                                <a-radio value="2">矢量地图类数据</a-radio>
+                    <!-- <a-col :span="12">
+                        <a-form-item name="dataType" label="数据格式">
+                            <a-radio-group v-model:value="formState.dataType" name="radioGroup" @change="getModeType">
+                                <a-radio :value="0">标准数据</a-radio>
+                                <a-radio :value="1">矢量地图类数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
-                    </a-col>
-                    <template v-if="formState.range == 1">
+                    </a-col> -->
+                    <template v-if="formState.dataType == 0">
                         <a-col :span="12">
-                            <a-form-item name="number" label="雷暴日数">
-                                <!-- <a-input-number class="right-input" placeholder="请输入雷暴日数" :precision="0"
-                                    v-model:value="formState.number" style="width: 380px" :controls="false"
-                                    addon-after="天"></a-input-number> -->
-                                    <a-input style="width: 424px" suffix="天" v-model:value.trim="formState.number"
+                            <a-form-item name="thunderstormDays" label="雷暴日数">
+                                <!-- <a-input-thunderstormDays class="right-input" placeholder="请输入雷暴日数" :precision="0"
+                                    v-model:value="formState.thunderstormDays" style="width: 380px" :controls="false"
+                                    addon-after="天"></a-input-thunderstormDays> -->
+                                    <a-input style="width: 424px" suffix="天" v-model:value.trim="formState.thunderstormDays"
                                     placeholder="请输入雷暴日数"></a-input>
                             </a-form-item>
                         </a-col>
@@ -44,6 +45,7 @@
                                         ]">
                                         <div class="add-upload-file ">
                                             <Upload v-model:defaultFiles="item.data" :fileTypes="fileTypes"
+                                                :name="'pic'"
                                                 :fileSize="upFileSize" :maxCount="1" :fileTypeMessage="fileTypeMessage"
                                                 :fileSizeMessage="`文件最大${upFileSize}M`"
                                                 @upFileList="(val) => getUploadFile(val, index, 'thunder')">
@@ -56,7 +58,7 @@
                                                                     v-model:value.trim="item.fileName"
                                                                     style="width: 356px"></a-input>
                                                             </a-form-item>
-                                                            <template v-if="formState.range == 1">
+                                                            <template v-if="formState.dataType == 0">
                                                                 <iconpark-icon class="add-icon" name="shanjian" size="16"
                                                                     @click="deleteMap(index, 'thunder')"
                                                                     v-show="formState.thunderMap.length > 1"></iconpark-icon>
@@ -79,7 +81,12 @@
                         </a-row>
                     </a-col>
                     <a-col :span="12">
-                        <a-row>
+                        <a-form-item name="remark" label="来源">
+                                <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                                placeholder="请输入来源"></a-input>
+                        </a-form-item>
+                        <!-- 暂时隐藏 -->
+                        <!-- <a-row>
                             <a-col :span="24">
                                 <div v-for="(item, index) in formState.dataSources" :key="index">
                                     <a-form-item :name="['dataSources', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
@@ -123,7 +130,7 @@
                                 </div>
 
                             </a-col>
-                        </a-row>
+                        </a-row> -->
                     </a-col>
                 </a-row>
 
@@ -143,16 +150,17 @@ import linkage from '@/components/linkage/linkage.vue';
 import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
 import Upload from '../../../../../components/upload/Upload.vue';
 import { positiveIntegerPattern,DATA_SOURCE_FILE_TYPES, MAP_FILE_TYPES, VECTOR_MAP_FILE_TYPES } from './add'
+import {addThunderstorm,getThunderstormDetail,updateThunderstorm} from '@/api/modules/climate'
+import {message} from 'ant-design-vue';
+const props = defineProps({
+    selectData:{
+        type: Object,
+    }
+})
 const route = useRoute();
-
 const router = useRouter();
-
-const selectData = ref({
-    provice: '天津',
-    num: 12,
-    noNum: 10,
-});
-const currentPowerFormRef = ref(null);
+const isAddOrEdit = ref(route.query.id? true : false);
+const thunderFormRef = ref(null);
 const checkReuqired = (mes)=> {
     return (rule, value, callback) => {
         if(!value) return Promise.reject(mes);
@@ -197,14 +205,15 @@ const validateFileName = (rule, value, callback) => {
 
 }
 const formState = ref({
-    range: '1',
-    number: '',
+    dataType: 0,
+    thunderstormDays: '',
     thunderMap: [
         {
             data: [],
             fileName: '',
         },
     ],
+    remark:'',
     dataSources: [
         {
             data: [],
@@ -221,9 +230,9 @@ const fileTypeMessage = ref('目前支持 JPG、PNG 格式');
 const fileTypes = ref(MAP_FILE_TYPES);
 const placeholderTip = ref('请输入图片名称');
 const getModeType = (val) => {
-    currentPowerFormRef.value.resetFields();
+    thunderFormRef.value.resetFields();
     //Todo 如果切换数据格式还要保存之前的数据的话，就不能直接restFields,则需要拿到所有的校验错误，循环便利清除掉。 
-    formState.value.range = val.target.value;
+    formState.value.dataType = val.target.value;
     formState.value.thunderMap = [
         {
             data: [],
@@ -236,26 +245,26 @@ const getModeType = (val) => {
             fileName: '',
         },
     ]
-    val.target.value == '1' ? vectorRequired.value = false : vectorRequired.value = true;
-    val.target.value == '1' ? labelTitile.value = '温度分布图' : labelTitile.value = '数据文件'
-    val.target.value == '1' ? uploadFileTip.value = '说明：文件格式需为JPG、PNG，上限1个，文件最大5M' :
+    val.target.value == 0 ? vectorRequired.value = false : vectorRequired.value = true;
+    val.target.value == 0 ? labelTitile.value = '温度分布图' : labelTitile.value = '数据文件'
+    val.target.value == 0 ? uploadFileTip.value = '说明：文件格式需为JPG、PNG，上限1个，文件最大5M' :
         uploadFileTip.value = '说明：格式需为tif、shp 矢量数据格式，上限1个，最大500M'
-    val.target.value == '1' ? upFileSize.value = 5 : upFileSize.value = 500
-    val.target.value == '1' ? fileTypeMessage.value = '目前支持 JPG、PNG 格式' : fileTypeMessage.value = '目前支持 tif、shp矢量数据格式'
-    val.target.value == '1' ? fileTypes.value = MAP_FILE_TYPES : fileTypes.value = VECTOR_MAP_FILE_TYPES
-    val.target.value == '1' ? placeholderTip.value = '请输入图片名称' : placeholderTip.value = '请输入数据文件名称'
+    val.target.value == 0 ? upFileSize.value = 5 : upFileSize.value = 500
+    val.target.value == 0 ? fileTypeMessage.value = '目前支持 JPG、PNG 格式' : fileTypeMessage.value = '目前支持 tif、shp矢量数据格式'
+    val.target.value == 0 ? fileTypes.value = MAP_FILE_TYPES : fileTypes.value = VECTOR_MAP_FILE_TYPES
+    val.target.value == 0 ? placeholderTip.value = '请输入图片名称' : placeholderTip.value = '请输入数据文件名称'
 
 }
 const saveIndex = (e, index, type) => {
     if (type == 'thunder') {
-        currentPowerFormRef.value.validateFields([['thunderMap', index]]);
+        thunderFormRef.value.validateFields([['thunderMap', index]]);
     } else {
-        currentPowerFormRef.value.validateFields([['dataSources', index]]);
+        thunderFormRef.value.validateFields([['dataSources', index]]);
     }
 }
 const rules = {
-    range: [{ required: true, message: '请选择', trigger: 'change' }],
-    number: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入雷暴日数')}],
+    dataType: [{ required: true, message: '请选择', trigger: 'change' }],
+    thunderstormDays: [{ required: true, trigger: 'blur',validator:checkReuqired('请输入雷暴日数')}],
 }
 
 // 新增分布图
@@ -286,27 +295,85 @@ const getUploadFile = (val, index, type) => {
     if (type == 'thunder') {
         formState.value.thunderMap[index]['data'] = [val];
 
-        currentPowerFormRef.value.validateFields([['thunderMap', index,]]);
+        thunderFormRef.value.validateFields([['thunderMap', index,]]);
     } else {
         formState.value.dataSources[index]['data'] = [val];
-        currentPowerFormRef.value.validateFields([['dataSources', index,]]);
+        thunderFormRef.value.validateFields([['dataSources', index,]]);
     }
     console.log('--或缺文件--', val);
 };
 
 // 重置表单
 const resetForm = () => {
-    currentPowerFormRef.value.resetFields();
+    thunderFormRef.value.resetFields();
     router.go(-1);
-    console.log('--重置表单--', formState);
 };
-const onFinish = () => {
-    console.log('表单', formState);
-};
-onMounted(() => { });
+// 提交数据
+const submitData = async() => {
+    try {
+        let {dataType,thunderstormDays,remark} = formState.value;
+        let mapImage = {
+            fileName:'',
+            filePath:'',
+        }
+         formState.value.thunderMap.forEach(item => {
+            mapImage.fileName = item.fileName
+            mapImage.filePath = item.data.length&&item.data[0].filePath
+        })
+        let params = {
+            dataType,
+            thunderstormDays:Number(thunderstormDays),
+            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            remark,
+            mapImage
+        }
+        if (isAddOrEdit.value) {
+            params.id = formState.value.id
+        }
+        console.log('--提交的数据--',params);
+        let res = isAddOrEdit.value? await updateThunderstorm(params): await addThunderstorm(params)
+        if(res.code ==200 && res.data) {
+            message.success('提交成功');
+            thunderFormRef.value.resetFields();
+            router.go(-1)
+        }else {
+            message.error(res.msg);
+        }
+    } catch (error) {
+        console.log('报错',error);
+    }
+}
+// 获取详情
+const getThunderDetail = async()=>{
+    try {
+        let id =route.query.id;
+        let res = await getThunderstormDetail(id)
+        if(res.code ==200 && res.data) {
+            let {dataType,thunderstormDays,id,areaCode,remark} = res.data;
+            // Todo 需要联调
+            console.log('详情', res.data);
+            formState.value = {
+                dataType,thunderstormDays,id,areaCode,remark
+            }
+            formState.value.thunderMap = [{
+                data: [res.data.mapImage],
+                fileName: res.data.mapImage.fileName
+            }]
+        }
+    } catch (error) {
+        
+    }
+}
+onMounted(() => {
+    sessionStorage.setItem('obsPath', 'climate/thunder');
+    if(isAddOrEdit.value) {
+        getThunderDetail()
+    }
+ });
 const saveData = () => {
-    currentPowerFormRef.value.validateFields().then(() => {
-        console.log('保存数据', formState);
+    thunderFormRef.value.validateFields().then(() => {
+        console.log('保存数据', formState.value);
+        submitData()
     }).catch((err) => {
         console.log('err', err);
 

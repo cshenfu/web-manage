@@ -8,6 +8,18 @@ export const getThunderstormList = async(params) => {
 export const  getThunderstormDetail = async(id) => {
     return await publicService.get(`/admin-api/climate/thunderstorm/get/${id}`);
 }
+// 新增雷暴
+export async function addThunderstorm(data) {
+    return await publicService.post('/admin-api/climate/thunderstorm/create', data);
+}
+// 雷暴删除
+export const  deleteThunderstorm = async(id) => {
+    return await publicService.del(`/admin-api/climate/thunderstorm/delete/${id}`)
+}
+// 更新雷暴
+export async function updateThunderstorm(data) { 
+    return await publicService.put('/admin-api/climate/thunderstorm/update', data);
+}
 // 酸雨列表
 export const getDryRainList = async(params) => {
     return await publicService.get('/admin-api/climate/acid-rain/page', params);
@@ -15,6 +27,18 @@ export const getDryRainList = async(params) => {
 // 酸雨详情
 export const  getDryRainDetail = async(id) => {
     return await publicService.get(`/admin-api/climate/acid-rain/get/${id}`);
+}
+// 酸雨新增
+export const addDryRain = async(data) => {
+    return await publicService.post('/admin-api/climate/acid-rain/create', data);
+}
+// 酸雨更新
+export const updateDryRain = async(data) => {
+    return await publicService.put('/admin-api/climate/acid-rain/update', data);
+}
+// 酸雨删除
+export const deleteDryRain = async(id) => {
+    return await publicService.del(`/admin-api/climate/acid-rain/delete/${id}`)
 }
 // 温度列表
 export const getTemperatureList = async(params) => {
@@ -24,11 +48,39 @@ export const getTemperatureList = async(params) => {
 export const getTemperatureDetail = async(id) => { 
     return await publicService.get(`/admin-api/climate/temperature/get/${id}`);
 }
+// 温度新增
+export const addTemperature = async(data) => {
+    return await publicService.post('/admin-api/climate/temperature/create', data);
+}
+// 温度删除
+export const deleteTemperature = async(id) => {
+    return await publicService.del(`/admin-api/climate/temperature/delete/${id}`)
+}
+// 温度更新
+export const updateTemperature = async(data) => {
+    return await publicService.put('/admin-api/climate/temperature/update', data);
+}
 // 风压列表
 export const getWindPressureList = async(params) => {
     return await publicService.get('/admin-api/climate/wind-pressure/page', params);
 }
+// 新增风压
+export async function addWindPressure(data) {
+    return await publicService.post('/admin-api/climate/wind-pressure/create', data);
+}
+// 风压更新
+export async function updateWindPressure(data) {
+    return await publicService.put('/admin-api/climate/wind-pressure/update', data);
+}
 //  风压详情
 export const getWindPressureDetail = async(id) => {
     return await publicService.get(`/admin-api/climate/wind-pressure/get/${id}`);
+}
+// 风压删除
+export const deleteWindPressure = async(id) => {
+    return await publicService.del(`/admin-api/climate/wind-pressure/delete/${id}`)
+}
+// 当前城市级别是否包含数据
+export async function isHaveDataByAreaBizStatus(data) {
+    return await publicService.get('/admin-api/area/biz/status', data);
 }

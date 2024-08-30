@@ -1,7 +1,7 @@
 <template>
     <div class="add-current-power">
-        <linkage></linkage>
-        <component class="component-content" :is="addComponents[addType]"></component>
+        <linkage v-if="!route.query.id" :interfaceType="interfaceType" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <component class="component-content" :selectData="selectData" :is="addComponents[addType]"></component>
     </div>
 </template>
 
@@ -26,53 +26,34 @@
         '3':shallowRef(AddTemperature),
         '4':shallowRef(AddWindPressure)
     });
+    const interfaceType = Number(route.query.type) + 2;
     onBeforeMount(()=> {
         addType.value = route.query.type;
     })
+
     const selectData = ref({
-        provice: '天津',
+        provice: '',
+        code: [],
         num: 12,
         noNum: 0,
     });
-    const fileTypes = 'jpg,jpeg,png,pdf,doc,docx';
-    const currentPowerFormRef = ref(null);
-    const formState = reactive({
-        range: '1',
-        attachmentReport: [],
-        power: '',
-        supply: '',
-        electricity: '',
-        powerGrid: '',
-        powerProblem: '',
-    });
-    // 获取文件
-    const getUploadFile = (val) => {
-        formState.attachmentReport = val;
-        console.log('--或缺文件--', val);
-        currentPowerFormRef.value.validateFields(['attachmentReport']);
-    };
-    const powerEditor = ref(null);
-
-    // 重置表单
-    const resetForm = () => {
-        currentPowerFormRef.value.resetFields();
-        // powerEditor.value.editorRef.clear()
-        router.go(-1);
-        console.log('--重置表单--', formState);
-    };
-    const onFinish = () => {
-        console.log('表单', formState);
+    // 获取左侧省市区选中数据
+    const getSelectAddress = (value) => {
+        const data = value.data;
+        let str = '';
+        selectData.value.code = [];
+        for (let index = 0; index <= value.type; index++) {
+            str +=
+                (index == 0 || !data[index]['areaName'] ? '' : '/') +
+                (data[index]['areaName'] ? data[index]['areaName'] : '');
+            selectData.value.code.push(data[index]['areaCode']);
+        }
+        selectData.value.provice = str;
     };
     onMounted(() => {
-        // setTimeout(() => {
-        //     formState.value.power= '<p>qwrqwrqwr </p>'
-        //     formState.value.powerProblem= '<p>这时候色剂 </p>'
-        //     console.log('=====',formState.value.power);
-        // }, 5000);
+
     });
-    const checkRequire = (vla, name) => {
-        currentPowerFormRef.value.validateFields([name]);
-    };
+
 </script>
 <style scoped lang="scss">
     .add-current-power {

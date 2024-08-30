@@ -17,7 +17,7 @@
                 {{getTimeFormat(record.updateTime) }}
             </template>
 
-            <template #operation="record">
+            <template #operation="{record}">
                 <div class="operation-btn">
                     <span class="operation-btn-item" @click.stop="editFile(record)"> 编辑 </span>
                     <span class="operation-btn-item" @click.stop="deleteFile(record)"> 删除 </span>
@@ -50,7 +50,12 @@
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
-    import {getThunderstormList,getDryRainList,getTemperatureList,getWindPressureList} from "@/api/modules/climate";
+    import {
+        getThunderstormList,getDryRainList,getTemperatureList,getWindPressureList,deleteThunderstorm,
+        deleteWindPressure,
+        deleteDryRain,
+        deleteTemperature
+    } from "@/api/modules/climate";
     import dayjs from 'dayjs';
     const props = defineProps({
     });
@@ -148,7 +153,7 @@
                 page.value.total = 0
             }
         } catch (error) {
-            message.err(error.msg)
+            message.error(error.msg)
         }
     }
     // 更改日期格式
@@ -170,8 +175,9 @@
     // 删除文件
     const openTipsClimateModal = ref(false);
     const tipTitle = ref('');
+    const chooseSelectData = ref({})
     const deleteFile = (val) => {
-        console.log('删除', val);
+        chooseSelectData.value = val
         openTipsClimateModal.value = !openTipsClimateModal.value;
         tipTitle.value = '删除提示';
     };
@@ -184,9 +190,33 @@
         }
     };
     // 确认删除
-    const confirmDelete = () => {
-        console.log('确认删除');
-        openTipsClimateModal.value = !openTipsClimateModal.value;
+    const confirmDelete = async() => {
+        let res 
+        try {
+            switch (searchKey.value.activeKey) {
+                case 1:
+                    res = await deleteThunderstorm(chooseSelectData.value.id)
+                    break;
+                case 2:
+                    res = await deleteDryRain(chooseSelectData.value.id)
+                    break;
+                case 3:
+                    res = await deleteTemperature(chooseSelectData.value.id)
+                    break;
+                case 4:
+                    res =  await deleteWindPressure(chooseSelectData.value.id)
+                    break;
+            }
+            if(res.data) {
+                message.success('删除成功')
+                openTipsClimateModal.value = !openTipsClimateModal.value;
+                getTableData(searchKey.value);
+            }else {
+                message.error(res.msg)
+            }
+        }catch(error){
+            console.log('删除报错',error);
+        }
     };
     // 初始化兄弟组件通讯
     const initMitt =()=> {

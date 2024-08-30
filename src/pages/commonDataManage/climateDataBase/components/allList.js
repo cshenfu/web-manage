@@ -7,7 +7,7 @@ const THUNDER_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'dataType',
+        dataIndex: 'dataTypeStr',
     },
     {
         title: '雷暴日',
@@ -45,7 +45,7 @@ const CING_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'dataType',
+        dataIndex: 'dataTypeStr',
     },
     {
         title: '数据文件',
@@ -78,7 +78,7 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 150,
-        dataIndex: 'dataType',
+        dataIndex: 'dataTypeStr',
     },
     // {
     //     title: '降雨pH均值',
@@ -111,7 +111,7 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 100,
-        dataIndex: 'dataType',
+        dataIndex: 'dataTypeStr',
     },
     {
         title: '冬季通风室外计算温度',
@@ -169,7 +169,7 @@ const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
     {
         title: '数据类型',
         width: 120,
-        dataIndex: 'dataType',
+        dataIndex: 'dataTypeStr',
     },
     {
         title: 'n=10',

@@ -7,48 +7,43 @@
                 项目基本信息
             </h4>
             <a-form
-                ref="currentPowerFormRef"
+                ref="acidFormRef"
                 name="advanced_search"
                 :rules="rules"
                 class="ant-advanced-search-form"
                 layout="vertical"
                 :model="formState"
-                @finish="onFinish"
             >
                 <a-row>
-                    <a-col :span="12">
-                        <a-form-item name="range" label="数据格式">
-                            <a-radio-group
-                                v-model:value="formState.range"
-                                name="radioGroup"
-                                @change="getModeType"
-                            >
-                                <a-radio value="1">标准数据</a-radio>
-                                <a-radio value="2">矢量地图类数据</a-radio>
+                    <!-- <a-col :span="12">
+                        <a-form-item name="dataType" label="数据格式">
+                            <a-radio-group v-model:value="formState.dataType" name="radioGroup" @change="getModeType">
+                                <a-radio :value="0">标准数据</a-radio>
+                                <a-radio :value="1">矢量地图类数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
-                    </a-col>
-                    <template v-if="formState.range == 1">
+                    </a-col> -->
+                    <template v-if="formState.dataType == 0">
                         <a-col :span="12">
-                            <a-form-item label="降水样本数" name="num">
+                            <a-form-item label="降水样本数" name="precipitationSamplesNum">
                                 <a-input-number
                                     style="width: 424px"
                                     :controls="false"
                                     placeholder="请输入降水样本数"
                                     class="right-input"
-                                    v-model:value="formState.num"
+                                    v-model:value="formState.precipitationSamplesNum"
                                     addon-after="个"
                                 ></a-input-number>
                             </a-form-item>
                         </a-col>
                         <a-col :span="12">
-                            <a-form-item label="pH<5.6样本数" name="ph">
+                            <a-form-item label="pH<5.6样本数" name="ph56SamplesNum">
                                 <a-input-number
                                     style="width: 424px"
                                     :controls="false"
                                     placeholder="请输入pH<5.6样本数"
                                     class="right-input"
-                                    v-model:value="formState.ph"
+                                    v-model:value="formState.ph56SamplesNum"
                                     addon-after="个"
                                 ></a-input-number>
                             </a-form-item>
@@ -81,7 +76,7 @@
                                             @blur="blur"
                                             :controls="false"
                                             placeholder="最小值"
-                                            v-model:value="formState.number.min"
+                                            v-model:value="formState.number.minAcidRainValue"
                                         ></a-input-number>
                                     </a-form-item>
                                     <span class="custom-icon">~</span>
@@ -95,7 +90,7 @@
                                             @blur="blur"
                                             :controls="false"
                                             placeholder="最大值"
-                                            v-model:value="formState.number.max"
+                                            v-model:value="formState.number.maxAcidRainValue"
                                         ></a-input-number>
                                     </a-form-item>
                                 </div>
@@ -121,13 +116,16 @@
                                     >
                                         <div class="add-upload-file">
                                             <Upload
+                                                :name="'pic'"
                                                 v-model:defaultFiles="item.data"
                                                 :fileTypes="fileTypes"
                                                 :fileSize="upFileSize"
                                                 :maxCount="1"
                                                 :fileTypeMessage="fileTypeMessage"
                                                 :fileSizeMessage="`文件最大${upFileSize}M`"
-                                                @upFileList="(val) => getUploadFile(val, index, 'thunder') "
+                                                @upFileList="
+                                                    (val) => getUploadFile(val, index, 'thunder')
+                                                "
                                             >
                                                 <template #tip>
                                                     <div class="tip-content">
@@ -137,25 +135,46 @@
                                                             >
                                                                 <a-input
                                                                     :placeholder="placeholderTip"
-                                                                    @blur="(e) =>saveIndex(e,index,'thunder',)"
-                                                                    v-model:value.trim="item.fileName"
+                                                                    @blur="
+                                                                        (e) =>
+                                                                            saveIndex(
+                                                                                e,
+                                                                                index,
+                                                                                'thunder',
+                                                                            )
+                                                                    "
+                                                                    v-model:value.trim="
+                                                                        item.fileName
+                                                                    "
                                                                     style="width: 356px"
                                                                 ></a-input>
                                                             </a-form-item>
-                                                            <template v-if="formState.range == 1">
+                                                            <template
+                                                                v-if="formState.dataType == 0"
+                                                            >
                                                                 <iconpark-icon
                                                                     class="add-icon"
                                                                     name="shanjian"
                                                                     size="16"
-                                                                    @click="deleteMap(index, 'thunder')"
-                                                                    v-show="formState.thunderMap.length > 1"
+                                                                    @click="
+                                                                        deleteMap(index, 'thunder')
+                                                                    "
+                                                                    v-show="
+                                                                        formState.thunderMap
+                                                                            .length > 1
+                                                                    "
                                                                 ></iconpark-icon>
                                                                 <iconpark-icon
                                                                     class="add-icon"
                                                                     name="tianjia"
                                                                     size="16"
                                                                     @click="addMap('thunder')"
-                                                                    v-show="index ==formState.thunderMap.length -1"
+                                                                    v-show="
+                                                                        index ==
+                                                                        formState.thunderMap
+                                                                            .length -
+                                                                            1
+                                                                    "
                                                                 ></iconpark-icon>
                                                             </template>
                                                         </div>
@@ -174,7 +193,11 @@
                     </a-col>
                     <a-col :span="12">
                         <a-row>
-                            <a-col :span="24">
+                            <a-form-item name="remark" label="来源">
+                                <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                                placeholder="请输入来源"></a-input>
+                            </a-form-item>
+                            <!-- <a-col :span="24">
                                 <div v-for="(item, index) in formState.dataSources" :key="index">
                                     <a-form-item
                                         :name="['dataSources', index]"
@@ -252,7 +275,7 @@
                                         </div>
                                     </a-form-item>
                                 </div>
-                            </a-col>
+                            </a-col> -->
                         </a-row>
                     </a-col>
                 </a-row>
@@ -272,24 +295,18 @@
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '../../../../../components/upload/Upload.vue';
-    import {
-        DATA_SOURCE_FILE_TYPES,
-        MAP_FILE_TYPES,
-        VECTOR_MAP_FILE_TYPES,
-        temperaturePattern,
-    } from './add';
-
-    const route = useRoute();
-
-    const router = useRouter();
-
-    const selectData = ref({
-        provice: '天津',
-        num: 12,
-        noNum: 10,
+    import { addDryRain,getDryRainDetail } from '@/api/modules/climate';
+    import { DATA_SOURCE_FILE_TYPES, MAP_FILE_TYPES, VECTOR_MAP_FILE_TYPES } from './add';
+    import { message } from 'ant-design-vue';
+    const props = defineProps({
+        selectData: {
+            type: Object,
+        },
     });
-
-    const currentPowerFormRef = ref(null);
+    const route = useRoute();
+    const router = useRouter();
+    const isAddOrEdit = ref(route.query.id ? true : false);
+    const acidFormRef = ref(null);
     const isActive = ref(false);
     const isError = ref(false);
     const isFocus = ref(false);
@@ -302,10 +319,14 @@
     const blur = () => {
         isActive.value = false;
         isFocus.value = false;
-        currentPowerFormRef.value.validateFields(['number']);
+        acidFormRef.value.validateFields(['number']);
     };
     const validatorNumber = (rule, value) => {
-        if (value.max != '' && value.min != '' && value.max >= value.min) {
+        if (
+            value.maxAcidRainValue != '' &&
+            value.minAcidRainValue != '' &&
+            value.maxAcidRainValue >= value.minAcidRainValue
+        ) {
             isError.value = false;
             return Promise.resolve();
         } else {
@@ -346,13 +367,14 @@
         }
     };
     const formState = ref({
-        range: '1',
-        num: '',
-        ph: '',
+        dataType: 0,
+        precipitationSamplesNum: '',
+        ph56SamplesNum: '',
         number: {
-            min: '',
-            max: '',
+            minAcidRainValue: '',
+            maxAcidRainValue: '',
         },
+        remark:'',
         thunderMap: [
             {
                 data: [],
@@ -375,8 +397,8 @@
     const fileTypes = ref(MAP_FILE_TYPES);
     const placeholderTip = ref('请输入图片名称');
     const getModeType = (val) => {
-        currentPowerFormRef.value.resetFields();
-        formState.value.range = val.target.value;
+        acidFormRef.value.resetFields();
+        formState.value.dataType = val.target.value;
         formState.value.thunderMap = [
             {
                 data: [],
@@ -389,33 +411,33 @@
                 fileName: '',
             },
         ];
-        val.target.value == '1' ? (vectorRequired.value = false) : (vectorRequired.value = true);
-        val.target.value == '1'
+        val.target.value == 0 ? (vectorRequired.value = false) : (vectorRequired.value = true);
+        val.target.value == 0
             ? (labelTitile.value = '酸雨分布图')
             : (labelTitile.value = '数据文件');
-        val.target.value == '1'
+        val.target.value == 0
             ? (uploadFileTip.value = '说明：文件格式需为JPG、PNG，上限1个，文件最大5M')
             : (uploadFileTip.value = '说明：格式需为tif、shp 矢量数据格式，上限1个，最大500M');
-        val.target.value == '1' ? (upFileSize.value = 5) : (upFileSize.value = 500);
-        val.target.value == '1'
+        val.target.value == 0 ? (upFileSize.value = 5) : (upFileSize.value = 500);
+        val.target.value == 0
             ? (fileTypeMessage.value = '目前支持 JPG、PNG 格式')
             : (fileTypeMessage.value = '目前支持 tif、shp矢量数据格式');
-        val.target.value == '1'
+        val.target.value == 0
             ? (fileTypes.value = MAP_FILE_TYPES)
             : (fileTypes.value = VECTOR_MAP_FILE_TYPES);
-        val.target.value == '1'
+        val.target.value == 0
             ? (placeholderTip.value = '请输入图片名称')
             : (placeholderTip.value = '请输入数据文件名称');
     };
     const saveIndex = (e, index, type) => {
         if (type == 'thunder') {
-            currentPowerFormRef.value.validateFields([['thunderMap', index]]);
+            acidFormRef.value.validateFields([['thunderMap', index]]);
         } else {
-            currentPowerFormRef.value.validateFields([['dataSources', index]]);
+            acidFormRef.value.validateFields([['dataSources', index]]);
         }
     };
     const rules = {
-        range: [{ required: true, message: '请选择', trigger: 'change' }],
+        dataType: [{ required: true, message: '请选择', trigger: 'change' }],
     };
 
     // 新增分布图
@@ -443,38 +465,115 @@
     // 获取文件
     const getUploadFile = (val, index, type) => {
         if (type == 'thunder') {
-            formState.value.thunderMap[index]['data'] = val;
-
-            currentPowerFormRef.value.validateFields([['thunderMap', index]]);
+            formState.value.thunderMap[index]['data'] = [val];
+            acidFormRef.value.validateFields([['thunderMap', index]]);
         } else {
-            formState.value.dataSources[index]['data'] = val;
-            currentPowerFormRef.value.validateFields([['dataSources', index]]);
+            formState.value.dataSources[index]['data'] = [val];
+            acidFormRef.value.validateFields([['dataSources', index]]);
         }
-        console.log('--或缺文件--', val);
     };
 
     // 重置表单
     const resetForm = () => {
-        currentPowerFormRef.value.resetFields();
+        acidFormRef.value.resetFields();
         router.go(-1);
-        console.log('--重置表单--', formState.value);
     };
-    const onFinish = () => {
-        console.log('表单', formState.value);
-    };
-    onMounted(() => {});
-    const checkRequire = (vla, name) => {
-        currentPowerFormRef.value.validateFields([name]);
-    };
+    onMounted(() => {
+        if (route.query.id) {
+            getAcidRainDetail(router.query.id);
+        }
+    });
     const saveData = () => {
-        currentPowerFormRef.value
+        acidFormRef.value
             .validateFields()
             .then(() => {
                 console.log('保存数据', formState.value);
+                submitData();
             })
             .catch((err) => {
                 console.log('err', err);
             });
+    };
+    // 提交数据
+    const submitData = async () => {
+        try {
+            let {
+                dataType,
+                ph56SamplesNum,
+                precipitationSamplesNum,
+                maxAcidRainValue,
+                minAcidRainValue,
+            } = { ...formState.value, ...formState.value.number };
+            let mapImage = {
+                fileName: '',
+                filePath: '',
+            };
+            formState.value.thunderMap.forEach((item) => {
+                mapImage.fileName = item.fileName;
+                mapImage.filePath = item.data.length && item.data[0].filePath;
+            });
+            let params = {
+                dataType,
+                ph56SamplesNum,
+                precipitationSamplesNum,
+                maxAcidRainValue,
+                minAcidRainValue,
+                areaCode: isAddOrEdit.value
+                    ? formState.value.areaCode
+                    : props.selectData.code[props.selectData.code.length - 1],
+                remark: '',
+                mapImage,
+            };
+            if (isAddOrEdit.value) {
+                params.id = formState.value.id;
+            }
+            console.log('--提交的数据--', params);
+            let res = isAddOrEdit.value ? await updateDryRain(params) : await addDryRain(params);
+            if (res.code == 200 && res.data) {
+                message.success('提交成功');
+                acidFormRef.value.resetFields();
+                router.go(-1);
+            } else {
+                message.error(res.msg);
+            }
+        } catch (error) {
+            console.log('报错', error);
+        }
+    };
+    // 获取详情
+    const getAcidRainDetail = async () => {
+        try {
+            let id = route.query.id;
+            let res = await getDryRainDetail(id);
+            if (res.code == 200 && res.data) {
+                let {
+                    dataType,
+                    minAcidRainValue,
+                    maxAcidRainValue,
+                    ph56SamplesNum,
+                    precipitationSamplesNum,
+                    remark,
+                    id,
+                    areaCode,
+                } = res.data;
+                // Todo 需要联调
+                console.log('详情', res.data);
+                formState.value.id = id;
+                formState.value.dataType = dataType;
+                formState.value.remark = remark;
+                formState.value.number.minAcidRainValue = minAcidRainValue;
+                formState.value.number.maxAcidRainValue = maxAcidRainValue;
+                formState.value.ph56SamplesNum = ph56SamplesNum;
+                formState.value.precipitationSamplesNum = precipitationSamplesNum;
+                formState.value.areaCode = areaCode;
+                formState.value.thunderMap = [
+                    {
+                        data: [res.data.mapImage],
+                        fileName: res.data.mapImage.fileName,
+                    },
+                ];
+            }
+        } catch (error) {}
     };
 </script>
 <style scoped lang="scss">

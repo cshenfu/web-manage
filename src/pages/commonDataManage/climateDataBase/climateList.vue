@@ -125,7 +125,7 @@
         overflow: auto;
     }
     .climate-content{
-        padding: 24px 0;
+        // padding: 24px 0;
     }
     
 </style>

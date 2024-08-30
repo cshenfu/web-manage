@@ -464,12 +464,12 @@
             width: '25%',
             align: 'center',
         },
-        {
-            title: '默认值/单价(元)',
-            dataIndex: 'default',
-            width: '25%',
-            align: 'center',
-        },
+        // {
+        //     title: '默认值/单价(元)',
+        //     dataIndex: 'default',
+        //     width: '25%',
+        //     align: 'center',
+        // },
         {
             title: '调整值/单价(元)',
             dataIndex: 'price',
@@ -553,7 +553,8 @@
                         if (ele.dataIndex == 'depreciationResidual') {
                             // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
                         }
-                        ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
+                        // ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
+                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex]
                     })
                     operationLogs.value = res.data.operationLogs;
 
@@ -568,7 +569,7 @@
                                     dataSource.value[index].default = jsons.equipmentFee;
                                     dataSource.value[index].name = jsons.name;
                                     dataSource.value[index].unit = jsons.unit;
-                                    dataSource.value[index].price = null;
+                                    dataSource.value[index].price = jsons.equipmentFee;
                                     // 主变压器数据需要单独设置最大值最小值；
                                     if (ele == 'boosterJson') {
                                         dataSource.value[index].min = jsons.equipmentFee * 0.95;
