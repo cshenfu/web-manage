@@ -43,6 +43,18 @@
             ></fileGroup>
         </div>
         <div class="flex-box">
+            <p>瓦片数据</p>
+            <fileGroup
+                ref="tileDataFileGroupRef"
+                :simple="true"
+                :maxFileSize="1024 * 5"
+                :file-up-desc="'支持zip格式，最多上传1个文件，文件最大5G'"
+                :maxNum="1"
+                :acceptFileType="'.zip'"
+                :essentialFileType="['.zip']"
+            ></fileGroup>
+        </div>
+        <div class="flex-box">
             <p>避让数据</p>
             <fileGroup
                 ref="avoidFileGroupRef"
@@ -126,6 +138,8 @@
     const acceptFileTypes = ref('.shp,.shx,.prj,.dbf,.xml,.sbx,.cpg,.sbn');
     // 高程ref
     const elevationFileGroupRef = ref(null);
+    // 瓦片ref
+    const tileDataFileGroupRef = ref(null);
     // 避让ref
     const avoidFileGroupRef = ref(null);
     // 道路ref
@@ -149,6 +163,7 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
+        // debugger;
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
@@ -203,6 +218,8 @@
                         case 'ElevationData':
                             fileType = 4;
                             break;
+                        case 'TileData':
+                            fileType = 9;
                         default:
                             break;
                     }
@@ -318,6 +335,7 @@
         let isRight = true;
         const arrs = [
             elevationFileGroupRef.value,
+            tileDataFileGroupRef.value,
             avoidFileGroupRef.value,
             roadFileGroupRef.value,
             coarseFileGroupRef.value,
@@ -337,9 +355,10 @@
         }
         waitingUploadFilesLength.value = 0;
         finishUploadFilesLength.value = 0;
-        const arrsDesc = ['ElevationData', 'AreaOfAvoidance', 'ExistingRoad', 'Roughness', 'MachineArea'];
+        const arrsDesc = ['ElevationData', 'TileData', 'AreaOfAvoidance', 'ExistingRoad', 'Roughness', 'MachineArea'];
         const arrs = [
             elevationFileGroupRef.value,
+            tileDataFileGroupRef.value,
             avoidFileGroupRef.value,
             roadFileGroupRef.value,
             coarseFileGroupRef.value,
@@ -426,6 +445,12 @@
             4,
         );
 
+        tileDataFileGroupRef.value.echoFileListData(
+            formatUploadFileData.value['TileData'],
+            route.query.id,
+            9,
+        );
+
         avoidFileGroupRef.value.echoFileListData(
             formatUploadFileData.value['AreaOfAvoidance'],
             route.query.id,
@@ -466,6 +491,9 @@
                         switch (ele.fileType) {
                             case 4:
                                 filterDetailFiles('ElevationData', 4, filesData);
+                                break;
+                            case 9:
+                                filterDetailFiles('TileData', 9, filesData);
                                 break;
                             case 5:
                                 filterDetailFiles('AreaOfAvoidance', 5, filesData);

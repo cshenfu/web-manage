@@ -62,20 +62,40 @@
                     <a-form-item :name="`systemContact`" label="系统管理员">
                         <a-input-group>
                             <a-row :gutter="16">
-                                <a-col :span="10">
+                                <a-col :span="6">
                                     <a-input
                                         placeholder="姓名"
                                         v-model:value="formState['systemContact']['contactName']"
                                     />
                                 </a-col>
                                <a-form-item-rest>
-                                    <a-col :span="14">
+                                    <a-col :span="6">
                                         <a-input
                                             @blur="(e)=>{validateContent(e,'systemContact')}"
                                             maxLength="11"
                                             style="width: 100%"
                                             placeholder="联系电话"
                                             v-model:value="formState['systemContact']['contactPhone']"
+                                        />
+                                    </a-col>
+                               </a-form-item-rest>
+                               <a-form-item-rest>
+                                    <a-col :span="6">
+                                        <a-input
+                                            @blur="(e)=>{validateContent(e,'systemContact')}"
+                                            style="width: 100%"
+                                            placeholder="部门"
+                                            v-model:value="formState['systemContact']['dept']"
+                                        />
+                                    </a-col>
+                               </a-form-item-rest>
+                               <a-form-item-rest>
+                                    <a-col :span="6">
+                                        <a-input
+                                            @blur="(e)=>{validateContent(e,'systemContact')}"
+                                            style="width: 100%"
+                                            placeholder="职务"
+                                            v-model:value="formState['systemContact']['job']"
                                         />
                                     </a-col>
                                </a-form-item-rest>
@@ -163,7 +183,7 @@
                     </a-form-item>    
                     <div v-for="(item, itemIndex) in formState.companyContactList">
                         <a-row :gutter="16">
-                            <a-col :span="10">
+                            <a-col :span="6">
                                 <a-form-item
                                     :name="['companyContactList', itemIndex, 'contactName']"
                                     :label="itemIndex == 0 ? '企业联系人' : ''"
@@ -174,7 +194,7 @@
                                     <a-input placeholder="姓名" v-model:value="item.contactName" />
                                 </a-form-item>
                             </a-col>
-                            <a-col :span="14">
+                            <a-col :span="6">
                                 <a-form-item
                                     class="contact-tel"
                                     :name="['companyContactList', itemIndex, 'contactPhone']"
@@ -193,6 +213,24 @@
                                         maxLength="11"
                                         v-model:value="item.contactPhone"
                                     />
+                                </a-form-item>
+                            </a-col>
+                            <a-col :span="6">
+                                <a-form-item
+                                class="contact-tel"
+                                    :name="['companyContactList', itemIndex, 'dept']"
+                                    :label="itemIndex == 0 ? '.' : ''"
+                                >
+                                    <a-input placeholder="部门" v-model:value="item.dept" />
+                                </a-form-item>
+                            </a-col>
+                            <a-col :span="6">
+                                <a-form-item
+                                class="contact-tel"
+                                    :name="['companyContactList', itemIndex, 'job']"
+                                    :label="itemIndex == 0 ? '.' : ''"
+                                >
+                                    <a-input placeholder="职务" v-model:value="item.job" />
                                 </a-form-item>
                             </a-col>
                             <a-col class="right-group" :style="{'margin-top': itemIndex == 0 ? '30px' : '0'}">

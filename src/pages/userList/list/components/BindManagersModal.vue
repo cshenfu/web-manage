@@ -45,6 +45,26 @@
                         placeholder="请输入管理员手机号码"
                     />
                 </a-form-item>
+                <a-form-item
+                    label="部门"
+                    name="dept"
+                >
+                    <a-input
+                        v-model:value="manageformState.dept"
+                        :maxlength="11"
+                        placeholder="请输入管理员部门"
+                    />
+                </a-form-item>
+                <a-form-item
+                    label="职务"
+                    name="job"
+                >
+                    <a-input
+                        v-model:value="manageformState.job"
+                        :maxlength="11"
+                        placeholder="请输入管理员职务"
+                    />
+                </a-form-item>
                 <a-form-item label="原因" name="reason">
                     <a-textarea
                         :auto-size="{ minRows: 2, maxRows: 5 }"
@@ -89,6 +109,8 @@ const labelCol = {
         companyAccount:'',
         contactName:'',
         contactPhone:'',
+        dept:'',
+        job:'',
         reason:'',
 
     })
@@ -102,11 +124,11 @@ const labelCol = {
     };
     // 提交管理设置
     const submitManageSet = async() => {
-        let {contactName,contactPhone,reason,id} = manageformState.value
+        let {contactName,contactPhone,reason,id,dept,job} = manageformState.value
         let data = {
             id,
             companyId:manageformState.value.companyId,
-            contactName,contactPhone,reason
+            contactName,contactPhone,reason,dept,job
         }
         try {
             let res = await bindAdmin(data)
