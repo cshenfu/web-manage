@@ -10,14 +10,14 @@
             <a-form ref="thunderFormRef"  name="advanced_search" :rules="rules"
                 class="ant-advanced-search-form" layout="vertical" :model="formState">
                 <a-row>
-                    <a-col :span="12">
+                    <!-- <a-col :span="12">
                         <a-form-item name="dataType" label="数据格式">
                             <a-radio-group v-model:value="formState.dataType" name="radioGroup" @change="getModeType">
                                 <a-radio :value="0">标准数据</a-radio>
                                 <a-radio :value="1">矢量地图类数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
-                    </a-col>
+                    </a-col> -->
                     <template v-if="formState.dataType == 0">
                         <a-col :span="12">
                             <a-form-item name="thunderstormDays" label="雷暴日数">
@@ -81,7 +81,12 @@
                         </a-row>
                     </a-col>
                     <a-col :span="12">
-                        <a-row>
+                        <a-form-item name="remark" label="来源">
+                                <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                                placeholder="请输入来源"></a-input>
+                        </a-form-item>
+                        <!-- 暂时隐藏 -->
+                        <!-- <a-row>
                             <a-col :span="24">
                                 <div v-for="(item, index) in formState.dataSources" :key="index">
                                     <a-form-item :name="['dataSources', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
@@ -125,7 +130,7 @@
                                 </div>
 
                             </a-col>
-                        </a-row>
+                        </a-row> -->
                     </a-col>
                 </a-row>
 
@@ -208,6 +213,7 @@ const formState = ref({
             fileName: '',
         },
     ],
+    remark:'',
     dataSources: [
         {
             data: [],
@@ -305,7 +311,7 @@ const resetForm = () => {
 // 提交数据
 const submitData = async() => {
     try {
-        let {dataType,thunderstormDays} = formState.value;
+        let {dataType,thunderstormDays,remark} = formState.value;
         let mapImage = {
             fileName:'',
             filePath:'',
@@ -318,7 +324,7 @@ const submitData = async() => {
             dataType,
             thunderstormDays:Number(thunderstormDays),
             areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
-            remark:'',
+            remark,
             mapImage
         }
         if (isAddOrEdit.value) {
@@ -343,13 +349,12 @@ const getThunderDetail = async()=>{
         let id =route.query.id;
         let res = await getThunderstormDetail(id)
         if(res.code ==200 && res.data) {
-            let {dataType,thunderstormDays,id,areaCode} = res.data;
+            let {dataType,thunderstormDays,id,areaCode,remark} = res.data;
             // Todo 需要联调
             console.log('详情', res.data);
-            formState.value.id = id
-            formState.value.dataType = dataType
-            formState.value.thunderstormDays = thunderstormDays
-            formState.value.areaCode = areaCode
+            formState.value = {
+                dataType,thunderstormDays,id,areaCode,remark
+            }
             formState.value.thunderMap = [{
                 data: [res.data.mapImage],
                 fileName: res.data.mapImage.fileName

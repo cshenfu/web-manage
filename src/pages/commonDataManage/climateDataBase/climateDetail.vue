@@ -31,7 +31,7 @@
                             <!-- v-for="fileItem in item['data']" -->
                             <span class="fileItemImage">
                                 <a-image
-                                    :src="detailInfo[item.fields]"
+                                    :src="detailInfo[item.fields]['filePath']"
                                     style="margin-right: 12px"
                                 />
                             </span>

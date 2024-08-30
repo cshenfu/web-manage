@@ -6,6 +6,12 @@
                 新增模板
             </a-button>
         </div> -->
+        <div class="user-tabs" v-if="activeKey ==1">
+            <ul class="user-tabs-ul">
+                <li class="user-tabs-li" @click="chooseTabs(1)" :class="itemType == 1 ? 'active' : ''">一键可研</li>
+                <li class="user-tabs-li" @click="chooseTabs(3)" :class="itemType == 3 ? 'active' : ''">项目建议书</li>
+            </ul>
+        </div>
         <searchBar
             ref="templateListRef"
             @handleSearch="handleSearch"
@@ -362,9 +368,13 @@
     //     },
     // );
     const loading = ref(false);
-
-    // 按钮操作
-    const currentClickData = ref({});
+    const itemType = ref(1)
+    // tab切换
+    const chooseTabs = (index) => {
+        itemType.value = index;
+        page.value.pageNo = 1;
+        getTableData(templateListRef.value.searchKey);
+    }
     // 搜索
     const handleSearch = (val) => {
         page.value.pageNo = 1;
@@ -376,7 +386,6 @@
     };
     // 获取表格数据
     const getTableData = async(val) => {
-        console.log('请求是数据', val);
         let data = {
             ...val,
             type: 3,
@@ -384,20 +393,24 @@
             pageSize: page.value.pageSize,
         }
         if(props.activeKey ==1) {
-            data.itemType= 1   // 1.一键可研
+            data.itemType= itemType.value   // 1.一键可研 2.自动布机 3.项目建议书
         }
         if(props.activeKey ==2) {
             data.templateId= route.query.id
         }
         try {
             let res = props.activeKey ==1 ? await templateList(data) : await templateHistory(data)
-            if(res.code == 200 && res.data.list.length > 0 ) {
+            if(res.code == 200 && res.data.list.length) {
                 templateTableData.value = res.data.list.map((m)=> {
                     return {
                         ...m,
                         'updateTimeCheck': dayjs(m.updateTime).format('YYYY-MM-DD HH:mm:ss'),
                     }
                 });
+                page.value.total = res.data.total;
+            }else {
+                page.value.total =0
+                templateTableData.value = []
             }
         }catch(err) {
 
@@ -618,6 +631,7 @@
 </script>
 <style scoped lang="scss">
     @import '../../../../assets/css/fixedGroup.scss';
+    @import '@/assets/css/tabs.scss';
     .user-list {
         .status-tag {
             width: 52px;

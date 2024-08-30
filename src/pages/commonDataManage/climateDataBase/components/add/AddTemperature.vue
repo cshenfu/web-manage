@@ -8,14 +8,14 @@
             </h4>
             <a-form ref="temperatureFormRef" name="advanced_search" :rules="rules" layout="vertical" :model="formState">
                 <a-row>
-                    <a-col :span="12">
+                    <!-- <a-col :span="12">
                         <a-form-item name="dataType" label="数据格式">
                             <a-radio-group v-model:value="formState.dataType" name="radioGroup" @change="getModeType">
                                 <a-radio :value="0">标准数据</a-radio>
                                 <a-radio :value="1">矢量地图类数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
-                    </a-col>
+                    </a-col> -->
                     <template v-if="formState.dataType == 0">
                         <a-col :span="12">
                             <a-form-item label="冬季通风室外计算温度" name="winterOutdoorTemperature">
@@ -119,7 +119,11 @@
                     </a-col>
                     <a-col :span="12">
                         <a-row>
-                            <a-col :span="24">
+                            <a-form-item name="remark" label="来源">
+                                <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                                placeholder="请输入来源"></a-input>
+                        </a-form-item>
+                            <!-- <a-col :span="24">
                                 <div v-for="(item, index) in formState.dataSources" :key="index">
                                     <a-form-item :name="['dataSources', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
                                         {
@@ -166,7 +170,7 @@
                                     </a-form-item>
                                 </div>
 
-                            </a-col>
+                            </a-col> -->
                         </a-row>
                     </a-col>
                 </a-row>
@@ -249,6 +253,7 @@ const formState = ref({
     highExtremeTemperature: '',
     lowExtremeTemperature: '',
     avgTemperature: '',
+    remark:'',
     thunderMap: [
         {
             data: [],
@@ -383,7 +388,8 @@ const submitData = async () => {
             summerIndoorTemperature,
             summerOutdoorTemperature,
             winterIndoorTemperature,
-            winterOutdoorTemperature
+            winterOutdoorTemperature,
+            remark
         } = formState.value;
         let mapImage = {
             fileName: '',
@@ -404,7 +410,7 @@ const submitData = async () => {
             winterIndoorTemperature,
             winterOutdoorTemperature,
             areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
-            remark: '',
+            remark,
             mapImage
         }
         if (isAddOrEdit.value) {

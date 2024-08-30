@@ -117,6 +117,10 @@ const projectTypeData = [
     {
         label: '自动布机',
         value: 2,
+    },
+    {
+        label: '项目建议书',
+        value: 3,
     }
 ]
 const searchKey = reactive({

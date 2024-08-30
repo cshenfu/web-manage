@@ -9,13 +9,13 @@
             <a-form ref="windPressureRef" name="advanced_search" :rules="rules" class="ant-advanced-search-form"
                 layout="vertical" :model="formState">
                 <a-row>
-                    <a-col :span="12">
+                    <!-- <a-col :span="12">
                         <a-form-item name="dataType" label="数据格式">
                             <a-radio-group v-model:value="formState.dataType" name="radioGroup">
                                 <a-radio :value="0">标准数据</a-radio>
                             </a-radio-group>
                         </a-form-item>
-                    </a-col>
+                    </a-col> -->
                     <a-col :span="12">
                             <a-form-item label="n=10" name="n10">
                                 <a-input-number style="width: 424px" :controls="false" placeholder="请输入n=10"
@@ -35,7 +35,11 @@
                             </a-form-item>
                         </a-col>
                     <a-col :span="12">
-                        <a-row>
+                        <a-form-item name="remark" label="来源">
+                            <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                            placeholder="请输入来源"></a-input>
+                        </a-form-item>
+                        <!-- <a-row>
                             <a-col :span="24">
                                 <div v-for="(item, index) in formState.remark" :key="index">
                                     <a-form-item :name="['remark', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
@@ -83,7 +87,7 @@
                                     </a-form-item>
                                 </div>
                             </a-col>
-                        </a-row>
+                        </a-row> -->
                     </a-col>
                 </a-row>
 
@@ -150,12 +154,7 @@ const formState = ref({
     n10:'',
     n50:'',
     n100:'',
-    remark: [
-        {
-            data: [],
-            fileName: '',
-        },
-    ],
+    remark:'',
 });
 const saveIndex = (e, index, type) => {
     windPressureRef.value.validateFields([['remark', index]]);
@@ -211,14 +210,14 @@ const saveData = () => {
 // 提交数据
 const submitData = async()=> {
     try{
-        let {dataType, n10, n50, n100,} = formState.value;
+        let {dataType, n10, n50, n100,remark} = formState.value;
         let params = {
             areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
             dataType,
             n10,
             n50,
             n100,
-            remark:''
+            remark
         }
         if(route.query.id){
             params.id = formState.value.id
@@ -249,17 +248,7 @@ const getWindPressureDetailData = async()=> {
                 n50,
                 n100,
                 areaCode,
-                remark: remark && remark.map((item) => {
-                    return {
-                        fileName: item.fileName,
-                        data:[
-                            {
-                                fileName: item.fileName,
-                                filePath: item.filePath,
-                            }
-                        ]
-                    }
-                })
+                remark
             }
         }
     }catch(error){

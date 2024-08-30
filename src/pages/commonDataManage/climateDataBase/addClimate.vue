@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage v-if="!route.query.id" :interfaceType="3" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <linkage v-if="!route.query.id" :interfaceType="interfaceType" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <component class="component-content" :selectData="selectData" :is="addComponents[addType]"></component>
     </div>
 </template>
