@@ -269,7 +269,6 @@
         for (const key in itemTypeData) {
             if (Object.hasOwnProperty.call(itemTypeData, key)) {
                 const element = itemTypeData[key];
-                console.log(element.fileList.length, '---数量');
                 if (element.fileList.length) {
                     // element.fileList.map(async (ele, eleIndex) => {
                     //     await uploadItemToOBS(
@@ -299,15 +298,12 @@
     };
     const uploadItemToOBS = async (file, subIndex, subKey, originKey) => {
         try {
-            console.log(formatUploadFileData.value);
-            console.log('文件----', file.name, subIndex, subKey, originKey);
             sessionStorage.setItem('obsPath', 'dz/dx/' + route.query.id + '/' + originKey + '/');
             if (formatUploadFileData.value[originKey][subKey]['filePath'][subIndex]) {
                 // 存在路径情况下不去上传文件到OBS
             } else {
                 // 原本数据没有路径情况下再去上传OBS
                 let uploadResult = await obsUpload.uploadFile(file);
-                console.log('文件路径', uploadResult.obsPath);
                 const result = {
                     filePath: uploadResult.obsPath,
                     fileName: file.name,
@@ -316,8 +312,6 @@
                 formatUploadFileData.value[originKey][subKey]['filePath'][subIndex] = result;
             }
             finishUploadFilesLength.value++;
-            console.log(formatUploadFileData.value, '---结果');
-            console.log(waitingUploadFilesLength.value, finishUploadFilesLength.value);
             if (
                 finishUploadFilesLength.value !== 0 &&
                 waitingUploadFilesLength.value === finishUploadFilesLength.value
@@ -376,9 +370,10 @@
                 waitingUploadFilesLength.value += item[key]['fileList'].length;
             }
         }
-        console.log(formatUploadFileData.value, arrsDesc.value);
         if (waitingUploadFilesLength.value == 0) {
-            message.error('当前未上传任何文件！');
+            // message.error('当前未上传任何文件！');
+            // 未上传任何文件也允许提交
+            submit();
             return false;
         }
         loading.value = true;
@@ -391,11 +386,9 @@
     };
     const filterDetailFiles = (fileItem, fileType, filesData) => {
         const formatData = filesData.filter((ele) => ele.fileType == fileType);
-        console.log(formatData, '---过滤结果', fileType);
         if (fileType == 1) {
             // 地形图数据
             geologyFile.value = formatData[0];
-            console.log(geologyFile.value, '---地形图数据');
             return false;
         }
         formatUploadFileData.value[fileItem] = {};
@@ -403,14 +396,12 @@
             const originFiles = ele.filePath ? JSON.parse(ele.filePath) : [];
             originFiles.length &&
                 originFiles.map((item) => {
-                    console.log(item.files);
                     const files = [];
                     const fileTypes = [];
                     const lackfileTypes = [];
                     const filePath = [];
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
-                            console.log(subFile, '------');
                             files.push({
                                 name: subFile.fileName,
                                 filePath: subFile.filePath,
@@ -482,7 +473,6 @@
     const echoFileDataEvent = () => {
         getGeologyDetail(route.query.id).then((res) => {
             // 请求详情回显地形图数据
-            console.log(res);
             // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];

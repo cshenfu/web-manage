@@ -353,9 +353,7 @@
         }
         // 重新组合文件数据放到fileList中,去除文件名重复数据和不合格的数据
         fileList.value = [];
-        console.log(roadTypeData.value);
         for (const key in formatFileData.value) {
-            console.log(key);
             if (Object.hasOwnProperty.call(formatFileData.value, key)) {
                 const element = formatFileData.value[key];
                 fileList.value = fileList.value.concat(element.fileList);
@@ -367,7 +365,6 @@
     };
     const formatFileEvent = () => {
         formatFileData.value = {};
-        console.log(fileList.value, '原始数据');
         if (fileList.value.length > 0) {
             fileList.value.map((ele) => {
                 const fileNameFormat = ele.name.split('.')[0];
@@ -452,17 +449,14 @@
             formatFileData.value = null;
         }
         checkFileAllCheckKey();
-        console.log(formatFileData.value);
     };
     const roadTypeClickEvent = ({ key }) => {
-        console.log(key);
+        // console.log(key);
     };
     const avoidanceTypeClickEvent = ({ key }) => {
-        console.log(key);
+        // console.log(key);
     };
     const changeRoadType = (key, item) => {
-        console.log(key);
-        console.log(item);
         if (!roadTypeData.value[item.name]) {
             roadTypeData.value[item.name] = {};
         }
@@ -478,12 +472,8 @@
                 }
             }
         }
-        console.log(roadTypeData.value);
-        console.log(formatFileData.value);
     };
     const changeAvoidanceType = (key, item) => {
-        console.log(key);
-        console.log(item);
         if (!avoidanceTypeData.value[item.name]) {
             avoidanceTypeData.value[item.name] = {};
         }
@@ -499,8 +489,6 @@
                 }
             }
         }
-        console.log(avoidanceTypeData.value);
-        console.log(formatFileData.value);
     };
     const computedRoadType = (value) => {
         const index = roadType.value.findIndex((ele) => ele.value === value);
@@ -526,8 +514,6 @@
     };
     // 编辑详情情况下进行文件回显
     const echoFileListData = (data, id, type) => {
-        console.log('详情过来的data');
-        console.log(data);
         geologyId.value = id;
         currentFileType.value = type;
         formatFileData.value = data || null;
@@ -546,7 +532,6 @@
                 }
             }
         }
-        console.log(roadTypeData.value);
         // formatFileData.value = data || {};
     };
     // 手动清空文件数据
