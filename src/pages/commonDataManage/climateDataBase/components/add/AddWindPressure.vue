@@ -1,6 +1,6 @@
 <template>
     <div class="add-power-right">
-        <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
+        <CommonAddDataHeader :selectData="selectData.provice? selectData : editSelectData"></CommonAddDataHeader>
         <div class="add-power-right-content">
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
@@ -113,6 +113,9 @@ const props = defineProps({
         type: Object,
     }
 })
+const editSelectData= ref({
+    provice:''
+})
 const route = useRoute();
 const router = useRouter();
 const isAddOrEdit = ref(route.query.id? true : false)
@@ -181,14 +184,12 @@ const deleteMap = (index, type) => {
 const getUploadFile = (val, index, type) => {
     formState.value.remark[index]['data'] = val;
     windPressureRef.value.validateFields([['remark', index]]);
-    console.log('--或缺文件--', val);
 };
 
 // 重置表单
 const resetForm = () => {
     windPressureRef.value.resetFields();
     router.go(-1);
-    console.log('--重置表单--', formState.value);
 };
 
 onMounted(() => { 
@@ -200,7 +201,6 @@ const saveData = () => {
     windPressureRef.value
         .validateFields()
         .then(() => {
-            console.log('保存数据', formState.value);
             submitData()
         })
         .catch((err) => {
@@ -250,6 +250,7 @@ const getWindPressureDetailData = async()=> {
                 areaCode,
                 remark
             }
+            editSelectData.value.provice = res.data.areaName;
         }
     }catch(error){
 

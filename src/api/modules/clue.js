@@ -13,7 +13,7 @@ export const getCustomerPotentialFellowByPotentialId = async(params)=> {
 }
 // 上传客户试用信息
 export async function createPotentialUser(data) {
-    return await publicService.post('/rpc-api/system/customer/potential/save', data);
+    return await publicService.post('/admin-api/system/customer/potential/save', data);
 }
 // 线索详情
 export async function getCustomerPotentialById(data) {

@@ -79,14 +79,12 @@ const getTableData = async () => {
     try {
         let res = await getCustomerPotentialFellowByPotentialId(params)
         if(res.data) {
-            console.log('res',res);
             dataList.value = res.data.map((item,index)=> {
                 return {
                     ...item,
                     'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss')
                 }
             })
-            console.log('我就是看看',dataList.value);
         }else {
             dataList.value = []
         }
@@ -111,7 +109,6 @@ const open = computed({
 
 watch(()=>props.openTipsModal,(nl,ol)=>{
     if(nl){
-        console.log('观察数据',nl);
         getTableData()
     }
 

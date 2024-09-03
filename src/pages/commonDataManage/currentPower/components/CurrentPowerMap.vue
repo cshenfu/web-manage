@@ -9,11 +9,9 @@ import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated,onBeforeMou
 import mitt from '@/utils/eventBus';
 const searchKey = ref({});
 onMounted(()=> {
-    console.log('onMounted');
     initMitt()
 })
 onActivated(()=> {
-    console.log('电网现状,onActivated');
     initMitt()
 })
 onBeforeUnmount(() => {

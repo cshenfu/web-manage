@@ -625,6 +625,36 @@
                     //     // 省数据没有addressCode情况
                     //     linkageRef.value.echo([res.data.affiliationCode]);
                     // }
+                    if(res.data.addressCode){
+                        let { provinceCode, provinceName, cityCode, cityName, districtCode, districtName } = res.data?.addressCode || {};
+                        let provinceObj = {
+                            'areaCode': provinceCode,
+                            'areaName': provinceName,
+                        };
+                        let cityObj = {
+                            'areaCode': cityCode,
+                            'areaName': cityName,
+                        };
+                        let districtObj = {
+                            'areaCode': districtCode,
+                            'areaName': districtName,
+                        };
+
+                        let linkAreaCode;
+
+                        switch (res.data.rangeType) {
+                            case 1:
+                                linkAreaCode = [provinceObj];
+                                break;
+                            case 2:
+                                linkAreaCode = [provinceObj, cityObj];
+                                break;
+                            default:
+                                linkAreaCode = [provinceObj, cityObj, districtObj];
+                                break;
+                        }
+                        linkageRef.value.echo(linkAreaCode);
+                    }
                     // 回显数据
                     const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况
@@ -935,9 +965,9 @@
         selectData.value.code = [];
         for (let index = 0; index <= value.type; index++) {
             str +=
-                (index == 0 || !data[index]['regionName'] ? '' : '/') +
-                (data[index]['regionName'] ? data[index]['regionName'] : '');
-            selectData.value.code.push(data[index]['regionCode']);
+                (index == 0 || !data[index]['areaName'] ? '' : '/') +
+                (data[index]['areaName'] ? data[index]['areaName'] : '');
+            selectData.value.code.push(data[index]['areaCode']);
         }
         selectData.value.provice = str;
     };

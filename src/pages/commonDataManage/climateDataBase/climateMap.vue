@@ -15,7 +15,6 @@ const searchKey = ref({});
 //     initMitt()
 // })
 onActivated(()=> {
-    console.log('onActivated');
     initMitt()
 })
 onBeforeUnmount(() => {

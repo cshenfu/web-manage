@@ -103,13 +103,15 @@
             ...val,
             affiliationCode: val.affiliationCode ? val.affiliationCode[val.affiliationCode?.length - 1] : '',
         }
+        if(!params.areaLevel) {
+            delete params.areaLevel
+        }
         delete params.activeKey
         delete params.modeType
         allListFn(params,val.activeKey)
     };
     // 表格
     const getRowData = (row) => {
-        console.log('点击行', row);
         router.push({
             path: '/climate/detail',
             query: { 
@@ -162,7 +164,6 @@
     }
     // 编辑文件
     const editFile = (file) => {
-        console.log('编辑', file);
         router.push({
             path: '/climate/edit',
             query: {
@@ -231,7 +232,6 @@
             resetSearch(val);
         });
         mitt.on('updateListData', (val) => {
-            console.log('获取弹窗更新', val);
             getTableData(searchKey.value);
         });
     }

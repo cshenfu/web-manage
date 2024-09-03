@@ -49,6 +49,7 @@
                 v-model:value="searchKey.areaCode"
                 style="width: 140px; margin-right: 10px; margin-bottom: 12px"
                 placeholder="所属区域"
+                change-on-select
                 allowClear
                 :fieldNames="{
                     label: 'regionName',

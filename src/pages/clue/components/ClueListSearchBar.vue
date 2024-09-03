@@ -8,13 +8,13 @@
                 :options="INFO_SOURCE_DATA"
                 @updateSearch="handleSearch"
             ></select-search>
-            <select-search
+            <!-- <select-search
                 class="search-item-box"
                 placeholder="状态"
                 v-model:selectValue="searchKey.infoStatus"
                 :options="INFO_STATUS"
                 @updateSearch="handleSearch"
-            ></select-search>
+            ></select-search> -->
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
@@ -53,7 +53,6 @@
     const useTypeOptions = []
     const searchKey = reactive({
         infoSource:null,
-        infoStatus:null,
         customerName: '',
         companyName:''
       
@@ -79,6 +78,9 @@
     });
 </script>
 <style lang="scss" scoped>
+.my-project-list-search{
+    // margin-top: 12px;
+}
     .search-item-box {
         margin-bottom: 16px;
         margin-right: 12px;

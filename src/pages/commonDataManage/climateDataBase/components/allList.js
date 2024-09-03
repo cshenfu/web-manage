@@ -4,11 +4,11 @@ const THUNDER_TABLE_LIST_CLOUMN = [
         width: 150,
         dataIndex: 'areaName',
     },
-    {
-        title: '数据类型',
-        width: 150,
-        dataIndex: 'dataTypeStr',
-    },
+    // {
+    //     title: '数据类型',
+    //     width: 150,
+    //     dataIndex: 'dataTypeStr',
+    // },
     {
         title: '雷暴日',
         width: 180,
@@ -32,21 +32,21 @@ const CING_TABLE_LIST_CLOUMN = [
         width: 150,
         dataIndex: 'areaName',
     },
-    {
-        title: '市总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value4',
-    },
-    {
-        title: '区总量/覆盖量/覆盖率',
-        width: 180,
-        scopedSlots: 'value5',
-    },
-    {
-        title: '数据类型',
-        width: 150,
-        dataIndex: 'dataTypeStr',
-    },
+    // {
+    //     title: '市总量/覆盖量/覆盖率',
+    //     width: 180,
+    //     scopedSlots: 'value4',
+    // },
+    // {
+    //     title: '区总量/覆盖量/覆盖率',
+    //     width: 180,
+    //     scopedSlots: 'value5',
+    // },
+    // {
+    //     title: '数据类型',
+    //     width: 150,
+    //     dataIndex: 'dataTypeStr',
+    // },
     {
         title: '数据文件',
         width: 150,
@@ -60,7 +60,7 @@ const CING_TABLE_LIST_CLOUMN = [
     {
         title: '更新时间',
         width: 150,
-        scopedSlots: 'value8',
+        scopedSlots: 'updateTime',
     },
     {
         title: '操作',
@@ -75,11 +75,11 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
         width: 150,
         dataIndex: 'areaName',
     },
-    {
-        title: '数据类型',
-        width: 150,
-        dataIndex: 'dataTypeStr',
-    },
+    // {
+    //     title: '数据类型',
+    //     width: 150,
+    //     dataIndex: 'dataTypeStr',
+    // },
     // {
     //     title: '降雨pH均值',
     //     width: 150,
@@ -93,7 +93,7 @@ const ACID_RAIN_TABLE_LIST_CLOUMN = [
     {
         title: '更新时间',
         width: 150,
-        scopedSlots: 'value8',
+        scopedSlots: 'updateTime',
     },
     {
         title: '操作',
@@ -108,11 +108,11 @@ const TEMPERATURE_RAIN_TABLE_LIST_CLOUMN = [
         width: 120,
         dataIndex: 'areaName',
     },
-    {
-        title: '数据类型',
-        width: 100,
-        dataIndex: 'dataTypeStr',
-    },
+    // {
+    //     title: '数据类型',
+    //     width: 100,
+    //     dataIndex: 'dataTypeStr',
+    // },
     {
         title: '冬季通风室外计算温度',
         width: 180,
@@ -166,11 +166,11 @@ const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
         width: 120,
         dataIndex: 'areaName',
     },
-    {
-        title: '数据类型',
-        width: 120,
-        dataIndex: 'dataTypeStr',
-    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
     {
         title: 'n=10',
         width: 120,

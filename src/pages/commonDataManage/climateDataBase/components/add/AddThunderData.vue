@@ -1,8 +1,7 @@
 <template>
     <div class="add-power-right">
-        <!-- <linkage v-show="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage> -->
         <div class="add-power-right-content">
-            <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
+            <CommonAddDataHeader :selectData="selectData.provice? selectData : editSelectData"></CommonAddDataHeader>
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目基本信息
@@ -21,9 +20,6 @@
                     <template v-if="formState.dataType == 0">
                         <a-col :span="12">
                             <a-form-item name="thunderstormDays" label="雷暴日数">
-                                <!-- <a-input-thunderstormDays class="right-input" placeholder="请输入雷暴日数" :precision="0"
-                                    v-model:value="formState.thunderstormDays" style="width: 380px" :controls="false"
-                                    addon-after="天"></a-input-thunderstormDays> -->
                                     <a-input style="width: 424px" suffix="天" v-model:value.trim="formState.thunderstormDays"
                                     placeholder="请输入雷暴日数"></a-input>
                             </a-form-item>
@@ -157,6 +153,9 @@ const props = defineProps({
         type: Object,
     }
 })
+const editSelectData= ref({
+    provice:''
+})
 const route = useRoute();
 const router = useRouter();
 const isAddOrEdit = ref(route.query.id? true : false);
@@ -172,7 +171,6 @@ const checkReuqired = (mes)=> {
     }
 }
 const validateFileName = (rule, value, callback) => {
-    console.log('rule', rule);
     if (!rule.required) {
         if (value.fileName && value.data.length || (!value.fileName && !value.data.length)) return Promise.resolve();
         if (value.fileName) {
@@ -323,14 +321,14 @@ const submitData = async() => {
         let params = {
             dataType,
             thunderstormDays:Number(thunderstormDays),
-            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            areaCode: isAddOrEdit.value?  '': props.selectData.code[props.selectData.code.length - 1],
             remark,
             mapImage
         }
         if (isAddOrEdit.value) {
             params.id = formState.value.id
+            delete params.areaCode
         }
-        console.log('--提交的数据--',params);
         let res = isAddOrEdit.value? await updateThunderstorm(params): await addThunderstorm(params)
         if(res.code ==200 && res.data) {
             message.success('提交成功');
@@ -350,8 +348,6 @@ const getThunderDetail = async()=>{
         let res = await getThunderstormDetail(id)
         if(res.code ==200 && res.data) {
             let {dataType,thunderstormDays,id,areaCode,remark} = res.data;
-            // Todo 需要联调
-            console.log('详情', res.data);
             formState.value = {
                 dataType,thunderstormDays,id,areaCode,remark
             }
@@ -359,6 +355,8 @@ const getThunderDetail = async()=>{
                 data: [res.data.mapImage],
                 fileName: res.data.mapImage.fileName
             }]
+            // 回显省市区
+            editSelectData.value.provice = res.data.areaName;
         }
     } catch (error) {
         

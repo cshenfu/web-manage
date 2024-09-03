@@ -87,7 +87,6 @@
     const fileListInfo = ref([]);
     // 上传前验证
     const beforeUpload = async (file) => {
-        console.log(file);
         spinning.value = true;
         let uploadResult = await obsUpload.uploadFile(file);
         console.log(uploadResult);
@@ -101,7 +100,6 @@
             suffix: '.' + file.name.split('.')[file.name.split('.').length - 1],
         }];
         spinning.value = false;
-        console.log(fileListInfo.value);
     };
     // 删除图片
     const delFileItem = (index) => {
@@ -119,7 +117,6 @@
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
-        console.log('data',data);
         // if (!obsClient) {
         //     await getObsClient();
         // }

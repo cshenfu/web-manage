@@ -537,9 +537,7 @@
                     }
                 })
                 sessionStorage.setItem('companyDetail', JSON.stringify(res.data));
-                console.log(tableDataAccount.value,'详情接口',res);
             }
-            console.log(detailInfo.value);
             
         }).catch(err => {});
     };

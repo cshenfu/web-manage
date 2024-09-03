@@ -13,7 +13,6 @@
                 class="ant-advanced-search-form"
                 layout="vertical"
                 :model="formState"
-                @finish="onFinish"
             >
                 <a-row>
                     <a-col :span="12">
@@ -444,17 +443,12 @@
             formState.value.dataSources[index]['data'] = val;
             currentPowerFormRef.value.validateFields([['dataSources', index]]);
         }
-        console.log('--或缺文件--', val);
     };
 
     // 重置表单
     const resetForm = () => {
         currentPowerFormRef.value.resetFields();
         router.go(-1);
-        console.log('--重置表单--', formState.value);
-    };
-    const onFinish = () => {
-        console.log('表单', formState.value);
     };
     onMounted(() => {});
     const checkRequire = (vla, name) => {
@@ -464,7 +458,7 @@
         currentPowerFormRef.value
             .validateFields()
             .then(() => {
-                console.log('保存数据', formState.value);
+                // console.log('保存数据', formState.value);
             })
             .catch((err) => {
                 console.log('err', err);

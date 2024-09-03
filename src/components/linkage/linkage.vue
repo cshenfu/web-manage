@@ -35,7 +35,7 @@
     </div>
 </template>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { reactive, ref, onMounted,onBeforeMount } from 'vue';
     import { getProvince } from '@/api/modules/public';
     import { isHaveDataByAreaBizStatus } from '@/api/modules/climate.js';
     const emits = defineEmits(['selectAddress']);
@@ -67,7 +67,7 @@
             areaName: null,
         },
     });
-    onMounted(() => {
+    onBeforeMount(() => {
         getAllProvinceData(props.interfaceType,0)
     });
     const getAllProvinceData = async(bizType,parentAreaCode) => {
@@ -84,7 +84,6 @@
             }else {
                 filterFormatData.value = [];
             }
-            console.log('所有数据',res);
         } catch (error) {
             console.log('---',error);
         }
@@ -147,7 +146,6 @@
     };
     // 点击省、市、县
     const getCurrent = (item) => {
-        console.log(radioValue.value,'点击',item);
         currentData[radioValue.value]['areaCode'] = item['areaCode'];
         switch (radioValue.value) {
             case 0:
@@ -170,25 +168,13 @@
     };
     // 编辑回显
     const echo = (value) => {
-        radioValue.value = value.length - 1;
-        currentData['0'] = {
-            state: 0,
-            areaCode: value[0]['areaCode'],
-            areaName: value[0]['areaName'],
-        };
-        currentData['1'] = {
-            state: 0,
-            areaCode: value[1]['areaCode'],
-            areaName: value[1]['areaName'],
-        };
-        currentData['2'] = {
-            state: 0,
-            areaCode: value[2]['areaCode'],
-            areaName: value[2]['areaName'],
-        };
+        value.forEach((item, index) => {
+            radioValue.value = index
+            getCurrent(item);
+        })
         console.log(currentData);
         // 手动触发点击
-        getCurrent(value[0]);
+        // getCurrent(value[0]);
     };
     defineExpose({
         echo,

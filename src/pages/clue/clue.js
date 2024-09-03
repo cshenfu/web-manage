@@ -23,7 +23,7 @@ const CLUE_TABLE_LIST_CLOUMN = [
     },
     {
         title: '联系人/手机号码',
-         width: 200,
+        width: 200,
         scopedSlots: 'customerNameAndphoneNum',
     },
     {
@@ -85,6 +85,16 @@ const CLUE_FOLLOW_TABLE_LIST_CLOUMN = [
         scopedSlots: 'filePath',
     },
 ]
+const TRIAL_PRODUCT_OPTIONS= [
+    {
+        label:'风范AI平台',
+        value: 0
+    },
+    {
+        label:'光御AI平台',
+        value: 1
+    }
+]
 const  INFO_SOURCE_DATA= [
     { label: '行业会议', value: 1 },
     { label: '熟人介绍', value: 2 },
@@ -101,11 +111,14 @@ const  INFO_SOURCE_DATA= [
     { label: '待受理', value: 1 },
     { label: '已受理', value: 2 },
     { label: '无效', value: 3 },
+    { label: '资料不全', value: 4 },
+    { label: '未来待跟进', value: 5 },
   ];
 export {
     CLUE_TABLE_LIST_CLOUMN,
     INFO_SOURCE_DATA,
     NATURE_DATA,
     INFO_STATUS,
-    CLUE_FOLLOW_TABLE_LIST_CLOUMN
+    CLUE_FOLLOW_TABLE_LIST_CLOUMN,
+    TRIAL_PRODUCT_OPTIONS
 }

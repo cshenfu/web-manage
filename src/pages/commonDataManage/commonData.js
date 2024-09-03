@@ -157,7 +157,6 @@ const changeEditorUrl = (type,obj) => {
                     security_token: infos['securityToken'],
                     server: infos['endPoint'], // endPoint
                 });
-                console.log(obsClientInfo);
             }
         })
         let url = await getFileUrl(decodeURIComponent(path),obsClient);

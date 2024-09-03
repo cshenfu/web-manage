@@ -100,7 +100,6 @@
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
-        console.log('data',data);
         // if (!obsClient) {
         //     await getObsClient();
         // }
@@ -186,7 +185,6 @@
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
                 const filePath = formatPath.split('obs.cn-east-3.myhuaweicloud.com:443/')[1];
-                console.log(filePath);
                 await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
                 const resultPath = obsUpload.urlPath;
                 console.log(resultPath);

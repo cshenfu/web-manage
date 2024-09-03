@@ -98,7 +98,6 @@
             await uploadImage(file).then((res)=>{
               insertFn(res, file.name,'')
             })
-            console.log('file',file);
           },
         }
       }

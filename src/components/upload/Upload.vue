@@ -159,9 +159,7 @@
 
     watch(
         () => props.defaultFiles.length,
-        (nl) => {
-            console.log('观察',nl);
-            
+        (nl) => {            
         fileList.value = props.defaultFiles;
         },
         { deep: true, immediate: true },

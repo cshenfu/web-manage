@@ -62,20 +62,38 @@
                     <a-form-item :name="`systemContact`" label="系统管理员">
                         <a-input-group>
                             <a-row :gutter="16">
-                                <a-col :span="10">
+                                <a-col :span="6">
                                     <a-input
                                         placeholder="姓名"
                                         v-model:value="formState['systemContact']['contactName']"
                                     />
                                 </a-col>
                                <a-form-item-rest>
-                                    <a-col :span="14">
+                                    <a-col :span="6">
                                         <a-input
                                             @blur="(e)=>{validateContent(e,'systemContact')}"
                                             maxLength="11"
                                             style="width: 100%"
                                             placeholder="联系电话"
                                             v-model:value="formState['systemContact']['contactPhone']"
+                                        />
+                                    </a-col>
+                               </a-form-item-rest>
+                               <a-form-item-rest>
+                                    <a-col :span="6">
+                                        <a-input
+                                            style="width: 100%"
+                                            placeholder="部门"
+                                            v-model:value="formState['systemContact']['dept']"
+                                        />
+                                    </a-col>
+                               </a-form-item-rest>
+                               <a-form-item-rest>
+                                    <a-col :span="6">
+                                        <a-input
+                                            style="width: 100%"
+                                            placeholder="职务"
+                                            v-model:value="formState['systemContact']['job']"
                                         />
                                     </a-col>
                                </a-form-item-rest>
@@ -163,26 +181,26 @@
                     </a-form-item>    
                     <div v-for="(item, itemIndex) in formState.companyContactList">
                         <a-row :gutter="16">
-                            <a-col :span="10">
+                            <a-col :span="6">
                                 <a-form-item
                                     :name="['companyContactList', itemIndex, 'contactName']"
                                     :label="itemIndex == 0 ? '企业联系人' : ''"
                                     :rules="[
-                                        { required: true, trigger: 'blur', message: '请输入姓名' },
+                                        { required: false, trigger: 'blur', message: '请输入姓名' },
                                     ]"
                                 >
                                     <a-input placeholder="姓名" v-model:value="item.contactName" />
                                 </a-form-item>
                             </a-col>
-                            <a-col :span="14">
+                            <a-col :span="6">
                                 <a-form-item
                                     class="contact-tel"
                                     :name="['companyContactList', itemIndex, 'contactPhone']"
                                     :rules="[
                                         {
-                                            required: true,
+                                            required: false,
                                             trigger: 'blur',
-                                            validator: validateContactTel,
+                                            validator: validateTel,
                                         },
                                     ]"
                                     :label="itemIndex == 0 ? '.' : ''"
@@ -192,6 +210,44 @@
                                         placeholder="联系电话"
                                         maxLength="11"
                                         v-model:value="item.contactPhone"
+                                    />
+                                </a-form-item>
+                            </a-col>
+                            <a-col :span="6">
+                                <a-form-item
+                                    class="contact-tel"
+                                    :name="['companyContactList', itemIndex, 'dept']"
+                                    :rules="[
+                                        {
+                                            required: false,
+                                            trigger: 'blur',
+                                        },
+                                    ]"
+                                    :label="itemIndex == 0 ? '.' : ''"
+                                >
+                                    <a-input
+                                        style="width: 100%"
+                                        placeholder="部门"
+                                        v-model:value="item.dept"
+                                    />
+                                </a-form-item>
+                            </a-col>
+                            <a-col :span="6">
+                                <a-form-item
+                                    class="contact-tel"
+                                    :name="['companyContactList', itemIndex, 'job']"
+                                    :rules="[
+                                        {
+                                            required: false,
+                                            trigger: 'blur',
+                                        },
+                                    ]"
+                                    :label="itemIndex == 0 ? '.' : ''"
+                                >
+                                    <a-input
+                                        style="width: 100%"
+                                        placeholder="职务"
+                                        v-model:value="item.job"
                                     />
                                 </a-form-item>
                             </a-col>
@@ -296,6 +352,7 @@
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
     import pcaCode from '@/assets/json/pca-code.json';
     import{createUser,getCompanyDetail,getCompanySimpleList,updateCompany} from '@/api/modules/user';
+    import {getCustomerPotentialById } from '@/api/modules/clue';
     import { message } from 'ant-design-vue';
     import { COMPANY_TYPE_OPTIONS} from '../user'
     import TipsModal from './components/TipsModal.vue';
@@ -323,26 +380,10 @@
             }
         }).catch(err => {});
         if(route.query.id) {
-            await getCompanyDetail(route.query.id).then(res => {
-                if(res.code === 200) {
-                    formState.value = res.data;
-                    oldCompanyName.value = res.data.companyName;
-                    formState.value.customer = {
-                        accountManagerName: res.data.accountManagerName,
-                        accountManagerTel: res.data.accountManagerTel
-                    };
-                    formState.value.address = {
-                        areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
-                        companyAddress: res.data.companyAddress,
-                    }
-                    formState.value.parentId = res.data.parentId ? res.data.parentId : null
-                    formState.value.id = res.data.companyId
-                    formState.value.systemContact = res.data.administrator? res.data.administrator:{contactName: '',contactPhone: '',type:1};
-                    uploadImgEle.value.updateFileData([res.data.logo]);
-                    formState.value.companyContactList = res.data.contactList.length? res.data.contactList: [{contactName: '',contactPhone: '',type:2}];
-                    console.log('详情',formState.value);
-                }
-            }).catch(err => {});
+            getCompanyDetailFn(route.query.id);
+        }
+        if(route.query.clueId){
+            getClueDetailFn()
         }
     }),
     onMounted( async() => {
@@ -447,13 +488,23 @@
             return Promise.reject('请输入联系电话');
         }
     };
+    const validateTel = async (_rult, value) => {
+        if(!value){
+            return Promise.resolve();
+        }
+        if (reg3.test(value)) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入正确格式的联系电话');
+            }
+    };
 
     // 表单验证规格
     const rules = {
         logo: [
             {
-                required: true,
-                validator: validateLogo,
+                required: false,
+                // validator: validateLogo,
                 trigger: 'change',
             },
         ],
@@ -492,8 +543,8 @@
         ],
         companyContactList: [
             {
-                required: true,
-                validator: validateContact,
+                required: false,
+                // validator: validateContact,
                 trigger: 'blur',
             },
         ],
@@ -577,6 +628,8 @@
         formState.value.companyContactList.push({
             contactName: '',
             contactPhone: '',
+            dept:'',
+            job:'',
             type:2
         });
     };
@@ -593,6 +646,8 @@
         systemContact: {
             contactName: '',
             contactPhone: '',
+            dept:'',
+            job:'',
             type:1
         },
         address: {
@@ -609,6 +664,8 @@
             {
                 contactName: '',
                 contactPhone: '',
+                dept:'',
+                job:'',
                 type:2
             },
         ],
@@ -650,7 +707,9 @@
     const submitData = async()=> {
         const regex = /:443\/(.*?)\?/;
         // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
-        const matchResult = uploadImgEle.value.getData()[0]['filePath'];
+        console.log('我就是看看',uploadImgEle.value.getData());
+        let logo = uploadImgEle.value.getData()
+        const matchResult = logo && logo.length ? logo[0]['filePath'] : '';
         let  [provinceCode, cityCode, districtCode,] = [...formState.value.address.areaCode];
         let {
             accountManagerName,
@@ -695,8 +754,6 @@
         if(route.query.id) {
             data.id = formState.value.companyId;
         }
-        console.log(data);
-        // debugger
         try {
             const res = route.query.id? await updateCompany(data) : await createUser(data);
             if(res.code === 200) {
@@ -718,6 +775,73 @@
     const validateContent = (e,type)=>{
         formRef.value.validateFields([`${type}`]);
     
+    }
+    // 获取账号详情
+    const getCompanyDetailFn = async(id)=>{
+        try {
+            await getCompanyDetail(id).then(res => {
+                if(res.code === 200) {
+                    formState.value = res.data;
+                    oldCompanyName.value = res.data.companyName;
+                    formState.value.customer = {
+                        accountManagerName: res.data.accountManagerName,
+                        accountManagerTel: res.data.accountManagerTel
+                    };
+                    formState.value.address = {
+                        areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
+                        companyAddress: res.data.companyAddress,
+                    }
+                    formState.value.parentId = res.data.parentId ? res.data.parentId : null
+                    formState.value.id = res.data.companyId
+                    formState.value.systemContact = res.data.administrator? res.data.administrator:{contactName: '',contactPhone: '',dept:'',job:'',type:1};
+                    if(res.data.logo){
+                        uploadImgEle.value.updateFileData([res.data.logo]);
+                    }
+                    formState.value.companyContactList = res.data.contactList.length? res.data.contactList: [{contactName: '',contactPhone: '',dept:'',job:'',type:2}];
+                    console.log('详情',formState.value);
+                }
+            }).catch(err => {});
+        } catch (error) {
+            
+        }
+    }
+    // 获取线索详情,拼装数据
+    const getClueDetailFn = async() => {
+        let params = {
+            potentialId: route.query.clueId
+        }
+        try {
+            let res = await getCustomerPotentialById(params)
+            if(res.data) {
+                    let {
+                        companyName,
+                        companyProfile,
+                        customerDept:dept,
+                        customerName:contactName,
+                        customerPost:job,
+                        enterpriseNature:companyType,
+                        phoneNum:contactPhone
+                    } = res.data
+                    formState.value = {
+                        ...formState.value,
+                        companyName,
+                        companyProfile,
+                        companyType,
+                    }
+                    oldCompanyName.value = res.data.companyName;
+                    formState.value.companyContactList =[ {contactName: '',contactPhone: '',dept:'',job:'',type:2}];
+                    formState.value.systemContact =  {
+                        contactName,
+                        contactPhone,
+                        dept,
+                        job,
+                        type:1
+                    };
+            }
+            // console.log(formState.value,'详情接口',res);
+        } catch(err) {
+
+        }
     }
 </script>
 <style lang="scss" scoped>

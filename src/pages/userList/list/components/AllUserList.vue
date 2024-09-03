@@ -1,6 +1,6 @@
 <template>
     <div class="user-list">
-      <user-list-search-bar  ref="userListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
+      <user-list-search-bar ref="userListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
       <table-list
           class="user-table"
           :loading="loading"
@@ -135,7 +135,6 @@
     }
     // 获取表格数据
     const getTableData = async(val) => {
-        console.log(page,'请求是数据',val);
         let data = {
             ...val,
             createStartTime: val.dateTime ? val.dateTime[0] : '',
@@ -146,7 +145,6 @@
             isFreeze: props.activeKey == -1? '': props.activeKey
         }
         data.dateTime = undefined
-        console.log('aaaaa',data);
         let res = await getCompanyPage(data)
         if(res.code == 200) {
             dataList.value = res.data?.list.map((item,index)=> {
@@ -159,11 +157,9 @@
                }
             })
             page.value.total = res.data?.total;
-            // console.log('获取数据',res.data);
         }else {
             dataList.value = []
             page.value.total = 0
-
         }
         loading.value = false
     }

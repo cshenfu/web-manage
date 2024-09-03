@@ -4,10 +4,10 @@ const thunderDetail= {
             title: '所属区域',
             fields: 'areaName',
         },
-        {
-            title: '数据类型',
-            fields: 'dataTypeStr',
-        },
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
         {
             title: '雷暴日',
             fields: 'thunderstormDays',
@@ -37,10 +37,10 @@ const acidRainDetail= {
             title: '所属区域',
             fields: 'areaName',
         },
-        {
-            title: '数据类型',
-            fields: 'dataTypeStr',
-        },
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
         {
             title: '样本数',
             fields: 'precipitationSamplesNum',
@@ -75,10 +75,10 @@ const temperatureDetail =  {
             title: '所属区域',
             fields: 'areaName',
         },
-        {
-            title: '数据类型',
-            fields: 'dataTypeStr',
-        },
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
         {
             title: '冬季通风室外计算温度',
             fields: 'winterIndoorTemperature',
@@ -123,10 +123,10 @@ const temperatureDetail =  {
 }
 const  windPressureDetail = {
     infoList: [
-        {
-            title: '数据类型',
-            fields: 'dataTypeStr',
-        },
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
         {
             title: 'n=10',
             fields: 'n10',

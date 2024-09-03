@@ -1,60 +1,67 @@
 <template>
   <div class="clue-list">
     <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增线索</div>
-    <clue-list-search-bar ref="clueListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" ></clue-list-search-bar>
-    <table-list
-          class="user-table"
-          :loading="loading"
-          :tableData="dataList" 
-          :tableColumn="CLUE_TABLE_LIST_CLOUMN"
-          :page="page"
-          @changePage="changePage"
-      >
-        <template #infoStatusDesc="{record}">
-            <div class="status-tag" :class="record.infoStatus ==1?'wait-icon':record.infoStatus ==2?'finish-icon':'invalid-icon'" >{{ record.infoStatusDesc }}</div>
-        </template>
-        <template #customerNameAndphoneNum="{record}">
-          {{ record.customerName}}/{{ record.phoneNum }}
-        </template>
-        <template #companyName="{record}">
-            <a-popover overlay-class-name="name-popover-self">
-                <template #content>
-                    {{ record.companyName }}
-                </template>
-                <div class="ellipsis-text-name">{{ record.companyName }}</div>
-            </a-popover>
-        </template>
-        <template #companyProfile="{record}">
-            <a-popover overlay-class-name="name-popover-self">
-                <template #content>
-                    {{ record.companyProfile }}
-                </template>
-                <div class="ellipsis-text-name">{{ record.companyProfile }}</div>
-            </a-popover>
-        </template>
-        
-        <template #businessLicensePath="{record}">
-            <template v-if="isImgOrPdf(record.businessLicensePath) ==1">
-                <a-image
-                :width="50"
-                :height="50"
-                :src="record.businessLicensePath"
-            />
+    <div class="user-tabs">
+            <ul class="user-tabs-ul">
+                <li class="user-tabs-li" :key="item.value" v-for="item, in INFO_STATUS" @click="chooseTabs(item.value)" :class="infoStatus==item.value?'active':''">{{ item.label }}</li>
+            </ul>
+    </div>
+    <clue-list-search-bar  class="clue-search" ref="clueListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" ></clue-list-search-bar>
+        <table-list
+            class="user-table"
+            :loading="loading"
+            :tableData="dataList" 
+            :tableColumn="CLUE_TABLE_LIST_CLOUMN"
+            :page="page"
+            @changePage="changePage"
+        >
+            <template #infoStatusDesc="{record}">
+                <div class="status-tag" :class="record.infoStatus ==1?'wait-icon':record.infoStatus ==2?'finish-icon':'invalid-icon'" >{{ record.infoStatusDesc }}</div>
             </template>
-            <template v-else>
-                <div class="down-file" @click="downPdf(record)">下载查看</div>
+            <template #customerNameAndphoneNum="{record}">
+            {{ record.customerName}}/{{ record.phoneNum }}
             </template>
-        </template>
-        <template #operation="{record}">
-            <div class="operation-btn">
-                <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
-                <span class="operation-btn-item" @click.stop="followClue(record)">跟进</span>
-                <span class="operation-btn-item" @click.stop="followClueDetail(record)">跟进详情</span>
-            </div>
-        </template>
-    </table-list>
+            <template #companyName="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.companyName }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.companyName }}</div>
+                </a-popover>
+            </template>
+            <template #companyProfile="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.companyProfile }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.companyProfile }}</div>
+                </a-popover>
+            </template>
+            
+            <template #businessLicensePath="{record}">
+                <template v-if="isImgOrPdf(record.businessLicensePath) ==1">
+                    <a-image
+                    :width="50"
+                    :height="50"
+                    :src="record.businessLicensePath"
+                />
+                </template>
+                <template v-else>
+                    <div class="down-file" @click="downPdf(record)">下载查看</div>
+                </template>
+            </template>
+            <template #operation="{record}">
+                <div class="operation-btn">
+                    <span class="operation-btn-item" @click.stop="editFile(record)">编辑</span>
+                    <span class="operation-btn-item" @click.stop="followClueDetail(record)">跟进详情</span>
+                    <span class="operation-btn-item" @click.stop="followClue(record)">跟进</span>
+                    <span class="operation-btn-item" @click.stop="createUserAccount(record)">创建账号</span>
+                </div>
+            </template>
+        </table-list>
     <!-- 跟进 -->
     <follow-status-modal
+        v-if="showFollowModal"
         :tipType="'success'"
         :openTipsModal="showFollowModal"
         :tipTitle="'线索跟进'"
@@ -65,9 +72,10 @@
     ></follow-status-modal>
     <!-- 跟进详情 -->
     <follow-detail-modal
-    v-model:openTipsModal="showFollowDetailModal"
-    :baseData="chooseFile"
-    :tipTitle="'跟进详情'"
+        v-if="showFollowDetailModal"
+        v-model:openTipsModal="showFollowDetailModal"
+        :baseData="chooseFile"
+        :tipTitle="'跟进详情'"
     ></follow-detail-modal>
   </div>
 </template>
@@ -77,13 +85,14 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 import { useRoute, useRouter } from 'vue-router';
 import TableList from '@/components/tableList/TableList.vue';
 import ClueListSearchBar from './components/ClueListSearchBar.vue';
-import { CLUE_TABLE_LIST_CLOUMN} from './clue'
+import { CLUE_TABLE_LIST_CLOUMN,INFO_STATUS} from './clue'
 import{getPotentialList,saveCustomerFollow} from "../../api/modules/clue"
 import FollowStatusModal from './components/FollowStatusModal.vue'
 import FollowDetailModal from './components/FollowDetailModal.vue';
 import { message  } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
+const infoStatus = ref(1)
 const router = useRouter()
 const chooseFile = ref({})
 const dataList = ref([])
@@ -111,13 +120,12 @@ const changePage =(val)=>{
     getTableData(clueListRef.value.searchKey)
 }
 const getTableData = async(val) => {
-        console.log(page,'请求是数据',val);
         let data = {
             ...val,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
+            infoStatus: infoStatus.value,
         }
-        console.log('aaaaa',data);
         let res = await getPotentialList(data)
         if(res.code == 200) {
             dataList.value = res.data?.list.map((item,index)=> {
@@ -135,6 +143,11 @@ const getTableData = async(val) => {
         }
         loading.value = false
 }
+const chooseTabs = (index)=>{
+    infoStatus.value = index;
+    page.value.pageNo = 1;
+    getTableData(clueListRef.value.searchKey)
+}
 const editFile = (val)=> {
     router.push({
         path: `/clue/add`,
@@ -151,13 +164,11 @@ const followClue = (val)=> {
 }
 // 获取弹窗的内容
 const getModalData = (val)=> {
-    console.log('获取弹窗的',val);
     if(!val){
         showFollowModal.value = !showFollowModal.value;
     }else{
         handleFollowSubmit(val)
     }
-    console.log('获取弹窗的',val.formState);
 }
 // 提交线索跟进
 const handleFollowSubmit = async(val) => {
@@ -172,10 +183,8 @@ const handleFollowSubmit = async(val) => {
         remark,
         filePath:val.formState.annex.length> 0?val.formState.annex[0]['filePath']:'',
     }
-    console.log('我就是你看看', params);
     try {
         let res = await saveCustomerFollow(params)
-        console.log('线索列表',res);
         if(res.code == 200) {
             showFollowModal.value = !showFollowModal.value;
             message.success('跟进线索成功')
@@ -226,14 +235,26 @@ onMounted(() => {
 const goPath = () => {
   router.push({path: '/clue/add'})
 }
+const createUserAccount = (val) => {
+    router.push({
+        path: '/user/add',
+        query: {
+            clueId: val.id,
+        }
+    })
+}
 </script>
 <style scoped lang='scss'>
 @import './clue.scss';
+@import '@/assets/css/tabs.scss';
 .clue-list {
     min-height: calc(100vh - 106px);
     background-color: #fff;
     padding: 16px 24px ;
     position: relative;
+    .clue-search {
+        padding-top: 16px
+    }
     .down-file {
         cursor: pointer;
         color: #1890ff;
