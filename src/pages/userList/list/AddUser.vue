@@ -227,7 +227,7 @@
                                 >
                                     <a-input
                                         style="width: 100%"
-                                        placeholder="部门"
+                                        placeholder="请输入部门"
                                         v-model:value="item.dept"
                                     />
                                 </a-form-item>
@@ -246,7 +246,7 @@
                                 >
                                     <a-input
                                         style="width: 100%"
-                                        placeholder="职务"
+                                        placeholder="请输入职务"
                                         v-model:value="item.job"
                                     />
                                 </a-form-item>
@@ -268,6 +268,7 @@
                                     name="tianjia"
                                 ></iconpark-icon>
                             </a-col>
+
                         </a-row>
                     </div>
                     <a-form-item :name="`customer`" label="客户经理">

@@ -62,7 +62,7 @@
                 >
                     <a-input
                         v-model:value="manageformState.job"
-                        placeholder="请输入部门"
+                        placeholder="请输入职位"
                     />
                 </a-form-item>
                 <a-form-item label="原因" name="reason">
