@@ -8,13 +8,13 @@
                 :options="INFO_SOURCE_DATA"
                 @updateSearch="handleSearch"
             ></select-search>
-            <!-- <select-search
+            <select-search
                 class="search-item-box"
-                placeholder="状态"
-                v-model:selectValue="searchKey.infoStatus"
-                :options="INFO_STATUS"
+                placeholder="线索类型"
+                v-model:selectValue="searchKey.infoType"
+                :options="ITEM_STATUS"
                 @updateSearch="handleSearch"
-            ></select-search> -->
+            ></select-search>
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
@@ -44,7 +44,7 @@
     import SearchBar from '@/components/searchBar/SearchBar';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { reactive,ref,onMounted } from 'vue';
-    import{    INFO_SOURCE_DATA,INFO_STATUS} from '../clue'
+    import{    INFO_SOURCE_DATA,ITEM_STATUS} from '../clue'
 
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 来源渠道
@@ -53,6 +53,7 @@
     const useTypeOptions = []
     const searchKey = reactive({
         infoSource:null,
+        infoType:null,
         customerName: '',
         companyName:''
       

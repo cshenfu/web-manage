@@ -115,11 +115,16 @@ const  INFO_SOURCE_DATA= [
     { label: '未来待跟进', value: 5 },
     { label: '无效', value: 3 },
   ];
+  const ITEM_STATUS = [
+    { label: '风范AI平台', value: 0 },
+    { label: '光御AI平台', value: 1 },
+  ];
 export {
     CLUE_TABLE_LIST_CLOUMN,
     INFO_SOURCE_DATA,
     NATURE_DATA,
     INFO_STATUS,
     CLUE_FOLLOW_TABLE_LIST_CLOUMN,
-    TRIAL_PRODUCT_OPTIONS
+    TRIAL_PRODUCT_OPTIONS,
+    ITEM_STATUS
 }
