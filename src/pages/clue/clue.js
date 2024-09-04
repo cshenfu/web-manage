@@ -108,7 +108,7 @@ const  INFO_SOURCE_DATA= [
     { label: '民企', value: 3 },
   ];
   const INFO_STATUS = [
-    { label: '待受理', value: 1 },
+    { label: '待跟进', value: 1 },
     { label: '资料不全', value: 4 },
     { label: '试用待跟进', value: 2 },
     { label: '已成单', value: 6 },
