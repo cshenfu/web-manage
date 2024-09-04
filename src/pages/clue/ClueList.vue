@@ -3,7 +3,7 @@
     <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增线索</div>
     <div class="user-tabs">
             <ul class="user-tabs-ul">
-                <li class="user-tabs-li" :key="item.value" v-for="item, in INFO_STATUS" @click="chooseTabs(item.value)" :class="infoStatus==item.value?'active':''">{{ item.label }}{{ `(${item.num?item.num:0})` }}</li>
+                <li class="user-tabs-li" :key="item.value" v-for="item, in infoStatusData" @click="chooseTabs(item.value)" :class="infoStatus==item.value?'active':''">{{ item.label }}{{ `(${item.num?item.num:0})` }}</li>
             </ul>
     </div>
     <clue-list-search-bar  class="clue-search" ref="clueListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" ></clue-list-search-bar>
@@ -102,7 +102,7 @@ const page= ref({
     total: 0
 })
 const allDataNumber = ref({})
-const infoStatusData =ref(INFO_STATUS)
+const infoStatusData =ref([...INFO_STATUS])
 const loading = ref(false)
 const clueListRef = ref(null);
 // 搜索
@@ -190,6 +190,7 @@ const handleFollowSubmit = async(val) => {
         if(res.code == 200) {
             showFollowModal.value = !showFollowModal.value;
             message.success('跟进线索成功')
+            getNumber()
             getTableData(clueListRef.value.searchKey)
         }
 
