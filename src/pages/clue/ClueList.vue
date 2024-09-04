@@ -3,7 +3,7 @@
     <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增线索</div>
     <div class="user-tabs">
             <ul class="user-tabs-ul">
-                <li class="user-tabs-li" :key="item.value" v-for="item, in INFO_STATUS" @click="chooseTabs(item.value)" :class="infoStatus==item.value?'active':''">{{ item.label }}</li>
+                <li class="user-tabs-li" :key="item.value" v-for="item, in INFO_STATUS" @click="chooseTabs(item.value)" :class="infoStatus==item.value?'active':''">{{ item.label }}{{ `(${item.num?item.num:0})` }}</li>
             </ul>
     </div>
     <clue-list-search-bar  class="clue-search" ref="clueListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" ></clue-list-search-bar>
@@ -86,7 +86,7 @@ import { useRoute, useRouter } from 'vue-router';
 import TableList from '@/components/tableList/TableList.vue';
 import ClueListSearchBar from './components/ClueListSearchBar.vue';
 import { CLUE_TABLE_LIST_CLOUMN,INFO_STATUS} from './clue'
-import{getPotentialList,saveCustomerFollow} from "../../api/modules/clue"
+import{getPotentialList,saveCustomerFollow,getPotentialStatistics} from "../../api/modules/clue"
 import FollowStatusModal from './components/FollowStatusModal.vue'
 import FollowDetailModal from './components/FollowDetailModal.vue';
 import { message  } from 'ant-design-vue';
@@ -101,6 +101,8 @@ const page= ref({
     pageSize: 10,
     total: 0
 })
+const allDataNumber = ref({})
+const infoStatusData =ref(INFO_STATUS)
 const loading = ref(false)
 const clueListRef = ref(null);
 // 搜索
@@ -220,12 +222,27 @@ const isImgOrPdf = (url) => {
 const downPdf = (val) => {
     window.open(val.businessLicensePath)
 }
-// 根据传入的key与数据源，筛选出对应的数据
-const filterData = (key, data) => {
-    let result  = data.filter(item => item.value == key)
-    return  result.length > 0 ?result[0].label : '--'
+// 
+const getNumber = async()=> {
+    try {
+        let res = await getPotentialStatistics()
+        if(res.code == 200 &&res.data) {
+            allDataNumber.value = res
+            let key = Object.keys(res.data)
+            infoStatusData.value.forEach((item,index)=>{
+                key.forEach((k,i)=>{
+                    if(Number(k) == item.value){
+                        item.num = res.data[k]
+                    }
+                })
+            })
+        }
+    } catch (error) {
+        
+    }
 }
-onBeforeMount(() => {
+onBeforeMount(async() => {
+    await getNumber()
     sessionStorage.setItem('obsPath', 'clue/follow');
 })
 onMounted(() => {

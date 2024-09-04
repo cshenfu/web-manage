@@ -11,6 +11,10 @@ export const saveCustomerFollow = async(params)=> {
 export const getCustomerPotentialFellowByPotentialId = async(params)=> {
     return await publicService.get('/admin-api/system/customer/potential/getCustomerPotentialFellowByPotentialId', params);
 }
+// 线索数据统计
+export const getPotentialStatistics = async(params)=> {
+    return await publicService.get('/admin-api/system/customer/potential/getEveryStatusSize', params);
+}
 // 上传客户试用信息
 export async function createPotentialUser(data) {
     return await publicService.post('/admin-api/system/customer/potential/save', data);

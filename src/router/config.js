@@ -149,7 +149,7 @@ export const routes = [{
                         name: 'autoProjectDetail',
                         component: () => import('@/pages/projectControl/AutoProjectDetail.vue'),
                         meta: {
-                            title: '自动布机项目详情',
+                            title: 'AI找风资源项目详情',
                             showBreadcrumb: true,
                             headerKey: 'operationCenterData',
                             menuKey: 'project',
