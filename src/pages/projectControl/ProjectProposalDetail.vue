@@ -55,6 +55,10 @@
                         </template>
                         <p v-html="formatCoordinate( projectBaseInfo.coordinate )" v-else></p>
                     </a-col>
+                    <a-col :span="24">
+                        <span>储能系统</span>
+                        <p>{{ projectBaseInfo.energyStorageSystem || '暂无' }}</p>
+                    </a-col>
                 </a-row>
             </div>
             <h4 class="content-title">

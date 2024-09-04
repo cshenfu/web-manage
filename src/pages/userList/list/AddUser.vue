@@ -726,7 +726,7 @@
             useType,
             systemContact,
             designName
-        } = {...formState.value.customer, ...formState.value};
+        } = {...formState.value,...formState.value.customer};
         console.log(accountManagerName);
         console.log(formState.value.customer);
         let data = {
