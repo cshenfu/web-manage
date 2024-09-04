@@ -77,9 +77,10 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
+                    <!-- Todo 2.0的需求 -->
+                    <!-- <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
-                        <!-- <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span> -->
+                        <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
                     </template>
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
@@ -94,7 +95,46 @@
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
                         </template>
+                    </template> -->
+                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9" >
+                        <span class="operation-btn-item" @click.stop="download(record, 1)"
+                            >word下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 2)"
+                            >PDF下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 3)"
+                            >资源下载</span
+                        >
+                        <span class="operation-btn-item" v-if="record.projectStatus == 7" @click.stop="checkFile(record)"
+                            >审核通过</span
+                        >
                     </template>
+                    <span
+                        v-if="record.projectStatus == 5 || record.projectStatus == 6"
+                        class="operation-btn-item"
+                        @click.stop="restart(record)"
+                        >重启计算</span
+                    >
+                    <template v-if="record.projectStatus == 3">
+                        <span class="operation-btn-item" @click.stop="changeSort(record)"
+                            >调整队列</span
+                        >
+                        <span class="operation-btn-item" @click.stop="reCalculate(record)"
+                            >重新计算</span
+                        >
+                    </template>
+                    <span
+                        v-if="
+                            record.projectStatus == 4 ||
+                            record.projectStatus == 3 ||
+                            record.projectStatus == 5
+                        "
+                        class="operation-btn-item"
+                        @click.stop="terminate(record)"
+                        >终止计算</span
+                    >
+
                 </div>
             </template>
         </table-list>
