@@ -109,10 +109,11 @@ const  INFO_SOURCE_DATA= [
   ];
   const INFO_STATUS = [
     { label: '待受理', value: 1 },
-    { label: '已受理', value: 2 },
-    { label: '无效', value: 3 },
     { label: '资料不全', value: 4 },
+    { label: '试用待跟进', value: 2 },
+    { label: '已成单', value: 6 },
     { label: '未来待跟进', value: 5 },
+    { label: '无效', value: 3 },
   ];
 export {
     CLUE_TABLE_LIST_CLOUMN,

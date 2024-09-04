@@ -29,11 +29,11 @@
                         name="fellowStatus"
                         :rules="[{ required: true, message: '请选择状态', trigger: 'blur'}]"
                         >
-                        <a-radio-group v-model:value="formState.fellowStatus" :options="INFO_STATUS" /> 
-                        <!-- <select-search :allowClear="false" placeholder="省市区"
+                        <!-- <a-radio-group v-model:value="formState.fellowStatus" :options="INFO_STATUS" />  -->
+                        <select-search :allowClear="false" placeholder="状态"
                             v-model:selectValue="formState.fellowStatus" :options="INFO_STATUS"
                         >
-                        </select-search> -->
+                        </select-search>
                     </a-form-item>
                     <a-form-item
                         label="备注"

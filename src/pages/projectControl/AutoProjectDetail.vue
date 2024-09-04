@@ -115,11 +115,11 @@
                     </a-col>
                 </a-row>
             </div>
-            <h4 class="content-title">
+            <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
             </h4>
-            <ProjectLog></ProjectLog>
+            <ProjectLog></ProjectLog> -->
         </div>
     </div>
 </template>
