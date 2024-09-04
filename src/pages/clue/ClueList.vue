@@ -253,7 +253,8 @@ const createUserAccount = (val) => {
     padding: 16px 24px ;
     position: relative;
     .clue-search {
-        padding-top: 16px
+        padding-top: 16px;
+        margin-bottom: 16px;
     }
     .down-file {
         cursor: pointer;
