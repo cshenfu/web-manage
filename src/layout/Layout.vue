@@ -14,7 +14,7 @@
                     '--imgae-position': !collapsed ? '23px' : '18px',
                     '--imgae-margiin': !collapsed ? '30px' : '20px',
                     '--image-size-width': !collapsed ? '108px' : '72px',
-                    '--image-size-height': !collapsed ? '36px' : '24px',
+                    '--image-size-height': !collapsed ? '32px' : '24px',
                 }"
             >
             </div>
