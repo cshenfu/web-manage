@@ -23,7 +23,7 @@
                 </a-row>
             </div>
             <!-- <div>
-                <header>自动布机</header>
+                <header>AI找风资源</header>
                 <a-row>
                     <a-col :span="8">
                         <h2>{{ automaticData.waitting }}</h2>

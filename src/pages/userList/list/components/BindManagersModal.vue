@@ -48,21 +48,21 @@
                 <a-form-item
                     label="部门"
                     name="dept"
+                    :rules="[{ required: false, trigger: 'change',}]"
                 >
                     <a-input
                         v-model:value="manageformState.dept"
-                        :maxlength="11"
-                        placeholder="请输入管理员部门"
+                        placeholder="请输入部门"
                     />
                 </a-form-item>
                 <a-form-item
-                    label="职务"
+                    label="职位"
                     name="job"
+                    :rules="[{ required: false, trigger: 'change',}]"
                 >
                     <a-input
                         v-model:value="manageformState.job"
-                        :maxlength="11"
-                        placeholder="请输入管理员职务"
+                        placeholder="请输入职位"
                     />
                 </a-form-item>
                 <a-form-item label="原因" name="reason">
@@ -124,11 +124,11 @@ const labelCol = {
     };
     // 提交管理设置
     const submitManageSet = async() => {
-        let {contactName,contactPhone,reason,id,dept,job} = manageformState.value
+        let {contactName,contactPhone,reason,id,job,dept} = manageformState.value
         let data = {
             id,
             companyId:manageformState.value.companyId,
-            contactName,contactPhone,reason,dept,job
+            contactName,contactPhone,reason,job,dept
         }
         try {
             let res = await bindAdmin(data)

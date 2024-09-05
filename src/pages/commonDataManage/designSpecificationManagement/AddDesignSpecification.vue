@@ -101,7 +101,6 @@ const labelTypeOptions = [
   }
 ]
 const validateFileValue6 = (rule, value, callback) => {
-    console.log('rule', rule);
     if(formState.value.value5 == 2){
       if(!value) {
         return Promise.reject('请输入套图总数量');
@@ -148,21 +147,19 @@ const getUploadFile = (val, index, type) => {
       formState.value.thunderMap[index]['data2'] = [val];
         addCadDrawingFormRef.value.validateFields([['thunderMap', index,'data2']]);
     }
-    console.log(formState.value,'--或缺文件--', val);
 };
 const resetForm = () => {
   addCadDrawingFormRef.value.resetFields();
         router.go(-1);
-        console.log('--重置表单--', formState.value);
+
     };
 const saveData = () => {
   addCadDrawingFormRef.value
       .validateFields()
       .then(() => {
-          console.log('保存数据', formState.value);
+          // console.log('保存数据', formState.value);
       })
       .catch((err) => {
-          console.log(formState.value,'--或缺文件--');
           console.log('err', err);
       });
   };

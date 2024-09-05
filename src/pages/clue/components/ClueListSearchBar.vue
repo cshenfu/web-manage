@@ -10,9 +10,9 @@
             ></select-search>
             <select-search
                 class="search-item-box"
-                placeholder="状态"
-                v-model:selectValue="searchKey.infoStatus"
-                :options="INFO_STATUS"
+                placeholder="线索类型"
+                v-model:selectValue="searchKey.infoType"
+                :options="ITEM_STATUS"
                 @updateSearch="handleSearch"
             ></select-search>
             <a-input
@@ -44,7 +44,7 @@
     import SearchBar from '@/components/searchBar/SearchBar';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { reactive,ref,onMounted } from 'vue';
-    import{    INFO_SOURCE_DATA,INFO_STATUS} from '../clue'
+    import{    INFO_SOURCE_DATA,ITEM_STATUS} from '../clue'
 
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 来源渠道
@@ -53,7 +53,7 @@
     const useTypeOptions = []
     const searchKey = reactive({
         infoSource:null,
-        infoStatus:null,
+        infoType:null,
         customerName: '',
         companyName:''
       
@@ -79,6 +79,9 @@
     });
 </script>
 <style lang="scss" scoped>
+.my-project-list-search{
+    // margin-top: 12px;
+}
     .search-item-box {
         margin-bottom: 16px;
         margin-right: 12px;

@@ -67,7 +67,6 @@
     // 获取模式
     const getModeType=(val)=> {
         modeType.value = val;
-        console.log('模式',val);
         
     }
     const router = useRouter();
@@ -109,7 +108,6 @@
 
     onBeforeMount(() => {
         sessionStorage.setItem('obsPath','climate/')
-        console.log('beforeMount');
     });
     onUnmounted(() => {
         sessionStorage.removeItem('obsPath')

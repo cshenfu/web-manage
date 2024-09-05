@@ -43,12 +43,21 @@
             <select-search :allowClear="true" class="search-item-box" placeholder="省市区"
                 v-model:selectValue="searchKey.areaLevel" :options="rangeTypeOptions"
                 @changeAreaData="changeAreaData"></select-search>
-            <a-cascader @dropdownVisibleChange="(e) => openDropDown(e, 'first')" v-model:value="searchKey.affiliationCode"
-                style="width: 140px; margin-right: 10px; margin-bottom: 12px" placeholder="所属区域" allowClear :fieldNames="{
-                label: 'regionName',
-                value: 'regionCode',
-                children: 'subList',
-            }" :options="areaCodeOptions" @change="handleSearch()">
+            <a-cascader 
+                @dropdownVisibleChange="(e) => openDropDown(e, 'first')"  
+                change-on-select
+                v-model:value="searchKey.affiliationCode"
+                style="width: 140px; margin-right: 10px; margin-bottom: 20px" 
+                placeholder="所属区域" 
+                allowClear 
+                :fieldNames="{
+                    label: 'regionName',
+                    value: 'regionCode',
+                    children: 'subList',
+                }" 
+                :options="areaCodeOptions" 
+                @change="handleSearch()"
+            >
                 <template #suffixIcon>
                     <iconpark-icon name="xiala" v-if="!isSelectOpen.first"></iconpark-icon>
                     <iconpark-icon name="shouqi" v-if="isSelectOpen.first"
@@ -76,7 +85,7 @@ const emit = defineEmits(['getModeType', 'addEvent', 'importFileEvent']);
 const searchKey = ref({
     activeKey: 1,
     modeType: 'b',
-    areaLevel: 1,
+    areaLevel: 0,
     affiliationCode: [],
     codeNo: '',
 
@@ -112,8 +121,6 @@ const handleSearch = () => {
 const resetSearch = () => {
     searchKey.value.affiliationCode = [];
     searchKey.value.modeType = defaultModeType.value;
-    searchKey.value.value1 = '1';
-    searchKey.value.value2 = '';
     mitt.emit('resetSearch', searchKey.value);
 };
 const changeMode = (e) => {
@@ -127,7 +134,7 @@ const openDropDown = (open, type) => {
     isSelectOpen.value[type] = open;
 };
 const changeAreaData = (val) => {
-    areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
+    // areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
     searchKey.value.affiliationCode = []
     mitt.emit('handleSearch', searchKey.value)
 };
@@ -135,8 +142,9 @@ onMounted(async () => {
     try {
         const res = await getProvince();
         if (res.code === 200) {
-            areaCodeData.value = res.data?.subList;
-            areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+            // areaCodeData.value = res.data?.subList;
+            // areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
+            areaCodeOptions.value =res.data?.subList;
         }
     } catch (e) {
         console.log(e);

@@ -1,6 +1,7 @@
 <template>
     <div class="tips-modal-content">
-        <a-modal 
+        <a-modal
+            :maskClosable="false"
             v-model:open="open"
             @ok="handleOk(true)"
             class="tips-modal" 
@@ -23,14 +24,17 @@
                     ref="tuningFormRef"
                     :model="formState"
                 >
-                <!-- <a-radio-group v-model:value="value1" :options="plainOptions" /> -->
-                <a-form-item
-                    label="状态"
-                    name="fellowStatus"
-                    :rules="[{ required: true, message: '请选择状态', trigger: 'blur'}]"
-                    >
-                    <a-radio-group v-model:value="formState.fellowStatus" :options="INFO_STATUS" /> 
-                </a-form-item>
+                    <a-form-item
+                        label="状态"
+                        name="fellowStatus"
+                        :rules="[{ required: true, message: '请选择状态', trigger: 'blur'}]"
+                        >
+                        <!-- <a-radio-group v-model:value="formState.fellowStatus" :options="INFO_STATUS" />  -->
+                        <select-search :allowClear="false" placeholder="状态"
+                            v-model:selectValue="formState.fellowStatus" :options="INFO_STATUS"
+                        >
+                        </select-search>
+                    </a-form-item>
                     <a-form-item
                         label="备注"
                         name="remark"
@@ -77,6 +81,7 @@
 <script setup>
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 import Upload from '@/components/upload/Upload.vue'
+import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
 import {INFO_STATUS} from '../clue'
 const props = defineProps({
     width:{
@@ -131,7 +136,7 @@ const  tipTypes = {
 const fileTypes = "jpg,jpeg,png,pdf"
 const tuningFormRef = ref(null)
 const formState = ref({
-    fellowStatus:1,
+    fellowStatus: null,
     remark:'',
     annex:[]
 })
@@ -180,16 +185,14 @@ const handleOk = (val) => {
 }
 const handleCancelRest = () => {
     tuningFormRef.value.resetFields();
+    formState.value.fellowStatus = null;   
 }
 const  getContainer = ()=> {
     return document.querySelector(".tips-modal-content");
   }
-  watch(()=>props.baseData,(nl,ol)=>{
-    if(nl){
-        formState.value.fellowStatus = nl.infoStatus
-    }
-
-  },{deep:true,immediate:true})
+  onBeforeMount(()=> {
+    formState.value.fellowStatus = props.baseData.infoStatus
+  })
 </script>
 <style scoped lang='scss'>
 .tips-modal-content {

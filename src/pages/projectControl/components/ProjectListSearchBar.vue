@@ -115,7 +115,7 @@ const projectTypeData = [
         value: 1,
     },
     {
-        label: '自动布机',
+        label: 'AI找风资源',
         value: 2,
     },
     {

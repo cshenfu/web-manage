@@ -97,11 +97,9 @@
                     break;
             }
             if(res.data) {
-                console.log('详情',res);
                 detailInfo.value = res.data
             }
         } catch (error) {
-            console.log('详情-错误',error);
             message.err(error.msg)
         }
     }
@@ -109,8 +107,6 @@
     onBeforeMount(()=>{
             type.value = route.query.type;
             detailInfoFields.value = baseStatic[type.value]
-            console.log('+++++++++++');
-            console.log(detailInfoFields.value);
             allDetailFn(type.value)
     })
     // watch(

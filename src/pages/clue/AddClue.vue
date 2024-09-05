@@ -12,13 +12,20 @@
             <a-row>
                 <a-col :span="11">
                     <a-form-item
+                        :name="`infoType`"
+                        label="试用产品"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择试用产品' }]"
+                    >
+                       <a-checkbox-group v-model:value="formState.infoType"  :options="TRIAL_PRODUCT_OPTIONS" />
+                    </a-form-item>
+                    <a-form-item
                         :name="`infoSource`"
                         label="来源渠道"
                         :rules="[{ required: true, trigger: 'change', message: '请选择来源渠道' }]"
                     >
                         <a-radio-group
                             v-model:value="formState['infoSource']"
-                            :options="enterpriseTypeOptions"
+                            :options="INFO_SOURCE_DATA"
                         />
                     </a-form-item>
                     <a-form-item
@@ -55,7 +62,7 @@
                     >
                         <a-radio-group
                             v-model:value="formState['enterpriseNature']"
-                            :options="customerTypeOptions"
+                            :options="NATURE_DATA"
                         />
                     </a-form-item>
                     <a-form-item :name="`systemContact`" label="联系人/手机号">
@@ -113,7 +120,7 @@
 
                     <a-form-item :name="`companyProfile`" label="客户简介" :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]">
                         <a-textarea
-                            :autosize="false"
+                            :autoSize="false"
                             :maxlength="200"
                             showCount
                             v-model:value="formState['companyProfile']"
@@ -151,12 +158,10 @@
     import uploadImg from './components/uploadImg/uploadImg.vue';
     import { createPotentialUser,getCustomerPotentialById,updateClue } from '@/api/modules/clue';
     import { message } from 'ant-design-vue';
-    import { Modal } from 'ant-design-vue';
-    import { h } from 'vue';
+    import {NATURE_DATA,TRIAL_PRODUCT_OPTIONS,INFO_SOURCE_DATA} from './clue'
     const route = useRoute();
     const router = useRouter()
     const uploadImgEle = ref();
-    const openTipsManageModal = ref(false);
     const isMobileKey = ref(false);
     onBeforeMount(async () => {
         isMobileKey.value = window.innerWidth <= 1024;
@@ -316,48 +321,11 @@
             },
         ],
     };
-    // 客户类型选项常量
-    const customerTypeOptions = [
-        {
-            label: '国企',
-            value: 1,
-        },
-        {
-            label: '央企',
-            value: 2,
-        },
-        {
-            label: '民企',
-            value: 3,
-        },
-    ];
-    // 公司类别选项常量
-    const enterpriseTypeOptions = reactive([
-        {
-            label: '会议',
-            value: 1,
-        },
-        {
-            label: '熟人介绍',
-            value: 2,
-        },
-        {
-            label: '微信公众号',
-            value: 3,
-        },
-        {
-            label: '抖音',
-            value: 4,
-        },
-        {
-            label: '官网',
-            value: 5,
-        },
-    ]);
     // 表单元素
     const formRef = ref();
     // 表单初始化
     const formState = ref({
+        infoType: [], // 试用产品
         infoSource: 1, // 信息来源
         companyName: '', // 公司名称
         enterpriseNature: 1, // 企业性质
@@ -395,7 +363,8 @@
             customerPost,
             companyProfile,
             infoSource,
-        } = { ...formState.value.systemContact, ...formState.value.infos, ...formState.value };
+            infoType,
+        } = { ...formState.value,...formState.value.systemContact, ...formState.value.infos,};
         let data = {
             companyName,
             enterpriseNature,
@@ -407,9 +376,9 @@
             companyProfile,
             infoSource,
             businessLicensePath: matchResult,
-        };
-        // console.log(data);
-        // debugger
+            infoType:infoType.length > 1? infoType.join(','): infoType[0],
+        }
+        data.infoType = infoType.join(',') ;
         if(route.query.id) {
             data.potentialId = route.query.id
         }
@@ -438,7 +407,6 @@
         router.push({
             path:'/clue/list'
         })
-        console.log('取消');
     }
     // 获取详情
     const getClueDetail = async()=> {
@@ -448,12 +416,15 @@
         try {
             let res = await getCustomerPotentialById(params)
             if(res.data) {
-                formState.value= {...res.data}
-                formState.value.systemContact= {...res.data}
-                formState.value.infos= {...res.data}
+                formState.value = {...res.data}
+                formState.value.infoType = res.data.infoType?`${res.data.infoType}`.split(',').map(Number):[]
+                let {phoneNum,customerName,  customerDept,customerPost,} = res.data
+                formState.value.systemContact = {
+                    phoneNum,customerName
+                }
+                formState.value.infos= {customerDept,customerPost}
                 uploadImgEle.value.updateFileData([res.data.businessLicensePath]);
             }
-            console.log(formState.value,'详情接口',res);
         } catch(err) {
 
         }

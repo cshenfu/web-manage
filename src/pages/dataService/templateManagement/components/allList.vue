@@ -393,7 +393,7 @@
             pageSize: page.value.pageSize,
         }
         if(props.activeKey ==1) {
-            data.itemType= itemType.value   // 1.一键可研 2.自动布机 3.项目建议书
+            data.itemType= itemType.value   // 1.一键可研 2.AI找风资源 3.项目建议书
         }
         if(props.activeKey ==2) {
             data.templateId= route.query.id

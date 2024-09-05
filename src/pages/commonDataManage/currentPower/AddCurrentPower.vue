@@ -235,7 +235,6 @@
     });
     const needHandleField = ['currentPowerGrid', 'currentPowerSupply', 'electricityConsumptionDevLevel', 'powerGridSurroundRela', 'v500PowerGridProblem', 'needPrediction', 'developPlan', 'powerPlan'];
     const changeAreaPoint = (e)=> {
-        console.log('changeAreaPoint', e.target.value);
         if(e.target.value == 1){
             formState.locations = '';
             formState.rangeFile = [];
@@ -284,7 +283,6 @@
         }
     };
     const validatorPower = (rule, value, callback) => {
-        console.log(formState.currentPowerGrid, 'rule', value);
         if (formState.currentPowerSupply || value) {
             return Promise.resolve();
         } else {
@@ -332,10 +330,8 @@
                 // });
                 delete data.rangeFile;
                 delete data.filePath;
-                console.log('data', data);
                 try {
                     let res = route.query.id ? await updateGrid(data): await addGrid(data);
-                    console.log('新增数据', res);
                     if (res.code == 200) {
                         let msg = route.query.id ? '修改成功' : '新增成功';
                         message.success(msg);
@@ -355,15 +351,14 @@
     };
     // 获取左侧省市区选中数据
     const getSelectAddress = (value) => {
-        console.log(value);
         const data = value.data;
         let str = '';
         selectData.value.code = [];
         for (let index = 0; index <= value.type; index++) {
             str +=
-                (index == 0 || !data[index]['regionName'] ? '' : '/') +
-                (data[index]['regionName'] ? data[index]['regionName'] : '');
-            selectData.value.code.push(data[index]['regionCode']);
+                (index == 0 || !data[index]['areaName'] ? '' : '/') +
+                (data[index]['areaName'] ? data[index]['areaName'] : '');
+            selectData.value.code.push(data[index]['areaCode']);
         }
         selectData.value.provice = str;
         rangeType.value =  selectData.value.code.length
@@ -384,7 +379,6 @@
     // 初始化详情
     const initDetail = async () => {
         const res = await getGridDetail(route.query.id)
-        console.log('res', res);
         if (res.code == 200) {
             let allKey = [
                 'id',
@@ -404,6 +398,36 @@
                 });  
             formState.rangeFile = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 2)
             formState.filePath = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 1)
+            if(res.data.addressCode){
+                let { provinceCode, provinceName, cityCode, cityName, districtCode, districtName } = res.data?.addressCode || {};
+                let provinceObj = {
+                    'areaCode': provinceCode,
+                    'areaName': provinceName,
+                };
+                let cityObj = {
+                    'areaCode': cityCode,
+                    'areaName': cityName,
+                };
+                let districtObj = {
+                    'areaCode': districtCode,
+                    'areaName': districtName,
+                };
+
+                let linkAreaCode;
+
+                switch (res.data.rangeType) {
+                    case 1:
+                        linkAreaCode = [provinceObj];
+                        break;
+                    case 2:
+                        linkAreaCode = [provinceObj, cityObj];
+                        break;
+                    default:
+                        linkAreaCode = [provinceObj, cityObj, districtObj];
+                        break;
+                }
+                currentPowerLink.value.echo(linkAreaCode);
+            }
             rangeType.value = res.data.rangeType;
         }
         console.log('详情', formState)

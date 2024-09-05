@@ -114,7 +114,7 @@
                     {{ record.administrator.contactPhone}}
                 </template>
             </TableList>
-            <h4 class="content-title">
+            <!-- <h4 class="content-title">
                 <img src="../../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
             </h4>
@@ -131,7 +131,7 @@
                 <template #attachments="{record}">
                     <span v-for="file in record['attachments']">{{ file['fileName'] }}</span>
                 </template>
-            </TableList>
+            </TableList> -->
             <!-- 服务、账号、重置密码 -->
             <service-status-modal 
                 :openTipsModal="openTipsModal"
@@ -537,9 +537,7 @@
                     }
                 })
                 sessionStorage.setItem('companyDetail', JSON.stringify(res.data));
-                console.log(tableDataAccount.value,'详情接口',res);
             }
-            console.log(detailInfo.value);
             
         }).catch(err => {});
     };

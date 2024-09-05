@@ -1,6 +1,6 @@
 <template>
     <div class="add-power-right">
-        <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
+        <CommonAddDataHeader :selectData="selectData.provice? selectData : editSelectData"></CommonAddDataHeader>
         <div class="add-power-right-content">
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
@@ -303,6 +303,9 @@
             type: Object,
         },
     });
+    const editSelectData= ref({
+        provice:''
+    })
     const route = useRoute();
     const router = useRouter();
     const isAddOrEdit = ref(route.query.id ? true : false);
@@ -487,7 +490,7 @@
         acidFormRef.value
             .validateFields()
             .then(() => {
-                console.log('保存数据', formState.value);
+                // console.log('保存数据', formState.value);
                 submitData();
             })
             .catch((err) => {
@@ -527,7 +530,6 @@
             if (isAddOrEdit.value) {
                 params.id = formState.value.id;
             }
-            console.log('--提交的数据--', params);
             let res = isAddOrEdit.value ? await updateDryRain(params) : await addDryRain(params);
             if (res.code == 200 && res.data) {
                 message.success('提交成功');
@@ -556,8 +558,6 @@
                     id,
                     areaCode,
                 } = res.data;
-                // Todo 需要联调
-                console.log('详情', res.data);
                 formState.value.id = id;
                 formState.value.dataType = dataType;
                 formState.value.remark = remark;
@@ -572,6 +572,7 @@
                         fileName: res.data.mapImage.fileName,
                     },
                 ];
+                editSelectData.value.provice = res.data.areaName;
             }
         } catch (error) {}
     };

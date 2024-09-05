@@ -154,7 +154,6 @@ const page = ref({
 });
 // 搜索
 const handleSearch = (val,) => {
-    console.log(val);
     page.value.pageNo = 1;
     // val.rangeType = val.rangeType + '';
     getTableData(val);
@@ -191,7 +190,6 @@ const getTableData = async (val) => {
                 };
             });
             page.value.total = res.data.total;
-            console.log('----',dataList.value);
         }else {
             dataList.value = []
             page.value.total = 0
@@ -232,7 +230,6 @@ const editFile = (val) => {
 const deleteFile = (val) => {
     chooseFileDetail.value = val;
     openTipsPowerModal.value = !openTipsPowerModal.value;
-    console.log('删除');
     
 };
 // 当前选中的
@@ -244,7 +241,6 @@ const disableFile = (val) => {
     openTipsOpenModal.value = !openTipsOpenModal.value;
     tipModalType.value = 'disable';
     tipTitle.value = '禁用提示';
-    console.log('禁用', val);
 };
 // 置为开放
 const openFile = (val) => {
@@ -253,14 +249,12 @@ const openFile = (val) => {
     openTipsOpenModal.value = !openTipsOpenModal.value;
     tipModalType.value = 'open';
     tipTitle.value = '开放提示';
-    console.log('置为开放', val);
 };
 // 关闭
 const handleChangeOpenModal = (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
             submitOpenFile(tipModalType.value)
-            console.log('检验成功', openFormRef.value);
         }).catch((error) => {
             console.log('错误', error);
         })
@@ -269,7 +263,6 @@ const handleChangeOpenModal = (val) => {
         openTipsOpenModal.value = !openTipsOpenModal.value;
     }
     // submitOpenFile(tipModalType.value);
-    console.log('handleChangeOpenModal', val);
 }
 // 提交状态修改
 const submitOpenFile = async(type) => {
@@ -291,7 +284,6 @@ const submitOpenFile = async(type) => {
     }
     try {
         let res = await disableGrid(data)
-        console.log('res', res);
         if(res.code == 200) {
            if(type !=='delete') {
             openFormRef.value.resetFields()
@@ -302,8 +294,6 @@ const submitOpenFile = async(type) => {
     } catch (err) {
         console.log('err', err);
     }
-
-    console.log('submitOpenFile', type);
 };
 // 关闭弹窗
 const handleChangeClose = (val) => {

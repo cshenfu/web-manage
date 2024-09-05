@@ -1,6 +1,6 @@
 <template>
     <div class="add-power-right">
-        <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
+        <CommonAddDataHeader :selectData="selectData.provice? selectData : editSelectData"></CommonAddDataHeader>
         <div class="add-power-right-content">
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
@@ -199,6 +199,9 @@ const props = defineProps({
         type: Object,
     }
 })
+const editSelectData= ref({
+    provice:''
+})
 const route = useRoute();
 const router = useRouter();
 const isAddOrEdit = ref(route.query.id ? true : false);
@@ -214,7 +217,6 @@ const checkReuqired = (mes)=> {
     }
 }
 const validateFileName = (rule, value, callback) => {
-    console.log('rule',rule);
     if(!rule.required) {
         if (value.fileName && value.data.length || (!value.fileName && !value.data.length)) return Promise.resolve();
         if (value.fileName) {
@@ -358,10 +360,6 @@ const getUploadFile = (val, index, type) => {
 const resetForm = () => {
     temperatureFormRef.value.resetFields();
     router.go(-1);
-    console.log('--重置表单--', formState.value);
-};
-const onFinish = () => {
-    console.log('表单', formState.value);
 };
 onMounted(() => { 
     if(isAddOrEdit.value) {
@@ -370,7 +368,6 @@ onMounted(() => {
 });
 const saveData = () => {
     temperatureFormRef.value.validateFields().then(() => {
-        console.log('保存数据', formState.value);
         submitData()
     }).catch((err) => {
         console.log('err', err);
@@ -416,7 +413,6 @@ const submitData = async () => {
         if (isAddOrEdit.value) {
             params.id = formState.value.id
         }
-        console.log('--提交的数据--', params);
         let res = isAddOrEdit.value ? await updateTemperature(params) : await addTemperature(params)
         if (res.code == 200 && res.data) {
             message.success('提交成功');
@@ -447,7 +443,6 @@ const getTemperatureDetailData = async (id) => {
                 areaCode
             } = res.data;
             // Todo 需要联调
-            console.log('详情', res.data);
             formState.value = {
                 dataType,
                 avgTemperature,
@@ -465,7 +460,7 @@ const getTemperatureDetailData = async (id) => {
                 data: [res.data.mapImage],
                 fileName: res.data.mapImage.fileName
             }]
-            console.log('详情', formState.value);
+            editSelectData.value.provice = res.data.areaName;
         }
     } catch (error) {
         
