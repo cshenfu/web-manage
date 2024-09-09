@@ -95,6 +95,30 @@
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
                         </template>
                     </template>
+
+
+                    <!-- <div v-if="record.projectStatus == 7" class="status-content">
+                    <div class="status-tag pending-icon">完成待审核</div>
+                </div>
+                <div class="status-tag finish-icon" v-if="record.projectStatus == 5">异常暂停</div>
+                <div class="status-tag stop-icon" v-if="record.projectStatus == 6">已终止</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 3">排队中</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 2">初始化</div>
+                <div class="status-tag bind-icon" v-if="record.projectStatus == 8">文件待解析</div>
+                <div class="status-tag" v-if="record.projectStatus == 1">草稿</div>
+                <div
+                    class="status-tag has-bind-icon"
+                    @click.stop="showProjectProcess(record)"
+                    v-if="record.projectStatus == 4"
+                    >计算中</div
+                >
+                <div v-if="record.projectStatus == 9" class="status-content">
+                    <div class="status-tag pending-icon">计算完成</div>
+                </div> -->
+
+                    <template v-if="record.projectStatus !== 4">
+                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
+                    </template>
                 </div>
             </template>
         </table-list>
@@ -196,12 +220,13 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode } from 'vue';
     import ProjectListSearchBar from './ProjectListSearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
+    import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
     import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -212,6 +237,7 @@
         updateQueue,
         downloadReportFile,
         updateStatus,
+        deleteProject
     } from '../../../api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate} from '@/api/modules/public';
@@ -354,6 +380,30 @@
             }
         });
     };
+    // 删除项目
+    const del = (val) => {
+        currentSelectData.value = val;
+        Modal.confirm({
+            title: '操作提示',
+            icon: createVNode(ExclamationCircleOutlined),
+            content: '是否要删除当前项目?',
+            okText: '确定',
+            okType: 'danger',
+            cancelText: '取消',
+            onOk() {
+                console.log('OK');
+                deleteProject(val.id).then(res => {
+                    if (res.code == 200) {
+                        message.success('删除成功');
+                        getTableData(projectListRef.value.searchKey);
+                    }
+                })
+            },
+            onCancel() {
+                console.log('Cancel');
+            },
+        });
+    }
     // word下载
     const download = (val, type) => {
         if (type == 1) {
