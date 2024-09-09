@@ -157,6 +157,18 @@ export const routes = [{
                         },
                     }, 
                     {
+                        path: '/projectContro/tdMapResult',
+                        name: 'tdMapResult',
+                        component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
+                        meta: {
+                            title: 'AI找风资源项目预览',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
+                        },
+                    }, 
+                    {
                         path: '/projectContro/proposalDetail',
                         name: 'projectProposalDetail',
                         component: () => import('@/pages/projectControl/ProjectProposalDetail.vue'),

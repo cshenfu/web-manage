@@ -1,10 +1,10 @@
 <template>
     <div class="tdmap-result-template">
-        <header class="pdf-header">
+        <!-- <header class="pdf-header">
             <div class="head-logo">
                 <img src="@/assets/img/login/login-logo.png" alt="" />
             </div>
-        </header>
+        </header> -->
         <tdMapNew :showWinInfo="true" ref="tdMapNewRef" class="tdmap-result-map">
             <div class="result-content-header">
                 <header>
@@ -71,7 +71,7 @@
     import generatorMeter from './components/generatorMeter.vue';
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
-    import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
+    // import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
     import { exportExcel } from '@/utils/exportExcel';
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
@@ -320,58 +320,15 @@
         projectName.value = sessionStorage.getItem('projectName');
         if (projectId.value) {
             // 请求主要数据
-            getDeviceDataEvent();
+            // getDeviceDataEvent();
             // 请求发电量数据
-            getPowerListEvent();
+            // getPowerListEvent();
             // 请求设备点位数据
-            getDevicePointEvent();
+            // getDevicePointEvent();
         }
     });
 </script>
 <style scoped lang="scss">
-    .pdf-header {
-        position: fixed;
-        left: 0;
-        right: 0;
-        height: 50px;
-        z-index: 999999;
-        box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
-        background-color: #fff;
-        display: flex;
-        align-items: center;
-        .head-logo {
-            display: flex;
-            align-items: center;
-            margin-left: 24px;
-            img {
-                height: 34px;
-            }
-            span {
-                color: #293462;
-                font-size: 14px;
-                font-weight: 600;
-                position: relative;
-                flex: none;
-                max-width: 180px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                padding-left: 18px;
-                &::after {
-                    content: '';
-                    position: absolute;
-                    width: 4px;
-                    height: 4px;
-                    border-radius: 100%;
-                    top: 0;
-                    bottom: 0;
-                    margin: auto;
-                    left: 8px;
-                    background: #293462;
-                }
-            }
-        }
-    }
     .tdmap-result-template {
         position: relative;
         :deep(.ant-tabs .ant-tabs-tab) {
@@ -380,16 +337,17 @@
             }
         }
         .tdmap-result-map {
-            height: calc(100vh - 50px);
-            position: fixed;
-            top: 50px;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            height: calc(100vh - 106px);
+            margin-right: 16px
+            // position: fixed;
+            // top: 50px;
+            // bottom: 0;
+            // left: 0;
+            // right: 0;
         }
         .result-content-header {
-            position: fixed;
-            top: 50px;
+            position: absolute;
+            top: 0;
             left: 0;
             right: 0;
             padding: 24px 32px;

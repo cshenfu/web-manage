@@ -528,7 +528,12 @@
     };
     // 预览数据
     const previewDataBtn = (record) => {
-        console.log(record);
+        sessionStorage.setItem('projectName', record.projectName);
+        sessionStorage.setItem('projectID', record.id);
+        router.push({
+            path: '/projectContro/tdMapResult',
+            id: record.id,
+        })
     }
     onBeforeMount(() => {});
     onMounted(() => {

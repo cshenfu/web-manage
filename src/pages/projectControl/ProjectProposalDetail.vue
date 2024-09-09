@@ -66,11 +66,11 @@
                 项目投资设置
             </h4>
             <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
-            <h4 class="content-title">
+            <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
             </h4>
-            <ProjectLog></ProjectLog>
+            <ProjectLog></ProjectLog> -->
         </div>
     </div>
 </template>
@@ -87,11 +87,6 @@
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
     import {getTowerImg} from './projectList'
-    import ObsClient from 'esdk-obs-browserjs';
-    import {
-    obsClientInfo
-} from '@/assets/js/static';
-    let obsUpload = useObsUpload();
     const route = useRoute();
 
     // 数据源常量
@@ -113,7 +108,7 @@
         {
             name: '储能单位静态投资',
             dataIndex: 'fixNumPerson',
-            unit: '元/kW',
+            unit: '元/kW·h',
             default: 10,
             price: null,
         },
@@ -144,8 +139,6 @@
             unit: '%',
             default: 3.55,
             price: null,
-            min: 0,
-            max: 20,
         },
         {
             name: '风机质保期',
@@ -157,18 +150,16 @@
         {
             name: '材料费（质保期内）',
             dataIndex: 'warrantyInMaterial',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 20,
             price: null,
         },
         {
             name: '材料费（质保期外）',
             dataIndex: 'warrantyOutMaterial',
-            unit: '元/kM',
+            unit: '元/kW',
             default: 30,
             price: null,
-            min: 0,
-            max: 1000,
         },
         {
             name: '其他费',
@@ -217,12 +208,6 @@
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '25%',
-            align: 'center',
-        },
-        {
-            title: '默认值/单价(元)',
-            dataIndex: 'default',
             width: '25%',
             align: 'center',
         },
@@ -309,7 +294,7 @@
                         if (ele.dataIndex == 'depreciationResidual') {
                             // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
                         }
-                        ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
+                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
                     })
                     operationLogs.value = res.data.operationLogs;
 
@@ -325,11 +310,6 @@
                                     dataSource.value[index].name = jsons.name;
                                     dataSource.value[index].unit = jsons.unit;
                                     dataSource.value[index].price = null;
-                                    // 主变压器数据需要单独设置最大值最小值；
-                                    if (ele == 'boosterJson') {
-                                        dataSource.value[index].min = jsons.equipmentFee * 0.95;
-                                        dataSource.value[index].max = jsons.equipmentFee * 1.1;
-                                    }
                                 }
                             } else {
                                 // 没有字段的，需要删除这条字段数据
@@ -383,32 +363,6 @@
             return '暂无'
         }
     }
-    // 升压站点位转换
-    const formatBoosterStationLocations = (data) => {
-        let str = '';
-        if (data && JSON.parse(data).length > 0) {
-            JSON.parse(data).forEach((item, itemIndex) => {
-                str += '<span style="display:block;margin: 10px 0">' + `点位${itemIndex + 1}：${item.lat},${item.lng}——${item.isBest == true ? '最优':'非最优'}` + '</span>'
-            })
-            return str;
-        } else {    
-            return '暂无';
-        }
-    }
-    // 倾向使用风机
-    const formatPreferDeviceCodes = (data) => {
-        let str = '';
-        if (data && data.split(';').length > 0) {
-            const datas = data.split(';');
-            datas.forEach((item, itemIndex) => {
-                str += item.split(',')[0] + ' ' + item.split(',')[1] + (itemIndex == datas.length - 1 ? '' : '、')
-            })
-            console.log(str);
-            return str + '（手动填写）';
-        } else {    
-            return '暂无';
-        }
-    }
     // 下载文件
     const downLoadFile = async(path) => {
         let data = `objectKey=${path}`
@@ -421,54 +375,5 @@
         }catch(err) {
 
         }
-        // let obsClient
-        // await getCertificate().then((res) => {
-        //     if (res && res.data) {
-        //         const infos = {
-        //             ak: res.data.access,
-        //             sk: res.data.secret,
-        //             securityToken: res.data.securityToken,
-        //             endPoint: obsClientInfo.endPoint,
-        //         }
-        //         obsClient = new ObsClient({
-        //             access_key_id: infos['ak'], // ak
-        //             secret_access_key: infos['sk'], // sk
-        //             security_token: infos['securityToken'],
-        //             server: infos['endPoint'], // endPoint
-        //         });
-        //         console.log(obsClientInfo);
-        //     }
-        // })
-        // let url = await getFileUrl(decodeURIComponent(path),obsClient);
-        // window.open(url);
     }
-    // 获取文件的url
-    const getFileUrl = async (filePath,obsClient) => {
-        return new Promise((resolve, reject) => {
-            obsClient.getObject({
-                // Bucket:'whln',
-                Bucket:obsClientInfo.privateBucketname,
-                Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                SaveByType: 'file',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->', result.InterfaceResult);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        resolve(result.InterfaceResult.Content.SignedUrl)
-                    } else {
-                        console.log('Status-->', result.InterfaceResult);
-                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl)
-                        } else {
-                        }
-                    }
-                }
-            },
-        )}).then((res) => {
-            return res
-        })
-    };
 </script>
