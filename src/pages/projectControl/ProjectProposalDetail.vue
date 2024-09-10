@@ -266,7 +266,7 @@
         getProjectDetail(
                 route.query.id
             ).then((res) => {
-                console.log(res);
+                // console.log(res);
                 if (res.code == 200) {
                     currentProject.value = res.data.companyDetailInfo;
                     projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
@@ -288,7 +288,7 @@
                             m.obsPath = path
                         })
                     })
-                    console.log('数据呢',projectBuildCondition.value.terrainFiles);
+                    // console.log('数据呢',projectBuildCondition.value.terrainFiles);
 
                 }
             })
@@ -321,7 +321,7 @@
     // 下载文件
     const downLoadFile = async(path) => {
         let data = `objectKey=${path}`
-        console.log('下载文件',data);
+        // console.log('下载文件',data);
         try {
             let res = await getTempDownloadUrl(data)
             if(res.code ===200 && res.data) {
