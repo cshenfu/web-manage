@@ -100,14 +100,14 @@
         },
         {
             name: `单位静态投资(不含储能)`,
-            dataIndex: 'svgGroupJson',
+            dataIndex: 'unitStaticInvestment',
             unit: '元/kW',
             default: 5000,
             price: null,
         },
         {
             name: '储能单位静态投资',
-            dataIndex: 'fixNumPerson',
+            dataIndex: 'investmentEnergyStorageUnits',
             unit: '元/kW·h',
             default: 10,
             price: null,
@@ -241,25 +241,8 @@
     })
     // 项目建设条件
     const projectBuildCondition = ref({
-        substationRatedVoltage: '', // 拟接入变电站额定电压
-        windTowerDataFiles: [], // 测风塔数据
-        geologicalSurveyReportFile: '', // 地质勘查报告
-        geologicalReportType: '', // 1本场区2临近场区
-        topographicMapFile: '', // 地形图地址
-        systemReportFile: '', // 接入系统报告
-        accessSubstationName: '', // 拟接入变电站名称
-        accessSubstationPoints: '', // 拟接入变电站位置经纬度
-        weatherStationDataFile: '', // 气象站相关数据
-        eiaReportFile: '', // 环评
-        waterConservationReportFile: '', // 水保
-        cableLayingMethodDesc:'',//线路铺设方式
-        iceThicknessDesc: '', // 覆冰厚度
-        powerGridDirtLevelDesc: '', //电网污秽等级
-        avoidAreasFiles:[], // 避让区域
-        canDeployableAreaFiles: [], // 可布机区域
         terrainFiles: [], // 地形现场图片
         coordinateFile:[], // 场区坐标
-        windTurbineFile: [] // 风机点位
 
     })
     // 当前项目
@@ -285,44 +268,16 @@
             ).then((res) => {
                 console.log(res);
                 if (res.code == 200) {
-                    const projectDetail = res.data.projectInvestmentSetup || {};
                     currentProject.value = res.data.companyDetailInfo;
                     projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
                     projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
                     // 项目投资设置
                     dataSource.value.map(ele => {
-                        if (ele.dataIndex == 'depreciationResidual') {
-                            // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
-                        }
-                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
+                        let result = res.data.projectInvestmentSetup[ele.dataIndex]
+                        ele.price = result || result== 0 ? result : 0;
                     })
                     operationLogs.value = res.data.operationLogs;
 
-                    // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-                    const formatSpeParData = (sourceData, dataIndexArr) => {
-                        dataIndexArr.map((ele) => {
-                            const index = getIndex(ele);
-                            if (sourceData[ele]) {
-                                const jsons = JSON.parse(sourceData[ele]);
-                                if (index > -1) {
-                                    dataSource.value[index].isEdit = true;
-                                    dataSource.value[index].default = jsons.equipmentFee;
-                                    dataSource.value[index].name = jsons.name;
-                                    dataSource.value[index].unit = jsons.unit;
-                                    dataSource.value[index].price = null;
-                                }
-                            } else {
-                                // 没有字段的，需要删除这条字段数据
-                                dataSource.value.splice(index, 1);
-                            }
-                        });
-                    };
-                    formatSpeParData(projectDetail,[
-                        'windGroupJson',
-                        'towerJson',
-                        'boosterJson',
-                        'svgGroupJson',
-                    ])
                     projectBuildCondition.value.terrainFiles && projectBuildCondition.value.terrainFiles.forEach(async(item) => {
                             let path = await getTowerImg(item.objectKey)
                             item.obsPath = path
