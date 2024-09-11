@@ -80,8 +80,10 @@
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
+                        <span class="operation-btn-item" @click.stop="stop(record)">暂停计算</span>
                     </template>
                     <template v-if="record.projectStatus == 5">
+                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
                     </template>
                     <template v-if="record.projectStatus == 7 ||record.projectStatus == 9">
@@ -116,7 +118,7 @@
                     <div class="status-tag pending-icon">计算完成</div>
                 </div> -->
 
-                    <template v-if="record.projectStatus !== 4">
+                    <template v-if="record.projectStatus == 6 || record.projectStatus == 7 || record.projectStatus == 9">
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                 </div>
@@ -370,6 +372,10 @@
         openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('调整队列', val);
     };
+    // 暂停计算
+    const stop = (val) => {
+        console.log('暂停计算', val);
+    }
     // 重启计算
     const restart = (val) => {
         console.log('重启计算', val);
