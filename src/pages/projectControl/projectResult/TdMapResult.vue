@@ -2,7 +2,7 @@
     <div class="tdmap-result-template">
         <header class="pdf-header">
             <div class="head-logo">
-                <img src="@/assets/img/login/login-logo.png" alt="" />
+                <img src="@/assets/img/login/login-logo-dark.png" alt="" />
             </div>
         </header>
         <tdMapNew :showWinInfo="true" ref="tdMapNewRef" class="tdmap-result-map">
@@ -336,7 +336,7 @@
         height: 50px;
         z-index: 999999;
         box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
-        background-color: #fff;
+        background-color: #ffffff;
         display: flex;
         align-items: center;
         .head-logo {

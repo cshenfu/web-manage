@@ -272,7 +272,8 @@ const obsClientInfo = {
   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
   'endPointShort': 'obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
-
+// 天地图Key
+const tdKey = '429657aadca28e2e467243852a0b388d';
 console.log(process.env.NODE_ENV, '----环境')
 
 
@@ -280,6 +281,6 @@ export {
     fileIconList,
     menumData,
     headMenuData,
-    obsClientInfo
-
+    obsClientInfo,
+    tdKey
 }
