@@ -84,12 +84,12 @@
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
                     </template>
-                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9" >
+                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9">
                         <template v-if="record.itemType == 1 || record.itemType == 3">
                             <span class="operation-btn-item" @click.stop="download(record, 1)">word下载</span>
                             <span class="operation-btn-item" @click.stop="download(record, 2)">PDF下载</span>
                             <span class="operation-btn-item" @click.stop="download(record, 3)">资源下载</span>
-                            <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
+                            <span class="operation-btn-item" v-if="record.projectStatus == 7 && record.itemType == 1"  @click.stop="checkFile(record)">审核通过</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
@@ -125,13 +125,13 @@
         <!-- 调整队列 -->
         <tips-modal
             :width="'490px'"
-            :tipType="tipModalType == 'sortChange' ? 'success' : 'danger'"
+            :tipType="tipModalInfo[tipModalType]['iconType'] "
             class="tip-content-modal"
-            :okText="tipModalType == 'sortChange' ? '确定调整' : '确定终止'"
+            :okText="tipModalInfo[tipModalType]['btnText']"
             :openTipsModal.sync="openTipsProjectModal"
             @handleChangeFileModal="handleChangeSortModal"
         >
-            <template #customTitle>{{ tipTitle }}</template>
+            <template #customTitle>{{ tipModalInfo[tipModalType]['title'] }}</template>
             <template #contentBody>
                 <a-form
                     :colon="false"
@@ -147,7 +147,7 @@
                             <p>{{ changeSortFormData.company }}</p>
                         </div>
                     </a-form-item>
-                    <template v-if="tipModalType == 'sortChange'">
+                    <template v-if="tipModalType == 1">
                         <a-form-item label="当前队列" name="operationType">
                             <div class="operation-type">
                                 <p>第{{ changeSortFormData.currentSort }}位</p>
@@ -165,10 +165,11 @@
                             />
                         </a-form-item>
                     </template>
-                    <template v-if="tipModalType == 'terminate'">
+                    <template v-else>
                         <div class="tuning-tip">
                             <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                            <span class="tuning-tip-title">确定终止该项目计算么？</span>
+                            <span class="tuning-tip-title" v-if="tipModalType == 2">确定终止该项目计算么？</span>
+                            <span class="tuning-tip-title" v-if="tipModalType == 3">确定删除该项目么？</span>
                         </div>
                     </template>
                     <a-form-item
@@ -327,27 +328,45 @@
     };
     const openTipsProjectModal = ref(false);
     const changeSortFormRef = ref(null);
-    const tipTitle = ref('');
     const labelCol = {
         style: {
             width: '70px',
             marginRight: '6px',
         },
     };
-    const tipModalType = ref('');
+    const tipModalType = ref(1); // 1 调整队列，2终止计算，3删除项目
+    const tipModalInfo = ref({
+        1: {
+            title: '调整队列',
+            iconType: 'success',
+            btnText: '确定调整'
+        },
+        2: {
+            title: '终止计算',
+            iconType: 'danger',
+            btnText: '确定终止'
+        },
+        3: {
+            title: '删除提示',
+            iconType: 'danger',
+            btnText: '确定删除'
+        }
+    });
+    const currentSelectData = ref(null);
     const changeSortFormData = ref({
-        name: '毕节市织金县风电场工程',
-        company: '中国大唐集团有限公司',
+        name: '',
+        company: '',
         currentSort: '1',
         sort: '',
         reason: '',
     });
-    const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
         currentSelectData.value = val;
-        tipModalType.value = 'sortChange';
-        tipTitle.value = '调整队列';
+        console.log(val);
+        changeSortFormData.value.name = val.projectName;
+        changeSortFormData.value.company = val.companyName;
+        tipModalType.value = 1;
         openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('调整队列', val);
     };
@@ -365,8 +384,9 @@
     // 终止计算
     const terminate = (val) => {
         currentSelectData.value = val;
-        tipModalType.value = 'terminate';
-        tipTitle.value = '终止计算';
+        changeSortFormData.value.name = val.projectName;
+        changeSortFormData.value.company = val.companyName;
+        tipModalType.value = 2;
         openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('终止计算', val);
     };
@@ -383,26 +403,10 @@
     // 删除项目
     const del = (val) => {
         currentSelectData.value = val;
-        Modal.confirm({
-            title: '操作提示',
-            icon: createVNode(ExclamationCircleOutlined),
-            content: '是否要删除当前项目?',
-            okText: '确定',
-            okType: 'danger',
-            cancelText: '取消',
-            onOk() {
-                console.log('OK');
-                deleteProject(val.id).then(res => {
-                    if (res.code == 200) {
-                        message.success('删除成功');
-                        getTableData(projectListRef.value.searchKey);
-                    }
-                })
-            },
-            onCancel() {
-                console.log('Cancel');
-            },
-        });
+        changeSortFormData.value.name = val.projectName;
+        changeSortFormData.value.company = val.companyName;
+        tipModalType.value = 3;
+        openTipsProjectModal.value = !openTipsProjectModal.value;
     }
     // word下载
     const download = (val, type) => {
@@ -484,14 +488,36 @@
                 openTipsProjectModal.value = !openTipsProjectModal.value;
             });
     };
-    // 获取调整队列
+    // 提交删除操作
+    const submitDelete = () => {
+        deleteProject(currentSelectData.value.id).then(res => {
+                    if (res.code == 200) {
+                        message.success('删除成功');
+                        getTableData(projectListRef.value.searchKey);
+                    }
+                })
+    }
+    // 获取弹窗操作提交
     const handleChangeSortModal = (val) => {
         if (val) {
             changeSortFormRef.value
                 .validateFields()
                 .then(() => {
                     console.log('检验成功', changeSortFormData.value);
-                    tipModalType.value === 'sortChange' ? submitSortChange() : submitTerminate();
+                    switch (tipModalType.value) {
+                        case 1:
+                        submitSortChange()
+                            break;
+                            case 2:
+                            submitTerminate()
+                            break;
+                            case 3:
+                            submitDelete()
+                            break;
+                        default:
+                            break;
+                    }
+                    // tipModalType.value === 'sortChange' ? submitSortChange() : submitTerminate();
                 })
                 .catch((error) => {
                     console.log('错误', error);
