@@ -226,6 +226,19 @@ const systemSettingsData = [
         headerKey:'systemSettingsData'
       }
     ]
+  },
+  {
+    title: '日志管理',
+    icon: 'rizhiguanli',
+    key: 'logManage',
+    children: [
+      {
+        title: '用户端',
+        url: '/log/user',
+        key: 'userLog',
+        headerKey:'systemSettingsData'
+      }, 
+    ]
   }
 ]
 const headMenuData = [

@@ -108,7 +108,7 @@
     const page= ref({
         pageNo: 1,
         pageSize: 10,
-        total: 10000
+        total:0
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
         getTableData(userListRef.value.searchKey)

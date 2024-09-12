@@ -943,6 +943,30 @@ export const routes = [{
                         }
                     }
                 ]
+            },
+            {
+                path: '/log',
+                name: 'logManage',
+                component: () => import('@/pages/systemManage/logManage/index.vue'),
+                redirect: '/log/user',
+                meta: {
+                    title: '用户端',
+                },
+                children: [
+                    {
+                        path: '/log/user',
+                        name:'userLog',
+                        component: () => import('@/pages/systemManage/logManage/userLog/userLog.vue'),
+                        meta: {
+                            title: '用户端日志',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'logManage',
+                            activeKey: 'userLog',
+                            keepAlive: true
+                        }
+                    }
+                ]
             }
         ]
     },
