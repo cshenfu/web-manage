@@ -71,7 +71,7 @@
     import generatorMeter from './components/generatorMeter.vue';
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
-    // import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
+    import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/autoResult.js';
     import { exportExcel } from '@/utils/exportExcel';
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
@@ -320,11 +320,11 @@
         projectName.value = sessionStorage.getItem('projectName');
         if (projectId.value) {
             // 请求主要数据
-            // getDeviceDataEvent();
+            getDeviceDataEvent();
             // 请求发电量数据
-            // getPowerListEvent();
+            getPowerListEvent();
             // 请求设备点位数据
-            // getDevicePointEvent();
+            getDevicePointEvent();
         }
     });
 </script>
