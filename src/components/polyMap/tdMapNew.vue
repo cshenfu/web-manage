@@ -6,13 +6,15 @@
 </template>
 <script setup>
     import { ref, onMounted, nextTick, watch, onBeforeUnmount } from 'vue';
-    import eventBus from '../../utils/eventBus';
-    import iconImg from '@/assets/img/mapIcon/fengji.png';
-    import iconImg1 from '@/assets/img/mapIcon/shengyazhan.png';
-    import iconImg2 from '@/assets/img/mapIcon/cefengta.png';
-    import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
-    import iconImg4 from '@/assets/img/customer-icon.png';
-    import iconImg5 from '@/assets/img/mapIcon/fan.png';
+    import eventBus from '@/utils/eventBus';
+    import {getAssetsFile} from '@/utils/publicFn'
+    const iconImg = getAssetsFile('mapIcon/fengji.png')
+    const iconImg1 = getAssetsFile('mapIcon/shengyazhan.png')
+    const iconImg2 = getAssetsFile('mapIcon/cefengta.png')
+    const iconImg3 = getAssetsFile('mapIcon/jieruzhan.png')
+    const iconImg4 = getAssetsFile('customer-icon.png')
+    const iconImg5 = getAssetsFile('mapIcon/fan.png')
+
     import {tdKey} from '@/assets/js/static';
     let map = null;
     let marker;

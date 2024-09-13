@@ -609,10 +609,12 @@
     };
     // 预览数据
     const previewDataBtn = (record) => {
-        console.log(record);
-        sessionStorage.setItem('projectID', record.id);
         sessionStorage.setItem('projectName', record.projectName);
-        window.open(location.origin + '/autoMapResult');
+        sessionStorage.setItem('projectID', record.id);
+        router.push({
+            path: '/projectContro/tdMapResult',
+            id: record.id,
+        })
     }
     onBeforeMount(() => {});
     onMounted(() => {
