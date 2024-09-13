@@ -642,7 +642,7 @@
 
                         let linkAreaCode;
 
-                        switch (res.data.rangeType) {
+                        switch (res.data.addressCode.areaLevel) {
                             case 1:
                                 linkAreaCode = [provinceObj];
                                 break;
@@ -654,7 +654,9 @@
                                 break;
                         }
                         linkageRef.value.echo(linkAreaCode);
+                        console.log(linkAreaCode);
                     }
+                    
                     // 回显数据
                     const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况

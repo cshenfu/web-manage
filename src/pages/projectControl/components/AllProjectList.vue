@@ -549,7 +549,6 @@
     }
     // 显示项目计算进度
     const showProjectProcess = (record) => {
-        console.log(record);
         router.push({
             path: '/projectContro/progress',
         });
