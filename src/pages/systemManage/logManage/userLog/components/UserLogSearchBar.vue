@@ -69,7 +69,6 @@
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
     // 搜索
     const handleSearch = () => {
-        searchKey.packageEndTime = searchKey.packageEndTime? `${searchKey.packageEndTime} 23:59:59`: null
         emit('handleSearch', searchKey);
     };
     // 重置

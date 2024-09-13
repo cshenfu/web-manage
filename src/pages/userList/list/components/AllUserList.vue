@@ -143,7 +143,6 @@
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             isFreeze: props.activeKey == -1? '': props.activeKey,
-            serviceName:`${val.serviceName}`
         }
         data.dateTime = undefined
         let res = await getCompanyPage(data)

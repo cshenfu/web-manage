@@ -49,6 +49,7 @@
                 placeholder="服务类型"
                 v-model:selectValue="searchKey.packageType"
                 :options="packageTypeOptions"
+                @updateSearch="handleSearch"
             ></select-search>
             <div class="search-item search-item-box">
                 <span class="search-label-self">服务截止日期</span>
@@ -162,11 +163,9 @@
                 @updateSearch="handleSearch"
             ></select-search>
             <select-search
-                mode="multiple"
-                :max-tag-count="1"
                 class="search-item-box"
                 placeholder="服务名称"
-                v-model:selectValue="searchKey.serviceName"
+                v-model:selectValue="searchKey.itemType"
                 :options="serviceTypeOptions"
                 @updateSearch="handleSearch"
                 style="width: 200px;"
@@ -218,7 +217,7 @@
         companyCode: '',
         accountManagerName: '',
         accountManagerTel:'',
-        serviceName: []
+        itemType: null
     });
     const dateFormat = 'YYYY-MM-DD';
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
@@ -226,10 +225,10 @@
         first: false,
     });
     const changeAreaCode = (e)=> {
-        if(!e || e.length == 3) {
-            handleSearch()
-        }
-        
+        // if(!e || e.length == 3) {
+        //     handleSearch()
+        // }
+        handleSearch()
     }
     const openDropDown = (open, type) => {
         isSelectOpen.value[type] = open;

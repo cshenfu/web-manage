@@ -174,7 +174,7 @@ const COMPANY_LEVEL_OPTIONS= [
 // 服务类型
 const PACKAGE_TYPE_OPTIONS= [
     { value: 1, label: '试用套餐' },
-    { value: 2, label: '按次收费' },
+    { value: 0, label: '按次收费' },
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
@@ -193,7 +193,7 @@ const BIND_TYPE_OPTIONS= [
     { value: 2, label: '已绑定' },
 ]
 // 服务名称
-const SERVICE_TYPE_OPTIONS= [
+const SERVICE_TYPE_OPTIONS = [
     { value: 1, label: '一键风电可研' },
     { value: 2, label: 'AI找风资源' },
     { value: 3, label: '风电项目建议书' },
