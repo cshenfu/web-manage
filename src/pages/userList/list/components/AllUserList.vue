@@ -142,7 +142,8 @@
             areaCode: val.areaCode?val.areaCode[val.areaCode.length - 1] :'',
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            isFreeze: props.activeKey == -1? '': props.activeKey
+            isFreeze: props.activeKey == -1? '': props.activeKey,
+            serviceName:`${val.serviceName}`
         }
         data.dateTime = undefined
         let res = await getCompanyPage(data)

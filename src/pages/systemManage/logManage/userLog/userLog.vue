@@ -1,6 +1,34 @@
 <template>
   <div  class="user-log">
     <user-log-search-bar ref="userLogRef" @handleSearch="handleSearch" @resetSearch="resetSearch"></user-log-search-bar>
+    <table-list
+            class="user-table"
+            :loading="loading"
+            :tableData="dataList" 
+            :tableColumn="USER_LOG_TABLE_LIST_CLOUMN"
+            :page="page"
+            @changePage="changePage"
+        >
+            <template #customerNameAndphoneNum="{record}">
+            {{ record.customerName}}/{{ record.phoneNum }}
+            </template>
+            <template #companyName="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.companyName }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.companyName }}</div>
+                </a-popover>
+            </template>
+            <template #companyProfile="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.companyProfile }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.companyProfile }}</div>
+                </a-popover>
+            </template>
+    </table-list>
   </div>
 </template>
 
@@ -8,9 +36,12 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UserLogSearchBar from './components/UserLogSearchBar.vue';
+import {USER_LOG_TABLE_LIST_CLOUMN} from './log'
+import TableList from '@/components/tableList/TableList.vue';
 const route = useRoute();
 const router = useRouter();
 const userLogRef = ref({})
+const loading = ref(false)
 const dataList = ref([])
 const page= ref({
     pageNo: 1,

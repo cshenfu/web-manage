@@ -2,25 +2,25 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex gap="12px" :vertical="false" wrap="wrap" class="my-project-list-search">
             <div class="search-item search-item-box">
-                <span class="search-label-self">创建日期</span>
-                <a-date-picker
-                    :showToday="false"
+                <span class="search-label-self">创建时间</span>
+                <a-range-picker
                     :locale="locale"
                     inputReadOnly
                     class="custom-time-picker"
-                    v-model:value="searchKey.packageEndTime"
-                    :format="dateFormat"
-                    :valueFormat="dateFormat"
+                    v-model:value="searchKey.dateTime"
+                    :format="dateFormatAll"
+                    :valueFormat="dateFormatAll"
+                    show-time
                 >
                     <template #suffixIcon>
                         <iconpark-icon name="riqi"></iconpark-icon>
                     </template>
-                </a-date-picker>
+                </a-range-picker>
             </div>
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
-                v-model:value="searchKey.companyCode"
+                v-model:value="searchKey.companyName"
                 placeholder="企业名称"
                 style="width: 220px; text-align: center"
             >
@@ -31,7 +31,7 @@
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
-                v-model:value="searchKey.accountManagerName"
+                v-model:value="searchKey.logName"
                 placeholder="日志名称"
                 style="width: 220px; text-align: center"
             >
@@ -42,7 +42,7 @@
             <a-input
                 allowClear
                 class="site-input-right search-item-box"
-                v-model:value="searchKey.accountManagerTel"
+                v-model:value="searchKey.companyAccount"
                 placeholder="用户账号"
                 style="width: 220px; text-align: center"
             >
@@ -60,21 +60,13 @@
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 用户列表
     const searchKey = reactive({
-        areaCode: [],
-        companyname: null,
-        isStopUse: null,
-        companyLevel: null,
-        companyType: null,
-        packageType: null,
-        dateTime: [],
-        packageEndTime:null,
-        useType:null,
         companyName: null,
-        companyCode: '',
-        accountManagerName: '',
-        accountManagerTel:''
+        logName: null,
+        companyAccount: null,
+        dateTime: [],
+
     });
-    const dateFormat = 'YYYY-MM-DD'
+    const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
     // 搜索
     const handleSearch = () => {
         searchKey.packageEndTime = searchKey.packageEndTime? `${searchKey.packageEndTime} 23:59:59`: null
