@@ -498,18 +498,20 @@
                 if(res.data) {
                     message.success('更新成功')
                     addTemplateModal.value =  !addTemplateModal.value;
+                    addTemplateFormRef.value.resetFields()
                 }
 
             }).catch((err) => {
                 addTemplateFormRef.value.scrollToField(err.errorFields[0].name);
             })
         }else {
-            addTemplateFormRef.value.resetFields()
             if(!formState.value.objectKey){
                 addTemplateModal.value =  !addTemplateModal.value;
+                addTemplateFormRef.value.resetFields()
                 return
             }
             cancelSaveData()
+            addTemplateFormRef.value.resetFields()
         }
     }
     // 取消上传
