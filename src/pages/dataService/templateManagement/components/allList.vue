@@ -504,6 +504,7 @@
                 addTemplateFormRef.value.scrollToField(err.errorFields[0].name);
             })
         }else {
+            addTemplateFormRef.value.resetFields()
             if(!formState.value.objectKey){
                 addTemplateModal.value =  !addTemplateModal.value;
                 return
