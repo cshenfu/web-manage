@@ -1,6 +1,6 @@
 <template>
-    <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch" class="">
-        <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+    <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch" class="my-project-list-search">
+        <a-flex :vertical="false" wrap="wrap">
             <!-- <a-select
                 v-model:value="searchKey.type"
                 style="width: 140px; margin-right: 10px"
