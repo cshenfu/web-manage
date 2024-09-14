@@ -642,7 +642,7 @@
 
                         let linkAreaCode;
 
-                        switch (res.data.addressCode.areaLevel) {
+                        switch (res.data.areaLevel) {
                             case 1:
                                 linkAreaCode = [provinceObj];
                                 break;
