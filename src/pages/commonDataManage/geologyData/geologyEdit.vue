@@ -892,7 +892,7 @@
                         epa: formState.value.epa, // 场址地震动峰值加速度 epa
                         geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
                         geologyFileCondition: JSON.stringify(filesData),
-                        geologyRockSoilsReq: JSON.stringify(route.query.type ? soilProperty : soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
+                        geologyRockSoilsReq: JSON.stringify(route.query.id ? soilProperty : soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
                         groundwaterDepth: formState.value.groundwaterDepth, // 地下水埋深
                         floodWaterLevel:
                             formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0
