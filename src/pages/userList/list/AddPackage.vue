@@ -602,17 +602,23 @@
                     } else {
                         endTime = dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59');
                     }
+                    let attachment = {}
+                    if(formState.value.file && formState.value.file.length){
+                        attachment.filename = formState.value.file[0]['fileName']
+                        attachment.objectKey = formState.value.file[0]['filePath']
+                    }
                     formatParams.push({
-                        attachment: {
-                            filename:
-                                formState.value.file && formState.value.file.length
-                                    ? formState.value.file[0]['fileName']
-                                    : '',
-                            objectKey:
-                                formState.value.file && formState.value.file.length
-                                    ? formState.value.file[0]['filePath']
-                                    : '',
-                        },
+                        // attachment: {
+                        //     filename:
+                        //         formState.value.file && formState.value.file.length
+                        //             ? formState.value.file[0]['fileName']
+                        //             : '',
+                        //     objectKey:
+                        //         formState.value.file && formState.value.file.length
+                        //             ? formState.value.file[0]['filePath']
+                        //             : '',
+                        // },
+                        attachment: attachment,
                         companyId: route.query.id,
                         endTime: endTime,
                         isPresent: ele.isPresent ? 1 : 0,
@@ -623,8 +629,12 @@
                         remark: formState.value.remark ? formState.value.remark : '',
                         startTime: startTime,
                     });
+                    if(!formatParams[eleIndex].attachment?.objectKey){
+                        delete formatParams[eleIndex].attachment
+                    }
                 });
-                // console.log(formatParams);
+                console.log(formatParams);
+                return
                 // debugger;
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
                 // for (let index = 0; index < formatParams.length; index++) {

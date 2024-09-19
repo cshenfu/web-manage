@@ -79,21 +79,27 @@
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
-                        <span class="operation-btn-item" @click.stop="changeSort(record)">调整队列</span>
+                        <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
+                        <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span>
                     </template>
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                    </template>
+                    <template v-if="record.projectStatus == 6">
+                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                     <template v-if="record.projectStatus == 7 ||record.projectStatus == 9" >
                         <template v-if="record.itemType == 1 || record.itemType == 3">
+                            <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
                             <span class="operation-btn-item" @click.stop="download(record, 1)">word下载</span>
                             <span class="operation-btn-item" @click.stop="download(record, 2)">PDF下载</span>
                             <span class="operation-btn-item" @click.stop="download(record, 3)">资源下载</span>
-                            <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
                         </template>
+                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                 </div>
             </template>
@@ -101,9 +107,8 @@
         <!-- 调整队列 -->
         <tips-modal
             :width="'490px'"
-            :tipType="tipModalType == 'sortChange' ? 'success' : 'danger'"
             class="tip-content-modal"
-            :okText="tipModalType == 'sortChange' ? '确定调整' : '确定终止'"
+            :okText="okText"
             :openTipsModal.sync="openTipsProjectModal"
             @handleChangeFileModal="handleChangeSortModal"
         >
@@ -141,10 +146,10 @@
                             />
                         </a-form-item>
                     </template>
-                    <template v-if="tipModalType == 'terminate'">
+                    <template v-if="showContent">
                         <div class="tuning-tip">
                             <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                            <span class="tuning-tip-title">确定终止该项目计算么？</span>
+                            <span class="tuning-tip-title">{{ `确定${tipModalContent}该项目计算么？` }}</span>
                         </div>
                     </template>
                     <a-form-item
@@ -196,12 +201,13 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
     import ProjectListSearchBar from './ProjectListSearchBar.vue';
-    import TableList from '../../../components/tableList/TableList.vue';
-    import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
+    import TableList from '@/components/tableList/TableList.vue';
+    import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
-    import { message } from 'ant-design-vue';
+    import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
+    import { message,Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -212,8 +218,8 @@
         updateQueue,
         downloadReportFile,
         updateStatus,
-    } from '../../../api/modules/projectManage';
-    import {useObsUpload} from '@/components/obsClient/obsUpload';
+        deleteProject
+    } from '@/api/modules/projectManage';
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {obsClientInfo} from '@/assets/js/static';
@@ -265,7 +271,6 @@
             if (res.code == 200) {
                 page.value.total = res.data.total ? res.data.total : 0;
                 tableData.value = res.data.list || [];
-                console.log(page.value);
             }
         });
     };
@@ -273,7 +278,6 @@
         () => props.activeKey,
         (val, oldVal) => {
             // if(val){
-            console.log(val);
             page.value.pageNo = 1;
             getTableData(projectListRef.value.searchKey);
             // getTableData(val);
@@ -299,7 +303,12 @@
         page.value.pageSize = val.pageSize;
         getTableData(projectListRef.value.searchKey);
     };
+    const showContent = computed(()=> {
+        return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
+    })
     const openTipsProjectModal = ref(false);
+    const okText = ref("确定调整")
+    const tipModalContent = ref('')
     const changeSortFormRef = ref(null);
     const tipTitle = ref('');
     const labelCol = {
@@ -322,6 +331,7 @@
         currentSelectData.value = val;
         tipModalType.value = 'sortChange';
         tipTitle.value = '调整队列';
+        okText.value = '确定调整'
         openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('调整队列', val);
     };
@@ -340,10 +350,23 @@
     const terminate = (val) => {
         currentSelectData.value = val;
         tipModalType.value = 'terminate';
+        tipModalContent.value = '终止';
         tipTitle.value = '终止计算';
+        okText.value = '确定终止'
         openTipsProjectModal.value = !openTipsProjectModal.value;
         console.log('终止计算', val);
     };
+    // 暂停计算
+    const pauseFn = (val) => {
+        currentSelectData.value = val;
+        tipModalType.value = 'pause';
+        tipModalContent.value = '暂停';
+        tipTitle.value = '暂停计算';
+        okText.value = '确定暂停'
+        openTipsProjectModal.value = !openTipsProjectModal.value;
+        console.log('暂停计算',val);
+        
+    }
     // 重新计算
     const reCalculate = (val) => {
         console.log('重新计算', val);
@@ -412,10 +435,6 @@
                     getTableData(projectListRef.value.searchKey);
                 }
             })
-            .finally(() => {
-                changeSortFormRef.value.resetFields();
-                openTipsProjectModal.value = !openTipsProjectModal.value;
-            });
     };
     // 提交终止计算
     const submitTerminate = () => {
@@ -429,11 +448,20 @@
                     getTableData(projectListRef.value.searchKey);
                 }
             })
-            .finally(() => {
-                changeSortFormRef.value.resetFields();
-                openTipsProjectModal.value = !openTipsProjectModal.value;
-            });
     };
+    // 提交暂停计算
+    const submitPauseFn = ()=> {
+        console.log('暂停计算');
+    }
+    // 提交删除项目
+    const submitDelProject =()=> {
+        deleteProject(val.id).then(res => {
+            if (res.code == 200) {
+                message.success('删除成功');
+                getTableData(projectListRef.value.searchKey);
+            }
+        })
+    }
     // 获取调整队列
     const handleChangeSortModal = (val) => {
         if (val) {
@@ -441,10 +469,27 @@
                 .validateFields()
                 .then(() => {
                     console.log('检验成功', changeSortFormData.value);
-                    tipModalType.value === 'sortChange' ? submitSortChange() : submitTerminate();
+                   switch (tipModalType.value) {
+                    case 'sortChange':
+                        submitSortChange();
+                        break;
+                    case 'terminate':
+                        submitTerminate();
+                        break;
+                    case 'pause':
+                        submitPauseFn();
+                        break;
+                    case 'del':
+                        submitDelProject()
+                        break;
+                   }
                 })
                 .catch((error) => {
                     console.log('错误', error);
+                })
+                .finally(() => {
+                    changeSortFormRef.value.resetFields();
+                    openTipsProjectModal.value = !openTipsProjectModal.value;
                 });
         } else {
             openTipsProjectModal.value = !openTipsProjectModal.value;
@@ -529,6 +574,34 @@
     // 预览数据
     const previewDataBtn = (record) => {
         console.log(record);
+    }
+    // 删除项目
+    const del = (val) => {
+        currentSelectData.value = val;
+        tipModalType.value = 'del';
+        tipModalContent.value = '删除';
+        tipTitle.value = '删除提示';
+        okText.value = '确定删除'
+        openTipsProjectModal.value = !openTipsProjectModal.value;
+        // Modal.confirm({
+        //     title: '操作提示',
+        //     icon: createVNode(ExclamationCircleOutlined),
+        //     content: '是否要删除当前项目?',
+        //     okText: '确定',
+        //     okType: 'danger',
+        //     cancelText: '取消',
+        //     onOk() {
+        //         deleteProject(val.id).then(res => {
+        //             if (res.code == 200) {
+        //                 message.success('删除成功');
+        //                 getTableData(projectListRef.value.searchKey);
+        //             }
+        //         })
+        //     },
+        //     onCancel() {
+        //         console.log('Cancel');
+        //     },
+        // });
     }
     onBeforeMount(() => {});
     onMounted(() => {
