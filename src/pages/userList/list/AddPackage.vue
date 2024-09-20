@@ -351,7 +351,7 @@
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
-    import { useRouter, useRoute } from 'vue-router';
+    import { useRouter, useRoute} from 'vue-router';
     import dayjs from 'dayjs';
     import 'dayjs/locale/zh-cn';
     import { Modal, message } from 'ant-design-vue';
@@ -375,6 +375,7 @@
         1: '国企',
         2: '私企',
     };
+    console.log('有么有称呼',route);
     // 包含功能常量
     const featureOptions = reactive([
         {

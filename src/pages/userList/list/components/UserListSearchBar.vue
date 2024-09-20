@@ -25,17 +25,12 @@
                     ></iconpark-icon>
                 </template>
             </a-cascader>
-            <!-- <select-search
-                class="search-item-box"
-                placeholder="客户名称"
-                v-model:selectValue="searchKey.companyname"
-                :options="provideData"
-            ></select-search> -->
             <select-search
                 class="search-item-box"
                 placeholder="服务状态"
                 v-model:selectValue="searchKey.isStopUse"
                 :options="stopUseOptions"
+                @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
@@ -46,39 +41,12 @@
             ></select-search>
             <select-search
                 class="search-item-box"
-                placeholder="服务类型"
-                v-model:selectValue="searchKey.packageType"
-                :options="packageTypeOptions"
+                placeholder="使用方式"
+                v-model:selectValue="searchKey.useType"
+                :options="useTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
-            <div class="search-item search-item-box">
-                <span class="search-label-self">服务截止日期</span>
-                <a-date-picker
-                    :showToday="false"
-                    :locale="locale"
-                    inputReadOnly
-                    class="custom-time-picker"
-                    v-model:value="searchKey.packageEndTime"
-                    :format="dateFormat"
-                    :valueFormat="dateFormat"
-                >
-                    <template #suffixIcon>
-                        <iconpark-icon name="riqi"></iconpark-icon>
-                    </template>
-                </a-date-picker>
-            </div>
-            <!-- <a-input
-                allowClear
-                class="site-input-right search-item-box"
-                v-model:value="searchKey.companyName"
-                placeholder="客户名称"
-                style="width: 220px; text-align: center"
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input> -->
-              <select-search
+            <select-search
                 show-search
                 class="search-item-box"
                 placeholder="客户名称"
@@ -91,13 +59,6 @@
                 @updateSearch="handleSearch"
                 @blur="restCompanyNameOptoninsFn"
                 style="width: 220px;"
-            ></select-search>
-            <select-search
-                class="search-item-box"
-                placeholder="使用方式"
-                v-model:selectValue="searchKey.useType"
-                :options="useTypeOptions"
-                @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
@@ -162,14 +123,6 @@
                 :options="companyTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
-            <select-search
-                class="search-item-box"
-                placeholder="服务名称"
-                v-model:selectValue="searchKey.itemType"
-                :options="serviceTypeOptions"
-                @updateSearch="handleSearch"
-                style="width: 200px;"
-            ></select-search>
         </a-flex>
     </SearchBar>
 </template>
@@ -187,8 +140,6 @@
     const stopUseOptions = STOP_USER_STATUS_OPTIONS;
     // 公司类别
     const companyLevelOptions = COMPANY_LEVEL_OPTIONS;
-    // 服务类别
-    const packageTypeOptions =  PACKAGE_TYPE_OPTIONS;
     // 所属区域
     const areaCodeOptions = ref([]);
     // 公司类型
@@ -197,8 +148,6 @@
     const useTypeOptions = USE_TYPE_OPTIONS
     // 绑定状态
     const bindTypeOptions = BIND_TYPE_OPTIONS
-    // 服务名称
-    const serviceTypeOptions =SERVICE_TYPE_OPTIONS
     // 用户列表
     const companyNameOptonins = ref([])
     const notFoundContent  = ref('')
@@ -208,16 +157,13 @@
         isStopUse: null,
         companyLevel: null,
         companyType: null,
-        packageType: null,
         dateTime: [],
-        packageEndTime:null,
         useType:null,
         deviceBind:null,
         companyName: null,
         companyCode: '',
         accountManagerName: '',
         accountManagerTel:'',
-        itemType: null
     });
     const dateFormat = 'YYYY-MM-DD';
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
@@ -235,7 +181,6 @@
     };
     // 搜索
     const handleSearch = () => {
-        searchKey.packageEndTime = searchKey.packageEndTime? `${searchKey.packageEndTime} 23:59:59`: null
         emit('handleSearch', searchKey);
     };
     // 重置
@@ -258,7 +203,7 @@
         let data  = {
             companyName:val,
             page: 1,
-            pageSize: 10000,
+            pageSize: 100,
         }
         try {
             let res = await getCompanyPage(data)
