@@ -31,12 +31,12 @@
                 v-model:selectValue="searchKey.companyname"
                 :options="provideData"
             ></select-search> -->
-            <!-- <select-search
+            <select-search
                 class="search-item-box"
                 placeholder="服务状态"
                 v-model:selectValue="searchKey.isStopUse"
                 :options="stopUseOptions"
-            ></select-search> -->
+            ></select-search>
             <select-search
                 class="search-item-box"
                 placeholder="公司类别"
@@ -44,12 +44,13 @@
                 :options="companyLevelOptions"
                 @updateSearch="handleSearch"
             ></select-search>
-            <!-- <select-search
+            <select-search
                 class="search-item-box"
                 placeholder="服务类型"
                 v-model:selectValue="searchKey.packageType"
                 :options="packageTypeOptions"
-            ></select-search> -->
+                @updateSearch="handleSearch"
+            ></select-search>
             <div class="search-item search-item-box">
                 <span class="search-label-self">服务截止日期</span>
                 <a-date-picker
@@ -89,40 +90,8 @@
                 @search="handleSearchCompanyName"
                 @updateSearch="handleSearch"
                 @blur="restCompanyNameOptoninsFn"
+                style="width: 220px;"
             ></select-search>
-            <a-input
-                allowClear
-                class="site-input-right search-item-box"
-                v-model:value="searchKey.companyCode"
-                placeholder="客户编码"
-                style="width: 220px; text-align: center"
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
-            <a-input
-                allowClear
-                class="site-input-right search-item-box"
-                v-model:value="searchKey.accountManagerName"
-                placeholder="客户经理姓名"
-                style="width: 220px; text-align: center"
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
-            <a-input
-                allowClear
-                class="site-input-right search-item-box"
-                v-model:value="searchKey.accountManagerTel"
-                placeholder="客户经理手机号码"
-                style="width: 220px; text-align: center"
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
             <select-search
                 class="search-item-box"
                 placeholder="使用方式"
@@ -132,11 +101,44 @@
             ></select-search>
             <select-search
                 class="search-item-box"
-                placeholder="客户类型"
-                v-model:selectValue="searchKey.companyType"
-                :options="companyTypeOptions"
+                placeholder="绑定状态"
+                v-model:selectValue="searchKey.deviceBind"
+                :options="bindTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
+            <!-- <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.companyCode"
+                placeholder="客户编码"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input> -->
+            <!-- <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.accountManagerName"
+                placeholder="客户经理姓名"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input> -->
+            <!-- <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.accountManagerTel"
+                placeholder="客户经理手机号码"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input> -->
             <div class="search-item search-item-box">
                 <span class="search-label-self">创建时间</span>
                 <a-range-picker
@@ -153,6 +155,21 @@
                     </template>
                 </a-range-picker>
             </div>
+            <select-search
+                class="search-item-box"
+                placeholder="客户类型"
+                v-model:selectValue="searchKey.companyType"
+                :options="companyTypeOptions"
+                @updateSearch="handleSearch"
+            ></select-search>
+            <select-search
+                class="search-item-box"
+                placeholder="服务名称"
+                v-model:selectValue="searchKey.itemType"
+                :options="serviceTypeOptions"
+                @updateSearch="handleSearch"
+                style="width: 200px;"
+            ></select-search>
         </a-flex>
     </SearchBar>
 </template>
@@ -161,7 +178,7 @@
     import SearchBar from '../../../../components/searchBar/SearchBar';
     import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
     import { reactive,ref,onMounted } from 'vue';
-    import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS} from '../../user'
+    import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,BIND_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS} from '../../user'
     import { getProvince, } from '@/api/modules/public';
     import  {getCompanyPage} from '@/api/modules/user'
     import { useDebounceFn } from '@vueuse/core'
@@ -178,6 +195,10 @@
     const companyTypeOptions = COMPANY_TYPE_OPTIONS
     // 使用方式
     const useTypeOptions = USE_TYPE_OPTIONS
+    // 绑定状态
+    const bindTypeOptions = BIND_TYPE_OPTIONS
+    // 服务名称
+    const serviceTypeOptions =SERVICE_TYPE_OPTIONS
     // 用户列表
     const companyNameOptonins = ref([])
     const notFoundContent  = ref('')
@@ -191,10 +212,12 @@
         dateTime: [],
         packageEndTime:null,
         useType:null,
+        deviceBind:null,
         companyName: null,
         companyCode: '',
         accountManagerName: '',
-        accountManagerTel:''
+        accountManagerTel:'',
+        itemType: null
     });
     const dateFormat = 'YYYY-MM-DD';
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
@@ -202,10 +225,10 @@
         first: false,
     });
     const changeAreaCode = (e)=> {
-        if(!e || e.length == 3) {
-            handleSearch()
-        }
-        
+        // if(!e || e.length == 3) {
+        //     handleSearch()
+        // }
+        handleSearch()
     }
     const openDropDown = (open, type) => {
         isSelectOpen.value[type] = open;
