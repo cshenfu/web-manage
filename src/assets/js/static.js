@@ -23,6 +23,11 @@ const operationCenterData = [
         key: 'userList',
       },
       {
+        title: '服务列表',
+        url: '/package/list',
+        key: 'packageList',
+      },
+      {
         title: '加密管理',
         url: '/encrypt/list',
         key: 'encryptList',
@@ -225,6 +230,19 @@ const systemSettingsData = [
         key: 'roleManage',
         headerKey:'systemSettingsData'
       }
+    ]
+  },
+  {
+    title: '日志管理',
+    icon: 'rizhiguanli',
+    key: 'logManage',
+    children: [
+      {
+        title: '用户端',
+        url: '/log/user',
+        key: 'userLog',
+        headerKey:'systemSettingsData'
+      }, 
     ]
   }
 ]

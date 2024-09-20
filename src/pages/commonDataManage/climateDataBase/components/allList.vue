@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, onBeforeMount, onMounted, watch, computed, onUnmounted, onActivated,onDeactivated } from 'vue';
+    import { ref, reactive, onBeforeMount, onMounted, watch, onUnmounted, onActivated,onDeactivated } from 'vue';
     import TableList from '../../../../components/tableList/TableList.vue';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
     import { THUNDER_TABLE_LIST_CLOUMN, CING_TABLE_LIST_CLOUMN,
@@ -244,6 +244,7 @@
         initMitt()
     });
     onActivated(()=>{
+        console.log('==osssn==', searchKey.value);
         initMitt()
     })
     onDeactivated(()=> {

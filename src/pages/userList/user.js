@@ -173,11 +173,8 @@ const COMPANY_LEVEL_OPTIONS= [
 ]
 // 服务类型
 const PACKAGE_TYPE_OPTIONS= [
-    { value: '1', label: '按年付费' },
-    { value: '2', label: '2半年付费' },
-    { value: '3', label: '季度付费' },
-    { value: '4', label: '按次付费' },
-    { value: '5', label: '适用1个月' },
+    { value: 0, label: '试用套餐' },
+    { value: 1, label: '按次收费' },
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
@@ -190,11 +187,87 @@ const USE_TYPE_OPTIONS= [
     { value: 1, label: '公有云' },
     { value: 2, label: '私有部署' },
 ]
+// 绑定状态
+const BIND_TYPE_OPTIONS= [
+    { value: 1, label: '未绑定' },
+    { value: 2, label: '已绑定' },
+]
+// 服务名称
+const SERVICE_TYPE_OPTIONS = [
+    { value: 1, label: '一键风电可研' },
+    { value: 2, label: 'AI找风资源' },
+    { value: 3, label: '风电项目建议书' },
+]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {
     let result  = data.filter(item => item.value == key)
     return  result.length > 0 ?result[0].label : '--'
 }
+// 服务列表tabs
+const PACKAGE_TAB_LISTS = [
+    {
+        label: '全部',
+        value: 0,
+    },
+    {
+        label: '生效中',
+        value:  1,
+    }, 
+    {
+        label: '30天临到期',
+        value: 2,
+    }, 
+    {
+        label: '15天临到期',
+        value: 3,
+    }, 
+    {
+        label: '已到期',
+        value: 4,
+    },
+    {
+        label: '已结束',
+        value: 5,
+    },
+]
+const PACKAGE_TABLE_LIST_CLOUMN= [
+    {
+        title: '客户编码', 
+        dataIndex: 'companyCode',
+        selfHeader:'selfName'
+    },
+    {
+        title: '客户主体名称',
+        width:300,
+        scopedSlots: 'companyName',
+    },
+    {
+        title: '服务功能',
+        dataIndex: 'itemTypeName',
+    },
+    {
+        title: '服务类型',
+        dataIndex: 'isTryName',
+    },
+    {
+        title: '服务期限',
+        scopedSlots: 'packageTerm',
+    },
+    {
+        title: '总次数/剩余次数',
+        scopedSlots: 'packageCount',
+    },
+    {
+        title: '创建时间',
+        dataIndex: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:136,
+        fixed: 'right',
+    },
+]
 export{
     USER_TABLE_LIST_CLOUMN,
     DRAFT_TABLE_LIST_CLOUMN,
@@ -205,5 +278,9 @@ export{
     PACKAGE_TYPE_OPTIONS,
     USE_TYPE_OPTIONS,
     USER_STATUS_OPTIONS,
+    BIND_TYPE_OPTIONS,
+    SERVICE_TYPE_OPTIONS,
+    PACKAGE_TAB_LISTS,
+    PACKAGE_TABLE_LIST_CLOUMN,
     filterData
 }

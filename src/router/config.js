@@ -46,7 +46,7 @@ export const routes = [{
                             showBreadcrumb: true,
                             headerKey: 'operationCenterData',
                             menuKey: 'user',
-                            activeKey: 'userList',
+                            activeKey: "",
                         },
                     },
                     {
@@ -74,6 +74,27 @@ export const routes = [{
                         },
                     }
                 ]
+            },
+            {
+                path: '/package',
+                name: 'package',
+                component: () => import('@/pages/userList/packageList/index.vue'),
+                redirect: '/package/list',
+                meta: {
+                    title: '服务列表',
+                    showBreadcrumb: true,
+                },
+                children: [{
+                    path: '/package/list',
+                    name: 'packageList',
+                    component: () => import('@/pages/userList/packageList/list.vue'),
+                    meta: {
+                        title: '服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageList',
+                    },
+                }]
             },
             {
                 path: '/encrypt',
@@ -951,6 +972,30 @@ export const routes = [{
                             headerKey: 'systemSettingsData',
                             menuKey: 'organization',
                             activeKey: 'roleManage',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
+                path: '/log',
+                name: 'logManage',
+                component: () => import('@/pages/systemManage/logManage/index.vue'),
+                redirect: '/log/user',
+                meta: {
+                    title: '用户端',
+                },
+                children: [
+                    {
+                        path: '/log/user',
+                        name:'userLog',
+                        component: () => import('@/pages/systemManage/logManage/userLog/userLog.vue'),
+                        meta: {
+                            title: '用户端日志',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'logManage',
+                            activeKey: 'userLog',
                             keepAlive: true
                         }
                     }

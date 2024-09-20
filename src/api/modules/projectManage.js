@@ -31,3 +31,7 @@ export async function downloadReportFile(data) {
 export async function updateStatus(data) {
     return await publicService.put(`/admin-api/system/project/update-status/${data}`);
 }
+// 项目删除
+export async function deleteProject(projectId) {
+    return await publicService.del('/admin-api/system/project/delete/' + projectId);
+}

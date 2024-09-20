@@ -47,6 +47,7 @@
 <script setup>
     import { CaretDownOutlined , SmileOutlined, FrownOutlined, FrownFilled } from '@ant-design/icons-vue';
     import { defineComponent, ref } from 'vue';
+    const selectedKeys= ref([])
     const treeData = [
         {
             title: '五环绿能',
