@@ -112,7 +112,7 @@
             :openTipsModal.sync="openTipsProjectModal"
             @handleChangeFileModal="handleChangeSortModal"
         >
-            <template #customTitle>{{ tipTitle }}</template>
+            <template #customTitle>{{tipTitle}}</template>
             <template #contentBody>
                 <a-form
                     :colon="false"
@@ -317,13 +317,6 @@
         },
     };
     const tipModalType = ref('');
-    // const currentSelectData = ref({
-    //     projectName: '',
-    //     companyName: '中国大唐集团有限公司',
-    //     queueIndex: '1',
-    //     sort: '',
-    //     reason: '',
-    // });
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
