@@ -7,5 +7,11 @@ const routers = createRouter({
     routes: routes,
     // base: '/whln-admin'
 });
+routers.beforeEach((to, from, next) => {
+    if(to.path == '/user/addPackage') {
+        from.meta.activeKey ?to.meta.activeKey = from.meta.activeKey :to.meta.activeKey = sessionStorage.getItem('leftMenuActiveKey')
+    }
+    next()
+})
 
 export default routers;

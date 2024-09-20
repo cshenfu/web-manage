@@ -81,7 +81,13 @@ import { reactive, ref, onActivated, onBeforeUnmount, onDeactivated, onMounted, 
 import { getProvince } from '@/api/modules/public';
 import { USER_COMMON_DATA_STATUS, PUBLIC_COMMON_STATUS, filterAreaInfo, RANGE_TYPE_PROVINCE } from '../../commonData'
 import mitt from '@/utils/eventBus';
-const emit = defineEmits(['getModeType', 'addEvent', 'importFileEvent']);
+const props = defineProps({
+    modeType: {
+        type: String,
+        default: 'b',
+    }
+})
+const emit = defineEmits(['getModeType', 'addEvent', 'importFileEvent','update:modeType']);
 const searchKey = ref({
     activeKey: 1,
     modeType: 'b',
@@ -123,9 +129,11 @@ const resetSearch = () => {
     searchKey.value.modeType = defaultModeType.value;
     mitt.emit('resetSearch', searchKey.value);
 };
-const changeMode = (e) => {
+const changeMode = async(e) => {
     defaultModeType.value = e.target.value;
-    emit('getModeType', e.target.value);
+    emit('update:modeType', e.target.value);
+    await mitt.all.clear()
+    mitt.emit('handleSearch', searchKey.value)
 };
 const isSelectOpen = ref({
     first: false,
