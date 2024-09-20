@@ -545,6 +545,32 @@
         //     modalUlData.value = false;
         //     openTipsModal.value = true;
         // }
+        if(value == 1) {
+            let currentDate = dayjs();
+            let endOfMonth = currentDate.add(1, 'month');
+            let endOfMonthInclusive = endOfMonth.subtract(1, 'day');            
+            formState.value.rangeDate = [currentDate.format('YYYY-MM-DD'), endOfMonthInclusive.format('YYYY-MM-DD')];
+            formState.value.feature.length &&
+            formState.value.feature.forEach((ele, eleIndex) => {
+                formState.value.companyContactList[eleIndex] = {
+                    type: ele,
+                    price: 0,
+                    count:  1 ,
+                    isPresent: true,
+                };
+            });
+            formRef.value.validateFields()
+        }else {
+            formState.value.rangeDate =[]
+            formState.value.feature.forEach((ele, eleIndex) => {
+                formState.value.companyContactList[eleIndex] = {
+                    type: ele,
+                    price: null,
+                    count:  null,
+                    isPresent: false,
+                };
+            });
+        }
     };
     // 服务有误事件
     const errorPackage = () => {
@@ -633,8 +659,7 @@
                         delete formatParams[eleIndex].attachment
                     }
                 });
-                console.log(formatParams);
-                return
+                // console.log(formatParams);
                 // debugger;
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
                 // for (let index = 0; index < formatParams.length; index++) {
@@ -674,12 +699,11 @@
         console.log(formState.value.feature);
         formState.value.feature.length &&
             formState.value.feature.forEach((ele, eleIndex) => {
-                console.log(ele);
                 formState.value.companyContactList[eleIndex] = {
                     type: ele,
-                    price: null,
-                    count: null,
-                    isPresent: false,
+                    price: formState.value.packageType ==1 ? 0 : null,
+                    count: formState.value.packageType ==1 ? 1 : null,
+                    isPresent: formState.value.packageType ==1? true : false,
                 };
             });
     };

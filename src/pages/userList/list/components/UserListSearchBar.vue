@@ -256,9 +256,9 @@
         }
         console.log('search',val);
         let data  = {
-            // companyName:val,
+            companyName:val,
             page: 1,
-            pageSize: 100,
+            pageSize: 10000,
         }
         try {
             let res = await getCompanyPage(data)
