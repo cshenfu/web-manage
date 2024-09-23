@@ -99,7 +99,7 @@
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
                         </template>
-                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
+                        <span class="operation-btn-item" v-if="record.projectStatus == 9" @click.stop="del(record)">项目删除</span>
                     </template>
                 </div>
             </template>
