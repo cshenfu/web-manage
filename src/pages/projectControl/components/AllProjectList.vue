@@ -333,6 +333,7 @@
     const openTipsProjectModal = ref(false);
     const okText = ref("确定调整")
     const tipModalContent = ref('')
+    const tipTitle= ref('')
     const changeSortFormRef = ref(null);
     const labelCol = {
         style: {
