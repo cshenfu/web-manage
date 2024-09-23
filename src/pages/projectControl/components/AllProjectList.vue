@@ -85,7 +85,6 @@
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
-                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                     </template>
                     <template v-if="record.projectStatus == 6">
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
@@ -149,7 +148,7 @@
                             <p>{{ currentSelectData.companyName }}</p>
                         </div>
                     </a-form-item>
-                    <template v-if="tipModalType == 1">
+                    <template v-if="tipModalType == 'sortChange'">
                         <a-form-item label="当前队列" name="operationType">
                             <div class="operation-type">
                                 <p>第{{ currentSelectData.queueIndex }}位</p>
