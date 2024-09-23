@@ -108,7 +108,7 @@
         let data  = {
             companyName:val,
             page: 1,
-            pageSize: 10000,
+            pageSize: 100,
         }
         try {
             let res = await getCompanyPage(data)
