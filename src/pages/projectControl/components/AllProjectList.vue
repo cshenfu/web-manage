@@ -122,10 +122,6 @@
                 <div v-if="record.projectStatus == 9" class="status-content">
                     <div class="status-tag pending-icon">计算完成</div>
                 </div> -->
-
-                    <template v-if="record.projectStatus == 6 || record.projectStatus == 7 || record.projectStatus == 9">
-                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
-                    </template>
                 </div>
             </template>
         </table-list>
