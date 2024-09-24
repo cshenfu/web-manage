@@ -97,3 +97,7 @@ export async function getCompanyServiceDetailPage(data) {
 export async function getPackageList(data) {
     return await publicService.get('/admin-api/company/package/page', data);
 }
+// 客户模糊搜索
+export async function getCompanyLikeSearch(data) {
+    return await publicService.get('/admin-api/company/query/company/like', data);
+}

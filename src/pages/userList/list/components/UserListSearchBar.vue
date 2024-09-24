@@ -46,7 +46,7 @@
                 :options="useTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
-            <select-search
+            <!-- <select-search
                 show-search
                 class="search-item-box"
                 placeholder="客户名称"
@@ -59,7 +59,12 @@
                 @updateSearch="handleSearch"
                 @blur="restCompanyNameOptoninsFn"
                 style="width: 220px;"
-            ></select-search>
+            ></select-search> -->
+            <select-search-company-name 
+                ref="selectCompanyNameRef"
+                @updateSearchList="(val)=>handleSearch(val)"
+            >
+            </select-search-company-name>
             <select-search
                 class="search-item-box"
                 placeholder="绑定状态"
@@ -128,13 +133,12 @@
 </template>
 <script setup>
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
-    import SearchBar from '../../../../components/searchBar/SearchBar';
-    import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
+    import SearchBar from '@/components/searchBar/SearchBar';
+    import SelectSearch from '@/components/selectSearch/SelectSearch.vue'; 
+    import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
     import { reactive,ref,onMounted } from 'vue';
     import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,BIND_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS} from '../../user'
     import { getProvince, } from '@/api/modules/public';
-    import  {getCompanyPage} from '@/api/modules/user'
-    import { useDebounceFn } from '@vueuse/core'
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 用户状态
     const stopUseOptions = STOP_USER_STATUS_OPTIONS;
@@ -149,8 +153,7 @@
     // 绑定状态
     const bindTypeOptions = BIND_TYPE_OPTIONS
     // 用户列表
-    const companyNameOptonins = ref([])
-    const notFoundContent  = ref('')
+    const selectCompanyNameRef = ref(null)
     const searchKey = reactive({
         areaCode: [],
         companyname: null,
@@ -180,7 +183,10 @@
         isSelectOpen.value[type] = open;
     };
     // 搜索
-    const handleSearch = () => {
+    const handleSearch = (val) => {
+        if(val) {
+            searchKey[val.key] = val.value
+        }
         emit('handleSearch', searchKey);
     };
     // 重置
@@ -191,43 +197,9 @@
             }
         }
         searchKey.dateTime = []
+        selectCompanyNameRef.value.clearSearch()
         emit('resetSearch', searchKey);
     };
-    const handleSearchCompanyName = useDebounceFn(async(val) => {
-        if(!val) {
-            notFoundContent.value = ''
-            companyNameOptonins.value = []
-            return
-        }
-        console.log('search',val);
-        let data  = {
-            companyName:val,
-            page: 1,
-            pageSize: 100,
-        }
-        try {
-            let res = await getCompanyPage(data)
-            if(res.data?.list.length > 0) {
-                companyNameOptonins.value = res.data?.list.map(item => {
-                    return {
-                        label:item.companyName,
-                        value:item.companyName
-                    }
-                })
-            }else {
-                companyNameOptonins.value = []
-                notFoundContent.value = '未找到相关客户'
-
-            }
-
-        }catch(e) {
-            console.log(e);
-        }
-            
-    }, 300)
-    const restCompanyNameOptoninsFn = ()=> {
-        companyNameOptonins.value = []
-    }
     defineExpose({
         searchKey,
     });
