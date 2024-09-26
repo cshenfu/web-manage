@@ -173,8 +173,8 @@ const COMPANY_LEVEL_OPTIONS= [
 ]
 // 服务类型
 const PACKAGE_TYPE_OPTIONS= [
-    { value: 1, label: '试用套餐' },
-    { value: 0, label: '按次收费' },
+    { value: 0, label: '试用套餐' },
+    { value: 1, label: '按次收费' },
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
@@ -203,6 +203,71 @@ const filterData = (key, data) => {
     let result  = data.filter(item => item.value == key)
     return  result.length > 0 ?result[0].label : '--'
 }
+// 服务列表tabs
+const PACKAGE_TAB_LISTS = [
+    {
+        label: '全部',
+        value: 0,
+    },
+    {
+        label: '生效中',
+        value:  1,
+    }, 
+    {
+        label: '30天临到期',
+        value: 2,
+    }, 
+    {
+        label: '15天临到期',
+        value: 3,
+    }, 
+    {
+        label: '已到期',
+        value: 4,
+    },
+    {
+        label: '已结束',
+        value: 5,
+    },
+]
+const PACKAGE_TABLE_LIST_CLOUMN= [
+    {
+        title: '客户编码', 
+        dataIndex: 'companyCode',
+        selfHeader:'selfName'
+    },
+    {
+        title: '客户主体名称',
+        width:300,
+        scopedSlots: 'companyName',
+    },
+    {
+        title: '服务功能',
+        dataIndex: 'itemTypeName',
+    },
+    {
+        title: '服务类型',
+        dataIndex: 'isTryName',
+    },
+    {
+        title: '服务期限',
+        scopedSlots: 'packageTerm',
+    },
+    {
+        title: '总次数/剩余次数',
+        scopedSlots: 'packageCount',
+    },
+    {
+        title: '创建时间',
+        dataIndex: 'createTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:136,
+        fixed: 'right',
+    },
+]
 export{
     USER_TABLE_LIST_CLOUMN,
     DRAFT_TABLE_LIST_CLOUMN,
@@ -215,5 +280,7 @@ export{
     USER_STATUS_OPTIONS,
     BIND_TYPE_OPTIONS,
     SERVICE_TYPE_OPTIONS,
+    PACKAGE_TAB_LISTS,
+    PACKAGE_TABLE_LIST_CLOUMN,
     filterData
 }

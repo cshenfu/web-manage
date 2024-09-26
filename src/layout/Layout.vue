@@ -196,7 +196,10 @@
         headerIndex.value = result ? result.meta.headerKey : '';
         state.rootSubmenuKeys = getRootSubmenuKeys(navData.value);
         state.openKeys = result ? [result.meta.menuKey] : [];
-        state.selectedKeys[0] = result ? result.meta.activeKey : [];
+        state.selectedKeys[0] = result ? route.meta.activeKey : [];
+        if(route.meta.activeKey) {
+            sessionStorage.setItem('leftMenuActiveKey',route.meta.activeKey)
+        }
         return result;
     };
     // 递归查找路由children路径
