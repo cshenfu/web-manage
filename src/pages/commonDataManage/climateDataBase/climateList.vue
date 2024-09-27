@@ -1,7 +1,7 @@
 <template>
     <div class="climate-list-content">
         <div class="climate-content">
-            <searchBar ref="climateListRef" @getModeType="getModeType" @addEvent="showAddModal" @importFileEvent="showImportFileModal"></searchBar>
+            <searchBar ref="climateListRef" v-model:modeType="modeType" @getModeType="getModeType" @addEvent="showAddModal" @importFileEvent="showImportFileModal"></searchBar>
             <climateMap v-if="modeType =='a'"></climateMap>
             <List  v-if="modeType =='b'"></List>
         </div>
@@ -66,8 +66,7 @@
     })
     // 获取模式
     const getModeType=(val)=> {
-        modeType.value = val;
-        
+        // modeType.value = val;
     }
     const router = useRouter();
     // 新增导入

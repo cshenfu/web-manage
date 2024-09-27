@@ -108,7 +108,7 @@
     const page= ref({
         pageNo: 1,
         pageSize: 10,
-        total: 10000
+        total:0
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
         getTableData(userListRef.value.searchKey)
@@ -142,7 +142,7 @@
             areaCode: val.areaCode?val.areaCode[val.areaCode.length - 1] :'',
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            isFreeze: props.activeKey == -1? '': props.activeKey
+            isFreeze: props.activeKey == -1? '': props.activeKey,
         }
         data.dateTime = undefined
         let res = await getCompanyPage(data)

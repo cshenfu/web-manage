@@ -55,6 +55,10 @@
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     const deviceCapacityData = [
         {
+            label: '5MW以下',
+            value: '0',
+        },
+        {
             label: '5',
             value: '5',
         },

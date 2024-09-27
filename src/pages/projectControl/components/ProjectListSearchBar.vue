@@ -17,7 +17,7 @@
             @updateSearch="handleSearch"
         >
         </select-search>
-        <a-input
+        <!-- <a-input
             allowClear
             v-model:value="searchKey.companyName"
             placeholder="客户名称"
@@ -27,7 +27,12 @@
         <template #suffix>
             <iconpark-icon name="sousuo" size="12"></iconpark-icon>
         </template>
-        </a-input>
+        </a-input> -->
+        <select-search-company-name 
+            ref="selectCompanyNameRef"
+            @updateSearchList="(val)=>handleSearch(val)"
+        >
+        </select-search-company-name>
         <a-input
             allowClear
             v-model:value="searchKey.projectName"
@@ -43,9 +48,10 @@
   </SearchBar>
 </template>
 <script setup>
-import SearchBar from '../../../components/searchBar/SearchBar'
-import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
-import { reactive } from 'vue'
+import SearchBar from '@/components/searchBar/SearchBar'
+import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
+import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
+import { ref,reactive } from 'vue'
 const emit = defineEmits(['handleSearch','resetSearch'])
 const computedNodeData = [
     {
@@ -123,6 +129,7 @@ const projectTypeData = [
         value: 3,
     }
 ]
+const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
     node: null,
     itemType:null,
@@ -130,19 +137,22 @@ const searchKey = reactive({
     projectName:''
 });
 // 搜索
-const handleSearch = () => {
-    console.log(searchKey, 'searchKey');
+const handleSearch = (val) => {
+    if(val) {
+        searchKey[val.key] = val.value
+    }
     emit('handleSearch',searchKey)
 }
 // 重置
 const resetSearch = () => {
-  for (const key in searchKey) {
-      if (Object.hasOwnProperty.call(searchKey, key)) {
+    for (const key in searchKey) {
+        if (Object.hasOwnProperty.call(searchKey, key)) {
 
-          searchKey[key] = null;
-      }
-  }
-  emit('resetSearch',searchKey)
+            searchKey[key] = null;
+        }
+    }
+    selectCompanyNameRef.value.clearSearch()
+    emit('resetSearch',searchKey)
 }
 defineExpose({
     searchKey,

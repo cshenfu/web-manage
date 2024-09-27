@@ -351,7 +351,7 @@
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
-    import { useRouter, useRoute } from 'vue-router';
+    import { useRouter, useRoute} from 'vue-router';
     import dayjs from 'dayjs';
     import 'dayjs/locale/zh-cn';
     import { Modal, message } from 'ant-design-vue';
@@ -375,6 +375,7 @@
         1: '国企',
         2: '私企',
     };
+    console.log('有么有称呼',route);
     // 包含功能常量
     const featureOptions = reactive([
         {
@@ -545,6 +546,32 @@
         //     modalUlData.value = false;
         //     openTipsModal.value = true;
         // }
+        if(value == 1) {
+            let currentDate = dayjs();
+            let endOfMonth = currentDate.add(1, 'month');
+            let endOfMonthInclusive = endOfMonth.subtract(1, 'day');            
+            formState.value.rangeDate = [currentDate.format('YYYY-MM-DD'), endOfMonthInclusive.format('YYYY-MM-DD')];
+            formState.value.feature.length &&
+            formState.value.feature.forEach((ele, eleIndex) => {
+                formState.value.companyContactList[eleIndex] = {
+                    type: ele,
+                    price: 0,
+                    count:  1 ,
+                    isPresent: true,
+                };
+            });
+            formRef.value.validateFields()
+        }else {
+            formState.value.rangeDate =[]
+            formState.value.feature.forEach((ele, eleIndex) => {
+                formState.value.companyContactList[eleIndex] = {
+                    type: ele,
+                    price: null,
+                    count:  null,
+                    isPresent: false,
+                };
+            });
+        }
     };
     // 服务有误事件
     const errorPackage = () => {
@@ -602,17 +629,23 @@
                     } else {
                         endTime = dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59');
                     }
+                    let attachment = {}
+                    if(formState.value.file && formState.value.file.length){
+                        attachment.filename = formState.value.file[0]['fileName']
+                        attachment.objectKey = formState.value.file[0]['filePath']
+                    }
                     formatParams.push({
-                        attachment: {
-                            filename:
-                                formState.value.file && formState.value.file.length
-                                    ? formState.value.file[0]['fileName']
-                                    : '',
-                            objectKey:
-                                formState.value.file && formState.value.file.length
-                                    ? formState.value.file[0]['filePath']
-                                    : '',
-                        },
+                        // attachment: {
+                        //     filename:
+                        //         formState.value.file && formState.value.file.length
+                        //             ? formState.value.file[0]['fileName']
+                        //             : '',
+                        //     objectKey:
+                        //         formState.value.file && formState.value.file.length
+                        //             ? formState.value.file[0]['filePath']
+                        //             : '',
+                        // },
+                        attachment: attachment,
                         companyId: route.query.id,
                         endTime: endTime,
                         isPresent: ele.isPresent ? 1 : 0,
@@ -623,6 +656,9 @@
                         remark: formState.value.remark ? formState.value.remark : '',
                         startTime: startTime,
                     });
+                    if(!formatParams[eleIndex].attachment?.objectKey){
+                        delete formatParams[eleIndex].attachment
+                    }
                 });
                 // console.log(formatParams);
                 // debugger;
@@ -664,12 +700,11 @@
         console.log(formState.value.feature);
         formState.value.feature.length &&
             formState.value.feature.forEach((ele, eleIndex) => {
-                console.log(ele);
                 formState.value.companyContactList[eleIndex] = {
                     type: ele,
-                    price: null,
-                    count: null,
-                    isPresent: false,
+                    price: formState.value.packageType ==1 ? 0 : null,
+                    count: formState.value.packageType ==1 ? 1 : null,
+                    isPresent: formState.value.packageType ==1? true : false,
                 };
             });
     };

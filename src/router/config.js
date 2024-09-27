@@ -46,7 +46,7 @@ export const routes = [{
                             showBreadcrumb: true,
                             headerKey: 'operationCenterData',
                             menuKey: 'user',
-                            activeKey: 'userList',
+                            activeKey: "",
                         },
                     },
                     {
@@ -74,6 +74,27 @@ export const routes = [{
                         },
                     }
                 ]
+            },
+            {
+                path: '/package',
+                name: 'package',
+                component: () => import('@/pages/userList/packageList/index.vue'),
+                redirect: '/package/list',
+                meta: {
+                    title: '服务列表',
+                    showBreadcrumb: true,
+                },
+                children: [{
+                    path: '/package/list',
+                    name: 'packageList',
+                    component: () => import('@/pages/userList/packageList/list.vue'),
+                    meta: {
+                        title: '服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageList',
+                    },
+                }]
             },
             {
                 path: '/encrypt',
@@ -150,6 +171,18 @@ export const routes = [{
                         component: () => import('@/pages/projectControl/AutoProjectDetail.vue'),
                         meta: {
                             title: 'AI找风资源项目详情',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'project',
+                            activeKey: 'projectList',
+                        },
+                    }, 
+                    {
+                        path: '/projectContro/tdMapResult',
+                        name: 'tdMapResult',
+                        component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
+                        meta: {
+                            title: 'AI找风资源项目预览',
                             showBreadcrumb: true,
                             headerKey: 'operationCenterData',
                             menuKey: 'project',
@@ -943,6 +976,30 @@ export const routes = [{
                         }
                     }
                 ]
+            },
+            {
+                path: '/log',
+                name: 'logManage',
+                component: () => import('@/pages/systemManage/logManage/index.vue'),
+                redirect: '/log/user',
+                meta: {
+                    title: '用户端',
+                },
+                children: [
+                    {
+                        path: '/log/user',
+                        name:'userLog',
+                        component: () => import('@/pages/systemManage/logManage/userLog/userLog.vue'),
+                        meta: {
+                            title: '用户端日志',
+                            showBreadcrumb: true,
+                            headerKey: 'systemSettingsData',
+                            menuKey: 'logManage',
+                            activeKey: 'userLog',
+                            keepAlive: true
+                        }
+                    }
+                ]
             }
         ]
     },
@@ -950,5 +1007,13 @@ export const routes = [{
         path: '/operate/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
-    }
+    },
+    {
+        path: '/autoMapResult',
+        name: 'autoMapResult',
+        component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
+        meta: {
+            title: 'AI找风资源项目地图结果页',
+        },
+    },
 ];

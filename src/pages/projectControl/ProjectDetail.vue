@@ -633,7 +633,7 @@
         let str = '';
         if (data && JSON.parse(data).length > 0) {
             JSON.parse(data).forEach((item, itemIndex) => {
-                str += '<span style="display:block;margin: 10px 0">' + `点位${itemIndex + 1}：${item.lat},${item.lng}——${item.isBest == true ? '最优':'非最优'}` + '</span>'
+                str += '<span style="display:block;margin: 10px 0">' + `点位${itemIndex + 1}：${item.lng},${item.lat}——${item.isBest == true ? '最优':'非最优'}` + '</span>'
             })
             return str;
         } else {    
