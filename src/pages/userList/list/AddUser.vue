@@ -135,7 +135,7 @@
                             v-model:value="formState['companyProfile']"
                             placeholder="请输入客户简介"
                             showCount
-                            :maxlength="300"
+                            :maxlength="1000"
                             :rows="4"
                         />
                     </a-form-item>
