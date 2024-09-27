@@ -654,7 +654,9 @@
                                 break;
                         }
                         linkageRef.value.echo(linkAreaCode);
+                        console.log(linkAreaCode);
                     }
+                    
                     // 回显数据
                     const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况
@@ -862,6 +864,13 @@
             .validateFields()
             .then((values) => {
                 if (soilPropertyRef.value.formatGetData().length && !soilPropertyRef.value.errorMsg) {
+                    const soilPropertyData = soilPropertyRef.value.formatGetData();
+                    const soilProperty = soilPropertyData.map((item) => {
+                        return {
+                            ...item,
+                            geologyId: route.query.id,
+                        };
+                    });
                     const params = {
                         affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
                         areaLevel: selectData.value.code.length, // 1省2市3区
@@ -883,7 +892,7 @@
                         epa: formState.value.epa, // 场址地震动峰值加速度 epa
                         geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
                         geologyFileCondition: JSON.stringify(filesData),
-                        geologyRockSoilsReq: JSON.stringify(soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
+                        geologyRockSoilsReq: JSON.stringify(route.query.id ? soilProperty : soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
                         groundwaterDepth: formState.value.groundwaterDepth, // 地下水埋深
                         floodWaterLevel:
                             formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0

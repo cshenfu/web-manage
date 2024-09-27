@@ -23,6 +23,11 @@ const operationCenterData = [
         key: 'userList',
       },
       {
+        title: '服务列表',
+        url: '/package/list',
+        key: 'packageList',
+      },
+      {
         title: '加密管理',
         url: '/encrypt/list',
         key: 'encryptList',
@@ -226,6 +231,19 @@ const systemSettingsData = [
         headerKey:'systemSettingsData'
       }
     ]
+  },
+  {
+    title: '日志管理',
+    icon: 'rizhiguanli',
+    key: 'logManage',
+    children: [
+      {
+        title: '用户端',
+        url: '/log/user',
+        key: 'userLog',
+        headerKey:'systemSettingsData'
+      }, 
+    ]
   }
 ]
 const headMenuData = [
@@ -263,6 +281,8 @@ const menumData = {
 //   'bucketname': 'henry-test1',
 //   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 // }
+// 天地图Key
+const tdKey = '429657aadca28e2e467243852a0b388d';
 const obsClientInfo = {
   'ak': 'WOGGKSOY0GZHUPNQIRFI',
   'sk': 'DqvvV3kRrrK6aESxZQWabO45ufXuOkdz7B3iYB2W',
@@ -272,7 +292,6 @@ const obsClientInfo = {
   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
   'endPointShort': 'obs.cn-north-4.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
 }
-
 console.log(process.env.NODE_ENV, '----环境')
 
 
@@ -280,6 +299,6 @@ export {
     fileIconList,
     menumData,
     headMenuData,
-    obsClientInfo
-
+    obsClientInfo,
+    tdKey
 }

@@ -14,7 +14,7 @@
                     '--imgae-position': !collapsed ? '23px' : '18px',
                     '--imgae-margiin': !collapsed ? '30px' : '20px',
                     '--image-size-width': !collapsed ? '108px' : '72px',
-                    '--image-size-height': !collapsed ? '36px' : '24px',
+                    '--image-size-height': !collapsed ? '32px' : '24px',
                 }"
             >
             </div>
@@ -196,7 +196,10 @@
         headerIndex.value = result ? result.meta.headerKey : '';
         state.rootSubmenuKeys = getRootSubmenuKeys(navData.value);
         state.openKeys = result ? [result.meta.menuKey] : [];
-        state.selectedKeys[0] = result ? result.meta.activeKey : [];
+        state.selectedKeys[0] = result ? route.meta.activeKey : [];
+        if(route.meta.activeKey) {
+            sessionStorage.setItem('leftMenuActiveKey',route.meta.activeKey)
+        }
         return result;
     };
     // 递归查找路由children路径

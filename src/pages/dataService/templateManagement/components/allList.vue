@@ -498,6 +498,7 @@
                 if(res.data) {
                     message.success('更新成功')
                     addTemplateModal.value =  !addTemplateModal.value;
+                    addTemplateFormRef.value.resetFields()
                 }
 
             }).catch((err) => {
@@ -506,9 +507,11 @@
         }else {
             if(!formState.value.objectKey){
                 addTemplateModal.value =  !addTemplateModal.value;
+                addTemplateFormRef.value.resetFields()
                 return
             }
             cancelSaveData()
+            addTemplateFormRef.value.resetFields()
         }
     }
     // 取消上传
