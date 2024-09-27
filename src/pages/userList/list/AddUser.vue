@@ -134,6 +134,8 @@
                         <a-textarea
                             v-model:value="formState['companyProfile']"
                             placeholder="请输入客户简介"
+                            showCount
+                            :maxlength="200"
                             :rows="4"
                         />
                     </a-form-item>
