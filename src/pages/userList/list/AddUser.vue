@@ -37,6 +37,7 @@
                     >
                         <a-select
                             ref="select"
+                            :getPopupContainer="trigger => trigger.parentNode"
                             v-model:value="formState['companyType']"
                             style="width: 100%; box-shadow: none !important"
                             placeholder="请选择客户类型"
@@ -110,6 +111,7 @@
                                             value: 'regionCode',
                                             children: 'subList',
                                         }"
+                                        :getPopupContainer="trigger => trigger.parentNode"
                                         style="width: 100%"
                                         v-model:value="formState['address']['areaCode']"
                                         :options="customerAddressOptions"

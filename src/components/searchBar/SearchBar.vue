@@ -27,7 +27,7 @@
         display: flex;
         align-items: flex-start;
         height: 48px;
-        overflow: hidden;
+        // overflow: hidden;
         div {
             &.search-content {
                 flex: 1;

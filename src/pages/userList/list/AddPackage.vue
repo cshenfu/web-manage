@@ -71,6 +71,7 @@
                         <a-select
                             ref="select"
                             placeholder="请选择服务类型"
+                            :getPopupContainer="trigger => trigger.parentNode"
                             v-model:value="formState.packageType"
                             style="width: 100%"
                             @change="changePackageType"
@@ -95,6 +96,7 @@
                             valueFormat="YYYY-MM-DD"
                             :locale="locale"
                             style="width: 100%"
+                            :getCalendarContainer="trigger => trigger.parentNode"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
                         />
