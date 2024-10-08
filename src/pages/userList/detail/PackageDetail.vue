@@ -102,9 +102,9 @@ const initData = async()=> {
     
   }
 }
-onBeforeMount(() => {
+onBeforeMount(async() => {
+  await allDataFn()
   initData()
-  allDataFn()
 })
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')

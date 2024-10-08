@@ -5,6 +5,7 @@
             v-model:value="defaultSelect"
             placeholder="请选择"
             :style="{ width: width }"
+            :getPopupContainer="trigger => trigger.parentNode"
             @change="handleChange"
             @dropdownVisibleChange="openDropDown"
             v-bind="$attrs"
