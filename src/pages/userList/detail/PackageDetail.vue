@@ -33,7 +33,7 @@ import {getCompanyServiceDetail} from "@/api/modules/user"
 import {packageList} from '@/api/modules/package'
 const ALL_PACAKAGE_DATA = [
   {
-    name:'一键可研',
+    name:'一键风电可研',
     value:1,
   },
   {
