@@ -8,7 +8,7 @@
         </div> -->
         <div class="user-tabs" v-if="activeKey ==1">
             <ul class="user-tabs-ul">
-                <li class="user-tabs-li" @click="chooseTabs(1)" :class="itemType == 1 ? 'active' : ''">一键可研</li>
+                <li class="user-tabs-li" @click="chooseTabs(1)" :class="itemType == 1 ? 'active' : ''">一键风电可研</li>
                 <li class="user-tabs-li" @click="chooseTabs(3)" :class="itemType == 3 ? 'active' : ''">项目建议书</li>
             </ul>
         </div>
