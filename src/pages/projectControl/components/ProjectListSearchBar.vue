@@ -117,7 +117,7 @@ const computedNodeData = [
 ]
 const projectTypeData = [
     {
-        label: '一键可研',
+        label: '一键风电可研',
         value: 1,
     },
     {

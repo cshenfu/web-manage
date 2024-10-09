@@ -6,7 +6,7 @@
         </h1>
         <div class="flex-box">
             <div>
-                <header>一键可研</header>
+                <header>一键风电可研</header>
                 <a-row>
                     <a-col :span="8" @click="goJump(1, 1)">
                         <h2>{{ fanTemplateData.waitting }}</h2>
@@ -46,7 +46,7 @@
         </h1>
         <div class="flex-box">
             <div>
-                <header>一键可研</header>
+                <header>一键风电可研</header>
                 <a-row>
                     <a-col :span="8">
                         <h2>{{ sunTemplateData.waitting }}</h2>
