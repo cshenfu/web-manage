@@ -57,6 +57,7 @@
         total:0
     })
     watch(()=>props.activeKey,(val,oldVal)=> {
+        page.value.pageNo = 1;
         getTableData(userListRef.value.searchKey)
     })
     const loading = ref(true);
