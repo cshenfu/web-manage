@@ -1,7 +1,7 @@
 <template>
     <div class="add-current-geology">
         <linkage
-            v-show="!route.query.id"
+            v-if="!route.query.id"
             ref="linkageRef"
             @selectAddress="getSelectAddress"
             class="linkage"
@@ -501,7 +501,7 @@
 </template>
 
 <script setup>
-    import { ref, onMounted, onUnmounted } from 'vue';
+    import { ref, onMounted, onUnmounted, nextTick } from 'vue';
     import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
@@ -653,7 +653,13 @@
                                 linkAreaCode = [provinceObj, cityObj, districtObj];
                                 break;
                         }
-                        linkageRef.value.echo(linkAreaCode);
+                        // linkageRef.value.echo(linkAreaCode);
+                        nextTick(() => {
+                            getSelectAddress({
+                                data: linkAreaCode,
+                                type: res.data.areaLevel - 1
+                            })
+                        })
                         console.log(linkAreaCode);
                     }
                     
