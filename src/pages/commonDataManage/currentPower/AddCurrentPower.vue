@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage v-show="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <linkage v-if="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">
@@ -193,7 +193,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted,onUnmounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted,onUnmounted, watchEffect, computed, nextTick } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
@@ -426,9 +426,16 @@
                         linkAreaCode = [provinceObj, cityObj, districtObj];
                         break;
                 }
-                currentPowerLink.value.echo(linkAreaCode);
+                // currentPowerLink.value.echo(linkAreaCode);
+                nextTick(() => {
+                    getSelectAddress({
+                        data: linkAreaCode,
+                        type: res.data.rangeType - 1
+                    })
+                })
+                
             }
-            rangeType.value = res.data.rangeType;
+            // rangeType.value = res.data.rangeType;
         }
         console.log('详情', formState)
 
