@@ -947,6 +947,9 @@
                                 message.success('操作成功!');
                                 resetForm();
                                 geologyRockSoilRespList.value = [{}];
+                                if (route.query.status == 4) {
+                                    sessionStorage.setItem('reGetListData', true); 
+                                }
                                 router.push({
                                     path: '/geology/list',
                                 });
