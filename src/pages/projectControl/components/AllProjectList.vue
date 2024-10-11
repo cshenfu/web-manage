@@ -89,12 +89,12 @@
                     <template v-if="record.projectStatus == 6">
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
-                    <template v-if="record.projectStatus == 7 ||record.projectStatus == 9">
+                    <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
+                        <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
                         <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
-                            <span class="operation-btn-item" @click.stop="download(record, 1)">word下载</span>
-                            <span class="operation-btn-item" @click.stop="download(record, 2)">PDF下载</span>
-                            <span class="operation-btn-item" @click.stop="download(record, 3)">资源下载</span>
+                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 1)">word下载</span>
+                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 2)">PDF下载</span>
+                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源下载</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
