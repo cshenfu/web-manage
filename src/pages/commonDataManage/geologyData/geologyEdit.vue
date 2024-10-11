@@ -860,6 +860,11 @@
         const filesData = [geologyFileCondition];
         if (formState.value.suitRange == 2) {
             if (route.query.id) {
+                console.log(formState.value.rangeFile);
+                if (!formState.value.rangeFile.length) {
+                    message.error('请上传拐点坐标文件');
+                    return false;
+                }
                 formState.value.rangeFile[0].id = rangeFileId.value;
             }
             filesData.push(...formState.value.rangeFile);
@@ -942,6 +947,9 @@
                                 message.success('操作成功!');
                                 resetForm();
                                 geologyRockSoilRespList.value = [{}];
+                                if (route.query.status == 4) {
+                                    sessionStorage.setItem('reGetListData', true); 
+                                }
                                 router.push({
                                     path: '/geology/list',
                                 });
