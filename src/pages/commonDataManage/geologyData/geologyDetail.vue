@@ -149,7 +149,7 @@
                             : params.waterSoilErosion == 1
                               ? '弱腐蚀'
                               : params.waterSoilErosion == 2
-                              ? '一般腐蚀' : '强腐蚀'
+                              ? '强腐蚀' : ''
                     }}</p>
                 </a-col>
                 <a-col :span="8">
