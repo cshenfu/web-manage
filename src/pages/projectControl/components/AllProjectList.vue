@@ -1,5 +1,5 @@
 <template>
-    <div class="user-list">
+    <div class="user-list project-control-list">
         <project-list-search-bar
             ref="projectListRef"
             @handleSearch="handleSearch"
@@ -98,6 +98,7 @@
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
+                            <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
                         </template>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
@@ -217,6 +218,12 @@
                 </ul>
             </div>
         </a-modal>
+        <!-- AI找风资源调整 -->
+        <adjust-data-modal
+            v-if="openAdjustDataModal"
+            v-model:openTipsProjectModal="openAdjustDataModal" 
+            :currentData="currentSelectData">
+        </adjust-data-modal>
     </div>
 </template>
 
@@ -243,6 +250,7 @@
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {obsClientInfo} from '@/assets/js/static';
+    import AdjustDataModal from './AdjustDataModal.vue';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -619,6 +627,13 @@
         //         console.log('Cancel');
         //     },
         // });
+    }
+    // 调整
+    const openAdjustDataModal =ref(false)
+    const adjustDataBtn = (record) => {
+        console.log('调整',record);
+        currentSelectData.value = record;
+        openAdjustDataModal.value = true;
     }
     onBeforeMount(() => {});
     onMounted(() => {
