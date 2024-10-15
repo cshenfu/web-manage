@@ -169,6 +169,15 @@
             price: null,
         },
         {
+            name: '保险费率',
+            dataIndex: 'safeRate',
+            unit: '%',
+            default: 0.25,
+            price: null,
+            min: 0,
+            max: 1,
+        },
+        {
             name: '修理费（质保期内）',
             dataIndex: 'warrantyInFix',
             unit: '元/kW',
