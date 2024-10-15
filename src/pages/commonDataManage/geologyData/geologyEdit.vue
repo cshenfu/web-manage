@@ -550,12 +550,12 @@
             value: 1,
             label: '弱腐蚀',
         },
+        // {
+        //     value: 2,
+        //     label: '一般腐蚀',
+        // },
         {
             value: 2,
-            label: '一般腐蚀',
-        },
-        {
-            value: 3,
             label: '强腐蚀',
         },
     ];
