@@ -83,6 +83,39 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+const ADJUST_DATA_TABLE_LIST_CLOUMN = [
+    {
+        title: '标签',
+        dataIndex: 'label',
+    },
+    {
+        title: 'X',
+        dataIndex: 'x',
+    },
+    {
+        title: 'Y',
+        dataIndex: 'y',
+    },
+    {
+        title: 'Z',
+        dataIndex: 'z',
+    },
+    {
+        title: '年上网电量|(万kwh)',
+        dataIndex: 'yearPower',
+        selfHeader:'selfName'
+    },
+    {
+        title: '满发小时数 | (h)',
+        dataIndex: 'fullPowerHours',
+        selfHeader:'selfName'
+    },
+    {
+        title: '平均风速|(m/s)',
+        dataIndex: 'avgWindSpeed',
+        selfHeader:'selfName'
+    },
+]
 // 回显图片接口
 const getTowerImg = async (path) => {
     let result =''
@@ -99,6 +132,7 @@ const getTowerImg = async (path) => {
 }
 export{
     PROJECT_TABLE_LIST_CLOUMN,
-    getTowerImg
+    getTowerImg,
+    ADJUST_DATA_TABLE_LIST_CLOUMN
 
 }
