@@ -98,7 +98,8 @@
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
-                            <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
+                            <!-- Todo 暂时未联调 -->
+                            <!-- <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span> -->
                         </template>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
