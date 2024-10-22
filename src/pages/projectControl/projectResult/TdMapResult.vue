@@ -337,7 +337,7 @@
             }
         }
         .tdmap-result-map {
-            height: calc(100vh - 106px);
+            height: calc(100vh - 116px);
             margin-right: 16px
             // position: fixed;
             // top: 50px;
@@ -487,7 +487,7 @@
         }
         .generator-meter {
             background: #fff;
-            height: calc(100vh - 200px);
+            height: calc(100vh - 260px);
         }
         :deep(.tdt-infowindow-content-wrapper) {
             border-radius: 4px;
