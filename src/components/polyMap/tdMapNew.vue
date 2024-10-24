@@ -100,7 +100,6 @@
     // 添加多边形拐点
     const addPolygon = async (pointData, type) => {
         const points = formatPolygonData(pointData);
-        // console.log(points);
         if (!map) {
             await onInitMap();
         }

@@ -47,13 +47,13 @@
                                 <iconpark-icon name="exc"></iconpark-icon>
                                 <span>{{ file['name'] }}</span>
                                 <iconpark-icon @click="delFile(fileIndex)" class="file-del-icon"name="shanchu"></iconpark-icon>
-                                <template v-if="file.msg">
+                                <template v-if="fileMsg">
                                     <iconpark-icon
                                         name="jinggao"
                                         size="14px"
                                         class="upload-error-icon"
                                     ></iconpark-icon
-                                    >{{ file.msg }}
+                                    >{{ fileMsg }}
                                 </template>
                             </li>
                         </ul>
@@ -61,12 +61,13 @@
                 </a-descriptions>
                 <div class="user-tabs">
                     <ul class="user-tabs-ul">
-                        <li class="user-tabs-li" @click="chooseTabs(-1)" :class="activeKey == -1 ? 'active' : ''">原始数据</li>
-                        <li class="user-tabs-li" @click="chooseTabs(0)" :class="activeKey == 0 ? 'active' : ''">调整后数据</li>
+                        <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey == 1 ? 'active' : ''">原始数据</li>
+                        <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey == 2 ? 'active' : ''">调整后数据</li>
                     </ul>
                 </div>
             </div>
             <table-list
+                :height="400"
                 :isShowPage="false"
                 :loading="loading"
                 :tableData="powerData"
@@ -83,7 +84,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 import { message, Upload } from 'ant-design-vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import { exportExcel } from '@/utils/exportExcel';
-import { getPowerList } from '@/api/modules/autoResult.js';
+import { getPowerList,adjustPower } from '@/api/modules/autoResult.js';
 import {ADJUST_DATA_TABLE_LIST_CLOUMN} from '../projectList'
 import TableList from '@/components/tableList/TableList.vue';
 
@@ -98,32 +99,52 @@ const props = defineProps({
     }
 })
 const emit = defineEmits(['update:openTipsProjectModal'])
-const activeKey = ref(-1)
+const activeKey = ref(1)
 const chooseTabs = (index) => {
     activeKey.value = index
+    getPowerListEvent(index)
 }
-const powerData = ref([])
+const powerData = computed(() => {
+    let result = [];
+    result = activeKey.value ==1? oldPowerData.value : newPowerData.value;
+    return result;
+})
+const isUpload = ref(false)
+const fileMsg = ref('')
+const oldPowerData = ref([])
+const newPowerData = ref([])
 const loading = ref(false)
 const handleAdjustDataModal = (value) => {
-    if (value) {
-
-    } else {
-        emit('update:openTipsProjectModal', value)
-    }
+    oldPowerData.value = [];
+    newPowerData.value = [];
+    emit('update:openTipsProjectModal', false)
+    // if (value) {
+    //     if(isUpload.value){
+    //         emit('update:openTipsProjectModal', value)
+    //     }else{
+    //         message.error('请上传修改后数据')
+    //     }
+    // } else {
+    //     emit('update:openTipsProjectModal', value)
+    // }
 }
 
-// 请求发电量数据
-const getPowerListEvent = () => {
+// 请求原始的发电量数据
+const getPowerListEvent = (type) => {
+    let data = `${props.currentData.id}/${type}`
     loading.value = true;
-    getPowerList(props.currentData.id).then((res) => {
+    oldPowerData.value = [];
+    newPowerData.value = [];
+    getPowerList(data).then((res) => {
         if (res.code === 200) {
             loading.value = false;
-            powerData.value = res.data || [];
+            type == 1 ?  oldPowerData.value = res.data : newPowerData.value = res.data;
         }
     });
 };
 // 导出发电量Excel
 const exportDataPower = () => {
+    getPowerListEvent(1)
     const fields = [
         'label',
         'x',
@@ -137,6 +158,7 @@ const exportDataPower = () => {
         'avgWindSpeed',
         'rateWithWake',
         'airDensity',
+        'capacityCoefficient',
     ];
     const headers = [
         '标签',
@@ -151,12 +173,13 @@ const exportDataPower = () => {
         '平均风速（m/s）',
         '尾流折减率（%）',
         '空气密度（kg/m³）',
+        '容量系数'
     ];
     exportExcel(
-        powerData.value,
+        oldPowerData.value,
         fields,
         headers,
-        `${projectName.value}发电量表.xlsx`,
+        `${props.currentData.projectName}发电量表.xlsx`,
         '发电量表',
     );
 };
@@ -165,13 +188,12 @@ const isShowRequire = ref(false);
 // 上传前拦截
 const beforeUpload = (file) => {
     const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-    console.log(file, type);
     if (type == 'xlsx' || type == 'xls') {
         if (file.size / 1024 / 1024 > 100000) {
             message.error('文件最大限制为100M');
             return false || Upload.LIST_IGNORE;
         } else {
-            console.log(fileList);
+            // console.log(fileList);
         }
     } else {
         message.error('请上传xlsx、xls格式文件');
@@ -181,19 +203,36 @@ const beforeUpload = (file) => {
 };
 // 自定义上传逻辑
 const customRequest = async (file) => {
-    console.log('自定义上传', file);
+    try {
+        const formData = new FormData();
+        formData.append('file', file.file);
+        formData.append('projectId', props.currentData.id)
+        let res = await adjustPower(formData)
+        if(res.code ==200 && res.data) {
+            activeKey.value = 2
+            getPowerListEvent(2)
+            fileMsg.value = ''
+            isShowRequire.value = false
+        }else{
+            fileMsg.value = res.msg
+        }
+        
+    }catch(err) {
+        // console.log('上传出错',err);
+    }
 };
 
 // 删除文件
 const delFile = (index) => {
     fileList.value.splice(index, 1);
+    fileMsg.value = '';
     isShowRequire.value = true;
 };
 const  getContainer = ()=> {
     return document.querySelector(".project-control-list");
   }
 onBeforeMount(() => {
-    getPowerListEvent()
+    getPowerListEvent(1)
 })
 onMounted(() => {
 })
@@ -216,7 +255,7 @@ onMounted(() => {
     .export-data {
         color: #036b64;
         cursor: pointer;
-        margin-bottom: 10px;
+        // margin-bottom: 10px;
         margin-right: 20px;
         font-size: 14px;
     }

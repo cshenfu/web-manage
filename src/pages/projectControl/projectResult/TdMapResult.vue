@@ -159,7 +159,8 @@
     };
     // 请求发电量数据
     const getPowerListEvent = () => {
-        getPowerList(projectId.value).then((res) => {
+        let data = `${projectId.value}/1`
+        getPowerList(data).then((res) => {
             if (res.code === 200) {
                 powerData.value = res.data || [];
             }
@@ -292,6 +293,7 @@
             'avgWindSpeed',
             'rateWithWake',
             'airDensity',
+            'capacityCoefficient',
         ];
         const headers = [
             '标签',
@@ -306,6 +308,7 @@
             '平均风速（m/s）',
             '尾流折减率（%）',
             '空气密度（kg/m³）',
+            '容量系数'
         ];
         exportExcel(
             powerData.value,
