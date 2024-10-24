@@ -11,3 +11,7 @@ export async function getPowerList(projectId) {
 export async function getDevicePoint(projectId) {
     return await publicService.get(`/admin-api/system/project/device/devicePoint/${projectId}`);
 }
+// 项目发电量调整
+export async function adjustPower(data) {
+    return await publicService.post(`/admin-api/system/project/device/cas/import-power-excel`, data,{__isModifyHeader:true});
+}
