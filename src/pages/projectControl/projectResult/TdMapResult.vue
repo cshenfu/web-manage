@@ -159,7 +159,7 @@
     };
     // 请求发电量数据
     const getPowerListEvent = () => {
-        let data = `${projectId.value}/1`
+        let data = `${projectId.value}`
         getPowerList(data).then((res) => {
             if (res.code === 200) {
                 powerData.value = res.data || [];
