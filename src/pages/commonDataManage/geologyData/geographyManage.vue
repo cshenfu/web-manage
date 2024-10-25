@@ -242,8 +242,10 @@
                                 files: formatData,
                             };
                             if (key == 'ExistingRoad' || key == 'AreaOfAvoidance') {
-                                obj['type'] = element[subKey]['type'];
+                                console.log('避让选取的type类型',element[subKey])
+                                obj['type'] = element[subKey]['type'] || 1;
                             }
+                            console.log('处理完的obj',obj);
                             formatsSubFiles.push(obj);
                         }
                     }
