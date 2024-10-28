@@ -105,7 +105,7 @@ const ADJUST_DATA_TABLE_LIST_CLOUMN = [
         dataIndex: 'z',
     },
     {
-        title: '能量密度|(kW/m3)',
+        title: '能量密度|(W/m²)',
         width:120,
         dataIndex: 'energyDensity',
         selfHeader:'selfName'
@@ -123,7 +123,7 @@ const ADJUST_DATA_TABLE_LIST_CLOUMN = [
         selfHeader:'selfName'
     },
     {
-        title: '年上网电量|(万kwh)',
+        title: '年上网电量|(万kW·h)',
         dataIndex: 'yearPower',
         width:120,
         selfHeader:'selfName'
