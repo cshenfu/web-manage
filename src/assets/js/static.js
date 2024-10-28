@@ -58,7 +58,19 @@ const operationCenterData = [
         key: 'cluetList',
       }
     ]
-  }
+  },
+  // {
+  //   title: '辅助工具',
+  //   icon: 'xiansuoguanli',
+  //   key: 'assistantTools',
+  //   children: [
+  //     {
+  //       title: '添加水印',
+  //       url: '/tools',
+  //       key: 'addWatermark',
+  //     },
+  //   ]
+  // }
   // {
   //   title: '数据报表',
   //     icon: 'shujubaobiao',

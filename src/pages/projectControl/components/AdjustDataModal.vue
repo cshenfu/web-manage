@@ -113,6 +113,7 @@ const isUpload = ref(false)
 const fileMsg = ref('')
 const oldPowerData = ref([])
 const newPowerData = ref([])
+const exportData = ref([])
 const loading = ref(false)
 const handleAdjustDataModal = (value) => {
     oldPowerData.value = [];
@@ -130,21 +131,30 @@ const handleAdjustDataModal = (value) => {
 }
 
 // 请求原始的发电量数据
-const getPowerListEvent = (type) => {
+const getPowerListEvent = async (type,val) => {
     let data = `${props.currentData.id}/${type}`
-    loading.value = true;
-    oldPowerData.value = [];
-    newPowerData.value = [];
-    getPowerList(data).then((res) => {
-        if (res.code === 200) {
+    try {
+        let res = await getPowerList(data)
+        if ( res.data && res.data.length >0) {
             loading.value = false;
+            if(val){
+                exportData.value = res.data;
+                return 
+            }
+            oldPowerData.value = [];
+            newPowerData.value = [];
             type == 1 ?  oldPowerData.value = res.data : newPowerData.value = res.data;
+        }else {
+            loading.value = false;
+            type == 1 ?  oldPowerData.value = [] : newPowerData.value = [];
         }
-    });
+    } catch (error) {
+        
+    }
 };
 // 导出发电量Excel
-const exportDataPower = () => {
-    getPowerListEvent(1)
+const exportDataPower = async() => {
+    await getPowerListEvent(1,'down')
     const fields = [
         'label',
         'x',
@@ -175,8 +185,9 @@ const exportDataPower = () => {
         '空气密度（kg/m³）',
         '容量系数'
     ];
+    
     exportExcel(
-        oldPowerData.value,
+        exportData.value,
         fields,
         headers,
         `${props.currentData.projectName}发电量表.xlsx`,
