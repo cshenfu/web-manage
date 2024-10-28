@@ -6,7 +6,7 @@ export  async function refreshToken (){
         return promise
     }
     promise = new Promise(async(resolve)=> {
-        console.log('刷新token')
+        // console.log('刷新token')
         const resp =  await publicService.get('/admin-api/system/auth/refresh-token', {
             refreshToken: sessionStorage.getItem('refreshToken'),
         },{__isRefreshToken:true});
