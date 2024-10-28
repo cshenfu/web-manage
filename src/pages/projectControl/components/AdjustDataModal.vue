@@ -1,7 +1,7 @@
 <template>
     <tips-modal
         class="adjust-data-modal"
-        :width="'1000px'" 
+        :width="'1200px'" 
         :tipType="'success'" 
         :okText="'保存调整'"
         :openTipsModal.sync="openTipsProjectModal" 
