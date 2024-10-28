@@ -4,9 +4,8 @@
     </div>
   </template>
   
-  <script lang='ts'>
+  <script>
   import { reactive,toRefs,onBeforeMount,onMounted} from 'vue'
-  interface DataProps {}
   export default {}
   
   </script>
