@@ -23,7 +23,7 @@
                             <span class="adjust-data-content-label">调整数据:</span>
                         </template>
                         <div class="adjust-data-content-uoload">
-                            <p class="export-data" @click="exportDataPower(currentData)">下载原数据</p>
+                            <p class="export-data" @click="exportDataPower(currentData)">下载数据模版</p>
                             <div>
                                 <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
                                     v-model:file-list="fileList" :customRequest="customRequest"
@@ -163,8 +163,8 @@ const exportDataPower = async() => {
         'energyDensity',
         'theoryPower',
         'powerWithWake',
-        'yearPower',
-        'fullPowerHours',
+        // 'yearPower',
+        // 'fullPowerHours',
         'avgWindSpeed',
         'rateWithWake',
         'airDensity',
@@ -178,8 +178,8 @@ const exportDataPower = async() => {
         '能量密度（W/m²）',
         '理论发电量（MWh/a）',
         '考虑尾流发电量（MWh/a）',
-        '年上网电量（万kW·h）',
-        '满发小时数（h）',
+        // '年上网电量（万kW·h）',
+        // '满发小时数（h）',
         '平均风速（m/s）',
         '尾流折减率（%）',
         '空气密度（kg/m³）',

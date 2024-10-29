@@ -62,7 +62,7 @@ const operationCenterData = [
   // {
   //   title: '辅助工具',
   //   icon: 'gongju',
-  //   key: 'assistantTools',
+  //   key: 'toolsManagement',
   //   children: [
   //     {
   //       title: '添加水印',
