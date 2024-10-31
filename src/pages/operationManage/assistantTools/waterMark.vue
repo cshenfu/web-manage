@@ -11,6 +11,12 @@
           </template>
         </Upload>
       </a-form-item>
+      <a-form-item name="isFirstPage" label="首页水印" >
+        <a-radio-group v-model:value="formState.isFirstPage" name="radioGroup">
+          <a-radio :value="false">不加</a-radio>
+          <a-radio :value="true">加</a-radio>
+          </a-radio-group>
+      </a-form-item> 
       <a-form-item name="waterMarker" label="水印名称">
         <a-input style="width: 300px" v-model:value="formState['waterMarker']" placeholder="请输入水印名称"></a-input>
       </a-form-item>
@@ -18,7 +24,7 @@
         <template #label>
           <span class="special-label">文件下载</span>
         </template>
-        <span @click="downFIle(formState.filePath)">{{ formState.fileName }}</span>
+        <span class="special-label-down" @click="downFIle(formState.fileUrl)">{{ formState.fileName }}</span>
       </a-form-item>
       <a-row>
         <a-col :span="2" :offset="2" style="text-align: center">
@@ -39,6 +45,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, onUnmount
 import { useRoute, useRouter } from 'vue-router';
 import Upload from '@/components/upload/Upload';
 import { generateWaterMark, getWaterMark } from '@/api/modules/tools';
+import {getTempDownloadUrl} from '@/api/modules/public'
 
 const route = useRoute();
 const router = useRouter();
@@ -46,6 +53,7 @@ const waterMarkFormRef = ref(null);
 const timer = ref(null);
 const formState = ref({
   filePath: [],
+  isFirstPage:false,
   waterMarker:'',
   fileUrl: '',
   fileName: '',
@@ -69,6 +77,7 @@ const checkFilePathUpload = (rule, value, callback) => {
 const rules = {
   filePath: [{ required: true, fieldMessage: '请上传文件', validator: checkFilePathUpload, trigger: ['blur'] }],
   waterMarker: [{ required: true, message: '请填写水印名称', trigger: ['change'] }],
+  isFirstPage: [{ required: true, message: '请选择首页是否添加水印', trigger: ['change'] }],
 };
 const fileTypes = 'jpg,jpeg,png,pdf';
 // 获取文件
@@ -87,13 +96,14 @@ const onFinish = async (values) => {
       fileName: values.filePath[0].fileName,
       fileUrl: values.filePath[0].filePath,
       waterMarker: values.waterMarker,
+      isFirstPage:  values.isFirstPage,
     }
     let res = await generateWaterMark(data);
-    console.log('res', res);
+    // console.log('res', res);
     
-    if(res.code === 200){
+    if(res.code === 200 && res.data){
       isShowLoading.value = true
-      // getWaterMarkUrl(res.data.id)
+      getWaterMarkUrl(res.data)
     }else{
       isShowLoading.value = false
     }
@@ -106,8 +116,13 @@ const getWaterMarkUrl = async (id) => {
   // 轮询获取加密水印的地址
   timer.value = setInterval(async() => {
     try {
-      let res = await getWaterMark(id);
-      if (res.value.code === 200) {
+      let data = {
+        unitId:id
+      }
+      let res = await getWaterMark(data);
+      if (res.code === 200 && res.data) {
+        isShowLoading.value = false
+        clearInterval(timer.value)
         formState.value.fileUrl = res.data.fileUrl;
         formState.value.fileName = res.data.fileName;
         // a链接自动下载
@@ -118,11 +133,18 @@ const getWaterMarkUrl = async (id) => {
     }
   },5000)
 }
-// 下载文件
-const downFIle = (data) => {
-  if (data) {
-    window.open(data);
-  }
+// 下载模版
+const downFIle = async(record) => {
+  console.log('下载模版',record)
+    let data = `objectKey=${record}`
+    try {
+        let res = await getTempDownloadUrl(data)
+        if(res.code ===200 && res.data) {
+            window.open(res.data,'_blank')
+        }
+    }catch(err) {
+
+    }
 }
 onBeforeMount(() => {
   sessionStorage.setItem('obsPath', 'tools/waterMark/');
@@ -144,10 +166,6 @@ onUnmounted(() => {
   position: relative;
   .water-upload {
     margin-top: 0px;
-
-    .up-list {
-      margin-top: 12px !important;
-    }
 
     .tip {
       color: #7c8294;
@@ -177,6 +195,9 @@ onUnmounted(() => {
   }
   .special-label {
     margin-left: 10px
+  }
+  .special-label-down{
+    cursor: pointer;
   }
 }
 </style>

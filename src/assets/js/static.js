@@ -59,18 +59,18 @@ const operationCenterData = [
       }
     ]
   },
-  // {
-  //   title: '辅助工具',
-  //   icon: 'gongju',
-  //   key: 'toolsManagement',
-  //   children: [
-  //     {
-  //       title: '添加水印',
-  //       url: '/tools',
-  //       key: 'addWatermark',
-  //     },
-  //   ]
-  // }
+  {
+    title: '辅助工具',
+    icon: 'gongju',
+    key: 'toolsManagement',
+    children: [
+      {
+        title: '添加水印',
+        url: '/tools',
+        key: 'addWatermark',
+      },
+    ]
+  }
   // {
   //   title: '数据报表',
   //     icon: 'shujubaobiao',
