@@ -7,7 +7,7 @@
           @upFileList="(e) => getUploadFile(e, 'filePath')">
           <template #tip>
             <div class="tip">说明：资料支持格式为
-              JPG、PNG、doc、docx、pdf等类型，上限1个，文件最大5000M</div>
+              JPG、PNG、pdf等类型，上限1个，文件最大5000M</div>
           </template>
         </Upload>
       </a-form-item>
