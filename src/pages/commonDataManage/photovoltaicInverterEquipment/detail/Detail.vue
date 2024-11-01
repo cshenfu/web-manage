@@ -310,7 +310,7 @@
         TEMPERATURE_TABLE_LIST_CLOUMN,
         WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
         TOWER_INFORMATION_TABLE_LIST_CLOUMN,
-    } from '../windPowerEquipment';
+    } from '../photovoltaicInverterEquipment';
     import {getwindPowerDetail} from '@/api/modules/windPower.js';
     const route = useRoute();
     const powerDynamicsheader = ref([]);

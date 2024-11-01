@@ -14,7 +14,7 @@
 <script setup>
 import { reactive } from 'vue';
 import TableList from '@/components/tableList/TableList.vue';
-import { PROJECT_DETAIL_LOG } from '../../windPowerEquipment';
+import { PROJECT_DETAIL_LOG } from '../../photovoltaicModuleEquipment';
 // 操作日志表格表头
 const tableColumnLog = PROJECT_DETAIL_LOG;
 const tableDataLog = reactive([

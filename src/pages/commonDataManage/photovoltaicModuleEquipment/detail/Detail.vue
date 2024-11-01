@@ -7,11 +7,11 @@
         <div class="content-body">
             <a-row>
                 <a-col :span="8">
-                    <span>设备编号</span>
+                    <span>组件编号</span>
                     <p>{{devicePowerInfo?.deviceCode}}</p>
                 </a-col>
                 <a-col :span="8">
-                    <span>风机型号/名称</span>
+                    <span>组件型号</span>
                     <p>{{devicePowerInfo?.deviceModel}}</p>
                 </a-col>
                 <a-col :span="8">
@@ -21,39 +21,21 @@
             </a-row>
             <a-row>
                 <a-col :span="8">
-                    <span>MW类别</span>
-                    <p>{{devicePowerInfo?.deviceCapacity}}</p>
+                    <span>价格（元/kW）</span>
+                    <p>
+                        {{devicePowerInfo?.powerUnitPrice}}
+                    </p>
                 </a-col>
                 <a-col :span="8">
-                    <span>风机类型</span>
+                    <span>组件类型</span>
                     <p v-if="devicePowerInfo">
                         {{ getDeviceType[devicePowerInfo.deviceType] }}
                     </p>
                 </a-col>
                 <a-col :span="8">
-                    <span>功率调节类型</span>
+                    <span>组件容量（Wp）</span>
                     <p v-if="devicePowerInfo">
                         {{devicePowerInfo.powerType}}
-                    </p>
-                </a-col>
-            </a-row>
-            <a-row>
-                <a-col :span="8">
-                    <span>认证级别</span>
-                    <p>
-                        {{devicePowerInfo?.authLevel}}
-                    </p>
-                </a-col>
-                <a-col :span="8">
-                    <span>最大工作电流</span>
-                    <p>
-                        {{devicePowerInfo?.maxElectricity}}
-                    </p>
-                </a-col>
-                <a-col :span="8">
-                    <span>单价</span>
-                    <p>
-                        {{devicePowerInfo?.powerUnitPrice}}
                     </p>
                 </a-col>
             </a-row>
@@ -310,7 +292,7 @@
         TEMPERATURE_TABLE_LIST_CLOUMN,
         WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
         TOWER_INFORMATION_TABLE_LIST_CLOUMN,
-    } from '../windPowerEquipment';
+    } from '../photovoltaicModuleEquipment';
     import {getwindPowerDetail} from '@/api/modules/windPower.js';
     const route = useRoute();
     const powerDynamicsheader = ref([]);

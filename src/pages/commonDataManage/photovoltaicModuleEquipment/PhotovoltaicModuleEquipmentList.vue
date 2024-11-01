@@ -159,7 +159,7 @@ const getTableData = (val) => {
 // 表格进详情
 const getRowData = (row) => {
   router.push({
-    path: '/windEquipment/detail',
+    path: '/lightEquipment/detail',
     query: {
       id: row.id,
     },
@@ -171,7 +171,7 @@ const goDetail = (id, type) => {
   console.log(id);
   sessionStorage.setItem('detailType', type);
   router.push({
-    path: '/windEquipment/detail',
+    path: '/lightEquipment/detail',
     query: {
       id: id,
     }
