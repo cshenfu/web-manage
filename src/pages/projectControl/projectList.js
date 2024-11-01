@@ -86,33 +86,70 @@ const PROJECT_TABLE_LIST_CLOUMN= [
 const ADJUST_DATA_TABLE_LIST_CLOUMN = [
     {
         title: '标签',
+        width:100,
         dataIndex: 'label',
     },
     {
         title: 'X',
+        width:100,
         dataIndex: 'x',
     },
     {
         title: 'Y',
+        width:100,
         dataIndex: 'y',
     },
     {
         title: 'Z',
+        width:100,
         dataIndex: 'z',
     },
     {
-        title: '年上网电量|(万kwh)',
+        title: '能量密度|(W/m²)',
+        width:120,
+        dataIndex: 'energyDensity',
+        selfHeader:'selfName'
+    },
+    {
+        title: '理论发电量|（MWh/a）',
+        dataIndex: 'theoryPower',
+        width:120,
+        selfHeader:'selfName'
+    },
+    {
+        title: '考虑尾流发电量|（MWh/a）',
+        dataIndex: 'powerWithWake',
+        width:140,
+        selfHeader:'selfName'
+    },
+    {
+        title: '年上网电量|(万kW·h)',
         dataIndex: 'yearPower',
+        width:120,
         selfHeader:'selfName'
     },
     {
         title: '满发小时数 | (h)',
         dataIndex: 'fullPowerHours',
+        width:120,
         selfHeader:'selfName'
     },
     {
         title: '平均风速|(m/s)',
         dataIndex: 'avgWindSpeed',
+        width:120,
+        selfHeader:'selfName'
+    },
+    {
+        title: '尾流折减率|（%）',
+        dataIndex: 'rateWithWake',
+        width:120,
+        selfHeader:'selfName'
+    },
+    {
+        title: '空气密度|（kg/m³）',
+        width:120,
+        dataIndex: 'airDensity',
         selfHeader:'selfName'
     },
 ]
