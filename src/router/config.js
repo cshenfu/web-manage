@@ -509,6 +509,78 @@ export const routes = [{
                 ]
             },
             {
+                path: '/lightEquipment',
+                name: 'lightEquipment',
+                component: () => import('@/pages/commonDataManage/photovoltaicModuleEquipment/Index.vue'),
+                redirect: '/lightEquipment/list',
+                meta: {
+                    title: '光伏组件设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/lightEquipment/list',
+                        name: 'lightEquipmentList',
+                        component: () => import('@/pages/commonDataManage/photovoltaicModuleEquipment/PhotovoltaicModuleEquipmentList.vue'),
+                        meta: {
+                            title: '光伏组件设备库',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'lightTurbineData',
+                        },
+                    },
+                    {
+                        path: '/lightEquipment/detail',
+                        name: 'lightEquipmentDetail',
+                        component: () => import('@/pages/commonDataManage/photovoltaicModuleEquipment/detail/Detail.vue'),
+                        meta: {
+                            title: '设备详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'lightTurbineData',
+                        },
+                    }
+                ]
+            },
+            {
+                path: '/inverterEquipment',
+                name: 'inverterEquipment',
+                component: () => import('@/pages/commonDataManage/photovoltaicInverterEquipment/Index.vue'),
+                redirect: '/inverterEquipment/list',
+                meta: {
+                    title: '逆变器设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/inverterEquipment/list',
+                        name: 'inverterEquipmentList',
+                        component: () => import('@/pages/commonDataManage/photovoltaicInverterEquipment/PhotovoltaicInverterEquipmentList.vue'),
+                        meta: {
+                            title: '逆变器设备库',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'inverterTurbineData',
+                        },
+                    },
+                    {
+                        path: '/inverterEquipment/detail',
+                        name: 'inverterEquipmentDetail',
+                        component: () => import('@/pages/commonDataManage/photovoltaicInverterEquipment/detail/Detail.vue'),
+                        meta: {
+                            title: '设备详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'inverterTurbineData',
+                        },
+                    }
+                ]
+            },
+            {
                 path: '/electricalEquipment',
                 name: 'electricalEquipment',
                 component: () => import('@/pages/commonDataManage/electricalEquipment/index.vue'),
