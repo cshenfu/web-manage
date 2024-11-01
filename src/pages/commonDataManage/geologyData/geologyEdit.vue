@@ -320,9 +320,10 @@
                         <a-col :span="11" :offset="2"
                             ><a-form-item
                                 name="handleKeyword"
+                                class="noRequiredFormItem"
                                 :rules="[
                                     {
-                                        required: true,
+                                        required: false,
                                         message: '请选择地基处理关键字',
                                         trigger: 'blur',
                                     },
@@ -777,7 +778,7 @@
 
         bearingStratumInfo: '', // 持力层描述
         waterSoilErosion: null, // 水土腐蚀 0,1,2,3
-        handleKeyword: '', // 地基处理关键字
+        handleKeyword: null, // 地基处理关键字
         groundwaterDepth: '', // 地下水埋深
         locations: [], // 拐点坐标文件解析出来的数据
     });
