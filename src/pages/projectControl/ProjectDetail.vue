@@ -161,17 +161,26 @@
                         <template v-if="projectBuildCondition.cableLayingMethodDesc">
                             <p>{{ projectBuildCondition.cableLayingMethodDesc }}</p>
                         </template>
+                        <template v-else>
+                            <p>--</p>
+                        </template>
                     </a-col>
                     <a-col :span="8">
                         <span>覆冰厚度</span>
                         <template v-if="projectBuildCondition.iceThicknessDesc">
                             <p>{{ projectBuildCondition.iceThicknessDesc }}</p>
                         </template>
+                        <template v-else>
+                            <p>--</p>
+                        </template>
                     </a-col>
                     <a-col :span="8">
                         <span>电网污秽等级</span>
                         <template v-if="projectBuildCondition.powerGridDirtLevelDesc">
                             <p>{{ projectBuildCondition.powerGridDirtLevelDesc }}</p>
+                        </template>
+                        <template v-else>
+                            <p>--</p>
                         </template>
                     </a-col>
                     <a-col :span="8">

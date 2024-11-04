@@ -354,6 +354,7 @@
             }
             .img-list  {
                 width: 50px;
+                margin-top: 10px;
             }
         }
     }
