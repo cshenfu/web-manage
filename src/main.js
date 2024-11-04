@@ -20,7 +20,7 @@ app.directive('debounce', {
     beforeMount(el, binding) {
         let timer = null;
         el.addEventListener(binding.arg, (e) => {
-            console.log(e);
+            // console.log(e);
             timer && clearInterval(timer) && (timer = null)
             timer = setTimeout(binding.value, 500, e)
         })
