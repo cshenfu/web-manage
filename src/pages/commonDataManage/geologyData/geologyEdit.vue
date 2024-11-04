@@ -320,9 +320,10 @@
                         <a-col :span="11" :offset="2"
                             ><a-form-item
                                 name="handleKeyword"
+                                class="noRequiredFormItem"
                                 :rules="[
                                     {
-                                        required: true,
+                                        required: false,
                                         message: '请选择地基处理关键字',
                                         trigger: 'blur',
                                     },
@@ -705,6 +706,9 @@
                         geologyFileId.value = formState.value.geologyFileCondition[0].id;
                         console.log(geologyFileId.value);
                     }
+                    if (formState.value.handleKeyword == 0) {
+                        formState.value.handleKeyword = null;
+                    }
                     // 富文本内容处理
                     editorFormatFullPath(
                         res.data.regionalGeologyConditionEvaluation
@@ -777,7 +781,7 @@
 
         bearingStratumInfo: '', // 持力层描述
         waterSoilErosion: null, // 水土腐蚀 0,1,2,3
-        handleKeyword: '', // 地基处理关键字
+        handleKeyword: 0, // 地基处理关键字
         groundwaterDepth: '', // 地下水埋深
         locations: [], // 拐点坐标文件解析出来的数据
     });
@@ -913,7 +917,7 @@
                             formState.value.permafrostDepth || formState.value.permafrostDepth == 0
                                 ? formState.value.permafrostDepth
                                 : '', // 冻土深度
-                        handleKeyword: formState.value.handleKeyword, // 地基处理关键字
+                        handleKeyword: formState.value.handleKeyword ? formState.value.handleKeyword : 0, // 地基处理关键字
                         ld: formState.value.ld, // 场址地震基本烈
                         id: route.query.id ? route.query.id : '', // 主键id
                         locations:

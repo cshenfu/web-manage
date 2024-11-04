@@ -3,7 +3,8 @@ export const routes = [{
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
         redirect: '/user',
-        children: [{
+        children: [
+            {
                 path: '/user',
                 name: 'userListAll',
                 component: () => import('@/pages/userList/list/index.vue'),
@@ -235,6 +236,42 @@ export const routes = [{
                             headerKey: 'operationCenterData',
                             menuKey: 'clue',
                             activeKey: 'cluetList',
+                        },
+                    }, 
+                    {
+                        path: '/clue/add',
+                        name: 'addClue',
+                        component: () => import('@/pages/clue/AddClue'),
+                        meta: {
+                            title: '新增线索',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'clue',
+                            activeKey: 'cluetList',
+                        },
+                    }, 
+                ]
+            },
+            {
+                path: 'tools',
+                name: 'toolsManagement',
+                component: () => import('@/pages/operationManage/assistantTools/Index.vue'),
+                redirect: '/tools/watermark',
+                meta: {
+                    title: '辅助工具',
+                    showBreadcrumb: true,
+                },
+                children:[
+                    {
+                        path: '/tools/watermark',
+                        name: 'addWatermark',
+                        component: () => import('@/pages/operationManage/assistantTools/waterMark.vue'),
+                        meta: {
+                            title: '添加水印',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'toolsManagement',
+                            activeKey: 'addWatermark',
                         },
                     }, 
                     {
@@ -873,6 +910,43 @@ export const routes = [{
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
                             activeKey: 'mediumScaleData',
+                            keepAlive: true
+                        }
+                    },{
+                        path: '/mediumScale/edit',
+                        name: 'mediumScaleHandle',
+                        component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleHandle.vue'),
+                        meta: {
+                            title: '中尺度数据操作',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'mediumScaleData',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
+                path: '/inverter',
+                name: 'inverterManage',
+                component: () => import('@/pages/commonDataManage/inverterManage/index.vue'),
+                redirect: '/inverter/list',
+                meta: {
+                    title: '逆变器设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/inverter/list',
+                        name: 'inverterList',
+                        component: () => import('@/pages/commonDataManage/inverterManage/inverterList.vue'),
+                        meta: {
+                            title: '逆变器设备库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'inverterList',
                             keepAlive: true
                         }
                     },{

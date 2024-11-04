@@ -58,6 +58,18 @@ const operationCenterData = [
         key: 'cluetList',
       }
     ]
+  },
+  {
+    title: '辅助工具',
+    icon: 'gongju',
+    key: 'toolsManagement',
+    children: [
+      {
+        title: '添加水印',
+        url: '/tools',
+        key: 'addWatermark',
+      },
+    ]
   }
   // {
   //   title: '数据报表',
@@ -199,10 +211,17 @@ const dataServiceData = [
           url: '/costLibrary',
           key: 'costLibrary',
           headerKey:'dataServiceData'
-        },{
+        },
+        {
           title: '中尺度数据库',
           url: '/mediumScale',
           key: 'mediumScaleData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '逆变器设备库',
+          url: '/inverter',
+          key: 'inverterList',
           headerKey:'dataServiceData'
         },
       ],
