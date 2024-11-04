@@ -296,7 +296,6 @@
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
         }).then((res) => {
-            console.log(res);
             if (res.code == 200) {
                 page.value.total = res.data.total ? res.data.total : 0;
                 tableData.value = res.data.list || [];
