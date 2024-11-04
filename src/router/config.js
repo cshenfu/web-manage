@@ -930,7 +930,7 @@ export const routes = [{
             {
                 path: '/inverter',
                 name: 'inverterManage',
-                component: () => import('@/pages/commonDataManage/inverterManage/index.vue'),
+                component: () => import('@/pages/commonDataManage/inverterManage/Index.vue'),
                 redirect: '/inverter/list',
                 meta: {
                     title: '逆变器设备库',
