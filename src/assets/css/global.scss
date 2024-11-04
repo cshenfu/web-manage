@@ -41,11 +41,11 @@ $primary-color:#036B64;
     justify-content: center;
     margin: 8px 0 40px 0;
     &:hover {
-        color: #036B64;
+        color: $primary-color;
         cursor: pointer;
-        border: 1px solid #036B64;
+        border: 1px solid $primary-color;
         .put-away-icon {
-            color:#036B64;
+            color:$primary-color;
         }
     }
     .put-away-icon {
@@ -127,7 +127,7 @@ $primary-color:#036B64;
   background: #F2F7F7;
 }
 .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
-  background: #036b64;
+  background: $primary-color;
   color: #fff;
 }
 .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner:hover {
@@ -165,14 +165,14 @@ $primary-color:#036B64;
   display: flex;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #036B64;
+  color: $primary-color;
   // line-height: 20px;
   align-items: center;
   .operation-btn-item {
     padding-right: 15px;
     cursor: pointer;
     &:hover {
-      color: #036B64;
+      color: $primary-color;
       font-weight: bold;
     }
     &:last-child {
@@ -190,10 +190,10 @@ $primary-color:#036B64;
     padding: 10px 12px;
     text-align: center;
     cursor: pointer;
-    color: #036B64;
+    color: $primary-color;
     &:hover {
       background: #F2F7F7;
-      color: #036B64;
+      color: $primary-color;
       font-weight: bold;
     }
   }
@@ -202,7 +202,7 @@ $primary-color:#036B64;
 .operation-btn-column  {
   display: flex;
   font-size: 12px;
-  color: #036B64;
+  color: $primary-color;
   line-height: 20px;
   // justify-content: space-between;
   // align-items: center;
@@ -240,12 +240,12 @@ $primary-color:#036B64;
     }
   &:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover {
     background: #F2F7F7;
-    color: #036B64;
+    color: $primary-color;
     font-weight: bold;
   }
   .ant-menu-item-selected{
       background: #F2F7F7;
-      color: #036B64;
+      color: $primary-color;
       font-weight: bold;
     }
 }
@@ -258,7 +258,7 @@ $primary-color:#036B64;
 .ant-layout-sider-collapsed {
   .ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):hover{
     background: #F2F7F7;
-    color: #036B64;
+    color: $primary-color;
     font-weight: 500;
   }
   .ant-menu-submenu-selected {
@@ -277,14 +277,14 @@ $primary-color:#036B64;
 }
 .ant-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled){
   background-color: #ffffff !important;
-  color: #036B64 !important;
+  color: $primary-color !important;
 }
 .ant-cascader-dropdown .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover{
   background-color: #ffffff !important;
-  color: #036B64 !important;
+  color: $primary-color !important;
 }
 .ant-input-number-focused {
-  border-color:#036B64;
+  border-color:$primary-color;
   box-shadow: initial;
 }
 .ant-select-focused:where(.css-dev-only-do-not-override-5u20k2).ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-pagination-size-changer) .ant-select-selector{
@@ -298,7 +298,7 @@ $primary-color:#036B64;
   border-radius: 2px;
 }
 .ant-pagination .ant-pagination-item-active{
-  background-color: #036B64;
+  background-color: $primary-color;
   &:hover{
     a{
       color: #ffffff;
@@ -312,7 +312,7 @@ $primary-color:#036B64;
 .add-btn{
   width: 99px;
   height: 32px;
-  background: #036B64;
+  background: $primary-color;
   border-radius: 4px;
   position: absolute;
   top: -43px;
@@ -394,16 +394,16 @@ $primary-color:#036B64;
   border-radius: 4px;
 }
 .green {
-  color: #036b64;
+  color: $primary-color;
 }
 //自定义上传loading样式
 .loader-check {
   display: flex;
   .loader {  
       border: 2px solid #f3f3f3; /* Light grey */  
-      border-top: 2px solid #036B64 ; /* Blue */  
-      border-left: 2px solid #036B64 ; /* Blue */  
-      border-bottom: 2px solid #036B64 ; /* Blue */  
+      border-top: 2px solid $primary-color ; /* Blue */  
+      border-left: 2px solid $primary-color ; /* Blue */  
+      border-bottom: 2px solid $primary-color ; /* Blue */  
       border-radius: 80%;  
       width: 12px;  
       height: 12px;  
@@ -411,7 +411,7 @@ $primary-color:#036B64;
   }  
   .is-check-data {
       font-size: 12px;
-      color: #036B64;
+      color: $primary-color;
       line-height: 12px;
       margin-left: 5px;
   }
@@ -443,4 +443,9 @@ $primary-color:#036B64;
 }
 .ant-modal div[aria-hidden="true"] {
   display: none !important;
+}
+.ant-select-tree-node-selected{
+  background: transparent !important;
+  color: $primary-color !important;
+  font-weight: bold;
 }
