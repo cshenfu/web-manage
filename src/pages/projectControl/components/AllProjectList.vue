@@ -1,5 +1,5 @@
 <template>
-    <div class="user-list project-control-list">
+    <div class="user-list ">
         <project-list-search-bar
             ref="projectListRef"
             @handleSearch="handleSearch"

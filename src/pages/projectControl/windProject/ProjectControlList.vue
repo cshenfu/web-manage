@@ -58,7 +58,7 @@
 
 <script setup>
     import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
-    import AllProjectList from './components/AllProjectList.vue';
+    import AllProjectList from '../components/AllProjectList.vue';
     const activeKey = ref(null);
     const arr = ref([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const chooseTabs = (index) => {
@@ -66,6 +66,6 @@
     };
 </script>
 <style scoped lang="scss">
-    @import './projectControl.scss';
+    @import '../projectControl.scss';
     @import '@/assets/css/tabs.scss';
 </style>

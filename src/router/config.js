@@ -145,7 +145,7 @@ export const routes = [{
                 children: [{
                         path: '/projectContro/list',
                         name: 'projectControList',
-                        component: () => import('@/pages/projectControl/ProjectControlList.vue'),
+                        component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                         meta: {
                             title: '项目列表',
                             showBreadcrumb: false,
@@ -157,7 +157,7 @@ export const routes = [{
                     {
                         path: '/projectContro/detail',
                         name: 'projectDetail',
-                        component: () => import('@/pages/projectControl/ProjectDetail.vue'),
+                        component: () => import('@/pages/projectControl/windProject/ProjectDetail.vue'),
                         meta: {
                             title: '项目详情',
                             showBreadcrumb: true,
@@ -169,7 +169,7 @@ export const routes = [{
                     {
                         path: '/projectContro/autoDetail',
                         name: 'autoProjectDetail',
-                        component: () => import('@/pages/projectControl/AutoProjectDetail.vue'),
+                        component: () => import('@/pages/projectControl/windProject/AutoProjectDetail.vue'),
                         meta: {
                             title: 'AI找风资源项目详情',
                             showBreadcrumb: true,
@@ -193,7 +193,7 @@ export const routes = [{
                     {
                         path: '/projectContro/proposalDetail',
                         name: 'projectProposalDetail',
-                        component: () => import('@/pages/projectControl/ProjectProposalDetail.vue'),
+                        component: () => import('@/pages/projectControl/windProject/ProjectProposalDetail.vue'),
                         meta: {
                             title: '项目建议书详情',
                             showBreadcrumb: true,
@@ -205,7 +205,7 @@ export const routes = [{
                     {
                         path: '/projectContro/progress',
                         name: 'projectProgress',
-                        component: () => import('@/pages/projectControl/ProjectProgress.vue'),
+                        component: () => import('@/pages/projectControl/windProject/ProjectProgress.vue'),
                         meta: {
                             title: '项目进度',
                             showBreadcrumb: true,
@@ -950,15 +950,15 @@ export const routes = [{
                             keepAlive: true
                         }
                     },{
-                        path: '/mediumScale/edit',
-                        name: 'mediumScaleHandle',
-                        component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleHandle.vue'),
+                        path: '/inverter/detail',
+                        name: 'inverterDetail',
+                        component: () => import('@/pages/commonDataManage/inverterManage/inverterDetail.vue'),
                         meta: {
-                            title: '中尺度数据操作',
+                            title: '逆变器设备详情',
                             showBreadcrumb: true,
                             headerKey: 'dataServiceData',
                             menuKey: 'commonDataManage',
-                            activeKey: 'mediumScaleData',
+                            activeKey: 'inverterList',
                             keepAlive: true
                         }
                     }
