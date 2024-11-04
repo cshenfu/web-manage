@@ -211,10 +211,17 @@ const dataServiceData = [
           url: '/costLibrary',
           key: 'costLibrary',
           headerKey:'dataServiceData'
-        },{
+        },
+        {
           title: '中尺度数据库',
           url: '/mediumScale',
           key: 'mediumScaleData',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '逆变器设备库',
+          url: '/inverter',
+          key: 'inverterList',
           headerKey:'dataServiceData'
         },
       ],
