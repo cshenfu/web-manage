@@ -4,7 +4,7 @@
         <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
     </div>
     <inverter-list-search-bar @handleSearch="handleSearch" ref="inverterSearchRef"></inverter-list-search-bar>
-    <table-list id="currentPowerTable" class="user-table" :loading="loading" :tableData="dataList"
+    <table-list id="inverterListTable" class="user-table" :loading="loading" :tableData="dataList"
         :tableColumn="INVERTER_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
         <template #operation>
             <div class="operation-btn">
@@ -13,7 +13,7 @@
         </template>
     </table-list>
     <!-- 导入数据 -->
-    <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="updateLists"></import-file-modal>
+    <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
     <tips-modal
             :width="'490px'"
             title="删除提示"
@@ -41,6 +41,7 @@ import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 const route = useRoute();
 const router = useRouter();
 const importFileFlg = ref(false);
+const tipTitle =ref('')
 const inverterSearchRef = ref(null)
 const dataList = ref([1]);
 const loading = ref(false);

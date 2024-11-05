@@ -18,7 +18,7 @@
                 </div>
                 <template v-if="!problemList.length">
                     <div class="tuning-example"
-                        >导入前请先下载数据模版，<span @click="downloadFile()">下载模版</span></div
+                        >导入前请先下载数据模版，<span @click="downloadFile">下载模版</span></div
                     >
                     <a-upload
                         class="content-add-upload"
@@ -39,7 +39,6 @@
                         </div>
                     </a-upload>
                     <span v-show="isShowRequire" class="content-add-tip">请上传导入文件</span>
-                    <!-- <div class="tips-memo content-add-tip"> 说明：导入基于设备编号，相同设备编号会进行数据覆盖</div> -->
                     <ul v-if="fileList.length">
                         <li
                             v-for="(file, fileIndex) in fileList"
@@ -77,7 +76,7 @@
             default: false,
         },
     });
-    const emit = defineEmits(['updateLists',]);
+    const emits = defineEmits(['updateLists','update:importFileFlg']);
     const openTipsImportFileModal = ref(props.importFileFlg);
     watch(
         () => props.importFileFlg,
@@ -150,11 +149,12 @@
                 return;
             }
             console.log(fileList.value);
-            // emit('updateLists', false);
+            // emits('updateList', false);
         } else {
             fileList.value = [];
             isShowRequire.value = false;
-            emit('updateLists', false);
+            emits('updateList', false);
+            emits('update:importFileFlg',false);
         }
     };
     const showFileErrorInfo = () => {
