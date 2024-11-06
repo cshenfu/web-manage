@@ -1,8 +1,4 @@
 <template>
-
-     <div class="user-tabs">
-        <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div>
-    </div>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
             <select-search
@@ -65,11 +61,6 @@
         code:''
     });
     const statusData = ref([]);
-    const goPath = () => {
-        router.push({
-            // path: '/currentPower/add',
-        })
-    }
     // 搜索
     const handleSearch = () => {
         emit('handleSearch', searchKey.value)
@@ -86,11 +77,12 @@
     onMounted(async() => {
         handleSearch()
     });
+    defineExpose({
+        searchKey,
+    })
 </script>
 <style lang="scss" scoped>
-.user-tabs {
-    margin-bottom: 12px
-}
+
     .search-item-box {
         margin-right: 12px;
         margin-bottom: 16px;

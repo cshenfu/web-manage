@@ -3,7 +3,7 @@
         <Information :dataInfo="currentProject || {}" :showMore="false"></Information>
         <div class="detail-component">
             <h4 class="content-title">
-                <img src="../../assets/img/user/detail-title.png" alt="" />
+                <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目基本信息
             </h4>
             <div class="content-body">
@@ -84,7 +84,7 @@
                 </a-row>
             </div>
             <h4 class="content-title">
-                <img src="../../assets/img/user/detail-title.png" alt="" />
+                <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目建设条件
             </h4>
             <div class="content-body">
@@ -230,7 +230,7 @@
                 </a-row>
             </div>
             <h4 class="content-title">
-                <img src="../../assets/img/user/detail-title.png" alt="" />
+                <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目投资设置
             </h4>
             <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
@@ -243,18 +243,18 @@
     </div>
 </template>
 <style scoped lang="scss">
-    @import './ProjectDetail.scss';
+    @import '../ProjectDetail.scss';
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
     import {useRoute} from 'vue-router';
-    import Information from '../userList/detail/components/Information.vue';
-    import EditTable from './components/editTable/EditTable.vue';
-    import ProjectLog from './components/Log/Log.vue';
-    import { getProjectDetail } from '../../api/modules/projectManage';
+    import Information from '../../userList/detail/components/Information.vue';
+    import EditTable from '../components/editTable/EditTable.vue';
+    import ProjectLog from '../components/Log/Log.vue';
+    import { getProjectDetail } from '@/api/modules/projectManage';
     import {useObsUpload} from '@/components/obsClient/obsUpload';
     import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
-    import {getTowerImg} from './projectList'
+    import {getTowerImg} from '../projectList'
     import ObsClient from 'esdk-obs-browserjs';
     import {
     obsClientInfo
