@@ -1000,6 +1000,43 @@ export const routes = [{
                 ]
             },
             {
+                path: '/inverter',
+                name: 'inverterManage',
+                component: () => import('@/pages/commonDataManage/inverterManage/Index.vue'),
+                redirect: '/inverter/list',
+                meta: {
+                    title: '逆变器设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/inverter/list',
+                        name: 'inverterList',
+                        component: () => import('@/pages/commonDataManage/inverterManage/inverterList.vue'),
+                        meta: {
+                            title: '逆变器设备库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'inverterList',
+                            keepAlive: true
+                        }
+                    },{
+                        path: '/mediumScale/edit',
+                        name: 'mediumScaleHandle',
+                        component: () => import('@/pages/commonDataManage/mediumScale/components/mediumScaleHandle.vue'),
+                        meta: {
+                            title: '中尺度数据操作',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'mediumScaleData',
+                            keepAlive: true
+                        }
+                    }
+                ]
+            },
+            {
                 path: '/staffManage',
                 name: 'staffManage',
                 component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),
