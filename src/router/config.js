@@ -965,6 +965,43 @@ export const routes = [{
                 ]
             },
             {
+                path: '/photovoltaic',
+                name: 'photovoltaicManage',
+                component: () => import('@/pages/commonDataManage/photovoltaicEquipmentManage/Index.vue'),
+                redirect: '/photovoltaic/list',
+                meta: {
+                    title: '光伏组件设备库',
+                    showBreadcrumb: true,
+                },
+                children: [
+                    {
+                        path: '/photovoltaic/list',
+                        name: 'photovoltaicList',
+                        component: () => import('@/pages/commonDataManage/photovoltaicEquipmentManage/photovoltaicEquipmentList.vue'),
+                        meta: {
+                            title: '光伏组件设备库列表',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'photovoltaicList',
+                            keepAlive: true
+                        }
+                    }, {
+                        path: '/photovoltaic/detail',
+                        name: 'photovoltaicDetail',
+                        component: () => import('@/pages/commonDataManage/photovoltaicEquipmentManage/photovoltaicDetail.vue'),
+                        meta: {
+                            title: '光伏组件设备库详情',
+                            showBreadcrumb: true,
+                            headerKey: 'dataServiceData',
+                            menuKey: 'commonDataManage',
+                            activeKey: 'photovoltaicList',
+                            keepAlive: true
+                        }
+                    },
+                ]
+            },
+            {
                 path: '/staffManage',
                 name: 'staffManage',
                 component: () => import('@/pages/systemManage/organizationManage/staffManage/index.vue'),

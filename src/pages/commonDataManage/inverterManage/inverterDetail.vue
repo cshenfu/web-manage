@@ -138,13 +138,11 @@
     }
 
     onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
     });
     onMounted(() => {
         if (route.query.id) {
             getDetailInfo();     
         }
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     const getDetailInfo = () => {
         getwindPowerDetail(route.query.id).then(res => {
