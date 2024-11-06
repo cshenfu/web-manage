@@ -147,18 +147,6 @@ const dataServiceData = [
           headerKey:'dataServiceData'
         },
         {
-          title: '光伏组件设备库',
-          url: '/lightEquipment',
-          key: 'lightTurbineData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '逆变器设备库',
-          url: '/inverterEquipment',
-          key: 'inverterTurbineData',
-          headerKey:'dataServiceData'
-        },
-        {
           title: '电网现状数据库',
           url: '/currentPower',
           key: 'gridCurrentData',
