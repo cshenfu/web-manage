@@ -3,31 +3,34 @@
       <div class="user-tabs">
           <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
       </div>
-      <photovoltaic-list-search-bar @handleSearch="handleSearch" ref="photovoltaicSearchRef"></photovoltaic-list-search-bar>
-      <table-list id="photovoltaicListTable" class="user-table" :loading="loading" :tableData="dataList"
-          :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
-          <template #operation>
-              <div class="operation-btn">
-                  <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
-                  <span class="operation-btn-item" @click.stop="uploadImg(record)">上传图片</span>
-              </div>
-          </template>
-      </table-list>
-      <!-- 导入数据 -->
-      <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
-      <tips-modal
-          :width="'490px'"
-          title="删除提示"
-          :tipType="'danger'"
-          class="tip-content-modal"
-          :okText="'确定删除'"
-          :openTipsModal.sync="openTipsClimateModal"
-          @handleChangeFileModal="handleChangeClose"
-      >
-          <template #contentBody>
-              <span class="modalTip">确定删除该数据么？</span>
-          </template>
-      </tips-modal>
+    <photovoltaic-list-search-bar @handleSearch="handleSearch" ref="photovoltaicSearchRef"></photovoltaic-list-search-bar>
+    <table-list id="photovoltaicListTable" class="user-table" :loading="loading" :tableData="dataList"
+        :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
+        <template #operation="{record}">
+            <div class="operation-btn">
+                <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
+                <span class="operation-btn-item" @click.stop="uploadImg(record)">上传图片</span>
+            </div>
+        </template>
+    </table-list>
+    <!-- 导入数据 -->
+    <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
+    <!-- 删除 -->
+    <tips-modal
+        :width="'490px'"
+        title="删除提示"
+        :tipType="'danger'"
+        class="tip-content-modal"
+        :okText="'确定删除'"
+        :openTipsModal.sync="openTipsClimateModal"
+        @handleChangeFileModal="handleChangeClose"
+    >
+        <template #contentBody>
+            <span class="modalTip">确定删除该数据么？</span>
+        </template>
+    </tips-modal>
+    <!-- 上传图片 -->
+    <upload-photovoltaic-img v-model:upLoadImgFlg="upLoadImgFlg"></upload-photovoltaic-img>
     </div>
   </template>
   
@@ -39,6 +42,7 @@
   import {PHOTOVOLTAIC_TABLE_LIST_CLOUMN} from './photovoltaicEquipment';
   import ImportFileModal from './components/ImportFileModal.vue';
   import TipsModal from '@/components/tipsDialog/TipsModal.vue';
+  import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
   
   const router = useRouter();
   const route = useRoute();
@@ -96,9 +100,10 @@
       }
   };
   // 上传图片
+  const upLoadImgFlg = ref(false)
   const uploadImg = (val) => {
     console.log('上传图片', val);
-    
+    upLoadImgFlg.value =    true
   }
   const goPath = () => {
       importFileFlg.value = true;
