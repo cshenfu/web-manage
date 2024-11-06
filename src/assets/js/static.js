@@ -176,52 +176,58 @@ const dataServiceData = [
         //   key: 'gridDirtyData',
         //   headerKey:'dataServiceData'
         // },
-        {
-          title: '水保数据库',
-          url: '/waterConservayion',
-          key: 'waterConservayionData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '环评数据库',
-          url: '/environment',
-          key: 'environmentData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '电气设备库',
-          url: '/electricalEquipment',
-          key: 'electricalData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: 'CAD制图资源',
-          url: '/cadDrawwing',
-          key: 'cadDrawingData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '设计标准规范管理',
-          url: '/design',
-          key: 'designData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '项目造价库',
-          url: '/costLibrary',
-          key: 'costLibrary',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '中尺度数据库',
-          url: '/mediumScale',
-          key: 'mediumScaleData',
-          headerKey:'dataServiceData'
-        },
+        // {
+        //   title: '水保数据库',
+        //   url: '/waterConservayion',
+        //   key: 'waterConservayionData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '环评数据库',
+        //   url: '/environment',
+        //   key: 'environmentData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '电气设备库',
+        //   url: '/electricalEquipment',
+        //   key: 'electricalData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: 'CAD制图资源',
+        //   url: '/cadDrawwing',
+        //   key: 'cadDrawingData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '设计标准规范管理',
+        //   url: '/design',
+        //   key: 'designData',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '项目造价库',
+        //   url: '/costLibrary',
+        //   key: 'costLibrary',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '中尺度数据库',
+        //   url: '/mediumScale',
+        //   key: 'mediumScaleData',
+        //   headerKey:'dataServiceData'
+        // },
         {
           title: '逆变器设备库',
           url: '/inverter',
           key: 'inverterList',
+          headerKey:'dataServiceData'
+        },
+        {
+          title: '光伏组件设备库',
+          url: '/photovoltaic',
+          key: 'photovoltaicList',
           headerKey:'dataServiceData'
         },
       ],
