@@ -644,7 +644,7 @@
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 16px 0px 52px 0;
+        padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;

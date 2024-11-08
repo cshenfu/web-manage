@@ -21,10 +21,10 @@ export async function submitFileGeology(data) {
 export async function updateGeology(data) {
     return await publicService.post('/admin-api/basic/geology/updateGeology', data);
 }
-// 当前城市级别是否包含数据
-export async function isHaveDataByAreaLevel(data) {
-    return await publicService.get('/admin-api/basic/geology/isHaveDataByAreaLevel', data);
-}
+// 当前城市级别是否包含数据 (废弃)
+// export async function isHaveDataByAreaLevel(data) {
+//     return await publicService.get('/admin-api/basic/geology/isHaveDataByAreaLevel', data);
+// }
 // 删除地质数据
 export async function deleteGeology(data) {
     return await publicService.get('/admin-api/basic/geology/deleteGeology', data);

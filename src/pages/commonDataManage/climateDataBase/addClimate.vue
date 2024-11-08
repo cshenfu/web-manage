@@ -61,7 +61,6 @@
         padding: 24px 0 24px 24px;
         display: flex;
         .component-content {
-            margin-left: 26px;
             flex: 1;
             .add-power-right-content {
                 height: calc(100vh - 190px);

@@ -103,11 +103,11 @@
   <style scoped lang='scss'>
   .inverter-list{
       background-color: #fff;
-      padding: 32px 24px  16px 24px;
+      padding: 24px 24px  16px 24px;
       position: relative;
       min-height: calc(100vh - 120px);
       .user-tabs {
-          margin-bottom: 12px
+        //   margin-bottom: 12px
       }
   }
   </style>
