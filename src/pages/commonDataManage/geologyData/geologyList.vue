@@ -490,6 +490,7 @@
                 deleteGeology({ geologyId: currentData.value.id })
                     .then((res) => {
                         if (res && res.code == 200) {
+                            openFormData.value.reason = '';
                             message.success('删除成功');
                             emits('reGetListData');
                             openTipsUpdateStatus.value = false;
@@ -514,6 +515,7 @@
                         })
                             .then((res) => {
                                 if (res && res.code == 200) {
+                                    openFormData.value.reason = '';
                                     message.success('操作成功');
                                     emits('reGetListData');
                                     openFormRef.value.resetFields();

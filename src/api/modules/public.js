@@ -1,7 +1,7 @@
 import { publicService } from '@/api/base';
 //获取全国地址信息
 export async function getProvince() {
-    return await publicService.get('/admin-api/admin/system/base/area/all/area');
+    return await publicService.get('/admin-api/basic/area/all/area');
 }
 // 生成文档随机唯一标识
 export function uniqueIdentification() {
@@ -22,9 +22,9 @@ export async function getTempUrl(data) {
 }
 // 获取临时obs token凭证
 export async function getCertificate(data) {
-    return await publicService.get('/admin-api/system/obs/get/temp-certificate',data);
+    return await publicService.get('/admin-api/basic/obs/get/temp-certificate',data);
 }
 // 获取临时下载地址
 export async function getTempDownloadUrl(data) {
-    return await publicService.get(`/admin-api/system/obs/get/temp-url?${data}`);
+    return await publicService.get(`/admin-api/basic/obs/get/temp-url?${data}`);
 }

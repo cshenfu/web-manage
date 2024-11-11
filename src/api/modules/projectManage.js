@@ -1,37 +1,37 @@
 import { publicService } from '@/api/base';
 // 项目列表
 export async function getProjectList(data) {
-    return await publicService.get('/admin-api/system/project/list/page', data);
+    return await publicService.get('/admin-api/wind/project/list/page', data);
 }
 // 项目详情
 export async function getProjectDetail(data) {
-    return await publicService.get('/admin-api/system/project/get/' + data);
+    return await publicService.get('/admin-api/wind/project/get/' + data);
 }
 // 重新计算
 export async function againProject(data) {
-    return await publicService.put('/admin-api/system/project/again/' + data);
+    return await publicService.put('/admin-api/wind/project/again/' + data);
 }
 // 重启计算
 export async function restartProject(data) {
-    return await publicService.put('/admin-api/system/project/restart/' + data);
+    return await publicService.put('/admin-api/wind/project/restart/' + data);
 }
 // 终止计算
 export async function stopProject(data) {
-    return await publicService.put('/admin-api/system/project/stop' , data);
+    return await publicService.put('/admin-api/wind/project/stop' , data);
 }
 // 调整队列
 export async function updateQueue(data) {
-    return await publicService.put('/admin-api/system/project/update-queue', data);
+    return await publicService.put('/admin-api/wind/project/update-queue', data);
 }
 // 资源下载
 export async function downloadReportFile(data) {
-    return await publicService.get('/admin-api/system/project/reportfile/get/' + data);
+    return await publicService.get('/admin-api/wind/project/reportfile/get/' + data);
 }
 // 审核项目
 export async function updateStatus(data) {
-    return await publicService.put(`/admin-api/system/project/update-status/${data}`);
+    return await publicService.put(`/admin-api/wind/project/update-status/${data}`);
 }
 // 项目删除
 export async function deleteProject(projectId) {
-    return await publicService.del('/admin-api/system/project/delete/' + projectId);
+    return await publicService.del('/admin-api/wind/project/delete/' + projectId);
 }

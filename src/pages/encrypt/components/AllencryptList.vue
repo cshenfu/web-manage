@@ -162,7 +162,7 @@ import { message } from 'ant-design-vue';
         stateValue.value = type;
         openModal.value = true;
         tipTitle.value = type ? '启用提示' : '停用提示';
-        tipContent.value = type ? '确定启用该客户的账号么？' : '确定停用该设备么？'
+        tipContent.value = type ? '确定启用该设备么？' : '确定停用该设备么？'
     };
     const handleModal = (value) => {
         if (value) {

@@ -483,7 +483,7 @@
     };
     onMounted(() => {
         if (route.query.id) {
-            getAcidRainDetail(router.query.id);
+            getAcidRainDetail(route.query.id);
         }
     });
     const saveData = () => {
