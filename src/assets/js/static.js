@@ -45,11 +45,11 @@ const operationCenterData = [
         url: '/projectContro/list',
         key: 'projectList',
       },
-      {
-        title: '光伏项目',
-        url: '/projectContro/light/list',
-        key: 'lightProjectControList',
-      },
+      // {
+      //   title: '光伏项目',
+      //   url: '/projectContro/light/list',
+      //   key: 'lightProjectControList',
+      // },
     ],
   },
   {
@@ -223,18 +223,18 @@ const dataServiceData = [
         //   key: 'mediumScaleData',
         //   headerKey:'dataServiceData'
         // },
-        {
-          title: '逆变器设备库',
-          url: '/inverter',
-          key: 'inverterList',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '光伏组件设备库',
-          url: '/photovoltaic',
-          key: 'photovoltaicList',
-          headerKey:'dataServiceData'
-        },
+        // {
+        //   title: '逆变器设备库',
+        //   url: '/inverter',
+        //   key: 'inverterList',
+        //   headerKey:'dataServiceData'
+        // },
+        // {
+        //   title: '光伏组件设备库',
+        //   url: '/photovoltaic',
+        //   key: 'photovoltaicList',
+        //   headerKey:'dataServiceData'
+        // },
       ],
   },
 ]
