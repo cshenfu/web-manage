@@ -419,6 +419,7 @@ const getUploadFile = (val, type) => {
 }
 // 校验数据的格式
 const handleChangeCheckModal = (val) => {
+    console.log('-----',val)
     if (val) {
         checkFormRef.value
             .validateFields()

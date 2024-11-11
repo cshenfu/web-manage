@@ -186,7 +186,7 @@ const getTableData = async (val) => {
                     'isDisabledName': handleStatus(item.isDisable).label,
                     'statusClassName': handleStatus(item.status).class,
                     'disabledClassName': handleStatus(item.isDisable).class,
-                    'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                    'createTime':item.createTime?dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'):'--',
                 };
             });
             page.value.total = res.data.total;
