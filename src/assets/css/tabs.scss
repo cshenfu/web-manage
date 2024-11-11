@@ -4,6 +4,7 @@ $illustrate-color: #7C8294;
 .user-tabs{
     padding: 0 24px 0 0;
     border-bottom: 1px solid  #E8EBF6;
+    margin-bottom: 16px;
     .user-tabs-ul {
         display: flex;
         .user-tabs-li {
@@ -44,7 +45,7 @@ $illustrate-color: #7C8294;
     }
 }
 .user-content {
-    padding: 16px 0 0 0;
+    // padding: 16px 0 0 0;
 }
 @keyframes fadeIn { 
     0% {

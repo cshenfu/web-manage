@@ -48,7 +48,7 @@ const operationCenterData = [
       {
         title: '光伏项目',
         url: '/projectContro/light/list',
-        key: 'lightProjectList',
+        key: 'lightProjectControList',
       },
     ],
   },

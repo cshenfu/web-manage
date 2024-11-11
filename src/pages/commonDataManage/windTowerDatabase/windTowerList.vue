@@ -1,6 +1,6 @@
 <template>
   <div class="wind-tower-content">
-    <div class="add-btn" @click="addData"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div>
+    <!-- <div class="add-btn" @click="addData"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div> -->
     <wind-tower-list-search-bar ref="windTowerListSearch" @getModeType="getModeType" />
     <WindTowerMaps    v-if="modeType =='a'" ></WindTowerMaps>
     <AllWindTowerList  v-if="modeType =='b'"  ></AllWindTowerList>

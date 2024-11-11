@@ -142,12 +142,13 @@ export const routes = [{
                 title: '项目列表',
                 showBreadcrumb: true,
             },
-            children: [{
+            children: [
+                {
                     path: '/projectContro/list',
                     name: 'projectControList',
                     component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                     meta: {
-                        title: '项目列表',
+                        title: '风电项目列表',
                         showBreadcrumb: false,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
@@ -213,7 +214,31 @@ export const routes = [{
                         menuKey: 'project',
                         activeKey: 'projectList',
                     },
-                }
+                },
+                {
+                    path: '/projectContro/light/list',
+                    name: 'lightProjectControList',
+                    component: () => import('@/pages/projectControl/lightProject/LightProjectControlList.vue'),
+                    meta: {
+                        title: '光伏项目列表',
+                        showBreadcrumb: false,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'lightProjectControList',
+                    },
+                }, 
+                {
+                    path: '/projectContro/light/detail',
+                    name: 'LightProjectDetail',
+                    component: () => import('@/pages/projectControl/lightProject/LightProjectDetail.vue'),
+                    meta: {
+                        title: '项目详情',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'lightProjectControList',
+                    },
+                }, 
             ]
         },
         {

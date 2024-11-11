@@ -268,12 +268,8 @@ const createUserAccount = (val) => {
 .clue-list {
     min-height: calc(100vh - 106px);
     background-color: #fff;
-    padding: 16px 24px ;
+    padding: 24px ;
     position: relative;
-    .clue-search {
-        padding-top: 16px;
-        margin-bottom: 16px;
-    }
     .down-file {
         cursor: pointer;
         color: #1890ff;

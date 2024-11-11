@@ -1,4 +1,5 @@
 import {getTempDownloadUrl} from '@/api/modules/public';
+// 风电项目-列表表头
 const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '项目编号', 
@@ -83,6 +84,7 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+// 风电项目-调整数据表头
 const ADJUST_DATA_TABLE_LIST_CLOUMN = [
     {
         title: '标签',
@@ -153,6 +155,91 @@ const ADJUST_DATA_TABLE_LIST_CLOUMN = [
         selfHeader:'selfName'
     },
 ]
+//光伏项目-列表表头
+const LIGHT_TABLE_LIST_CLOUMN = [
+    {
+        title: '项目编号', 
+        width:120,
+        dataIndex: 'projectCode',
+        selfHeader:'selfName'
+    },
+    {
+        title: '项目类型', 
+        width: 120,
+        dataIndex: 'itemTypeStr',
+    },
+    {
+        title: '客户名称',
+        width:160,
+        dataIndex: 'companyName',
+    },
+    {
+        title: '项目区域',
+        width: 160,
+        scopedSlots: 'provinceName',
+    },
+    {
+        title: '项目名称',
+        width: 260,
+        dataIndex: 'projectName',
+    },
+    {
+        title: '计算节点',
+        width: 100,
+        scopedSlots: 'projectNode',
+    },
+    {
+        title: '状态',
+        width:110,
+        scopedSlots: 'projectStatus',
+    },
+    {
+        title: '队列顺序',
+        width: 100,
+        dataIndex: 'queueIndex',
+    },
+    {
+        title: '原因',
+        width:150,
+        scopedSlots: 'reason',
+    },
+    {
+        title: '当前已耗时',
+        width:110,
+        dataIndex: 'currentCostTime',
+    },
+    {
+        title: '累计耗时',
+        width:100,
+        dataIndex: 'totalCostTime',
+    },
+    {
+        title: '场区半径/km',
+        width:146,
+        dataIndex: 'coverArea',
+    },
+    {
+        title: '总容量/本期容量(MW)',
+        width:146,
+        scopedSlots: 'totalProjectCapacity',
+    },
+    {
+        title: '创建时间',
+        width:146,
+        scopedSlots: 'createTime',
+    },
+    {
+        title: '完成时间',
+        width:146,
+        scopedSlots: 'finishTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:164,
+        fixed: 'right',
+    },
+]
 // 回显图片接口
 const getTowerImg = async (path) => {
     let result =''
@@ -170,6 +257,7 @@ const getTowerImg = async (path) => {
 export{
     PROJECT_TABLE_LIST_CLOUMN,
     getTowerImg,
-    ADJUST_DATA_TABLE_LIST_CLOUMN
+    ADJUST_DATA_TABLE_LIST_CLOUMN,
+    LIGHT_TABLE_LIST_CLOUMN
 
 }
