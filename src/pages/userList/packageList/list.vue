@@ -7,7 +7,7 @@
           </ul>
       </div>
       <div class="user-content">
-          <all-package-list :activeKey="activeKey"></all-package-list>
+          <all-package-list :activeKey="activeKey" :componentType="'wind'"></all-package-list>
       </div>
     </div>
   </template>

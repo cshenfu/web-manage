@@ -23,9 +23,14 @@ const operationCenterData = [
         key: 'userList',
       },
       {
-        title: '服务列表',
+        title: '风电服务列表',
         url: '/package/list',
         key: 'packageList',
+      },
+      {
+        title: '光御服务列表',
+        url: '/package/light/list',
+        key: 'packageLightList',
       },
       {
         title: '加密管理',

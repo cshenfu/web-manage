@@ -85,17 +85,30 @@ export const routes = [{
                 title: '服务列表',
                 showBreadcrumb: true,
             },
-            children: [{
-                path: '/package/list',
-                name: 'packageList',
-                component: () => import('@/pages/userList/packageList/list.vue'),
-                meta: {
-                    title: '服务列表',
-                    headerKey: 'operationCenterData',
-                    menuKey: 'user',
-                    activeKey: 'packageList',
+            children: [
+                {
+                    path: '/package/list',
+                    name: 'packageList',
+                    component: () => import('@/pages/userList/packageList/list.vue'),
+                    meta: {
+                        title: '风电服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageList',
+                    }
                 },
-            }]
+                {
+                    path: '/package/light/list',
+                    name: 'packageLightList',
+                    component: () => import('@/pages/userList/packageList/lightList.vue'),
+                    meta: {
+                        title: '光御服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageLightList',
+                    }
+                },
+            ]
         },
         {
             path: '/encrypt',
