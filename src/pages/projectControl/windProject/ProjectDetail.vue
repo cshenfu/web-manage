@@ -200,6 +200,10 @@
                         <span>拟接入变电站位置</span>
                         <p>{{projectBuildCondition.accessSubstationPoints ? projectBuildCondition.accessSubstationPoints : '--'}}</p>
                     </a-col>
+                    <a-col :span="8">
+                        <span>送出工程单价/万元</span>
+                        <p>{{projectBuildCondition.sendOutUnitPrice ? projectBuildCondition.sendOutUnitPrice : '--'}}</p>
+                    </a-col>
                     <a-col :span="24">
                         <span>气象站相关数据</span>
                         <template v-if="projectBuildCondition.weatherStationDataFile?.objectKey">
