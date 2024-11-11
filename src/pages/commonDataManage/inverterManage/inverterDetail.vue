@@ -112,7 +112,7 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import TableList from '@/components/tableList/TableList.vue';
-    import LogEle from './log/Log.vue';
+    import LogEle from './components/Log.vue';
     import {
         POWER_DETAIL_TABLE_LIST_CLOUMN,
         INPUT_PARAMETER_TABLE_LIST_CLOUMN,
