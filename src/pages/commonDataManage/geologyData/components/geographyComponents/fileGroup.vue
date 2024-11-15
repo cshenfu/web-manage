@@ -406,14 +406,14 @@
                         filePath: [],
                         geologyId: geologyId.value,
                         fileType: currentFileType.value,
-                        type: originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1
+                        // type: originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1
                     };
                     if (props.showRoadType) {
                         // 在不存在文件组路型数据时进行初始化
                         if (!roadTypeData.value[fileNameFormat] || !roadTypeData.value[fileNameFormat]['type']) {
                             roadTypeData.value[fileNameFormat] = {};
                             roadTypeData.value[fileNameFormat]['type'] = 1;
-                            formatFileData.value[fileNameFormat]['type'] = 1;
+                            formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
                         }
                     }
                     if (props.showAvoidanceType) {
@@ -421,7 +421,7 @@
                         if (!avoidanceTypeData.value[fileNameFormat] || !avoidanceTypeData.value[fileNameFormat]['type']) {
                             avoidanceTypeData.value[fileNameFormat] = {};
                             avoidanceTypeData.value[fileNameFormat]['type'] = 1;
-                            formatFileData.value[fileNameFormat]['type'] = 1;
+                            formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
                         }
                     }
                     console.log(formatFileData.value);
