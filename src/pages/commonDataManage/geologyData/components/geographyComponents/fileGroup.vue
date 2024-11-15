@@ -368,7 +368,8 @@
         console.log(originFormatFileData, fileList.value);
         formatFileData.value = {};
         if (fileList.value.length > 0) {
-            fileList.value.map((ele) => {
+            for (let index = 0; index < fileList.value.length; index++) {
+                const ele = fileList.value[index];
                 const fileNameFormat = ele.name.split('.')[0];
                 const fileTypeFormat = '.' + ele.name.split('.')[ele.name.split('.').length - 1];
                 console.log(fileNameFormat,fileTypeFormat);
@@ -451,7 +452,91 @@
                     }
                 };
                 checkFilesType();
-            });
+            }
+            // fileList.value.map((ele) => {
+            //     const fileNameFormat = ele.name.split('.')[0];
+            //     const fileTypeFormat = '.' + ele.name.split('.')[ele.name.split('.').length - 1];
+            //     console.log(fileNameFormat,fileTypeFormat);
+            //     if (formatFileData.value[fileNameFormat]) {
+            //         const index = formatFileData.value[fileNameFormat]['fileList'].findIndex(
+            //             (item) => {
+            //                 return item.name === ele.name;
+            //             },
+            //         );
+            //         if (index === -1) {
+            //             formatFileData.value[fileNameFormat]['fileList'].push(
+            //                 ele.originFileObj ? ele.originFileObj : ele,
+            //             );
+            //             formatFileData.value[fileNameFormat]['fileTypes'].push(fileTypeFormat);
+            //             // 防止回显的文件重复上传OBS
+            //             if (ele.filePath) {
+            //                 formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
+            //             }
+            //         }
+            //     } else {
+            //         console.log('进来');
+            //         // 如果上传文件组类超过规定数量进行相应拦截
+            //         if (Object.keys(formatFileData.value).length >= props.maxGroupNum) {
+            //             overFileLengths.value = true;
+            //             message.error('最多上传' + props.maxGroupNum + '个文件组');
+            //             return false;
+            //         } else {
+            //             overFileLengths.value = false;
+            //         }
+            //         // console.log(formatFileData[fileNameFormat]['type']);
+            //         formatFileData.value[fileNameFormat] = {
+            //             name: fileNameFormat,
+            //             fileList: [],
+            //             fileTypes: [],
+            //             filePath: [],
+            //             geologyId: geologyId.value,
+            //             fileType: currentFileType.value,
+            //             // type: originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1
+            //         };
+            //         if (props.showRoadType) {
+            //             // 在不存在文件组路型数据时进行初始化
+            //             if (!roadTypeData.value[fileNameFormat] || !roadTypeData.value[fileNameFormat]['type']) {
+            //                 roadTypeData.value[fileNameFormat] = {};
+            //                 roadTypeData.value[fileNameFormat]['type'] = 1;
+            //                 formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
+            //             }
+            //         }
+            //         if (props.showAvoidanceType) {
+            //             // 在不存在文件组路型数据时进行初始化
+            //             if (!avoidanceTypeData.value[fileNameFormat] || !avoidanceTypeData.value[fileNameFormat]['type']) {
+            //                 avoidanceTypeData.value[fileNameFormat] = {};
+            //                 avoidanceTypeData.value[fileNameFormat]['type'] = 1;
+            //                 formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
+            //             }
+            //         }
+            //         console.log(formatFileData.value);
+            //         formatFileData.value[fileNameFormat]['fileList'].push(
+            //             ele.originFileObj ? ele.originFileObj : ele,
+            //         );
+            //         formatFileData.value[fileNameFormat]['fileTypes'].push(fileTypeFormat);
+            //         // 防止回显的文件重复上传OBS
+            //         if (ele.filePath) {
+            //             formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
+            //         }
+            //     }
+            //     // 验证缺少的文件类型
+            //     const checkFilesType = () => {
+            //         if (props.essentialFileType.length > 0) {
+            //             formatFileData.value[fileNameFormat]['lackfileTypes'] = [];
+            //             props.essentialFileType.map((ele) => {
+            //                 if (
+            //                     formatFileData.value[fileNameFormat]['fileTypes'].indexOf(ele) ===
+            //                     -1
+            //                 ) {
+            //                     formatFileData.value[fileNameFormat]['lackfileTypes'].push(ele);
+            //                 }
+            //             });
+            //         } else {
+            //             formatFileData.value[fileNameFormat]['lackfileTypes'] = [];
+            //         }
+            //     };
+            //     checkFilesType();
+            // });
         } else {
             formatFileData.value = null;
         }
