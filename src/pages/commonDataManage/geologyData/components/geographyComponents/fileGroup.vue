@@ -364,11 +364,14 @@
         }
     };
     const formatFileEvent = () => {
+        const originFormatFileData = JSON.parse(JSON.stringify(formatFileData.value));
+        console.log(originFormatFileData, fileList.value);
         formatFileData.value = {};
         if (fileList.value.length > 0) {
             fileList.value.map((ele) => {
                 const fileNameFormat = ele.name.split('.')[0];
                 const fileTypeFormat = '.' + ele.name.split('.')[ele.name.split('.').length - 1];
+                console.log(fileNameFormat,fileTypeFormat);
                 if (formatFileData.value[fileNameFormat]) {
                     const index = formatFileData.value[fileNameFormat]['fileList'].findIndex(
                         (item) => {
@@ -386,6 +389,7 @@
                         }
                     }
                 } else {
+                    console.log('进来');
                     // 如果上传文件组类超过规定数量进行相应拦截
                     if (Object.keys(formatFileData.value).length >= props.maxGroupNum) {
                         overFileLengths.value = true;
@@ -394,13 +398,15 @@
                     } else {
                         overFileLengths.value = false;
                     }
+                    // console.log(formatFileData[fileNameFormat]['type']);
                     formatFileData.value[fileNameFormat] = {
                         name: fileNameFormat,
                         fileList: [],
                         fileTypes: [],
                         filePath: [],
                         geologyId: geologyId.value,
-                        fileType: currentFileType.value
+                        fileType: currentFileType.value,
+                        type: originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1
                     };
                     if (props.showRoadType) {
                         // 在不存在文件组路型数据时进行初始化
@@ -418,6 +424,7 @@
                             formatFileData.value[fileNameFormat]['type'] = 1;
                         }
                     }
+                    console.log(formatFileData.value);
                     formatFileData.value[fileNameFormat]['fileList'].push(
                         ele.originFileObj ? ele.originFileObj : ele,
                     );
@@ -520,10 +527,12 @@
         fileList.value = [];
         roadTypeData.value = {};
         avoidanceTypeData.value = {};
+        console.log(data);
         if (data && Object.keys(data).length) {
             for (const key in data) {
                 if (Object.hasOwnProperty.call(data, key)) {
                     const element = data[key];
+                    console.log(element);
                     fileList.value = fileList.value.concat(element.fileList);
                     roadTypeData.value[key] = {};
                     avoidanceTypeData.value[key] = {};
