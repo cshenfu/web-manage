@@ -120,7 +120,7 @@
 </template>
 <script setup>
     import { message } from 'ant-design-vue';
-    import { ref, onMounted } from 'vue';
+    import { ref, onMounted, nextTick } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
     import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import fileGroup from './components/geographyComponents/fileGroup.vue';
@@ -242,10 +242,10 @@
                                 files: formatData,
                             };
                             if (key == 'ExistingRoad' || key == 'AreaOfAvoidance') {
-                                console.log('避让选取的type类型',element[subKey])
+                                console.log('避让选取的type类型', element[subKey]);
                                 obj['type'] = element[subKey]['type'] || 1;
                             }
-                            console.log('处理完的obj',obj);
+                            console.log('处理完的obj', obj);
                             formatsSubFiles.push(obj);
                         }
                     }
@@ -286,13 +286,7 @@
                     // });
                     for (let index = 0; index < element.fileList.length; index++) {
                         const ele = element.fileList[index];
-                        await uploadItemToOBS(
-                            ele,
-                            index,
-                            key,
-                            originKey,
-                            element.fileList.length,
-                        );
+                        await uploadItemToOBS(ele, index, key, originKey, element.fileList.length);
                     }
                 }
             }
@@ -351,7 +345,14 @@
         }
         waitingUploadFilesLength.value = 0;
         finishUploadFilesLength.value = 0;
-        const arrsDesc = ['ElevationData', 'TileData', 'AreaOfAvoidance', 'ExistingRoad', 'Roughness', 'MachineArea'];
+        const arrsDesc = [
+            'ElevationData',
+            'TileData',
+            'AreaOfAvoidance',
+            'ExistingRoad',
+            'Roughness',
+            'MachineArea',
+        ];
         const arrs = [
             elevationFileGroupRef.value,
             tileDataFileGroupRef.value,
@@ -362,6 +363,7 @@
         ];
         const length = arrs.length;
         formatUploadFileData.value = {};
+        console.log('避让区域', avoidFileGroupRef.value);
         for (let i = 0; i < length; i++) {
             const item = arrs[i].formatFileData;
             formatUploadFileData.value[arrsDesc[i]] = item;
@@ -379,6 +381,7 @@
             return false;
         }
         loading.value = true;
+        console.log(formatUploadFileData.value);
         for (const key in formatUploadFileData.value) {
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
                 const element = formatUploadFileData.value[key];
@@ -408,7 +411,7 @@
                                 name: subFile.fileName,
                                 filePath: subFile.filePath,
                             });
-                            fileTypes.push(subFile.fileSuffix);
+                            fileTypes.push(subFile.fileType);
                             filePath.push(subFile.filePath);
                         });
                         formatUploadFileData.value[fileItem][item.fileName] = {
@@ -432,40 +435,42 @@
             //     formatUploadFileData.value[fileItem][ele.fileName]['roadType'] = ele.roadType;
             // }
         });
-        elevationFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['ElevationData'],
-            route.query.id,
-            4,
-        );
+        nextTick(() => {
+            elevationFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['ElevationData'],
+                route.query.id,
+                4,
+            );
 
-        tileDataFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['TileData'],
-            route.query.id,
-            9,
-        );
+            tileDataFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['TileData'],
+                route.query.id,
+                9,
+            );
 
-        avoidFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['AreaOfAvoidance'],
-            route.query.id,
-            5,
-        );
+            avoidFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['AreaOfAvoidance'],
+                route.query.id,
+                5,
+            );
 
-        roadFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['ExistingRoad'],
-            route.query.id,
-            7,
-        );
+            roadFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['ExistingRoad'],
+                route.query.id,
+                7,
+            );
 
-        coarseFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['Roughness'],
-            route.query.id,
-            2,
-        );
-        deployFileGroupRef.value.echoFileListData(
-            formatUploadFileData.value['MachineArea'],
-            route.query.id,
-            8,
-        );
+            coarseFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['Roughness'],
+                route.query.id,
+                2,
+            );
+            deployFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['MachineArea'],
+                route.query.id,
+                8,
+            );
+        });
     };
     const downloadFileEvent = (path) => {
         if (path) {
@@ -478,6 +483,7 @@
             // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];
+                console.log(filesData);
                 filesData.length &&
                     filesData.map((ele) => {
                         switch (ele.fileType) {
