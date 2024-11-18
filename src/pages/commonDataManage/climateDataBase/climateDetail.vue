@@ -64,7 +64,7 @@
     import { reactive, watch, ref,onBeforeMount } from 'vue';
     import logEle from './components/Log/Log.vue';
     import { useRoute } from 'vue-router';
-    import {thunderDetail,acidRainDetail,temperatureDetail,windPressureDetail} from './climateDataBase'
+    import {thunderDetail,acidRainDetail,temperatureDetail,windPressureDetail,snowPressureDetail} from './climateDataBase'
     import {getThunderstormDetail,getDryRainDetail,getTemperatureDetail,getWindPressureDetail} from "@/api/modules/climate"
     const route = useRoute();
     const type = ref(route.query.type);
@@ -72,7 +72,8 @@
         1:thunderDetail,
         2:acidRainDetail,
         3:temperatureDetail,
-        4:windPressureDetail
+        4:windPressureDetail,
+        5:snowPressureDetail    
     }
     const detailInfo =ref({})
 

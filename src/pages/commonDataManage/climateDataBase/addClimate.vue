@@ -15,6 +15,7 @@
     import AddAcidRain from './components/add/AddAcidRain.vue';
     import AddTemperature from './components/add/AddTemperature.vue';
     import AddWindPressure from './components/add/AddWindPressure.vue';
+    import AddSnowPressure from './components/add/AddSnowPressure.vue';
 
     const route = useRoute();
     const router = useRouter();
@@ -24,7 +25,8 @@
         // '2':shallowRef(AddCing),
         '2':shallowRef(AddAcidRain),
         '3':shallowRef(AddTemperature),
-        '4':shallowRef(AddWindPressure)
+        '4':shallowRef(AddWindPressure),
+        '5':shallowRef(AddSnowPressure)
     });
     const interfaceType = Number(route.query.type) + 2;
     onBeforeMount(()=> {
@@ -60,6 +62,9 @@
         background-color: #fff;
         padding: 24px 0 24px 24px;
         display: flex;
+        .linkage{
+            margin-right: 26px;
+        }
         .component-content {
             flex: 1;
             .add-power-right-content {
