@@ -42,16 +42,26 @@
 
 <script setup>
     import { ref, reactive, onBeforeMount, onMounted, watch, onUnmounted, onActivated,onDeactivated } from 'vue';
-    import TableList from '../../../../components/tableList/TableList.vue';
-    import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
-    import { THUNDER_TABLE_LIST_CLOUMN, CING_TABLE_LIST_CLOUMN,
-    ACID_RAIN_TABLE_LIST_CLOUMN,TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,WIND_PRESSURE_TABLE_LIST_CLOUMN } from './allList';
+    import TableList from '@/components/tableList/TableList.vue';
+    import TipsModal from '@/components/tipsDialog/TipsModal.vue';
+    import { 
+        THUNDER_TABLE_LIST_CLOUMN, 
+        CING_TABLE_LIST_CLOUMN,
+        ACID_RAIN_TABLE_LIST_CLOUMN,
+        TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
+        WIND_PRESSURE_TABLE_LIST_CLOUMN,
+        SNOW_PRESSURE_TABLE_LIST_CLOUMN
+    } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import mitt from '@/utils/eventBus';
     import _ from 'lodash';
     import {
-        getThunderstormList,getDryRainList,getTemperatureList,getWindPressureList,deleteThunderstorm,
+        getThunderstormList,
+        getDryRainList,
+        getTemperatureList,
+        getWindPressureList,
+        deleteThunderstorm,
         deleteWindPressure,
         deleteDryRain,
         deleteTemperature
@@ -65,6 +75,7 @@
         2: ACID_RAIN_TABLE_LIST_CLOUMN,
         3: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
         4: WIND_PRESSURE_TABLE_LIST_CLOUMN,
+        5:SNOW_PRESSURE_TABLE_LIST_CLOUMN
     };
     const router = useRouter();
     const tableData = ref([])
@@ -142,6 +153,9 @@
                     res = await getTemperatureList(params)
                     break;
                 case 4:
+                    res = await getWindPressureList(params)
+                    break;
+                case 5:
                     res = await getWindPressureList(params)
                     break;
                 default:

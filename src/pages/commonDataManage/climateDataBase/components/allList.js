@@ -198,10 +198,49 @@ const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     }
 ]
+const SNOW_PRESSURE_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: 'n=10',
+        width: 120,
+        dataIndex: 'n10',
+    },
+    {
+        title: 'n=50',
+        width: 120,
+        dataIndex: 'n50',
+    },
+    {
+        title: 'n=100',
+        width: 120,
+        dataIndex: 'n100',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+        fixed: 'right',
+    }
+]
 export {
     THUNDER_TABLE_LIST_CLOUMN,
     CING_TABLE_LIST_CLOUMN,
     ACID_RAIN_TABLE_LIST_CLOUMN,
     TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
-    WIND_PRESSURE_TABLE_LIST_CLOUMN
+    WIND_PRESSURE_TABLE_LIST_CLOUMN,
+    SNOW_PRESSURE_TABLE_LIST_CLOUMN
 };

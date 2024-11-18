@@ -49,6 +49,7 @@ import { message, Upload } from 'ant-design-vue';
 import mitt from '@/utils/eventBus';
 import  {useObsUpload } from '@/components/obsClient/obsUpload'
 import  {importClimateData} from '@/api/modules/commonDataManage'
+import {PLAIN_OPTIONS} from '../climateDataBase'
 const props = defineProps({
     importFileFlg: {
         type: Boolean,
@@ -61,28 +62,7 @@ watch(() => props.importFileFlg, (val) => {
     openTipsImportFileModal.value = val;
 });
 const dataType = ref(1);
-const plainOptions = [
-    {
-        label: '雷暴',
-        value: 1,
-    },
-    // {
-    //     label: '覆冰',
-    //     value: 2,
-    // },
-    {
-        label: '酸雨',
-        value: 2,
-    },
-    {
-        label: '温度',
-        value: 3,
-    },
-    {
-        label: '风压',
-        value: 4,
-    },
-]
+const plainOptions = PLAIN_OPTIONS;
 // const templateUrl = {
 //     1:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-雷暴模版.xlsx',
 //     2:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-酸雨模版.xlsx',
