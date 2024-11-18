@@ -74,6 +74,7 @@ const templateUrl = {
     2: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-酸雨模版.xlsx',
     3: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-温度模版.xlsx',
     4: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-风压模版.xlsx',
+    5: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雪压模版.xlsx'
 }
 const fileList = ref([]);
 const isShowRequire = ref(false);
