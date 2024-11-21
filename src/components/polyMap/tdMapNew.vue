@@ -330,6 +330,18 @@
         },
         { deep: true, immediate: true },
     );
+    // 显示隐藏坐标点
+    const controlShowHidden = ({type, isShow}) => {
+        const allMarkers = map.getOverlays();
+        const formatMarkers = [];
+        allMarkers.length &&
+            allMarkers.forEach((item) => {
+                if (item.options && item.options.type === type) {
+                    formatMarkers.push(item);
+                    isShow ? item.show() : item.hide();
+                }
+            });
+    }
     onMounted(() => {
         nextTick(() => {
             onInitMap();
@@ -365,6 +377,10 @@
             });
             eventBus.on('setFanInfo', (label) => {
                 label && getSelectFanToWinInfo(label);
+            });
+            eventBus.on('updateShowHidden', ({type, isShow}) => {
+                console.log('事件传过来更新显示隐藏装填type', type);
+                type && controlShowHidden({type, isShow});
             })
         });
     });
@@ -392,6 +408,7 @@
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
         eventBus.off('setFanInfo');
+        eventBus.off('updateShowHidden'); 
     });
     defineExpose({
         resizeMapView,

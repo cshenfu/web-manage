@@ -322,7 +322,7 @@
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'sortChange';
         tipTitle.value = '调整队列';
@@ -344,7 +344,7 @@
     };
     // 终止计算
     const terminate = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'terminate';
         tipModalContent.value = '终止';
@@ -354,7 +354,7 @@
     };
     // 暂停计算
     const pauseFn = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'pause';
         tipModalContent.value = '暂停';
@@ -559,7 +559,7 @@
     }
     // 删除项目
     const del = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'del';
         tipModalContent.value = '删除';
