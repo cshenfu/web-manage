@@ -1,10 +1,11 @@
 import {getTempDownloadUrl} from '@/api/modules/public';
+import { values } from 'lodash';
 // 风电项目-列表表头
 const PROJECT_TABLE_LIST_CLOUMN= [
     {
         title: '项目编号', 
         width:120,
-        dataIndex: 'projectCode',
+        scopedSlots: 'projectCode',
         selfHeader:'selfName'
     },
     {
@@ -155,12 +156,31 @@ const ADJUST_DATA_TABLE_LIST_CLOUMN = [
         selfHeader:'selfName'
     },
 ]
+// 风电项目-调整过程数据表头
+const ADJUST_PROCESS_TABLE_LIST_CLOUMN = [
+    {
+        title: '数据项',
+        dataIndex: 'name'
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit'
+    },
+    {
+        title: '当前数值',
+        dataIndex: 'currentValue'
+    },
+    {
+        title: '调整值',
+        scopedSlots: 'adjustValue'
+    },
+]
 //光伏项目-列表表头
 const LIGHT_TABLE_LIST_CLOUMN = [
     {
         title: '项目编号', 
         width:120,
-        dataIndex: 'projectCode',
+        scopedSlots: 'projectCode',
         selfHeader:'selfName'
     },
     {
@@ -240,6 +260,25 @@ const LIGHT_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ]
+// 调整类型
+const ADJUST_TYPE_OPTIONS = [
+    {
+        label:'统一系数',
+        disabled: true,
+        value: 1,
+    },
+    {
+        label:'过程数据',
+        disabled:true,
+        value: 2
+    },
+    {
+        label:'成果数据',
+        disabled:false,
+        value: 3,
+        type: 'auto'
+    }
+]
 // 回显图片接口
 const getTowerImg = async (path) => {
     let result =''
@@ -258,6 +297,8 @@ export{
     PROJECT_TABLE_LIST_CLOUMN,
     getTowerImg,
     ADJUST_DATA_TABLE_LIST_CLOUMN,
-    LIGHT_TABLE_LIST_CLOUMN
+    LIGHT_TABLE_LIST_CLOUMN,
+    ADJUST_TYPE_OPTIONS,
+    ADJUST_PROCESS_TABLE_LIST_CLOUMN
 
 }

@@ -16,64 +16,177 @@
                         <template #label>
                             <span class="adjust-data-content-label">所选项目:</span>
                         </template>
-                        {{ currentData.projectName }}
+                        {{ adjustData.projectName }}
                     </a-descriptions-item>
                     <a-descriptions-item>
                         <template #label>
-                            <span class="adjust-data-content-label">调整数据:</span>
+                            <span class="adjust-data-content-label">调整类型:</span>
                         </template>
-                        <div class="adjust-data-content-uoload">
-                            <p class="export-data" @click="exportDataPower(currentData)">下载数据模版</p>
-                            <div>
-                                <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
-                                    v-model:file-list="fileList" :customRequest="customRequest"
-                                    :before-upload="beforeUpload">
-                                    <!-- list-type="picture-card" -->
-                                    <div>
-                                        <!-- <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon> -->
-                                        <div style="font-size: 14px">上传修改后数据</div>
-                                    </div>
-                                </a-upload>
-                            </div>
-                        </div>
+                        <a-radio-group v-model:value="adjustType" name="radioGroup">
+                            <a-radio :disabled="item.disabled" :value="item.value" v-for="item in adjustTypeOptions " :key="item.value" @change="changeType(item)">{{item.label}}</a-radio>
+                        </a-radio-group>
                     </a-descriptions-item>
-                    <a-descriptions-item v-if="fileList.length">
-                        <template #label>
-                            <span class="adjust-data-content-label special-item">文件列表:</span>
-                        </template>
-                        <span v-show="isShowRequire" class="content-add-tip">请上传导入文件</span>
-                        <ul v-if="fileList.length">
-                            <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
-                                <iconpark-icon name="exc"></iconpark-icon>
-                                <span>{{ file['name'] }}</span>
-                                <iconpark-icon @click="delFile(fileIndex)" class="file-del-icon"name="shanchu"></iconpark-icon>
-                                <template v-if="fileMsg">
-                                    <iconpark-icon
-                                        name="jinggao"
-                                        size="14px"
-                                        class="upload-error-icon"
-                                    ></iconpark-icon
-                                    >{{ fileMsg }}
+                    <template v-if="adjustType ==1">
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">当前满发小时数/h:</span>
+                            </template>
+                             {{ adjustData.fullPowerHours }}
+                        </a-descriptions-item>
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">调整满发小时数/h:</span>
+                            </template>
+                            <a-input 
+                                v-model:value="adjustData.fullPowerHours"
+                                style="width: 230px"
+                                placeholder="请输入满发小时数">
+                            </a-input>
+                        </a-descriptions-item>
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">折减比例值:</span>
+                            </template>
+                            <a-input 
+                                v-model:value="adjustData.fullPowerHours"
+                                style="width: 230px"
+                                placeholder="请输入折减比例值">
+                            </a-input>
+                        </a-descriptions-item>
+                        <a-descriptions-item>
+                            <span class="adjust-data-content-tip">说明：系统按照折减比例值统一调整机型比选、轮毂高度比选、发电量表中的相关发电量、平均风速等值</span>
+                        </a-descriptions-item>
+                    </template>
+                    <template v-if="adjustType ==2">
+                        
+                        <a-descriptions-item>
+                            <span class="adjust-data-content-tip">中尺度和风机坐标两项中至少有1项调整</span>
+                        </a-descriptions-item>
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">中尺度信息:</span>
+                            </template>
+                            <table-list
+                                class="user-table"
+                                :isShowPage="false"
+                                :loading="loading"
+                                :tableData="tableData"
+                                :tableColumn="ADJUST_PROCESS_TABLE_LIST_CLOUMN"
+                            >
+                                <template #adjustValue="{record}">
+                                    <a-input-number
+                                        style="margin: -5px 0;width: 120px"
+                                        v-model:value="record.value3"
+                                    />
                                 </template>
-                            </li>
-                        </ul>
-                    </a-descriptions-item>
+                            </table-list>
+                        </a-descriptions-item>
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">调整数据:</span>
+                            </template>
+                            <div class="adjust-data-content-uoload">
+                                <p class="export-data" @click="exportDataTemplate">下载数据模版</p>
+                                <div>
+                                    <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
+                                        v-model:file-list="fileList" :customRequest="customRequest"
+                                        :before-upload="beforeUpload">
+                                        <!-- list-type="picture-card" -->
+                                        <div>
+                                            <div style="font-size: 14px">上传数据</div>
+                                        </div>
+                                    </a-upload>
+                                </div>
+                            </div>
+                        </a-descriptions-item>
+                    </template>
+                    <template v-if="adjustType ==3">
+                        <a-descriptions-item>
+                            <template #label>
+                                <span class="adjust-data-content-label">调整数据:</span>
+                            </template>
+                            <div class="adjust-data-content-uoload">
+                                <p class="export-data" @click="exportDataPower()">下载数据模版</p>
+                                <div>
+                                    <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
+                                        v-model:file-list="fileList" :customRequest="customRequestTemplate"
+                                        :before-upload="beforeUpload">
+                                        <!-- list-type="picture-card" -->
+                                        <div>
+                                            <!-- <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon> -->
+                                            <div style="font-size: 14px">上传修改后数据</div>
+                                        </div>
+                                    </a-upload>
+                                </div>
+                            </div>
+                        </a-descriptions-item>
+                    </template>
+                    <template v-if="adjustType ==2 || adjustType ==3">
+                        <a-descriptions-item v-if="fileList.length">
+                            <template #label>
+                                <span class="adjust-data-content-label special-item">文件列表:</span>
+                            </template>
+                            <span v-show="isShowRequire" class="content-add-tip">请上传导入文件</span>
+                            <ul v-if="fileList.length">
+                                <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
+                                    <iconpark-icon name="exc"></iconpark-icon>
+                                    <span>{{ file['name'] }}</span>
+                                    <iconpark-icon @click="delFile(fileIndex)" class="file-del-icon"name="shanchu"></iconpark-icon>
+                                    <template v-if="fileMsg">
+                                        <iconpark-icon
+                                            name="jinggao"
+                                            size="14px"
+                                            class="upload-error-icon"
+                                        ></iconpark-icon
+                                        >{{ fileMsg }}
+                                    </template>
+                                </li>
+                            </ul>
+                        </a-descriptions-item>
+                        <template v-if="adjustType==2">
+                            <a-descriptions-item>
+                                <template #label>
+                                    <span class="adjust-data-content-label">调整满发小时数/h:</span>
+                                </template>
+                                <a-input 
+                                    v-model:value="adjustData.fullPowerHours"
+                                    style="width: 230px"
+                                    placeholder="请输入满发小时数">
+                                </a-input>
+                            </a-descriptions-item>
+                            <a-descriptions-item>
+                                <span class="adjust-data-content-tip">
+                                    说明：<br/>
+                                    1、如果调整中尺度坐标，系统重新下载中尺度数据进行分析，计算基准机型发电量，其他比选机型会参照基准机型进行折减<br/>
+                                    2、如果仅调整高度风速，系统会重新修正虚拟塔数据（不会成重新下载中尺度数据），计算基准机型发电量，其他比选机型会参照基准机型进行折减<br/>
+                                    3、如果调整风机坐标则会重新进行机型比选之之后的所有流程<br/>
+                                    4、设置期望满发小时数，计算完基准机型后会与期望满发小时做对比，若在±100 以内，则使用原计算结果，超过则按照期望满发小时数值进行折减所有机型<br/>
+                                </span>
+                            </a-descriptions-item>
+                        </template>
+                        <template v-if="adjustType ==3">
+                            <a-descriptions-item>
+                                <div class="user-tabs">
+                                    <ul class="user-tabs-ul">
+                                        <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey == 1 ? 'active' : ''">原始数据</li>
+                                        <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey == 2 ? 'active' : ''">调整后数据</li>
+                                    </ul>
+                                </div>
+                            </a-descriptions-item>
+                            <a-descriptions-item class="table-lists">
+                                <table-list
+                                    :height="400"
+                                    :isShowPage="false"
+                                    :loading="loading"
+                                    :tableData="powerData"
+                                    :tableColumn="ADJUST_DATA_TABLE_LIST_CLOUMN"
+                                >
+                                </table-list>
+                            </a-descriptions-item>
+                        </template>
+                    </template>
                 </a-descriptions>
-                <div class="user-tabs">
-                    <ul class="user-tabs-ul">
-                        <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey == 1 ? 'active' : ''">原始数据</li>
-                        <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey == 2 ? 'active' : ''">调整后数据</li>
-                    </ul>
-                </div>
             </div>
-            <table-list
-                :height="400"
-                :isShowPage="false"
-                :loading="loading"
-                :tableData="powerData"
-                :tableColumn="ADJUST_DATA_TABLE_LIST_CLOUMN"
-            >
-            </table-list>   
         </template>
 
     </tips-modal>
@@ -85,7 +198,7 @@ import { message, Upload } from 'ant-design-vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import { exportExcel } from '@/utils/exportExcel';
 import { getPowerList,adjustPower } from '@/api/modules/autoResult.js';
-import {ADJUST_DATA_TABLE_LIST_CLOUMN} from '../projectList'
+import {ADJUST_DATA_TABLE_LIST_CLOUMN,ADJUST_TYPE_OPTIONS,ADJUST_PROCESS_TABLE_LIST_CLOUMN} from '../projectList'
 import TableList from '@/components/tableList/TableList.vue';
 
 const props = defineProps({
@@ -96,9 +209,38 @@ const props = defineProps({
     currentData: {
         type: Object,
         default: () => { }
+    },
+    adjustModalType: {
+        type: Number,
     }
 })
 const emit = defineEmits(['update:openTipsProjectModal'])
+// 默认数据
+const adjustData = ref({})
+//  调整类型
+const adjustType = ref(3)
+// 过程数据别个数据
+const tableData = ref([
+    {
+        name:'经度',
+        unit:'度',
+        currentValue:'99.5705164222',
+        value3:''
+    }
+])
+// 计算调整类型
+const adjustTypeOptions = computed(()=> {
+    let result = []
+    result = props.adjustModalType == 1? ADJUST_TYPE_OPTIONS.filter(item=>!item.type) : ADJUST_TYPE_OPTIONS;
+    return  result
+})
+// 调整类型
+const changeType = (val)=> {
+    console.log('选择',val)
+    if(val.value ==3) {
+        getPowerListEvent(1)
+    }
+}
 const activeKey = ref(1)
 const chooseTabs = (index) => {
     activeKey.value = index
@@ -241,9 +383,19 @@ const delFile = (index) => {
 };
 const  getContainer = ()=> {
     return document.querySelector(".project-control-list");
-  }
+}
+// 过程数据下载当前数据
+const exportDataTemplate = ()=> {
+    console.log('下载数据模版')
+}
+// 过程数据自定义上传文件
+const customRequestTemplate = (file)=> {
+    console.log('上传文件',file)
+}
 onBeforeMount(() => {
+    // 最初版本
     getPowerListEvent(1)
+    adjustData.value = {...props.currentData}     
 })
 onMounted(() => {
 })
@@ -253,9 +405,25 @@ onMounted(() => {
 @import '@/assets/css/tabs.scss';
 .adjust-data-content{
     margin: 20px;
+    .user-tabs {
+        width:100%;
+    }
+    :deep(.table-lists){
+        width:90%;
+        overflow: hidden;
+        overflow-x: auto;
+    }
     .adjust-data-content-label {
+        width:120px;
         font-size: 14px;
         font-weight: bold;
+        span {
+            color:red;
+        }
+    }
+    .adjust-data-content-tip{
+        font-size: 12px;
+        color: #A8ADBE;
     }
     .special-item{
         visibility: hidden

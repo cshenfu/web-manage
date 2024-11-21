@@ -1,6 +1,6 @@
 <template>
-    <div class="user-list project-control-list">
-        <light-project-list-search-bar
+    <div class="user-list">
+        <project-list-search-bar
             ref="lightProjectListRef"
             @handleSearch="handleSearch"
             @resetSearch="resetSearch"
@@ -14,6 +14,14 @@
             @getRowData="getRowData"
             @changePage="changePage"
         >
+            <template #projectCode="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.id }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectCode }}</div>
+                </a-popover>
+            </template>
             <template #provinceName="{ record }">
                 <span v-if="record.provinceName">{{ record.provinceName }}</span>
                 <span v-if="record.cityName">{{ '/' + record.cityName }}</span>
@@ -199,7 +207,7 @@
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
-    import LightProjectListSearchBar from './LightProjectListSearchBar.vue';
+    import ProjectListSearchBar from './ProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { LIGHT_TABLE_LIST_CLOUMN } from '../projectList.js';
@@ -253,13 +261,14 @@
     // 获取表格数据
     const getTableData = (val) => {
         console.log('请求是数据', val);
-        let { node, companyName, projectName,itemType } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode} = { ...val };
         tableData.value =[{id:1097}]
         // getProjectList({
         //     itemType,
         //     node,
         //     companyName,
         //     projectName,
+        //     projectCode,
         //     pageNo: page.value.pageNo,
         //     pageSize: page.value.pageSize,
         //     projectStatus: props.activeKey,
@@ -584,7 +593,7 @@
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 16px 0px 52px 0;
+        padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;

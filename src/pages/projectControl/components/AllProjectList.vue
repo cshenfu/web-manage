@@ -14,6 +14,14 @@
             @getRowData="getRowData"
             @changePage="changePage"
         >
+            <template #projectCode="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.id }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectCode }}</div>
+                </a-popover>
+            </template>
             <template #provinceName="{ record }">
                 <span v-if="record.provinceName">{{ record.provinceName }}</span>
                 <span v-if="record.cityName">{{ '/' + record.cityName }}</span>
@@ -98,7 +106,6 @@
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
-                            <!-- Todo 暂时未联调 -->
                             <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
                         </template>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
@@ -221,6 +228,7 @@
         </a-modal>
         <!-- AI找风资源调整 -->
         <adjust-data-modal
+            :adjustModalType="adjustModalType"
             v-if="openAdjustDataModal"
             v-model:openTipsProjectModal="openAdjustDataModal" 
             :currentData="currentSelectData">
@@ -269,6 +277,7 @@
         pageSize: 10,
         total: 0,
     });
+    const adjustModalType = ref(1)
     let tableData = ref([]);
 
     // 按钮操作
@@ -285,13 +294,13 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据', val);
-        let { node, companyName, projectName,itemType } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode } = { ...val };
         getProjectList({
             itemType,
             node,
             companyName,
             projectName,
+            projectCode,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
@@ -633,6 +642,7 @@
     const openAdjustDataModal =ref(false)
     const adjustDataBtn = (record) => {
         console.log('调整',record);
+        adjustModalType.value = record.itemType;
         currentSelectData.value = record;
         openAdjustDataModal.value = true;
     }
