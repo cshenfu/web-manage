@@ -11,7 +11,6 @@
             :tableData="tableData"
             :tableColumn="LIGHT_TABLE_LIST_CLOUMN"
             :page="page"
-            @getRowData="getRowData"
             @changePage="changePage"
         >
             <template #projectCode="{record}">
@@ -106,6 +105,7 @@
                         </template>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
+                    <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
                 </div>
             </template>
         </table-list>

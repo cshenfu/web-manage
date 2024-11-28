@@ -159,7 +159,7 @@ export const routes = [{
             children: [
                 {
                     path: '/projectContro/list',
-                    name: 'projectControList',
+                    // name: 'projectControList',
                     component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                     meta: {
                         title: '风电项目列表',
@@ -167,6 +167,7 @@ export const routes = [{
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'projectList',
+                        keepAlive: true
                     },
                 },
                 {
@@ -231,7 +232,6 @@ export const routes = [{
                 },
                 {
                     path: '/projectContro/light/list',
-                    name: 'lightProjectControList',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectControlList.vue'),
                     meta: {
                         title: '光伏项目列表',

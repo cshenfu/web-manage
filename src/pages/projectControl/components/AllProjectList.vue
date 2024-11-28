@@ -11,7 +11,6 @@
             :tableData="tableData"
             :tableColumn="PROJECT_TABLE_LIST_CLOUMN"
             :page="page"
-            @getRowData="getRowData"
             @changePage="changePage"
         >
             <template #projectCode="{record}">
@@ -85,6 +84,7 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
+                    <!-- Todo还有一个发电量审核状态 -->
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
@@ -100,17 +100,18 @@
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
                         <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 1)">word下载</span>
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 2)">PDF下载</span>
+                            <!-- <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 1)">word下载</span>
+                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 2)">PDF下载</span> -->
                             <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源下载</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
                             <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
                         </template>
+
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
-
+                    <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
 
                     <!-- <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">完成待审核</div>
@@ -220,10 +221,22 @@
                     <li>
                         <div class="flex-ul-li" v-for="listItem in list.list">
                             <p>{{ listItem.fileName }}</p>
-                            <p class="flex-link" @click="downLoadFile(listItem.filePath)">下载</p>
+                            <p class="flex-link" @click="downLoadFile(listItem.filePath)">
+                                <span>下载</span>
+                                <template v-if="!listItem.fileClassify">
+                                <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
+                                    v-model:file-list="fileList" :customRequest="(e)=>customRequest(e,listItem)"
+                                    :before-upload="(a,b)=>beforeUpload(a,b,listItem)">
+                                    <span class="repalce-btn">替换</span>
+                                </a-upload>
+                            </template>
+                            </p>
                         </div>
                     </li>
                 </ul>
+            </div>
+            <div class="loading-spin" v-if="isReplaceFinally">
+                <a-spin  tip="文件替换中，请稍等..."  />
             </div>
         </a-modal>
         <!-- AI找风资源调整 -->
@@ -237,13 +250,13 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,onActivated} from 'vue';
     import ProjectListSearchBar from './ProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
     import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
-    import { message,Modal } from 'ant-design-vue';
+    import { message,Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -254,12 +267,17 @@
         updateQueue,
         downloadReportFile,
         updateStatus,
-        deleteProject
+        deleteProject,
+        replaceReport
     } from '@/api/modules/projectManage';
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {obsClientInfo} from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
+    import * as pdfjsLib from "pdfjs-dist";
+    import pdfWorker from "pdfjs-dist/build/pdf.worker.mjs?url";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+    import mammoth from 'mammoth';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -564,7 +582,7 @@
                     security_token: infos['securityToken'],
                     server: infos['endPoint'], // endPoint
                 });
-                console.log(obsClientInfo);
+                // console.log(obsClientInfo);
             }
         })
         let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
@@ -646,10 +664,121 @@
         currentSelectData.value = {...record};
         openAdjustDataModal.value = true;
     }
+    // 替换报告
+    const fileList =ref([])
+    const replaceReportType =ref('')
+    const isReplaceFinally =ref(false)
+    // 上传前拦截
+    const beforeUpload = async(file,fileList,val) => {
+        const limitFileType = checkUploadFileLimit(val)
+        let isRegister
+        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+
+        if (limitFileType.indexOf(type) !==-1) {
+            if (file.size / 1024 / 1024 > 1000000) {
+                message.error('文件最大限制为1000M');
+                return false || Upload.LIST_IGNORE;
+            } else {
+                if(type =='pdf') {
+                    isRegister =  await checkPdfEncryption(file)
+                }else {
+                    isRegister =  await checkDocxEncryption(file)
+                }
+                if(isRegister) {
+                    message.error('当前文件时加密文件，请上传非加密文件！');
+                    return false || Upload.LIST_IGNORE;
+                }
+            }
+            
+        } else {
+            const msg = limitFileType.map(str => str).join('、')
+            message.error(`请上传${msg}格式文件`);
+            return false || Upload.LIST_IGNORE;
+        }
+        
+    };
+    // 自定义上传逻辑
+    const customRequest = async (file,val) => {
+        console.log(file,'打印',val);
+        try {
+            const formData = new FormData();
+            formData.append('file', file.file);
+            formData.append('projectId',val.projectId)
+            formData.append('type', replaceReportType.value)
+            isReplaceFinally.value = true
+            let res = await replaceReport(formData)
+            
+            if(res.code ==200 && res.data) {
+                let data = {
+                    id: val.projectId
+                }
+                message.success('报告替换完成')
+                downloadReportEvent(data)
+                fileList.value = []
+                isReplaceFinally.value = false
+            }
+        }catch(err) {
+            // console.log('上传出错',err);
+        }finally {
+            isReplaceFinally.value = false
+        }
+    };
+    // 校验上传文件的限制类型
+    const checkUploadFileLimit = (val) => {
+
+        let result = []
+        switch (val.fileName){
+            case 'word报告': 
+                replaceReportType.value = 1
+                result = ['doc','docx']
+
+                break;
+            case 'PDF报告': 
+                replaceReportType.value = 2
+                result = ['pdf']
+                break;
+        }
+        return  result
+    } 
+    // 校验pdf文件
+    const checkPdfEncryption=  async (file) => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const arrayBuffer = e.target.result;
+          try {
+            const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            resolve(false);
+          } catch (error) {
+            resolve(true); 
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+    // 校验word文件
+    const checkDocxEncryption = async (file)=> {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const arrayBuffer = e.target.result;
+          try {
+            await mammoth.extractRawText({ arrayBuffer });
+            resolve(false);
+          } catch (error) {
+            resolve(true);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
     onBeforeMount(() => {});
     onMounted(() => {
         getTableData(projectListRef.value.searchKey);
     });
+    onActivated(() => {
+        getTableData(projectListRef.value.searchKey);
+    })
 </script>
 <style scoped lang="scss">
     .user-list {
@@ -770,6 +899,18 @@
                 }
         }
     }
+    .loading-spin {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color:rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
     .flex-ul-title{
         background-color: #F2F7F7;
         font-weight: bold;
@@ -814,9 +955,13 @@
                 flex: none;
                 width: 100px;
             }
-            &.flex-link{
+            &.flex-link,span{
                 color: #036b64;
                 cursor: pointer;
+
+                .repalce-btn {
+                    margin-left: 10px;
+                }
             }
         }
         &:last-child {

@@ -38,7 +38,7 @@
                                 <span class="adjust-data-content-label">调整满发小时数/h:</span>
                             </template>
                             <a-input 
-                                v-model:value="adjustData.fullPowerHours"
+                                v-model:value="adjustData.fullPowerHours1"
                                 style="width: 230px"
                                 placeholder="请输入满发小时数">
                             </a-input>
@@ -48,9 +48,10 @@
                                 <span class="adjust-data-content-label">折减比例值:</span>
                             </template>
                             <a-input 
-                                v-model:value="adjustData.fullPowerHours"
+                                :disabled="true"
+                                v-model:value="computedReduction"
                                 style="width: 230px"
-                                placeholder="请输入折减比例值">
+                                placeholder="折减比例值">
                             </a-input>
                         </a-descriptions-item>
                         <a-descriptions-item>
@@ -83,13 +84,13 @@
                         </a-descriptions-item>
                         <a-descriptions-item>
                             <template #label>
-                                <span class="adjust-data-content-label">调整数据:</span>
+                                <span class="adjust-data-content-label">风机坐标</span>
                             </template>
                             <div class="adjust-data-content-uoload">
                                 <p class="export-data" @click="exportDataTemplate">下载数据模版</p>
                                 <div>
                                     <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
-                                        v-model:file-list="fileList" :customRequest="customRequest"
+                                        v-model:file-list="fileList" :customRequest="customRequestTemplate"
                                         :before-upload="beforeUpload">
                                         <!-- list-type="picture-card" -->
                                         <div>
@@ -109,7 +110,7 @@
                                 <p class="export-data" @click="exportDataPower()">下载数据模版</p>
                                 <div>
                                     <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
-                                        v-model:file-list="fileList" :customRequest="customRequestTemplate"
+                                        v-model:file-list="fileList" :customRequest="customRequest"
                                         :before-upload="beforeUpload">
                                         <!-- list-type="picture-card" -->
                                         <div>
@@ -149,7 +150,7 @@
                                     <span class="adjust-data-content-label">调整满发小时数/h:</span>
                                 </template>
                                 <a-input 
-                                    v-model:value="adjustData.fullPowerHours"
+                                    v-model:value="adjustData.fullPowerHours1"
                                     style="width: 230px"
                                     placeholder="请输入满发小时数">
                                 </a-input>
@@ -231,12 +232,13 @@ const tableData = ref([
 // 计算调整类型
 const adjustTypeOptions = computed(()=> {
     let result = []
-    result = props.adjustModalType == 1? ADJUST_TYPE_OPTIONS.filter(item=>!item.type) : ADJUST_TYPE_OPTIONS;
+    result = props.adjustModalType == 1? ADJUST_TYPE_OPTIONS.filter(item=>item.type=='public') : ADJUST_TYPE_OPTIONS.filter(item=>item.type=='auto');
+    adjustType.value = result[0]['value']
     return  result
 })
 // 调整类型
 const changeType = (val)=> {
-    console.log('选择',val)
+    adjustData.value.fullPowerHours1 = ''
     if(val.value ==3) {
         getPowerListEvent(1)
     }
@@ -257,20 +259,56 @@ const oldPowerData = ref([])
 const newPowerData = ref([])
 const exportData = ref([])
 const loading = ref(false)
-const handleAdjustDataModal = (value) => {
+// 折减比例值
+const computedReduction = computed(() => {
+    let result =  0;
+    result = Number(adjustData.value.fullPowerHours1) / Number(adjustData.value.fullPowerHours);
+    return result ?result.toFixed(2) : '';
+
+})
+const handleAdjustDataModal = (value) => {   
+    // oldPowerData.value = [];
+    // newPowerData.value = [];
+    // emit('update:openTipsProjectModal', false)
+    console.log('当前值:', value);
+    if (value) {
+        const isDataComplete = validateDataBeforeSave(tableData.value);
+        if (isDataComplete) {
+            resetData();
+            emit('update:openTipsProjectModal', false); // 关闭弹窗
+        }
+    } else {
+        resetData();
+        emit('update:openTipsProjectModal', value); // 更新状态
+    }
+};
+// 校验需要保存的数据是否完整
+const validateDataBeforeSave = (data) => {
+    // 检查是否为调整类型 2
+    if (adjustType.value == 2) {
+        const isTableValid = data.some(item => item.value3 !== ''); // 检查表格中是否有非空数据
+        const hasFiles = fileList.value.length > 0; // 检查文件列表是否非空        
+        if (!isTableValid && !hasFiles) {
+            message.warning('中尺度和风机坐标两项中至少有1项调整，请完善数据');
+            return false;
+        }
+    }
+    if(adjustType.value ==3){
+        return true
+    }
+    // 检查满发小时数是否填写
+    if (adjustData.value.fullPowerHours1 === '') {
+        message.warning('请输入满发小时数');
+        return false;
+    }
+    return true; 
+};
+// 重置数据函数
+const resetData = () => {
     oldPowerData.value = [];
     newPowerData.value = [];
-    emit('update:openTipsProjectModal', false)
-    // if (value) {
-    //     if(isUpload.value){
-    //         emit('update:openTipsProjectModal', value)
-    //     }else{
-    //         message.error('请上传修改后数据')
-    //     }
-    // } else {
-    //     emit('update:openTipsProjectModal', value)
-    // }
-}
+};
+
 
 // 请求原始的发电量数据
 const getPowerListEvent = async (type,val) => {
@@ -395,7 +433,8 @@ const customRequestTemplate = (file)=> {
 onBeforeMount(() => {
     // 最初版本
     getPowerListEvent(1)
-    adjustData.value = {...props.currentData}     
+    adjustData.value = {...props.currentData}
+    adjustData.value.fullPowerHours = '3020.8'
 })
 onMounted(() => {
 })

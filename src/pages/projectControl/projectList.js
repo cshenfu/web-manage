@@ -264,12 +264,14 @@ const LIGHT_TABLE_LIST_CLOUMN = [
 const ADJUST_TYPE_OPTIONS = [
     {
         label:'统一系数',
-        disabled: true,
+        // disabled: true,
+        type: 'public',
         value: 1,
     },
     {
         label:'过程数据',
-        disabled:true,
+        // disabled:true,
+        type: 'public',
         value: 2
     },
     {
