@@ -275,8 +275,8 @@
     import {obsClientInfo} from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
     import * as pdfjsLib from "pdfjs-dist";
-    import pdfWorker from "pdfjs-dist/build/pdf.worker.mjs?url";
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+    // import pdfWorker from "/js/pdf.worker.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.mjs';
     import mammoth from 'mammoth';
     const props = defineProps({
         activeKey: {
@@ -685,7 +685,7 @@
                     isRegister =  await checkDocxEncryption(file)
                 }
                 if(isRegister) {
-                    message.error('当前文件时加密文件，请上传非加密文件！');
+                    message.error('当前文件是加密文件，请上传非加密文件！');
                     return false || Upload.LIST_IGNORE;
                 }
             }
@@ -748,6 +748,7 @@
           const arrayBuffer = e.target.result;
           try {
             const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            console.log('--pdfDocument--',pdfDocument)
             resolve(false);
           } catch (error) {
             resolve(true); 
