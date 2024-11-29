@@ -276,7 +276,7 @@
     import AdjustDataModal from './AdjustDataModal.vue';
     import * as pdfjsLib from "pdfjs-dist";
     // import pdfWorker from "/js/pdf.worker.mjs";
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.mjs';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.js';
     import mammoth from 'mammoth';
     const props = defineProps({
         activeKey: {
