@@ -112,7 +112,10 @@
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
                     <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
-
+                    <template v-if="record.projectStatus == 10">
+                        <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
+                        <span class="operation-btn-item" @click.stop="continueComputedBtn(record)">继续计算</span>
+                    </template>
                     <!-- <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">完成待审核</div>
                 </div>
@@ -656,7 +659,7 @@
         //     },
         // });
     }
-    // 调整
+    // 调整--AI找风资源以及一键风电
     const openAdjustDataModal =ref(false)
     const adjustDataBtn = (record) => {
         console.log('调整',record);
@@ -772,6 +775,10 @@
         };
         reader.readAsArrayBuffer(file);
       });
+    }
+    // 继续计算
+    const continueComputedBtn = (val)=> {
+        console.log('继续计算',val);
     }
     onBeforeMount(() => {});
     onMounted(() => {
