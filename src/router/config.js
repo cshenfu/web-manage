@@ -231,25 +231,44 @@ export const routes = [{
                     },
                 },
                 {
-                    path: '/projectContro/light/list',
+                    path: '/projectControl/pendingList',
+                    component: () => import('@/pages/projectControl/windProject/PendingReviewList.vue'),
+                    meta: {
+                        title: '待审核列表',
+                        showBreadcrumb: false,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'pendingReviewList',
+                        keepAlive: true
+                    },
+                },
+            ]
+        },
+        {
+            path: 'lightProject',
+            component: () => import('@/pages/projectControl/Index.vue'),
+            redirect: '/projectControl/light/list',
+            children:[
+                {
+                    path: '/projectControl/light/list',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectControlList.vue'),
                     meta: {
                         title: '光伏项目列表',
                         showBreadcrumb: false,
                         headerKey: 'operationCenterData',
-                        menuKey: 'project',
+                        menuKey: 'lightProject',
                         activeKey: 'lightProjectControList',
                     },
                 }, 
                 {
-                    path: '/projectContro/light/detail',
+                    path: '/projectControl/light/detail',
                     name: 'LightProjectDetail',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectDetail.vue'),
                     meta: {
                         title: '项目详情',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
-                        menuKey: 'project',
+                        menuKey: 'lightProject',
                         activeKey: 'lightProjectControList',
                     },
                 }, 

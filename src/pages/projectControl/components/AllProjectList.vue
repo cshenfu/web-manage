@@ -84,7 +84,6 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <!-- Todo还有一个发电量审核状态 -->
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
@@ -98,24 +97,18 @@
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
-                        <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
+                        <!-- <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span> -->
                         <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <!-- <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 1)">word下载</span>
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 2)">PDF下载</span> -->
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源下载</span>
+                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源管理</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
-                            <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
+                            <!-- <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span> -->
                         </template>
 
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
                     <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
-                    <template v-if="record.projectStatus == 10">
-                        <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span>
-                        <span class="operation-btn-item" @click.stop="continueComputedBtn(record)">继续计算</span>
-                    </template>
                     <!-- <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">完成待审核</div>
                 </div>
@@ -639,25 +632,6 @@
         tipTitle.value = '删除提示';
         okText.value = '确定删除'
         openTipsProjectModal.value = !openTipsProjectModal.value;
-        // Modal.confirm({
-        //     title: '操作提示',
-        //     icon: createVNode(ExclamationCircleOutlined),
-        //     content: '是否要删除当前项目?',
-        //     okText: '确定',
-        //     okType: 'danger',
-        //     cancelText: '取消',
-        //     onOk() {
-        //         deleteProject(val.id).then(res => {
-        //             if (res.code == 200) {
-        //                 message.success('删除成功');
-        //                 getTableData(projectListRef.value.searchKey);
-        //             }
-        //         })
-        //     },
-        //     onCancel() {
-        //         console.log('Cancel');
-        //     },
-        // });
     }
     // 调整--AI找风资源以及一键风电
     const openAdjustDataModal =ref(false)
@@ -782,7 +756,7 @@
     }
     onBeforeMount(() => {});
     onMounted(() => {
-        getTableData(projectListRef.value.searchKey);
+        // getTableData(projectListRef.value.searchKey);
     });
     onActivated(() => {
         getTableData(projectListRef.value.searchKey);

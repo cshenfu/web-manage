@@ -42,18 +42,30 @@ const operationCenterData = [
     ]
   },
   {
-    title: '项目管控',
+    title: '风电项目',
     icon: 'xiangmuguankong',
     key: 'project',
     children: [
       {
-        title: '风电项目',
+        title: '项目列表',
         url: '/projectContro/list',
         key: 'projectList',
       },
       {
-        title: '光伏项目',
-        url: '/projectContro/light/list',
+        title: '待审核列表',
+        url: '/projectControl/pendingList',
+        key: 'pendingReviewList',
+      },
+    ],
+  },
+  {
+    title: '光伏项目',
+    icon: 'xiangmuguankong',
+    key: 'lightProject',
+    children: [
+      {
+        title: '项目列表',
+        url: '/projectControl/light/list',
         key: 'lightProjectControList',
       },
     ],

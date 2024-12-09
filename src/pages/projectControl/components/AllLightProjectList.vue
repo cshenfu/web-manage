@@ -292,7 +292,7 @@
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
         router.push({
-            path: '/projectContro/light/detail',
+            path: '/projectControl/light/detail',
             query: {
                 id: row.id,
             },

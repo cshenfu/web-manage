@@ -85,6 +85,40 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         fixed: 'right',
     },
 ]
+// // 风电项目-列表表头
+const PENDING_PROJECT_TABLE_LIST_CLOUMN= [
+    {
+        title: '项目编号', 
+        scopedSlots: 'projectCode',
+        selfHeader:'selfName'
+    },
+    {
+        title: '项目类型', 
+        dataIndex: 'itemTypeStr',
+    },
+    {
+        title: '客户名称',
+        dataIndex: 'companyName',
+    },
+    {
+        title: '项目区域',
+        scopedSlots: 'provinceName',
+    },
+    {
+        title: '项目名称',
+        dataIndex: 'projectName',
+    },
+    {
+        title: '完成时间',
+        scopedSlots: 'finishTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:164,
+        fixed: 'right',
+    },
+]
 // 风电项目-调整数据表头
 const ADJUST_DATA_TABLE_LIST_CLOUMN = [
     {
@@ -301,6 +335,7 @@ export{
     ADJUST_DATA_TABLE_LIST_CLOUMN,
     LIGHT_TABLE_LIST_CLOUMN,
     ADJUST_TYPE_OPTIONS,
-    ADJUST_PROCESS_TABLE_LIST_CLOUMN
+    ADJUST_PROCESS_TABLE_LIST_CLOUMN,
+    PENDING_PROJECT_TABLE_LIST_CLOUMN
 
 }
