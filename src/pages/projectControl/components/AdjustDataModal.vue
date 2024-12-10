@@ -308,7 +308,7 @@ const validateDataBeforeSave = async(data) => {
     // 检查是否为调整类型 2
     if (type.value == 2) {
         const isTableValid = data.some(item => item.value3 !== ''); // 检查表格中是否有非空数据
-        const hasFiles = devicePointList.value.length > 0; // 检查文件列表是否非空        
+        const hasFiles = devicePointList.value.length > 0; // 检查文件列表是否非空
         if (!isTableValid && !hasFiles) {
             message.warning('中尺度和风机坐标两项中至少有1项调整，请完善数据');
             return false;

@@ -16,7 +16,7 @@ const  isExcelEncrypted = (file)=> {
     
           try {
             const data = XLSX.read(binaryString, { type: 'binary' });
-    
+            console.log('data', data);
             // 检查是否有 Props 或 Directory 字段来判断是否加密
             if (!data.Props || !data.Directory) {
               resolve(true);
@@ -45,7 +45,8 @@ const readExcelFile = (file)=> {
       const firstSheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[firstSheetName];
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-      const result = jsonData.map(row => {
+      const filterData = jsonData.filter(item => item&&item.length>0);
+      const result = filterData.map(row => {
         const obj = {};
         row.forEach((cell, index) => {
           obj[jsonData[0][index]] = cell;
