@@ -11,7 +11,7 @@
             <template #projectCode="{record}">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
-                        {{ record.id }}
+                        {{ activeKey ==7?record.id :record.projectId }}
                     </template>
                     <div class="ellipsis-text-name">{{ record.projectCode }}</div>
                 </a-popover>
