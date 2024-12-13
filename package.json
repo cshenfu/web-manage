@@ -1,5 +1,5 @@
 {
-  "name": "enableai-website",
+  "name": "wuhuanlvneng-manage",
   "private": true,
   "version": "0.0.0",
   "scripts": {
@@ -32,8 +32,10 @@
     "jszip": "^3.10.1",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
+    "mammoth": "^1.8.0",
     "mitt": "^3.0.1",
     "nanoid": "^5.0.3",
+    "pdfjs-dist": "^4.8.69",
     "pinia": "^2.1.7",
     "pinia-plugin-persistedstate": "^3.2.0",
     "qs": "^6.11.2",

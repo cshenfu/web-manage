@@ -28,6 +28,7 @@
             <span class="modalTip">确定删除该数据么？</span>
         </template>
     </tips-modal>
+    <upload-photovoltaic-img v-model:upLoadImgFlg="upLoadImgFlg"></upload-photovoltaic-img>
   </div>
 </template>
 
@@ -39,11 +40,13 @@ import TableList from '@/components/tableList/TableList.vue';
 import {PHOTOVOLTAIC_TABLE_LIST_CLOUMN} from './photovoltaicEquipment';
 import ImportFileModal from './components/ImportFileModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
+import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
 
 const router = useRouter();
 const route = useRoute();
 
 const importFileFlg = ref(false);
+const upLoadImgFlg = ref(false)
 const tipTitle =ref('')
 const photovoltaicSearchRef = ref(null)
 const dataList = ref([{id:2}]);
@@ -98,7 +101,7 @@ const handleChangeClose = (val) => {
 // 上传图片
 const uploadImg = (val) => {
   console.log('上传图片', val);
-  
+  upLoadImgFlg.value =true
 }
 const goPath = () => {
     importFileFlg.value = true;
@@ -112,7 +115,7 @@ onMounted(() => {
 <style scoped lang='scss'>
 .photovoltaic-equipment{
   background-color: #fff;
-    padding: 32px 24px  16px 24px;
+    padding: 16px 24px  16px 24px;
     position: relative;
     min-height: calc(100vh - 120px);
     .user-tabs {

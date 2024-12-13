@@ -1,16 +1,18 @@
 <template>
     <div class="user-tabs">
         <ul class="user-tabs-ul">
-            <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.activeKey == 1 ? 'active' : ''">雷暴</li>
-            <!-- <li
+            <li class="user-tabs-li" v-for="item in PLAIN_OPTIONS" :key="item.value" @click="chooseTabs(item.value)" :class="searchKey.activeKey == item.value ? 'active' : ''">{{item.label}}</li>
+            <!-- <li class="user-tabs-li" @click="chooseTabs(1)" :class="searchKey.activeKey == 1 ? 'active' : ''">雷暴</li>
+            <li
                     class="user-tabs-li"
                     @click="chooseTabs(2)"
                     :class="activeKey == 2 ? 'active' : ''"
                     >覆冰</li
-                > -->
+                >
             <li class="user-tabs-li" @click="chooseTabs(2)" :class="searchKey.activeKey == 2 ? 'active' : ''">酸雨</li>
             <li class="user-tabs-li" @click="chooseTabs(3)" :class="searchKey.activeKey == 3 ? 'active' : ''">温度</li>
             <li class="user-tabs-li" @click="chooseTabs(4)" :class="searchKey.activeKey == 4 ? 'active' : ''">风压</li>
+            <li class="user-tabs-li" @click="chooseTabs(5)" :class="searchKey.activeKey == 5 ? 'active' : ''">雪压</li> -->
         </ul>
     </div>
     <div class="fixed-group">
@@ -47,7 +49,7 @@
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"  
                 change-on-select
                 v-model:value="searchKey.affiliationCode"
-                style="width: 140px; margin-right: 10px; margin-bottom: 20px" 
+                style="width: 140px" 
                 placeholder="所属区域" 
                 allowClear 
                 :fieldNames="{
@@ -80,6 +82,7 @@ import SelectSearch from '../../../../components/selectSearch/SelectSearch.vue';
 import { reactive, ref, onActivated, onBeforeUnmount, onDeactivated, onMounted, computed } from 'vue';
 import { getProvince } from '@/api/modules/public';
 import { USER_COMMON_DATA_STATUS, PUBLIC_COMMON_STATUS, filterAreaInfo, RANGE_TYPE_PROVINCE } from '../../commonData'
+import {PLAIN_OPTIONS} from '../climateDataBase'
 import mitt from '@/utils/eventBus';
 const props = defineProps({
     modeType: {
@@ -171,7 +174,7 @@ defineExpose({
     @import '@/assets/css/tabs.scss';
 .search-item-box {
     margin-right: 12px;
-    margin-bottom: 16px;
+    // margin-bottom: 16px;
 }
 .climate-search {
     margin-top: 20px

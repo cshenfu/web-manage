@@ -1,3 +1,4 @@
+// 雷暴
 const thunderDetail= {
     infoList: [
         {
@@ -31,6 +32,7 @@ const thunderDetail= {
         },
     ],
 }
+// 酸雨
 const acidRainDetail= {
     infoList: [
         {
@@ -68,7 +70,7 @@ const acidRainDetail= {
         },
     ],
 }
-
+// 温度
 const temperatureDetail =  {
     infoList: [
         {
@@ -121,6 +123,7 @@ const temperatureDetail =  {
         },
     ],
 }
+// 风压
 const  windPressureDetail = {
     infoList: [
         // {
@@ -148,10 +151,150 @@ const  windPressureDetail = {
         }
     ],
 }
+// 雪压
+const snowPressureDetail = {
+    infoList: [
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
+        {
+            title: 'n=10',
+            fields: 'n10',
+        },
+        {
+            title: 'n=50',
+            fields: 'n50',
+        },
+        {
+            title: 'n=100',
+            fields: 'n100',
+        }
+    ],
+    fileList: [
+        {
+            title: '数据来源',
+            type: 'file',
+            fields: 'remark',
+        }
+    ],
+}
+// 降水
+const rainFallDetail = {
+    infoList: [
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
+        {
+            title: '降水量mm',
+            fields: 'rainfall',
+        },
+    ],
+    fileList: [
+        {
+            title: '数据来源',
+            type: 'file',
+            fields: 'remark',
+        }
+    ],
+}
+// 沙暴日
+const sandStormDetail = {
+    infoList: [
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
+        {
+            title: '沙暴日',
+            fields: 'rainfall',
+        },
+    ],
+    fileList: [
+        {
+            title: '数据来源',
+            type: 'file',
+            fields: 'remark',
+        }
+    ],
+}
+// 风速度
+const windSpeedDetail = {
+    infoList: [
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
+        {
+            title: '平均风速m/s',
+            fields: 'rainfall',
+        },
+        {
+            title: '最大风速m/s',
+            fields: 'rainfall',
+        },
+    ],
+    fileList: [
+        {
+            title: '数据来源',
+            type: 'file',
+            fields: 'remark',
+        }
+    ],
+}
+// 所有tabs选项
+const PLAIN_OPTIONS = [
+    {
+        label: '雷暴',
+        value: 1,
+    },
+    // {
+    //     label: '覆冰',
+    //     value: 2,
+    // },
+    {
+        label: '酸雨',
+        value: 2,
+    },
+    {
+        label: '温度',
+        value: 3,
+    },
+    {
+        label: '风压',
+        value: 4,
+    },
+    // {
+    //     label: '雪压',
+    //     value: 5,
+    // },
+    // {
+    //     label: '降水',
+    //     value: 6,
+    // },
+    // {
+    //     label: '沙尘暴',
+    //     value: 7,
+    // },
+    // {
+    //     label: '风速',
+    //     value: 8,
+    // },
+    // {
+    //     label: '雾',
+    //     value: 9,
+    // },
+]
 export {
     thunderDetail,
     acidRainDetail,
     temperatureDetail,
-    windPressureDetail
+    windPressureDetail,
+    PLAIN_OPTIONS,
+    snowPressureDetail,
+    rainFallDetail,
+    sandStormDetail,
+    windSpeedDetail
 
 }

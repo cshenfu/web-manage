@@ -84,3 +84,23 @@ export const deleteWindPressure = async(id) => {
 export async function isHaveDataByAreaBizStatus(data) {
     return await publicService.get('/admin-api/basic/area/biz/status', data);
 }
+// 雪压列表
+export const getSnowPressureList = async(params) => {
+    return await publicService.get('/admin-api/basic/climate/snow-pressure/page', params);
+}
+// 降水列表
+export const getRainFallList = async(params) => {
+    return await publicService.get('/admin-api/basic/climate/rainfall/page', params);
+}
+// 沙尘暴列表
+export const getDustStormList = async(params) => {
+    return await publicService.get('/admin-api/basic/climate/dustDay/page', params);
+}
+// 风速度
+export const getWindSpeedList = async(params) => {
+    return await publicService.get('/admin-api/basic/climate/wind-speed/page', params);
+}
+// 雾列表
+export const getFogList = async(params) => {
+    return await publicService.get('/admin-api/basic/climate/fog/page', params);
+}

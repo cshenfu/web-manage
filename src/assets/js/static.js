@@ -1,3 +1,4 @@
+import { icons } from "ant-design-vue/es/image/PreviewGroup"
 import { key } from "localforage"
 
 const fileIconList = {
@@ -23,9 +24,14 @@ const operationCenterData = [
         key: 'userList',
       },
       {
-        title: '服务列表',
+        title: '风电服务列表',
         url: '/package/list',
         key: 'packageList',
+      },
+      {
+        title: '光御服务列表',
+        url: '/package/light/list',
+        key: 'packageLightList',
       },
       {
         title: '加密管理',
@@ -36,20 +42,32 @@ const operationCenterData = [
     ]
   },
   {
-    title: '项目管控',
+    title: '风电项目',
     icon: 'xiangmuguankong',
     key: 'project',
     children: [
       {
-        title: '风电项目',
+        title: '项目列表',
         url: '/projectContro/list',
         key: 'projectList',
       },
-      // {
-      //   title: '光伏项目',
-      //   url: '/projectContro/light/list',
-      //   key: 'lightProjectControList',
-      // },
+      {
+        title: '待审核列表',
+        url: '/projectControl/pendingList',
+        key: 'pendingReviewList',
+      },
+    ],
+  },
+  {
+    title: '光伏项目',
+    icon: 'xiangmuguankong',
+    key: 'lightProject',
+    children: [
+      {
+        title: '项目列表',
+        url: '/projectControl/light/list',
+        key: 'lightProjectControList',
+      },
     ],
   },
   {
@@ -116,127 +134,153 @@ const dataServiceData = [
       },
     ]
   },
+
+  {
+    title:'地质数据',
+    icon:'dizhi',
+    key:'geologicalManage',
+    children:[
+      {
+        title: '地质数据库',
+        url: '/geology',
+        key: 'geologicalData',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '环评数据库',
+        url: '/environment',
+        key: 'environmentData',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '水保数据库',
+        url: '/waterConservayion',
+        key: 'waterConservayionData',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
+  {
+    title:'设备数据',
+    icon:'shebei',
+    key:'equipmentManage',
+    children:[
+      {
+        title: '风电设备库',
+        url: '/windEquipment',
+        key: 'windTurbineData',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '逆变器设备库',
+        url: '/inverter',
+        key: 'inverterList',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '光伏组件设备库',
+        url: '/photovoltaic',
+        key: 'photovoltaicList',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
+  {
+    title:'气象数据',
+    icon:'qixiang',
+    key:'meteorologicalData',
+    children:[
+      {
+        title: '测风塔数据库',
+        url: '/windTower/list',
+        key: 'windTowerData',
+        headerKey:'dataServiceData'
+      },
+      {
+        title: '气候数据库',
+        url: '/climate',
+        key: 'climateData',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
+  {
+    title:'电网数据',
+    icon:'dianwang',
+    key:'gridCurrentManage',
+    children:[
+      {
+        title: '电网现状及规划',
+        url: '/currentPower',
+        key: 'gridCurrentData',
+        headerKey:'dataServiceData'
+      },
+      // {
+      //   title: '数据接入管理',
+      //   icon: 'shujujieruguanli',
+      //   key: 'dataAccessManage',
+      //   children: [
+      //     {
+      //       title: '数据接入列表',
+      //       url: '',
+      //       key: 'dataAccessList',
+      //     },
+      //   ],
+      // },
+    ]
+  },
+  // Todo 光伏新需求
   // {
-  //   title: '数据接入管理',
-  //   icon: 'shujujieruguanli',
-  //   key: 'dataAccessManage',
+  //   title:'资源数据',
+  //   icon:'dianwang',
+  //   key:'sourceData',
   //   children: [
   //     {
-  //       title: '数据接入列表',
-  //       url: '',
-  //       key: 'dataAccessList',
-  //     },
-  //   ],
+  //       title: '太阳能资源数据',
+  //       url: '/sourceData/sloarList',
+  //       key: 'solarEnergyResourceData',
+  //       headerKey:'sourceData'
+  //     }
+  //   ]
   // },
-  {
-    title: '通用数据管理',
-      icon: 'tongyongshujuguanli',
-      key: 'commonDataManage',
-      children: [
-        {
-          title: '测风塔数据库',
-          url: '/windTower/list',
-          key: 'windTowerData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '地质数据库',
-          url: '/geology',
-          key: 'geologicalData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '风电设备库',
-          url: '/windEquipment',
-          key: 'windTurbineData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '电网现状数据库',
-          url: '/currentPower',
-          key: 'gridCurrentData',
-          headerKey:'dataServiceData'
-        },
-        {
-          title: '气候数据库',
-          url: '/climate',
-          key: 'climateData',
-          headerKey:'dataServiceData'
-        },
-        // {
-        //   title: '水保数据库',
-        //   url: '',
-        //   key: 'waterSafetyData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '环评数据库',
-        //   url: '',
-        //   key: 'environmentalEvaluationData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '电网污秽数据库',
-        //   url: '',
-        //   key: 'gridDirtyData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '水保数据库',
-        //   url: '/waterConservayion',
-        //   key: 'waterConservayionData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '环评数据库',
-        //   url: '/environment',
-        //   key: 'environmentData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '电气设备库',
-        //   url: '/electricalEquipment',
-        //   key: 'electricalData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: 'CAD制图资源',
-        //   url: '/cadDrawwing',
-        //   key: 'cadDrawingData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '设计标准规范管理',
-        //   url: '/design',
-        //   key: 'designData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '项目造价库',
-        //   url: '/costLibrary',
-        //   key: 'costLibrary',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '中尺度数据库',
-        //   url: '/mediumScale',
-        //   key: 'mediumScaleData',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '逆变器设备库',
-        //   url: '/inverter',
-        //   key: 'inverterList',
-        //   headerKey:'dataServiceData'
-        // },
-        // {
-        //   title: '光伏组件设备库',
-        //   url: '/photovoltaic',
-        //   key: 'photovoltaicList',
-        //   headerKey:'dataServiceData'
-        // },
-      ],
-  },
+  // {
+  //   title: '通用数据管理',
+  //     icon: 'tongyongshujuguanli',
+  //     key: 'commonDataManage',
+  //     children: [
+  //       {
+  //         title: '电气设备库',
+  //         url: '/electricalEquipment',
+  //         key: 'electricalData',
+  //         headerKey:'dataServiceData'
+  //       },
+  //       {
+  //         title: 'CAD制图资源',
+  //         url: '/cadDrawwing',
+  //         key: 'cadDrawingData',
+  //         headerKey:'dataServiceData'
+  //       },
+  //       {
+  //         title: '设计标准规范管理',
+  //         url: '/design',
+  //         key: 'designData',
+  //         headerKey:'dataServiceData'
+  //       },
+  //       {
+  //         title: '项目造价库',
+  //         url: '/costLibrary',
+  //         key: 'costLibrary',
+  //         headerKey:'dataServiceData'
+  //       },
+  //       {
+  //         title: '中尺度数据库',
+  //         url: '/mediumScale',
+  //         key: 'mediumScaleData',
+  //         headerKey:'dataServiceData'
+  //       },
+       
+  //     ],
+  // },
 ]
 const systemSettingsData = [
   {

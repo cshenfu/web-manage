@@ -85,17 +85,30 @@ export const routes = [{
                 title: '服务列表',
                 showBreadcrumb: true,
             },
-            children: [{
-                path: '/package/list',
-                name: 'packageList',
-                component: () => import('@/pages/userList/packageList/list.vue'),
-                meta: {
-                    title: '服务列表',
-                    headerKey: 'operationCenterData',
-                    menuKey: 'user',
-                    activeKey: 'packageList',
+            children: [
+                {
+                    path: '/package/list',
+                    name: 'packageList',
+                    component: () => import('@/pages/userList/packageList/list.vue'),
+                    meta: {
+                        title: '风电服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageList',
+                    }
                 },
-            }]
+                {
+                    path: '/package/light/list',
+                    name: 'packageLightList',
+                    component: () => import('@/pages/userList/packageList/lightList.vue'),
+                    meta: {
+                        title: '光御服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'packageLightList',
+                    }
+                },
+            ]
         },
         {
             path: '/encrypt',
@@ -133,6 +146,7 @@ export const routes = [{
                 },
             }]
         },
+        // 风电项目管理
         {
             path: 'projectContro',
             name: 'projectControIndex',
@@ -145,7 +159,7 @@ export const routes = [{
             children: [
                 {
                     path: '/projectContro/list',
-                    name: 'projectControList',
+                    // name: 'projectControList',
                     component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                     meta: {
                         title: '风电项目列表',
@@ -153,6 +167,7 @@ export const routes = [{
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'projectList',
+                        keepAlive: true
                     },
                 },
                 {
@@ -216,26 +231,44 @@ export const routes = [{
                     },
                 },
                 {
-                    path: '/projectContro/light/list',
-                    name: 'lightProjectControList',
+                    path: '/projectControl/pendingList',
+                    component: () => import('@/pages/projectControl/windProject/PendingReviewList.vue'),
+                    meta: {
+                        title: '待审核列表',
+                        showBreadcrumb: false,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'pendingReviewList',
+                        keepAlive: true
+                    },
+                },
+            ]
+        },
+        {
+            path: 'lightProject',
+            component: () => import('@/pages/projectControl/Index.vue'),
+            redirect: '/projectControl/light/list',
+            children:[
+                {
+                    path: '/projectControl/light/list',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectControlList.vue'),
                     meta: {
                         title: '光伏项目列表',
                         showBreadcrumb: false,
                         headerKey: 'operationCenterData',
-                        menuKey: 'project',
+                        menuKey: 'lightProject',
                         activeKey: 'lightProjectControList',
                     },
                 }, 
                 {
-                    path: '/projectContro/light/detail',
+                    path: '/projectControl/light/detail',
                     name: 'LightProjectDetail',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectDetail.vue'),
                     meta: {
                         title: '项目详情',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
-                        menuKey: 'project',
+                        menuKey: 'lightProject',
                         activeKey: 'lightProjectControList',
                     },
                 }, 
@@ -324,7 +357,8 @@ export const routes = [{
                 menuKey: 'projectTemplateManage',
                 activeKey: 'tagManage',
             },
-        }, {
+        }, 
+        {
             path: '/argumentList',
             name: 'argumentList',
             component: () => import('@/pages/dataService/argumentManagement/index.vue'),
@@ -335,203 +369,6 @@ export const routes = [{
                 menuKey: 'projectTemplateManage',
                 activeKey: 'argumentManage',
             },
-        },
-        {
-            path: '/geology',
-            name: 'geology',
-            redirect: '/geology/list',
-            component: (a) => import('@/pages/commonDataManage/geologyData/index.vue'),
-            meta: {
-                title: '地质数据库',
-                showBreadcrumb: true,
-            },
-            children: [{
-                path: '/geology/list',
-                name: 'geologyList',
-                component: () => import('@/pages/commonDataManage/geologyData/geologyHome.vue'),
-                meta: {
-                    title: '地质数据库',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                    keepAlive: true
-                },
-            }, {
-                path: '/geology/detail',
-                name: 'geologyDetail',
-                component: () => import('@/pages/commonDataManage/geologyData/geologyDetail.vue'),
-                meta: {
-                    title: '地质数据库数据详情',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                },
-            }, {
-                path: '/geology/edit',
-                name: 'geologyEdit',
-                component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
-                meta: {
-                    title: '地质数据库数据管理',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                },
-            }, {
-                path: '/geology/linkage',
-                name: 'geologyLinkage',
-                component: () => import('@/pages/commonDataManage/geologyData/geologyLinkage.vue'),
-                meta: {
-                    title: '项目关联信息',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                },
-            }, {
-                path: '/geology/map',
-                name: 'geologyMap',
-                component: () => import('@/pages/commonDataManage/geologyData/geologyMap.vue'),
-                meta: {
-                    title: '地质数据管理',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                },
-            }, {
-                path: '/geology/geography',
-                name: 'geographyManage',
-                component: () => import('@/pages/commonDataManage/geologyData/geographyManage.vue'),
-                meta: {
-                    title: '地形数据管理',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'geologicalData',
-                },
-            }]
-        },
-        {
-            path: '/currentPower',
-            name: 'currentPowerAll',
-            component: () => import('@/pages/commonDataManage/currentPower/Index.vue'),
-            redirect: '/currentPower/list',
-            meta: {
-                title: '电网现状数据库',
-                showBreadcrumb: true,
-            },
-            children: [{
-                    path: '/currentPower/list',
-                    // name: 'currentPower',
-                    component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
-                    meta: {
-                        title: '电网现状数据库',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
-                        keepAlive: true
-                    },
-                },
-                {
-                    path: '/currentPower/add',
-                    name: 'addCurrentPower',
-                    component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
-                    meta: {
-                        title: '电网现状数据管理',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
-                    }
-                },
-                {
-                    path: '/currentPower/detail',
-                    name: 'currentPowerDetail',
-                    component: () => import('@/pages/commonDataManage/currentPower/CurrentPowerDetail.vue'),
-                    meta: {
-                        title: '电网数据详情',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'gridCurrentData',
-                    }
-                }
-            ]
-        },
-        {
-            path: '/windTower',
-            name: 'windTower',
-            component: () => import('@/pages/commonDataManage/windTowerDatabase/Index.vue'),
-            redirect: '/windTower/list',
-            meta: {
-                title: '测风塔数据库',
-                showBreadcrumb: true,
-            },
-            children: [{
-                    path: '/windTower/list',
-                    name: 'windTowerList',
-                    component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
-                    meta: {
-                        title: '测风塔数据库列表',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'windTowerData',
-                    },
-                },
-                {
-                    path: '/windTower/detail',
-                    name: 'windTowerDetail',
-                    component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerDetail.vue'),
-                    meta: {
-                        title: '测风塔数据库详情',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'windTowerData',
-                    },
-                },
-            ]
-        },
-        {
-            path: '/windEquipment',
-            name: 'windEquipment',
-            component: () => import('@/pages/commonDataManage/windPowerEquipment/Index.vue'),
-            redirect: '/windEquipment/list',
-            meta: {
-                title: '风电设备库',
-                showBreadcrumb: true,
-            },
-            children: [
-                {
-                    path: '/windEquipment/list',
-                    name: 'windEquipmentList',
-                    component: () => import('@/pages/commonDataManage/windPowerEquipment/WindPowerEquipmentList.vue'),
-                    meta: {
-                        title: '风电设备库',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'windTurbineData',
-                    },
-                },
-                {
-                    path: '/windEquipment/detail',
-                    name: 'windEquipmentDetail',
-                    component: () => import('@/pages/commonDataManage/windPowerEquipment/detail/Detail.vue'),
-                    meta: {
-                        title: '设备详情',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'windTurbineData',
-                    },
-                }
-            ]
         },
         {
             path: '/electricalEquipment',
@@ -626,155 +463,8 @@ export const routes = [{
                     menuKey: 'projectTemplateManage',
                     activeKey: 'projectTemplate',
                 },
-            }
-        ]}, {
-            path: '/climate',
-            name: 'climate',
-            component: () => import('@/pages/commonDataManage/climateDataBase/Index.vue'),
-            redirect: '/climate/list',
-            meta: {
-                title: '气候数据库',
-                showBreadcrumb: true,
-            },
-            children: [{
-                path: '/climate/list',
-                name: 'climateList',
-                component: () => import('@/pages/commonDataManage/climateDataBase/climateList.vue'),
-                meta: {
-                    title: '气候数据库',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'climateData',
-                    keepAlive: true
-                },
-            },{
-                path: '/climate/edit',
-                name: 'climateEdit',
-                component: () => import('@/pages/commonDataManage/climateDataBase/addClimate.vue'),
-                meta: {
-                    title: '新增数据',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'climateData',
-                },
-            },{
-                path: '/climate/detail',
-                name: 'climateDetail',
-                component: () => import('@/pages/commonDataManage/climateDataBase/climateDetail.vue'),
-                meta: {
-                    title: '数据详情',
-                    showBreadcrumb: true,
-                    headerKey: 'dataServiceData',
-                    menuKey: 'commonDataManage',
-                    activeKey: 'climateData',
-                },
             }]
         }, 
-        {
-            path: '/waterConservayion',
-            name: 'waterConservayionAll',
-            component: () => import('@/pages/commonDataManage/waterConservationDatabase/Index.vue'),
-            redirect: '/waterConservayion/list',
-            meta: {
-                title: '水保数据管理',
-                showBreadcrumb: true,
-            },
-            children: [
-                {
-                    path: '/waterConservayion/list',
-                    name: 'waterConservayion',
-                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservation.vue'),
-                    meta: {
-                        title: '水保数据库列表',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'waterConservayionData',
-                        keepAlive: true
-                    },
-                },
-                {
-                    path: '/waterConservayion/add',
-                    name: 'addWaterConservayion',
-                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/AddWaterConservation.vue'),
-                    meta: {
-                        title: '水保数据库新增',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'waterConservayionData',
-                        keepAlive: true
-                    },
-                },
-                {
-                    path: '/waterConservayion/detail',
-                    name: 'waterConservationDetail',
-                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservationDetail.vue'),
-                    meta: {
-                        title: '水保数据库详情',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'waterConservayionData',
-                        keepAlive: true
-                    },
-                }
-            ]
-        },
-        {
-            path: '/environment',
-            name: 'environment',
-            component: () => import('@/pages/commonDataManage/environmentalDatabase/Index.vue'),
-            redirect: '/environment/list',
-            meta: {
-                title: '环评数据库',
-                showBreadcrumb: true,
-            },
-            children: [
-                {
-                    path: '/environment/list',
-                    name: 'environmentDatabase',
-                    component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDatabase.vue'),
-                    meta: {
-                        title: '环评数据库管理',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'environmentData',
-                        keepAlive: true
-                    }
-                },
-                {
-                    path: '/environment/add',
-                    name: 'addEnvironment',
-                    component: () => import('@/pages/commonDataManage/environmentalDatabase/AddEnvironment.vue'),
-                    meta: {
-                        title: '新增环评数据',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'environmentData',
-                        keepAlive: true
-                    }
-                },
-                {
-                    path: '/environment/detail',
-                    name: 'environmentDetail',
-                    component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDetail.vue'),
-                    meta: {
-                        title: '环评数据详情',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'environmentData',
-                        keepAlive: true
-                    }
-                },
-
-            ]
-        },
         {
             path: '/cadDrawwing',
             name: 'cadDrawingManagement',
@@ -952,6 +642,228 @@ export const routes = [{
                 }
             ]
         },
+        // 地质数据库
+        {
+            path: '/geology',
+            name: 'geology',
+            redirect: '/geology/list',
+            component: (a) => import('@/pages/commonDataManage/geologyData/index.vue'),
+            meta: {
+                title: '地质数据库',
+                showBreadcrumb: true,
+            },
+            children: [{
+                path: '/geology/list',
+                name: 'geologyList',
+                component: () => import('@/pages/commonDataManage/geologyData/geologyHome.vue'),
+                meta: {
+                    title: '地质数据库',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                    keepAlive: true
+                },
+            }, {
+                path: '/geology/detail',
+                name: 'geologyDetail',
+                component: () => import('@/pages/commonDataManage/geologyData/geologyDetail.vue'),
+                meta: {
+                    title: '地质数据库数据详情',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                },
+            }, {
+                path: '/geology/edit',
+                name: 'geologyEdit',
+                component: () => import('@/pages/commonDataManage/geologyData/geologyEdit.vue'),
+                meta: {
+                    title: '地质数据库数据管理',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                },
+            }, {
+                path: '/geology/linkage',
+                name: 'geologyLinkage',
+                component: () => import('@/pages/commonDataManage/geologyData/geologyLinkage.vue'),
+                meta: {
+                    title: '项目关联信息',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                },
+            }, {
+                path: '/geology/map',
+                name: 'geologyMap',
+                component: () => import('@/pages/commonDataManage/geologyData/geologyMap.vue'),
+                meta: {
+                    title: '地质数据管理',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                },
+            }, {
+                path: '/geology/geography',
+                name: 'geographyManage',
+                component: () => import('@/pages/commonDataManage/geologyData/geographyManage.vue'),
+                meta: {
+                    title: '地形数据管理',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'geologicalManage',
+                    activeKey: 'geologicalData',
+                },
+            }]
+        },
+        // 环评数据库
+        {
+            path: '/environment',
+            name: 'environment',
+            component: () => import('@/pages/commonDataManage/environmentalDatabase/Index.vue'),
+            redirect: '/environment/list',
+            meta: {
+                title: '环评数据库',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/environment/list',
+                    name: 'environmentDatabase',
+                    component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDatabase.vue'),
+                    meta: {
+                        title: '环评数据库管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'environmentData',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/environment/add',
+                    name: 'addEnvironment',
+                    component: () => import('@/pages/commonDataManage/environmentalDatabase/AddEnvironment.vue'),
+                    meta: {
+                        title: '新增环评数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'environmentData',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/environment/detail',
+                    name: 'environmentDetail',
+                    component: () => import('@/pages/commonDataManage/environmentalDatabase/EnvironmentDetail.vue'),
+                    meta: {
+                        title: '环评数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'environmentData',
+                        keepAlive: true
+                    }
+                },
+
+            ]
+        },
+        // 水保数据管理
+        {
+            path: '/waterConservayion',
+            name: 'waterConservayionAll',
+            component: () => import('@/pages/commonDataManage/waterConservationDatabase/Index.vue'),
+            redirect: '/waterConservayion/list',
+            meta: {
+                title: '水保数据管理',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/waterConservayion/list',
+                    name: 'waterConservayion',
+                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservation.vue'),
+                    meta: {
+                        title: '水保数据库列表',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'waterConservayionData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/waterConservayion/add',
+                    name: 'addWaterConservayion',
+                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/AddWaterConservation.vue'),
+                    meta: {
+                        title: '水保数据库新增',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'waterConservayionData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/waterConservayion/detail',
+                    name: 'waterConservationDetail',
+                    component: () => import('@/pages/commonDataManage/waterConservationDatabase/WaterConservationDetail.vue'),
+                    meta: {
+                        title: '水保数据库详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'geologicalManage',
+                        activeKey: 'waterConservayionData',
+                        keepAlive: true
+                    },
+                }
+            ]
+        },
+        // 风电设备
+        {
+            path: '/windEquipment',
+            name: 'windEquipment',
+            component: () => import('@/pages/commonDataManage/windPowerEquipment/Index.vue'),
+            redirect: '/windEquipment/list',
+            meta: {
+                title: '风电设备库',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/windEquipment/list',
+                    name: 'windEquipmentList',
+                    component: () => import('@/pages/commonDataManage/windPowerEquipment/WindPowerEquipmentList.vue'),
+                    meta: {
+                        title: '风电设备库',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'equipmentManage',
+                        activeKey: 'windTurbineData',
+                    },
+                },
+                {
+                    path: '/windEquipment/detail',
+                    name: 'windEquipmentDetail',
+                    component: () => import('@/pages/commonDataManage/windPowerEquipment/detail/Detail.vue'),
+                    meta: {
+                        title: '设备详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'equipmentManage',
+                        activeKey: 'windTurbineData',
+                    },
+                }
+            ]
+        },
+        // 逆变器
         {
             path: '/inverter',
             name: 'inverterManage',
@@ -970,7 +882,7 @@ export const routes = [{
                         title: '逆变器设备库列表',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
+                        menuKey: 'equipmentManage',
                         activeKey: 'inverterList',
                         keepAlive: true
                     }
@@ -982,13 +894,14 @@ export const routes = [{
                         title: '逆变器设备详情',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
+                        menuKey: 'equipmentManage',
                         activeKey: 'inverterList',
                         keepAlive: true
                     }
                 }
             ]
         },
+        //光伏组件
         {
             path: '/photovoltaic',
             name: 'photovoltaicManage',
@@ -1007,7 +920,7 @@ export const routes = [{
                         title: '光伏组件设备库列表',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
+                        menuKey: 'equipmentManage',
                         activeKey: 'photovoltaicList',
                         keepAlive: true
                     }
@@ -1019,11 +932,190 @@ export const routes = [{
                         title: '光伏组件设备库详情',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
+                        menuKey: 'equipmentManage',
                         activeKey: 'photovoltaicList',
                         keepAlive: true
                     }
                 },
+            ]
+        },
+        // 测风塔数据库
+        {
+            path: '/windTower',
+            name: 'windTower',
+            component: () => import('@/pages/commonDataManage/windTowerDatabase/Index.vue'),
+            redirect: '/windTower/list',
+            meta: {
+                title: '测风塔数据库',
+                showBreadcrumb: true,
+            },
+            children: [{
+                    path: '/windTower/list',
+                    name: 'windTowerList',
+                    component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerList.vue'),
+                    meta: {
+                        title: '测风塔数据库列表',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'meteorologicalData',
+                        activeKey: 'windTowerData',
+                    },
+                },
+                {
+                    path: '/windTower/detail',
+                    name: 'windTowerDetail',
+                    component: () => import('@/pages/commonDataManage/windTowerDatabase/windTowerDetail.vue'),
+                    meta: {
+                        title: '测风塔数据库详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'meteorologicalData',
+                        activeKey: 'windTowerData',
+                    },
+                },
+            ]
+        },
+        // 气候数据库
+        {
+            path: '/climate',
+            name: 'climate',
+            component: () => import('@/pages/commonDataManage/climateDataBase/Index.vue'),
+            redirect: '/climate/list',
+            meta: {
+                title: '气候数据库',
+                showBreadcrumb: true,
+            },
+            children: [{
+                path: '/climate/list',
+                name: 'climateList',
+                component: () => import('@/pages/commonDataManage/climateDataBase/climateList.vue'),
+                meta: {
+                    title: '气候数据库',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'meteorologicalData',
+                    activeKey: 'climateData',
+                    keepAlive: true
+                },
+            },{
+                path: '/climate/edit',
+                name: 'climateEdit',
+                component: () => import('@/pages/commonDataManage/climateDataBase/addClimate.vue'),
+                meta: {
+                    title: '新增数据',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'meteorologicalData',
+                    activeKey: 'climateData',
+                },
+            },{
+                path: '/climate/detail',
+                name: 'climateDetail',
+                component: () => import('@/pages/commonDataManage/climateDataBase/climateDetail.vue'),
+                meta: {
+                    title: '数据详情',
+                    showBreadcrumb: true,
+                    headerKey: 'dataServiceData',
+                    menuKey: 'meteorologicalData',
+                    activeKey: 'climateData',
+                },
+            }]
+        }, 
+        // 电网现状及规划数据库
+        {
+            path: '/currentPower',
+            name: 'currentPowerAll',
+            component: () => import('@/pages/commonDataManage/currentPower/Index.vue'),
+            redirect: '/currentPower/list',
+            meta: {
+                title: '电网现状数据库',
+                showBreadcrumb: true,
+            },
+            children: [{
+                    path: '/currentPower/list',
+                    // name: 'currentPower',
+                    component: () => import('@/pages/commonDataManage/currentPower/CurrentPower.vue'),
+                    meta: {
+                        title: '电网现状数据库',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'gridCurrentManage',
+                        activeKey: 'gridCurrentData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/currentPower/add',
+                    name: 'addCurrentPower',
+                    component: () => import('@/pages/commonDataManage/currentPower/AddCurrentPower.vue'),
+                    meta: {
+                        title: '电网现状数据管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'gridCurrentManage',
+                        activeKey: 'gridCurrentData',
+                    }
+                },
+                {
+                    path: '/currentPower/detail',
+                    name: 'currentPowerDetail',
+                    component: () => import('@/pages/commonDataManage/currentPower/CurrentPowerDetail.vue'),
+                    meta: {
+                        title: '电网数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'gridCurrentManage',
+                        activeKey: 'gridCurrentData',
+                    }
+                }
+            ]
+        },
+        // 太阳能资源数据
+        {
+            path: '/sourceData',
+            name: 'solarAll',
+            component: () => import('@/pages/commonDataManage/sourceData/Index.vue'),
+            redirect: '/sourceData/sloarList',
+            meta: {
+                title: '资源数据',
+                showBreadcrumb: true,
+            },
+            children: [{
+                    path: '/sourceData/sloarList',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/Sloar.vue'),
+                    meta: {
+                        title: '太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/sourceData/sloarAdd',
+                    name: 'addSloar',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/AddSloar.vue'),
+                    meta: {
+                        title: '新增太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                },
+                {
+                    path: '/sourceData/sloarDetail',
+                    name: 'sloarDetail',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/SloarDetail.vue'),
+                    meta: {
+                        title: '太阳能资源数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                }
             ]
         },
         {

@@ -198,6 +198,10 @@ const SERVICE_TYPE_OPTIONS = [
     { value: 2, label: 'AI找风资源' },
     { value: 3, label: '风电项目建议书' },
 ]
+// 光御服务名称
+const LIGHT_SERVICE_TYPE_OPTIONS = [
+    { value: 1, label: '一键风电可研' },
+]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {
     let result  = data.filter(item => item.value == key)
@@ -282,5 +286,6 @@ export{
     SERVICE_TYPE_OPTIONS,
     PACKAGE_TAB_LISTS,
     PACKAGE_TABLE_LIST_CLOUMN,
-    filterData
+    filterData,
+    LIGHT_SERVICE_TYPE_OPTIONS
 }

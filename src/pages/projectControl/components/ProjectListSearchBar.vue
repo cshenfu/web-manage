@@ -40,9 +40,20 @@
             class="site-input-right search-item-box"
             style="width: 220px; text-align: center"
         >
-        <template #suffix>
-            <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-        </template>
+            <template #suffix>
+                <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+            </template>
+        </a-input>
+        <a-input
+            allowClear
+            v-model:value="searchKey.projectCode"
+            placeholder="项目编号"
+            class="site-input-right search-item-box"
+            style="width: 220px; text-align: center"
+        >
+            <template #suffix>
+                <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+            </template>
         </a-input>
       </a-flex>
   </SearchBar>
@@ -134,7 +145,8 @@ const searchKey = reactive({
     node: null,
     itemType:null,
     companyName:'',
-    projectName:''
+    projectName:'',
+    projectCode:''
 });
 // 搜索
 const handleSearch = (val) => {

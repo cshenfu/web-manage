@@ -1,14 +1,17 @@
 <!--  -->
 <template>
     <div>
-        <router-view :key="router.currentRoute.value.fullPath"></router-view>
-        <!-- <router-view v-slot="{ Component }">
-      <transition name="fade-transform" mode="out-in">
-         <keep-alive :include="isCached">
-            <component :is="Component" />
-         </keep-alive>
-      </transition>
-   </router-view> -->
+        <!-- <router-view :key="router.currentRoute.value.fullPath"></router-view> -->
+        <router-view v-slot="{ Component }" >
+            <!-- <transition name="fade-transform" mode="out-in">
+                <keep-alive :include="isCached">
+                    <component :is="Component" />
+                </keep-alive>
+            </transition> -->
+            <keep-alive :include="isCached">
+                <component :is="Component" />
+            </keep-alive>
+        </router-view>
     </div>
     <!-- <customRangeNumber></customRangeNumber> -->
     <!-- <templateModule :height="'500px'"></templateModule> -->

@@ -1,6 +1,6 @@
 <template>
-    <div class="user-list project-control-list">
-        <light-project-list-search-bar
+    <div class="user-list">
+        <project-list-search-bar
             ref="lightProjectListRef"
             @handleSearch="handleSearch"
             @resetSearch="resetSearch"
@@ -11,9 +11,16 @@
             :tableData="tableData"
             :tableColumn="LIGHT_TABLE_LIST_CLOUMN"
             :page="page"
-            @getRowData="getRowData"
             @changePage="changePage"
         >
+            <template #projectCode="{record}">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.id }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectCode }}</div>
+                </a-popover>
+            </template>
             <template #provinceName="{ record }">
                 <span v-if="record.provinceName">{{ record.provinceName }}</span>
                 <span v-if="record.cityName">{{ '/' + record.cityName }}</span>
@@ -98,6 +105,7 @@
                         </template>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
+                    <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
                 </div>
             </template>
         </table-list>
@@ -199,7 +207,7 @@
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
-    import LightProjectListSearchBar from './LightProjectListSearchBar.vue';
+    import ProjectListSearchBar from './ProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { LIGHT_TABLE_LIST_CLOUMN } from '../projectList.js';
@@ -253,13 +261,14 @@
     // 获取表格数据
     const getTableData = (val) => {
         console.log('请求是数据', val);
-        let { node, companyName, projectName,itemType } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode} = { ...val };
         tableData.value =[{id:1097}]
         // getProjectList({
         //     itemType,
         //     node,
         //     companyName,
         //     projectName,
+        //     projectCode,
         //     pageNo: page.value.pageNo,
         //     pageSize: page.value.pageSize,
         //     projectStatus: props.activeKey,
@@ -283,7 +292,7 @@
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
         router.push({
-            path: '/projectContro/light/detail',
+            path: '/projectControl/light/detail',
             query: {
                 id: row.id,
             },
@@ -313,7 +322,7 @@
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'sortChange';
         tipTitle.value = '调整队列';
@@ -335,7 +344,7 @@
     };
     // 终止计算
     const terminate = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'terminate';
         tipModalContent.value = '终止';
@@ -345,7 +354,7 @@
     };
     // 暂停计算
     const pauseFn = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'pause';
         tipModalContent.value = '暂停';
@@ -550,7 +559,7 @@
     }
     // 删除项目
     const del = (val) => {
-        currentSelectData.value = val;
+        currentSelectData.value = {...val};
         currentSelectData.value.reason = '';
         tipModalType.value = 'del';
         tipModalContent.value = '删除';
@@ -584,7 +593,7 @@
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 16px 0px 52px 0;
+        padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;

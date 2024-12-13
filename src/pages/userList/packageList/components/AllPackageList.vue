@@ -1,6 +1,6 @@
 <template>
     <div class="user-list">
-      <package-list-search-bar ref="userListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
+      <package-list-search-bar :componentType="componentType"  ref="userListRef" @handleSearch="handleSearch" @resetSearch="resetSearch" />
       <table-list
           class="user-table"
           :loading="loading"
@@ -45,6 +45,10 @@
         activeKey: {
             type: Number,
             default: 1
+        },
+        componentType: {
+            type: String,
+            default: 'wind'
         }
     })
 

@@ -198,10 +198,174 @@ const WIND_PRESSURE_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     }
 ]
+// 雪压
+const SNOW_PRESSURE_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: 'n=10',
+        width: 120,
+        dataIndex: 'n10',
+    },
+    {
+        title: 'n=50',
+        width: 120,
+        dataIndex: 'n50',
+    },
+    {
+        title: 'n=100',
+        width: 120,
+        dataIndex: 'n100',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+        fixed: 'right',
+    }
+]
+// 降水
+const RAIN_FALL_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: '降水量mmm',
+        width: 120,
+        dataIndex: 'rain',
+    },
+
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+    }
+]
+// 沙尘暴
+const DUST_STORM_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: '沙尘暴日',
+        width: 120,
+        dataIndex: 'dustDay',
+    },
+
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+    }
+]
+// 风速
+const WIND_SPEED_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: '平均风速m/s',
+        width: 120,
+        dataIndex: 'speed',
+    },
+    {
+        title: '最大风速m/s',
+        width: 120,
+        dataIndex: 'maxSpeed',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+    }
+]
+// 雾
+const FOG_TABLE_LIST_CLOUMN =[
+    {
+        title: '所属区域',
+        width: 120,
+        dataIndex: 'areaName',
+    },
+    // {
+    //     title: '数据类型',
+    //     width: 120,
+    //     dataIndex: 'dataTypeStr',
+    // },
+    {
+        title: '雾日数',
+        width: 120,
+        dataIndex: 'fogDay',
+    },
+
+    {
+        title: '更新时间',
+        width: 120,
+        scopedSlots: 'updateTime',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 136,
+    }
+]
 export {
     THUNDER_TABLE_LIST_CLOUMN,
     CING_TABLE_LIST_CLOUMN,
     ACID_RAIN_TABLE_LIST_CLOUMN,
     TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
-    WIND_PRESSURE_TABLE_LIST_CLOUMN
+    WIND_PRESSURE_TABLE_LIST_CLOUMN,
+    SNOW_PRESSURE_TABLE_LIST_CLOUMN,
+    RAIN_FALL_TABLE_LIST_CLOUMN,
+    DUST_STORM_TABLE_LIST_CLOUMN,
+    WIND_SPEED_TABLE_LIST_CLOUMN,
+    FOG_TABLE_LIST_CLOUMN
 };

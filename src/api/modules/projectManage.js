@@ -25,7 +25,7 @@ export async function updateQueue(data) {
 }
 // 资源下载
 export async function downloadReportFile(data) {
-    return await publicService.get('/admin-api/wind/project/reportfile/get/' + data);
+    return await publicService.get('/admin-api/wind/project/report/resource/list/' + data);
 }
 // 审核项目
 export async function updateStatus(data) {
@@ -34,4 +34,20 @@ export async function updateStatus(data) {
 // 项目删除
 export async function deleteProject(projectId) {
     return await publicService.del('/admin-api/wind/project/delete/' + projectId);
+}
+// 报告替换
+export async function replaceReport(data) {
+    return await publicService.post('/admin-api/wind/project/report/file/update', data,{__isModifyHeader:true});
+}
+// 项目设备发电量审核列表
+export async function getReviseListPage (data) {
+    return await publicService.get('/admin-api/wind/project/revise/list/page', data);
+}
+// 项目设备发电量详情
+export async function getReviseDetail (projectId) {
+    return await publicService.get('/admin-api/wind/project/revise/get/' + projectId);
+}
+// 项目发电量调整
+export async function updateRevise(data) {
+    return await publicService.put(`/admin-api/wind/project/revise/update`,data);
 }

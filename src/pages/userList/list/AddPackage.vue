@@ -96,7 +96,7 @@
                             valueFormat="YYYY-MM-DD"
                             :locale="locale"
                             style="width: 100%"
-                            :getCalendarContainer="trigger => trigger.parentNode"
+                            :getPopupContainer="trigger => trigger.parentNode"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
                         />

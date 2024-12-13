@@ -202,7 +202,7 @@
                     </a-col>
                     <a-col :span="8">
                         <span>送出工程单价/万元</span>
-                        <p>{{projectBuildCondition.sendOutUnitPrice ? projectBuildCondition.sendOutUnitPrice : '--'}}</p>
+                        <p>{{projectBaseInfo.sendOutUnitPrice ? projectBaseInfo.sendOutUnitPrice : '--'}}</p>
                     </a-col>
                     <a-col :span="24">
                         <span>气象站相关数据</span>
@@ -462,6 +462,15 @@
             min: 2000,
             max: 250000,
         },
+        {
+            name: '送出工程总价',
+            dataIndex: 'sendOutTotalPrice',
+            unit: '万元',
+            default: 0,
+            price: null,
+            min: 100,
+            max: 10000,
+        },
     ]);
     // 表头常量
     const columns = reactive([
@@ -567,7 +576,10 @@
                             // console.log(ele.default, res.data.projectInvestmentSetup[ele.dataIndex]);
                         }
                         // ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
-                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex]
+                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
+                        if (ele.dataIndex == 'sendOutTotalPrice' && res.data.projectInvestmentSetup[ele.dataIndex] < 0) {
+                            ele.price = '系统确认升压站位置后自动计算';
+                        }
                     })
                     operationLogs.value = res.data.operationLogs;
 

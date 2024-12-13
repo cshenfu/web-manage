@@ -1,7 +1,32 @@
 <template>
-  <div class="inverter-list">
-    <div class="user-tabs">
-        <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
+    <div class="inverter-list">
+      <div class="user-tabs">
+          <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
+      </div>
+      <inverter-list-search-bar @handleSearch="handleSearch" ref="inverterSearchRef"></inverter-list-search-bar>
+      <table-list id="inverterListTable" class="user-table" :loading="loading" :tableData="dataList"
+          :tableColumn="INVERTER_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
+          <template #operation>
+              <div class="operation-btn">
+                  <span class="operation-btn-item" @click.stop="deleteFile(record)"> 删除 </span>
+              </div>
+          </template>
+      </table-list>
+      <!-- 导入数据 -->
+      <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
+      <tips-modal
+              :width="'490px'"
+              title="删除提示"
+              :tipType="'danger'"
+              class="tip-content-modal"
+              :okText="'确定删除'"
+              :openTipsModal.sync="openTipsClimateModal"
+              @handleChangeFileModal="handleChangeClose"
+          >
+              <template #contentBody>
+                  <span class="modalTip">确定删除该数据么？</span>
+              </template>
+          </tips-modal>
     </div>
     <inverter-list-search-bar @handleSearch="handleSearch" ref="inverterSearchRef"></inverter-list-search-bar>
     <table-list id="inverterListTable" class="user-table" :loading="loading" :tableData="dataList"
@@ -27,7 +52,6 @@
                 <span class="modalTip">确定删除该数据么？</span>
             </template>
         </tips-modal>
-  </div>
 </template>
 
 <script setup>
@@ -103,7 +127,7 @@ onMounted(() => {
 <style scoped lang='scss'>
 .inverter-list{
     background-color: #fff;
-    padding: 32px 24px  16px 24px;
+    padding: 16px 24px  16px 24px;
     position: relative;
     min-height: calc(100vh - 120px);
     .user-tabs {

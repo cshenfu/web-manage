@@ -16,7 +16,7 @@
 
 <script setup>
 import AllUserList from './components/AllUserList.vue';
-import { ref, reactive, onMounted, computed, watch, nextTick}  from 'vue';
+import { ref, reactive, onMounted, computed, watch, onActivated}  from 'vue';
 import {useRouter} from 'vue-router';
 const activeKey  = ref(-1);
 const arr = ref([1,2,3,4,5,6,7,8,9,10])

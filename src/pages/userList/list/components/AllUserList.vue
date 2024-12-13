@@ -82,7 +82,7 @@
   </template>
   
   <script setup>
-  import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed, onUnmounted } from 'vue';
+  import { ref, reactive, onActivated, onBeforeMount, onMounted, watch, computed, onUnmounted } from 'vue';
   import UserListSearchBar from './UserListSearchBar.vue';
   import TableList from '../../../../components/tableList/TableList.vue';
   import DropDownList from '../../../../components/tableList/components/DropDownList.vue';
@@ -143,7 +143,9 @@
             areaCode: val.areaCode?val.areaCode[val.areaCode.length - 1] :'',
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            isFreeze: props.activeKey == -1? '': props.activeKey,
+        }
+        if(props.activeKey !== -1) {
+            data.isFreeze = props.activeKey
         }
         data.dateTime = undefined
         let res = await getCompanyPage(data)
@@ -376,6 +378,11 @@
     onMounted(() => {
         getTableData(userListRef.value.searchKey)
     });
+    onActivated(() => {
+        getTableData(userListRef.value.searchKey)
+        console.log('用户列表onActivated');
+        
+    })
     onUnmounted(() => {
         sessionStorage.removeItem('obsPath');
     });
