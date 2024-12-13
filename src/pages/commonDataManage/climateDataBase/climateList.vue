@@ -37,13 +37,14 @@
                         { required: true, message: '请输入要新增的数据类型', trigger: 'blur' },
                     ]"
                 >
-                    <a-radio-group v-model:value="openFormData.type" name="radioGroup">
+                    <!-- <a-radio-group v-model:value="openFormData.type" name="radioGroup">
                         <a-radio :value="1">雷暴</a-radio>
-                        <!-- <a-radio value="2">覆冰</a-radio> -->
+                        <a-radio value="2">覆冰</a-radio>
                         <a-radio :value="2">酸雨</a-radio>
                         <a-radio :value="3">温度</a-radio>
                         <a-radio :value="4">风压</a-radio>
-                    </a-radio-group>
+                    </a-radio-group> -->
+                    <a-radio-group v-model:value="openFormData.type" :options="PLAIN_OPTIONS" name="radioGroup" />
                 </a-form-item>
             </a-form>
         </template>
@@ -59,6 +60,7 @@
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { trigger } from '@vue/reactivity';
     import ImportClimateFile from './components/ImportClimateFile.vue';
+    import {PLAIN_OPTIONS} from './climateDataBase'
     const modeType = ref('');
     const climateListRef = ref(null)
     onMounted(()=> {

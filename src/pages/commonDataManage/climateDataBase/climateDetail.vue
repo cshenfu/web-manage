@@ -8,7 +8,7 @@
             <a-row>
                 <a-col :span="8" v-for="item in detailInfoFields['infoList']">
                     <span>{{ item['title'] }}</span>
-                    <p>{{ detailInfo[item['fields']] }} <span v-if="item.fieldsSecond">~{{ detailInfo[item['fieldsSecond']] }}</span></p>
+                    <p>{{ detailInfo[item['fields']]?detailInfo[item['fields']]:'--' }} <span v-if="item.fieldsSecond">~{{ detailInfo[item['fieldsSecond']] }}</span></p>
                 </a-col>
             </a-row>
             <a-row v-for="item in detailInfoFields['fileList']">
@@ -64,7 +64,16 @@
     import { reactive, watch, ref,onBeforeMount } from 'vue';
     import logEle from './components/Log/Log.vue';
     import { useRoute } from 'vue-router';
-    import {thunderDetail,acidRainDetail,temperatureDetail,windPressureDetail,snowPressureDetail} from './climateDataBase'
+    import {
+        thunderDetail,
+        acidRainDetail,
+        temperatureDetail,
+        windPressureDetail,
+        snowPressureDetail,
+        rainFallDetail,
+        sandStormDetail,
+        windSpeedDetail,
+    } from './climateDataBase'
     import {getThunderstormDetail,getDryRainDetail,getTemperatureDetail,getWindPressureDetail} from "@/api/modules/climate"
     const route = useRoute();
     const type = ref(route.query.type);
@@ -73,7 +82,10 @@
         2:acidRainDetail,
         3:temperatureDetail,
         4:windPressureDetail,
-        5:snowPressureDetail    
+        5:snowPressureDetail,
+        6:rainFallDetail,
+        7:sandStormDetail,
+        8:windSpeedDetail,
     }
     const detailInfo =ref({})
 

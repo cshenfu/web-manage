@@ -16,6 +16,10 @@
     import AddTemperature from './components/add/AddTemperature.vue';
     import AddWindPressure from './components/add/AddWindPressure.vue';
     import AddSnowPressure from './components/add/AddSnowPressure.vue';
+    import AddRainFall from './components/add/AddRainFall.vue';
+    import AddDustDay from './components/add/AddDustDay.vue';
+    import AddWindSpeed from './components/add/AddWindSpeed.vue';
+    import AddFogDay from './components/add/AddFogDay.vue';
 
     const route = useRoute();
     const router = useRouter();
@@ -26,7 +30,11 @@
         '2':shallowRef(AddAcidRain),
         '3':shallowRef(AddTemperature),
         '4':shallowRef(AddWindPressure),
-        '5':shallowRef(AddSnowPressure)
+        '5':shallowRef(AddSnowPressure),
+        '6':shallowRef(AddRainFall),
+        '7':shallowRef(AddDustDay),
+        '8':shallowRef(AddWindSpeed),
+        '9':shallowRef(AddFogDay),
     });
     const interfaceType = Number(route.query.type) + 2;
     onBeforeMount(()=> {

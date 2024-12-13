@@ -31,7 +31,7 @@
                             <template #label>
                                 <span class="adjust-data-content-label">当前满发小时数/h:</span>
                             </template>
-                             {{ adjustData.fullHour +  `（${adjustData.hubHeight || ''}）` }}
+                             {{ adjustData.fullHour +  `（${adjustData.hubHeight || ''}m）` }}
                         </a-descriptions-item>
                         <a-descriptions-item>
                             <template #label>

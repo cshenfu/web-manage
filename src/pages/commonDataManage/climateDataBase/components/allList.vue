@@ -50,7 +50,11 @@
         ACID_RAIN_TABLE_LIST_CLOUMN,
         TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
         WIND_PRESSURE_TABLE_LIST_CLOUMN,
-        SNOW_PRESSURE_TABLE_LIST_CLOUMN
+        SNOW_PRESSURE_TABLE_LIST_CLOUMN,
+        RAIN_FALL_TABLE_LIST_CLOUMN,
+        DUST_STORM_TABLE_LIST_CLOUMN,
+        WIND_SPEED_TABLE_LIST_CLOUMN,
+        FOG_TABLE_LIST_CLOUMN
     } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -64,7 +68,11 @@
         deleteThunderstorm,
         deleteWindPressure,
         deleteDryRain,
-        deleteTemperature
+        deleteTemperature,
+        getSnowPressureList,
+        getRainFallList,
+        getDustStormList,
+        getFogList
     } from "@/api/modules/climate";
     import dayjs from 'dayjs';
     const props = defineProps({
@@ -75,7 +83,11 @@
         2: ACID_RAIN_TABLE_LIST_CLOUMN,
         3: TEMPERATURE_RAIN_TABLE_LIST_CLOUMN,
         4: WIND_PRESSURE_TABLE_LIST_CLOUMN,
-        5:SNOW_PRESSURE_TABLE_LIST_CLOUMN
+        5:  SNOW_PRESSURE_TABLE_LIST_CLOUMN,
+        6:  RAIN_FALL_TABLE_LIST_CLOUMN,
+        7:  DUST_STORM_TABLE_LIST_CLOUMN,
+        8:  WIND_SPEED_TABLE_LIST_CLOUMN,
+        9:  FOG_TABLE_LIST_CLOUMN,
     };
     const router = useRouter();
     const tableData = ref([])
@@ -156,9 +168,22 @@
                     res = await getWindPressureList(params)
                     break;
                 case 5:
-                    res = await getWindPressureList(params)
+                    res = await getSnowPressureList(params)
                     break;
-                default:
+                case 6:
+                    res = await getRainFallList(params)
+                    break;
+                case 7:
+                    res = await getDustStormList(params)
+                    break;
+                case 8:
+                    res = await getWindSpeedList(params)
+                    break;
+                case 8:
+                    res = await getWindSpeedList(params)
+                    break;
+                case 9:
+                    res = await getFogList(params)
                     break;
             }
             if(res.data.list?.length  > 0) {
@@ -170,6 +195,7 @@
             }
         } catch (error) {
             message.error(error.msg)
+            tableData.value = [{id:111,rainFall:'100'}]
         }
     }
     // 更改日期格式

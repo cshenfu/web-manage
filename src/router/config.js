@@ -1070,6 +1070,54 @@ export const routes = [{
                 }
             ]
         },
+        // 太阳能资源数据
+        {
+            path: '/sourceData',
+            name: 'solarAll',
+            component: () => import('@/pages/commonDataManage/sourceData/Index.vue'),
+            redirect: '/sourceData/sloarList',
+            meta: {
+                title: '资源数据',
+                showBreadcrumb: true,
+            },
+            children: [{
+                    path: '/sourceData/sloarList',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/Sloar.vue'),
+                    meta: {
+                        title: '太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/sourceData/sloarAdd',
+                    name: 'addSloar',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/AddSloar.vue'),
+                    meta: {
+                        title: '新增太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                },
+                {
+                    path: '/sourceData/sloarDetail',
+                    name: 'sloarDetail',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/SloarDetail.vue'),
+                    meta: {
+                        title: '太阳能资源数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'sourceData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                }
+            ]
+        },
         {
             path: '/staffManage',
             name: 'staffManage',
