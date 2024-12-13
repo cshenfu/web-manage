@@ -265,26 +265,26 @@ const PLAIN_OPTIONS = [
         label: '风压',
         value: 4,
     },
-    {
-        label: '雪压',
-        value: 5,
-    },
-    {
-        label: '降水',
-        value: 6,
-    },
-    {
-        label: '沙尘暴',
-        value: 7,
-    },
-    {
-        label: '风速',
-        value: 8,
-    },
-    {
-        label: '雾',
-        value: 9,
-    },
+    // {
+    //     label: '雪压',
+    //     value: 5,
+    // },
+    // {
+    //     label: '降水',
+    //     value: 6,
+    // },
+    // {
+    //     label: '沙尘暴',
+    //     value: 7,
+    // },
+    // {
+    //     label: '风速',
+    //     value: 8,
+    // },
+    // {
+    //     label: '雾',
+    //     value: 9,
+    // },
 ]
 export {
     thunderDetail,
