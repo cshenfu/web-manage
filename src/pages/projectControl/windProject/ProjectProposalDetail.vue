@@ -2,11 +2,9 @@
     <div class="project-detail-component">
         <Information :dataInfo="currentProject || {}" :showMore="false"></Information>
         <div class="detail-component">
-            <h4 class="content-title">
-                <img src="@/assets/img/user/detail-title.png" alt="" />
-                项目基本信息
-            </h4>
-            <div class="content-body">
+            <a-tabs v-model:activeKey="activeKey">
+                <a-tab-pane key="1" tab="项目基本信息">
+                    <div class="content-body">
                 <a-row>
                     <a-col :span="8">
                         <span>项目编号</span>
@@ -61,11 +59,21 @@
                     </a-col>
                 </a-row>
             </div>
+                </a-tab-pane>
+                <a-tab-pane key="2" tab="项目投资设置" force-render>
+                    <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
+                </a-tab-pane>
+            </a-tabs>
+            <!-- <h4 class="content-title">
+                <img src="@/assets/img/user/detail-title.png" alt="" />
+                项目基本信息
+            </h4>
+            
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目投资设置
-            </h4>
-            <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
+            </h4> -->
+            
             <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
@@ -88,6 +96,7 @@
     import {getCertificate,getTempDownloadUrl} from '@/api/modules/public';
     import {getTowerImg} from '../projectList'
     const route = useRoute();
+    const activeKey = ref('1');
 
     // 数据源常量
     const dataSource = ref([
