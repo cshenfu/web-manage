@@ -1,6 +1,6 @@
 <template>
     <div class="add-current-power">
-        <linkage v-if="!route.query.id" :interfaceType="2" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
+        <linkage v-if="!route.query.id" :interfaceType="12" @selectAddress="getSelectAddress" class="linkage" ref="currentPowerLink"></linkage>
         <div class="add-power-right">
             <CommonAddDataHeader :selectData="selectData"></CommonAddDataHeader>
             <div class="add-power-right-content">
@@ -9,7 +9,7 @@
                     项目基本信息
                 </h4>
                 <a-form
-                    ref="currentPowerFormRef"
+                    ref="sloarFormRef"
                     :hideRequiredMark="true"
                     name="advanced_search"
                     class="ant-advanced-search-form"
@@ -18,7 +18,7 @@
                 >
                     <h4 class="content-second-title require-item"><span>太阳能资源数据</span></h4>
                     <a-form-item
-                        name="currentPowerGrid"
+                        name="resourceData"
                         :rules="[
                             {
                                 required: true,
@@ -29,8 +29,8 @@
                         ]"
                     >
                         <ckeditor
-                            @blur="(val) => checkRequire(val, 'currentPowerGrid')"
-                            v-model:dataHtml="formState.currentPowerGrid"
+                            @blur="(val) => checkRequire(val, 'resourceData')"
+                            v-model:dataHtml="formState.resourceData"
                         >
                         </ckeditor>
                     </a-form-item>
@@ -42,6 +42,7 @@
                         ]"
                     >
                         <Upload
+                            name="pic"
                             v-model:defaultFiles="formState.filePath"
                             :fileTypes="fileTypes"
                             :fileSize="50"
@@ -77,7 +78,7 @@
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '@/components/upload/Upload';
     import Ckeditor from '@/components/editor/Editor.vue';
-    import { addGrid, checkPointsExcel,getGridDetail,updateGrid } from '@/api/modules/commonDataManage';
+    import { addSolarEnergy,getSolarEnergyDetail,updateSolarEnergy } from '@/api/modules/sourceData/sloarManage';
     import { message } from 'ant-design-vue';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import {processRichText,changeEditorUrl} from '../../commonData'
@@ -95,80 +96,34 @@
     });
     const rangeType = ref(1)
     const fileTypes = 'jpg,jpeg,png';
-    const currentPowerFormRef = ref(null);
+    const sloarFormRef = ref(null);
     let formState = reactive({
-        suitRange: 1,
-        rangeFile: [],
-        locations: '',
         filePath: [],
-        currentPowerGrid: '',
-        currentPowerSupply: '',
-        electricityConsumptionDevLevel: '',
-        powerGridSurroundRela: '',
-        v500PowerGridProblem: '',
-        needPrediction: '',
-        developPlan: '',
-        powerPlan: '',
+        resourceData: '',
+
     });
-    const needHandleField = ['currentPowerGrid', 'currentPowerSupply', 'electricityConsumptionDevLevel', 'powerGridSurroundRela', 'v500PowerGridProblem', 'needPrediction', 'developPlan', 'powerPlan'];
-    const changeAreaPoint = (e)=> {
-        if(e.target.value == 1){
-            formState.locations = '';
-            formState.rangeFile = [];
-        }else {
-            currentPowerFormRef.value.validateFields(['rangeFile']);
-        }
-    } 
     // 获取文件
     const getUploadFile = async (file, type) => {
-        if (type == 'rangeFile') {
-            const formData = new FormData();
-            formData.append('file', file);
-            const res = await checkPointsExcel(formData);
-            if (res.code == 200) {
-                formState.locations = JSON.stringify(res.data);
-                let uploadResult = await obsUpload.uploadFile(file);
-                formState[type] = [
-                    {
-                        fileName: file.name,
-                        filePath: uploadResult.obsPath,
-                        suffix: file.name.split('.')[file.name.split('.').length - 1],
-                        fileType:2
-                    },
-                ];
-            } else {
-                message.error(res.msg);
-            }
-        } else {
-            formState[type] = [
-                    {
-                        fileName: file.fileName,
-                        filePath: file.filePath,
-                        suffix:  file.suffix,
-                        fileType: 1
-                    },
-                ];
-        }
-        currentPowerFormRef.value.validateFields([type]);
-    };
-    const validatorSupply = (rule, value, callback) => {
-        console.log(formState.currentPowerGrid, 'rule', value);
-        if (formState.currentPowerGrid || value) {
-            return Promise.resolve();
-        } else {
-            return Promise.reject('请填写电源现状');
-        }
+        formState[type] = [
+            {
+                fileName: file.fileName,
+                filePath: file.filePath,
+                suffix:  file.suffix,
+                fileType: 1
+            },
+        ];
+        sloarFormRef.value.validateFields([type]);
     };
     const validatorPower = (rule, value, callback) => {
-        if (formState.currentPowerSupply || value) {
+        if (formState.resourceData || value) {
             return Promise.resolve();
         } else {
-            return Promise.reject('请填写电网现状');
+            return Promise.reject('请输入太阳能资源数据');
         }
     };
     // 重置表单
     const resetForm = () => {
-        currentPowerFormRef.value.resetFields();
+        sloarFormRef.value.resetFields();
         // powerEditor.value.editorRef.clear()
         router.push({
             path: '/currentPower',
@@ -176,44 +131,35 @@
     };
     // 新增保存
     const saveData = async() => {
-        currentPowerFormRef.value
+        sloarFormRef.value
             .validate()
             .then(async () => {
-                // Todo 处理富文本数据
-                let handleData = changeEditorUrl(needHandleField, formState);
                 let data = {
-                    rangeType: selectData.value.code.length, // 选择地址范围
-                    status: 2,
-                    source:1,
-                    isDisable: 0,
-                    // ...handleData,
-                    ...formState,
-                    cityCode: selectData.value.code[selectData.value.code.length - 1],
-                    parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0,
-                    powerGridCurrentFiles: []
+                    resourceData: formState.resourceData,
+                    img: {
+                        fileName:'',
+                        filePath:''
+                    }
                 };
+                if(route.query.id) {
+                    data.id = formState.id;
+                }else {
+                    data.affiliationCode = selectData.value.code[selectData.value.code.length - 1]
+                }
                 const regex = /:443\/(.*?)\?/;
-                if(data.suitRange == 2) {
-                    data.powerGridCurrentFiles.push(...formState.rangeFile)
-                }
-                console.log('formState.filePath', formState.filePath);
                 if( formState.filePath&&formState.filePath.length) {
-                    data.powerGridCurrentFiles.push(...formState.filePath)
+                    data.img.fileName = formState.filePath[0]['fileName']
+                    data.img.filePath = formState.filePath[0]['filePath']
+                }else {
+                    data.img = null
                 }
-                // Todo 将数据中的url处理成相对路径
-                // data.powerGridCurrentFiles.forEach(item => {                    
-                //     let matchResult = item.filePath.match(regex);
-                //     item.filePath = matchResult && matchResult[1] || item.filePath;
-                // });
-                delete data.rangeFile;
-                delete data.filePath;
                 try {
-                    let res = route.query.id ? await updateGrid(data): await addGrid(data);
+                    let res = route.query.id ? await updateSolarEnergy(data): await addSolarEnergy(data);
                     if (res.code == 200) {
                         let msg = route.query.id ? '修改成功' : '新增成功';
                         message.success(msg);
                         router.push({
-                            path: '/currentPower',
+                            path: '/sourceData/sloarList',
                         });
                     }
                 } catch (err) {
@@ -222,7 +168,7 @@
             })
             .catch((err) => {
                 // 表单验证没通过
-                // currentPowerFormRef.value.scrollToField(err.errorFields[0].name);
+                // sloarFormRef.value.scrollToField(err.errorFields[0].name);
                 console.log('错误', err);
             });
     };
@@ -241,40 +187,21 @@
         rangeType.value =  selectData.value.code.length
     };
     const checkRequire = (vla, name) => {
-        currentPowerFormRef.value.validateFields([name]);
+        sloarFormRef.value.validateFields([name]);
     };
-    // 转化富文本中的url
-    // const changeEditorUrl = () => {
-    //     let data = {...formState};
-    //     needHandleField.forEach((item) => {
-    //        if(formState[item]){
-    //         data[item] = processRichText(formState[item]);
-    //        }
-    //     });
-    //     return data
-    // };
     // 初始化详情
     const initDetail = async () => {
-        const res = await getGridDetail(route.query.id)
+        const res = await getSolarEnergyDetail(route.query.id)
         if (res.code == 200) {
             let allKey = [
                 'id',
-                'suitRange',
-                'locations',
-                'currentPowerGrid',
-                'currentPowerSupply',
-                'electricityConsumptionDevLevel',
-                'powerGridSurroundRela',
-                'v500PowerGridProblem',
-                'needPrediction',
-                'developPlan',
-                'powerPlan'
+                'resourceData',
             ]
                 allKey.forEach(key => {  
                     formState[key] = res.data[key]; 
-                });  
-            formState.rangeFile = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 2)
-            formState.filePath = res.data.powerGridCurrentFiles?.filter(item => item.fileType == 1)
+                });
+            formState.filePath = res.data.img?.filePath?[{...res.data.img}] :[]
+            selectData.value.provice = res.data.areaNameStr
             if(res.data.addressCode){
                 let { provinceCode, provinceName, cityCode, cityName, districtCode, districtName } = res.data?.addressCode || {};
                 let provinceObj = {
@@ -303,7 +230,6 @@
                         linkAreaCode = [provinceObj, cityObj, districtObj];
                         break;
                 }
-                // currentPowerLink.value.echo(linkAreaCode);
                 nextTick(() => {
                     getSelectAddress({
                         data: linkAreaCode,
@@ -312,13 +238,11 @@
                 })
                 
             }
-            // rangeType.value = res.data.rangeType;
         }
-        console.log('详情', formState)
 
     };
     onBeforeMount(() => {
-        sessionStorage.setItem('obsPath', 'dw/');
+        sessionStorage.setItem('obsPath', 'source/sloar');
     });
     onMounted(() => {
         if(route.query.id) {

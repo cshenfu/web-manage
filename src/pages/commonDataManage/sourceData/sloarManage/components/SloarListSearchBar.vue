@@ -36,13 +36,13 @@
                 :allowClear="false"
                 class="search-item-box"
                 placeholder="省市区"
-                v-model:selectValue="searchKey.rangeType"
+                v-model:selectValue="searchKey.areaLevel"
                 :options="rangeTypeOptions"
                 @changeAreaData="changeAreaData"
             ></select-search>
             <a-cascader
                 @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
-                v-model:value="searchKey.areaCode"
+                v-model:value="searchKey.affiliationCode"
                 style="width: 140px; margin-right: 10px; margin-bottom: 12px"
                 placeholder="所属区域"
                 change-on-select
@@ -64,35 +64,6 @@
                     ></iconpark-icon>
                 </template>
             </a-cascader>
-            <select-search
-                class="search-item-box"
-                placeholder="数据状态"
-                v-model:selectValue="searchKey.status"
-                :options="statusData"
-                @updateSearch="handleSearch"
-            ></select-search>
-            <a-input
-                v-model:value="searchKey.gridCode"
-                placeholder="数据编号"
-                class="site-input-right search-item-box"
-                style="width: 240px; text-align: center"
-                allowClear
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
-            <a-input
-                v-model:value="searchKey.projectCode"
-                placeholder="关联项目编号"
-                class="site-input-right search-item-box"
-                style="width: 240px; text-align: center"
-                allowClear
-            >
-                <template #suffix>
-                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
-                </template>
-            </a-input>
         </a-flex>
     </SearchBar>
 </template>
@@ -106,52 +77,32 @@
     import { getProvince } from '@/api/modules/public';
     const emit = defineEmits(['getModeType']);
     const router = useRouter()
-    const rangeTypeOptions = RANGE_TYPE_PROVINCE;
+    const rangeTypeOptions = RANGE_TYPE_PROVINCE.filter(item => item.value !== 0);
     const areaCodeData = ref([]);
     const areaCodeOptions = ref([]);
     const searchKey = reactive({
-        source:1,
         modeType: 'b',
-        rangeType: 0,
-        areaCode: [],
-        status: null,
-        projectCode: '',
-        gridCode:''
+        areaLevel: 1,
+        affiliationCode:[],
     });
+    const defaultModeType = ref('b');
     const goPath = () => {
         router.push({
             path: '/sourceData/sloarAdd',
         })
     }
-    const statusData = computed(() => {
-        searchKey.status = null;
-        return searchKey.source == 2 ? USER_COMMON_DATA_STATUS:PUBLIC_COMMON_STATUS;
-    });
-    const chooseTabs = (index) => {
-        searchKey.source = index
-        resetSearch()
-    }
-    const defaultModeType = ref('b');
     // 搜索
     const handleSearch = () => {
-        // if(searchKey.source === 1) {
-        //     searchKey.isDisable = searchKey.status
-        //     delete searchKey.status
-        // }
         mitt.emit('handleSearch', searchKey)
     };
     // 重置
     const resetSearch = async() => {
-        let source = searchKey.source
         for (const key in searchKey) {
             if (Object.hasOwnProperty.call(searchKey, key)) {
                 searchKey[key] = null;
             }
         }
         searchKey.modeType = defaultModeType.value;
-        searchKey.rangeType = 0;
-        searchKey.source = source;
-        searchKey.status = null
         mitt.emit('resetSearch', searchKey);
     };
     const isSelectOpen = ref({
@@ -169,7 +120,7 @@
     const changeAreaData = (val) => {
         areaCodeOptions.value = filterAreaInfo(val, areaCodeData.value);
         // mitt.emit('getAreaInfo', val);
-        searchKey.areaCode =[]
+        searchKey.affiliationCode =[]
         mitt.emit('handleSearch', searchKey)
     };
     onMounted(async() => {

@@ -321,7 +321,7 @@ const submitData = async() => {
         let params = {
             dataType,
             thunderstormDays:Number(thunderstormDays),
-            areaCode: isAddOrEdit.value?  '': props.selectData.code[props.selectData.code.length - 1],
+            areaCode:props.selectData.code[props.selectData.code.length - 1],
             remark,
             mapImage
         }
@@ -335,7 +335,7 @@ const submitData = async() => {
             thunderFormRef.value.resetFields();
             router.go(-1)
         }else {
-            message.error(res.msg);
+            // message.error(res.msg);
         }
     } catch (error) {
         console.log('报错',error);

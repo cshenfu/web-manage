@@ -43,7 +43,7 @@ const operationCenterData = [
   },
   {
     title: '风电项目',
-    icon: 'xiangmuguankong',
+    icon: 'fengdian-fe869311',
     key: 'project',
     children: [
       {
@@ -60,7 +60,7 @@ const operationCenterData = [
   },
   {
     title: '光伏项目',
-    icon: 'xiangmuguankong',
+    icon: 'guangfu-fe86931c',
     key: 'lightProject',
     children: [
       {
@@ -230,19 +230,19 @@ const dataServiceData = [
     ]
   },
   // Todo 光伏新需求
-  // {
-  //   title:'资源数据',
-  //   icon:'dianwang',
-  //   key:'sourceData',
-  //   children: [
-  //     {
-  //       title: '太阳能资源数据',
-  //       url: '/sourceData/sloarList',
-  //       key: 'solarEnergyResourceData',
-  //       headerKey:'sourceData'
-  //     }
-  //   ]
-  // },
+  {
+    title:'资源数据',
+    icon:'ziyuanshuju',
+    key:'sourceData',
+    children: [
+      {
+        title: '太阳能资源数据',
+        url: '/sourceData/sloarList',
+        key: 'solarEnergyResourceData',
+        headerKey:'sourceData'
+      }
+    ]
+  },
   // {
   //   title: '通用数据管理',
   //     icon: 'tongyongshujuguanli',
@@ -285,7 +285,7 @@ const dataServiceData = [
 const systemSettingsData = [
   {
     title: '组织管理',
-    icon: 'xiangmumobanguanli',
+    icon: 'zuzhiguanli',
     key: 'organization',
     children: [
       {

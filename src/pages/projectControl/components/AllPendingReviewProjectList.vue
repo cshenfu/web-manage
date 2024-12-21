@@ -267,7 +267,7 @@
     const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(projectListRef.value.searchKey);
+        getTableData();
     };
     const showContent = computed(()=> {
         return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
@@ -455,7 +455,7 @@
             let res = await updateStatus(record.id)
             if(res.data) {
                 message.success('审核通过')
-                getTableData(projectListRef.value.searchKey);
+                getTableData();
             }
 
         }catch(err) {

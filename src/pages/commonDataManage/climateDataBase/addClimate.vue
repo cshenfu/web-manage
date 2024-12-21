@@ -19,7 +19,7 @@
     import AddRainFall from './components/add/AddRainFall.vue';
     import AddDustDay from './components/add/AddDustDay.vue';
     import AddWindSpeed from './components/add/AddWindSpeed.vue';
-    import AddFogDay from './components/add/AddFogDay.vue';
+    import AddHailDay from './components/add/AddHailDay.vue';
 
     const route = useRoute();
     const router = useRouter();
@@ -34,7 +34,7 @@
         '6':shallowRef(AddRainFall),
         '7':shallowRef(AddDustDay),
         '8':shallowRef(AddWindSpeed),
-        '9':shallowRef(AddFogDay),
+        '9':shallowRef(AddHailDay),
     });
     const interfaceType = Number(route.query.type) + 2;
     onBeforeMount(()=> {

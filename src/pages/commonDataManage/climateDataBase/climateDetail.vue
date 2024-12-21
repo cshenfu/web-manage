@@ -46,10 +46,10 @@
                 </a-col>
             </a-row>
         </div>
-        <h4 class="content-title">
+        <!-- <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要日志
-        </h4>
+        </h4> -->
         <!-- <logEle></logEle> -->
     </div>
 </template>
@@ -73,8 +73,19 @@
         rainFallDetail,
         sandStormDetail,
         windSpeedDetail,
+        hailDetail
     } from './climateDataBase'
-    import {getThunderstormDetail,getDryRainDetail,getTemperatureDetail,getWindPressureDetail} from "@/api/modules/climate"
+    import {
+        getThunderstormDetail,
+        getDryRainDetail,
+        getTemperatureDetail,
+        getWindPressureDetail,
+        getSnowDetail,
+        getRainFallDetail,
+        getDustDetail,
+        getWindSpeedDetail,
+        getHailDetail,
+    } from "@/api/modules/climate"
     const route = useRoute();
     const type = ref(route.query.type);
     const baseStatic = {
@@ -86,6 +97,7 @@
         6:rainFallDetail,
         7:sandStormDetail,
         8:windSpeedDetail,
+        9:hailDetail,
     }
     const detailInfo =ref({})
 
@@ -106,14 +118,28 @@
                 case 4:
                     res = await getWindPressureDetail(route.query.id)
                     break;
-                default:
+                case 5:
+                    res = await getSnowDetail(route.query.id)
+                    break;
+                case 6:
+                    res = await getRainFallDetail(route.query.id)
+                    break;
+                case 7:
+                    res = await getDustDetail(route.query.id)
+                    break;
+                case 8:
+                    res = await getWindSpeedDetail(route.query.id)
+                    break;
+                case 9:
+                    res = await getHailDetail(route.query.id)
                     break;
             }
             if(res.data) {
                 detailInfo.value = res.data
             }
         } catch (error) {
-            message.err(error.msg)
+            console.log('-error--',error);
+            
         }
     }
     const detailInfoFields =ref({})

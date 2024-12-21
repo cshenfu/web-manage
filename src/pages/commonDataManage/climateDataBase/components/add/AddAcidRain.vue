@@ -536,7 +536,7 @@
                 acidFormRef.value.resetFields();
                 router.go(-1);
             } else {
-                message.error(res.msg);
+                // message.error(res.msg);
             }
         } catch (error) {
             console.log('报错', error);
