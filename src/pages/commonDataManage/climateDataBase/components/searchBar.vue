@@ -16,10 +16,10 @@
         </ul>
     </div>
     <div class="fixed-group">
-        <a-button type="primary" ghost @click="importFile">
+        <!-- <a-button type="primary" ghost @click="importFile">
             <iconpark-icon name="daoru"></iconpark-icon>
             导入数据
-        </a-button>
+        </a-button> -->
         <a-button type="primary" style="margin-left: 16px" @click="add">
             <iconpark-icon name="xinzeng"></iconpark-icon>
             新增数据
