@@ -32,9 +32,9 @@
                         </li>
                     </ul>
                 </div>
-                <ul class="problem-list" v-if="problemList.length">
+                <!-- <ul class="problem-list" v-if="problemList.length">
                     <li v-for="(item, index) in problemList" :key="index">{{ item.problem }}</li>
-                </ul>
+                </ul> -->
             </template>
         </tips-modal>
     </div>
@@ -54,6 +54,7 @@ import {
     batchImportRainFall,
     batchImportDustStorm,
     batchImportWindSpeed,
+    batchImportHail
 } from '@/api/modules/climate'
 import {PLAIN_OPTIONS} from '../climateDataBase'
 const props = defineProps({
@@ -155,6 +156,7 @@ const submitFile = async() => {
             failureNames.forEach(item => {
                 problemList.value.push({item: res.data.failureNames[item]})
             })
+            message.warning(problemList.value[0]['item'])
             console.log('我就是看看文件',problemList.value);
             
         }
@@ -191,10 +193,10 @@ const  baseStaticFn = async(params,type)=> {
                 res = await batchImportDustStorm(params)
                 break;
             case 8:
-                res = await getWindSpeedList(params)
+                res = await batchImportWindSpeed(params)
                 break;
             case 9:
-                res = await batchImportWindSpeed(params)
+                res = await batchImportHail(params)
                 break;
         }
     } catch (error) {
