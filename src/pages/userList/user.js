@@ -71,6 +71,11 @@ const USER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'accountManagerName',
     },
     {
+        title: '代理名称',
+        width:146,
+        scopedSlots: 'agentName',
+    },
+    {
         title: '创建时间',
         width:146,
         dataIndex: 'createTime',

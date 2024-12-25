@@ -128,6 +128,17 @@
                 :options="companyTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
+            <a-input
+                allowClear
+                class="site-input-right search-item-box"
+                v-model:value="searchKey.agentName"
+                placeholder="代理名称"
+                style="width: 220px; text-align: center"
+            >
+                <template #suffix>
+                    <iconpark-icon name="sousuo" size="12"></iconpark-icon>
+                </template>
+            </a-input>
         </a-flex>
     </SearchBar>
 </template>
@@ -167,6 +178,7 @@
         companyCode: '',
         accountManagerName: '',
         accountManagerTel:'',
+        agentName:''
     });
     const dateFormat = 'YYYY-MM-DD';
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';

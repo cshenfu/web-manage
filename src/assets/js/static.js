@@ -83,6 +83,18 @@ const operationCenterData = [
     ]
   },
   {
+    title: '代理管理',
+    icon: 'dailiguanli',
+    key: 'agentManagement',
+    children: [
+      {
+        title: '代理列表',
+        url: '/agent/list',
+        key: 'agentList',
+      },
+    ]
+  },
+  {
     title: '辅助工具',
     icon: 'gongju',
     key: 'toolsManagement',

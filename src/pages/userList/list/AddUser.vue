@@ -132,6 +132,16 @@
                             </a-row>
                         </a-input-group>
                     </a-form-item>
+                    <a-form-item
+                        :name="`agentName`"
+                        label="代理方"
+                        :rules="[{ required: false, message: '请输入代理方' }]"
+                    >
+                        <a-input
+                            v-model:value="formState['agentName']"
+                            placeholder="请输入代理方"
+                        ></a-input>
+                    </a-form-item>
                     <a-form-item :name="`companyProfile`" label="客户简介">
                         <a-textarea
                             v-model:value="formState['companyProfile']"
@@ -309,6 +319,7 @@
                             placeholder="请输入设计单位名称，不填写默认我们平台"
                         ></a-input>
                     </a-form-item>
+
                 </a-col>
             </a-row>
             <a-row>
@@ -608,17 +619,6 @@
             value: 4,
         },
     ]);
-    // 设计单位
-    const designCompanyOptions = reactive([
-        {
-            label: '五环绿能（北京）工程科技有限公司',
-            value: 1,
-        },
-        {
-            label: '其他',
-            value: 2,
-        }
-    ]);
     // 企业联系人数据常量
     const enterpriseContact = reactive([
         {
@@ -680,7 +680,8 @@
             accountManagerTel: '15562598617',
         },
         designCompany: 1,
-        designName	: ''
+        designName	: '',
+        agentName: ''
         
     });
     // 确认窗口
@@ -729,7 +730,8 @@
             companyProfile,
             useType,
             systemContact,
-            designName
+            designName,
+            agentName,
         } = {...formState.value,...formState.value.customer};
         console.log(accountManagerName);
         console.log(formState.value.customer);

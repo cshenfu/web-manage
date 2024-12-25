@@ -310,6 +310,32 @@ export const routes = [{
                 }, 
             ]
         },
+        // 代理管理
+        {
+            path: 'agentManagement',
+            name: 'toolsManagementIndex',
+            component: () => import('@/pages/operationManage/agentManagement/Index.vue'),
+            redirect: '/agent/list',
+            meta: {
+                title: '代理管理',
+                showBreadcrumb: true,
+            },
+            children:[
+                {
+                    path: '/agent/list',
+                    name: 'agentList',
+                    component: () => import('@/pages/operationManage/agentManagement/AgentList.vue'),
+                    meta: {
+                        title: '代理列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'agentManagement',
+                        activeKey: 'agentList',
+                    },
+                }, 
+            ]
+        },
+        // 辅助工具
         {
             path: 'tools',
             name: 'toolsManagement',
@@ -330,18 +356,6 @@ export const routes = [{
                         headerKey: 'operationCenterData',
                         menuKey: 'toolsManagement',
                         activeKey: 'addWatermark',
-                    },
-                }, 
-                {
-                    path: '/clue/add',
-                    name: 'addClue',
-                    component: () => import('@/pages/clue/AddClue'),
-                    meta: {
-                        title: '新增线索',
-                        showBreadcrumb: true,
-                        headerKey: 'operationCenterData',
-                        menuKey: 'clue',
-                        activeKey: 'cluetList',
                     },
                 }, 
             ]
