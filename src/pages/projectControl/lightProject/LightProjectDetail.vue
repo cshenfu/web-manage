@@ -71,32 +71,11 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>主要山体植被</span>
-                                <p>{{ projectBaseInfo.type }}</p>
+                                <p>{{ projectBaseInfo.surfaceVegetationStr?projectBaseInfo.surfaceVegetationStr :'无' }}</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>倾向使用光伏组件</span>
-                                <p>{{ projectBaseInfo.type }}</p>
-                            </a-col>
-                            <a-col :span="24">
-                                <span>光伏支架点位</span>
-                                <template v-if="projectBuildCondition.windTurbineFile?.objectKey">
-                                    <p
-                                        ><a
-                                            href="javascript:;"
-                                            @click="
-                                                downLoadFile(
-                                                    projectBuildCondition.windTurbineFile.objectKey,
-                                                )
-                                            "
-                                            >{{ projectBuildCondition.windTurbineFile.filename }}</a
-                                        >
-                                    </p>
-                                </template>
-                                <p
-                                    v-html="formatCoordinate(projectBaseInfo.devicePoints)"
-                                    v-else
-                                ></p>
-                                <!-- <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p> -->
+                                <p >{{ projectBaseInfo.preferPvModule?.length > 0 ? projectBaseInfo.preferPvModule :'无' }}</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
@@ -111,11 +90,18 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>地形现场照片</span>
-                                <template
-                                    v-if="projectBuildCondition.topographicMapFile?.objectKey"
-                                >
-                                    <p></p>
-                                </template>
+                                <div class="file-list" v-if="projectBuildCondition.terrainFiles.length > 0">
+                                    <div class="file-list-imgs">
+                                        <a-image
+                                            style="width: 50px; height: 50px; font-size: 12px"
+                                            v-for="(
+                                                m, childIndex
+                                            ) in projectBuildCondition.terrainFiles"
+                                            :src="m.obsPath"
+                                            :key="childIndex"
+                                        ></a-image>
+                                    </div>
+                                </div>
                                 <template v-else>
                                     <p>未上传数据</p>
                                 </template>
@@ -365,7 +351,11 @@
                     </div>
                     </a-tab-pane>
                 <a-tab-pane key="3" tab="项目投资设置">
-                    <EditTable :columns="columns2" :dataSource="tableData"></EditTable>
+                    <EditTable :columns="columns" :dataSource="dataSource">
+                        <!-- <template #name="{record}">
+                            {{record.}}
+                        </template> -->
+                    </EditTable>
                 </a-tab-pane>
             </a-tabs>
             <!-- <a-table :dataSource="tableData" :columns="columns2"></a-table> -->
@@ -381,23 +371,19 @@
     @import '../ProjectDetail.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { reactive, ref, onMounted,computed} from 'vue';
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
     import EditTable from '../components/editTable/EditTable.vue';
     import ProjectLog from '../components/Log/Log.vue';
-    import { getProjectDetail } from '@/api/modules/projectManage';
+    import { getLightProjectDetail } from '@/api/modules/lightProject/project';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { getCertificate, getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
     let obsUpload = useObsUpload();
     const route = useRoute();
     const tableData = ref([
-        { key: '1', name: 'Alice', age: 32, address: 'New York' },
-        { key: '2', name: 'Alice', age: 32, address: 'New York' },
-        { key: '3', name: 'Bob', age: 25, address: 'London' },
-        { key: '4', name: 'Bob', age: 25, address: 'London' },
-        { key: '5', name: 'Charlie', age: 28, address: 'Sydney' },
+
     ]);
     const activeKey = ref('1');
     const computedRowSpan = (data, key) => {
@@ -416,101 +402,118 @@
 
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(tableData.value, 'name');
-    const columns2 = [
-        {
-            title: 'Name',
-            dataIndex: 'name',
-            align: 'center',
-            key: 'name',
-            customCell: (_, index) => {
-                return {
-                    rowSpan: nameRowSpan[index], // 设置 rowSpan
-                };
-            },
-        },
-        {
-            title: 'Age',
-            dataIndex: 'age',
-            key: 'age',
-            align: 'center',
-        },
-        {
-            title: 'Address',
-            dataIndex: 'address',
-            key: 'address',
-            align: 'center',
-        },
-    ];
+    const rangYear = ref(1)
+    const warrantyOutFixX1Y1 = () => {
+        return `修理费（质保期外${rangYear.value + 1}-${
+            Math.ceil((25 - rangYear.value) / 2) + rangYear.value
+        }年）`;
+    };
+    const warrantyOutFixX2X25 = () => {
+        return `修理费（质保期外${
+            Math.ceil((25 - rangYear.value) / 2) + rangYear.value + 1
+        }-25年）`;
+    };
     // 数据源常量
     const dataSource = ref([
         {
-            name: '项目资金比例',
+            name: '光伏组件单价',
+            dataIndex: 'pvMondule',
+            unit: '元/kW',
+            default: 700,
+            price: null,
+            min: 100,
+            max: 10000,
+            type: '设备单价',
+        },
+        {
+            name: '逆变器单价',
+            dataIndex: 'tendInverter',
+            unit: '元/kW',
+            default: 8,
+            price: null,
+            min: 1,
+            max: 100,
+            type: '设备单价',
+        },
+        {
+            name: '主变压器单价',
+            dataIndex: 'mainTransformer',
+            unit: '元/MVA',
+            default: 50000,
+            price: null,
+            min: 10000,
+            max: 100000,
+            type: '设备单价',
+        },
+        {
+            name: '箱变单价',
+            dataIndex: 'boxTransformer',
+            unit: '元/kVA',
+            default: 95,
+            price: null,
+            min: 10,
+            max: 1000,
+            type: '设备单价',
+        },
+        {
+            name: '光伏支架单价',
+            dataIndex: 'pvBracket',
+            unit: '元/t',
+            default: 7500,
+            price: null,
+            min: 1000,
+            max: 100000,
+            type: '设备单价',
+        },
+        {
+            name: `项目资本金比例`,
             dataIndex: 'fundingRatio',
             unit: '%',
             default: 20,
             price: null,
             min: 20,
             max: 100,
+            type: '融资金额',
         },
         {
-            name: '风电机组5MW',
-            dataIndex: 'windGroupJson',
-            unit: '元/台',
-            default: '--',
+            name: `长期贷款利率`,
+            dataIndex: 'longLoanRate',
+            unit: '%',
+            default: 3.85,
             price: null,
-            min: 1300,
-            max: 1800,
-            isEdit: true,
+            min: 0,
+            max: 20,
+            type: '融资金额',
         },
         {
-            name: '塔筒387.21t',
-            dataIndex: 'towerJson',
-            unit: '元/台',
-            default: '--',
+            name: `短期贷款利率`,
+            dataIndex: 'shortLoanRate',
+            unit: '%',
+            default: 3.35,
             price: null,
-            min: 9800,
-            max: 10800,
-            isEdit: true,
+            min: 0,
+            max: 20,
+            type: '融资金额',
         },
         {
-            name: '主变压器SZ18-100000/110',
-            dataIndex: 'boosterJson',
-            unit: '元/台',
-            default: '--',
+            name: `流动资金贷款利率`,
+            dataIndex: 'workingCapitalLoanRate',
+            unit: '%',
+            default: 3.35,
             price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
-        },
-        // {
-        //     name: '110kV GIS组合电器',
-        //     dataIndex: 'fundingRatio',
-        //     unit: '元/套',
-        //     default: 20,
-        //     price: null,
-        //     min: 20,
-        //     max: 100,
-        //     isEdit: true,
-        // },
-        {
-            name: `无功补偿装置SVG（±20Mvar，35kV）`,
-            dataIndex: 'svgGroupJson',
-            unit: '元/套',
-            default: 20,
-            price: null,
-            min: 20,
-            max: 100,
-            isEdit: true,
+            min: 0,
+            max: 20,
+            type: '融资金额',
         },
         {
             name: '定员人数',
             dataIndex: 'fixNumPerson',
             unit: '人',
-            default: 10,
+            default: 8,
             price: null,
             min: 1,
             max: 100,
+            type: '运维费用',
         },
         {
             name: '人工工资（不含福利）',
@@ -518,62 +521,9 @@
             unit: '人/年',
             default: 80000,
             price: null,
-            min: 0,
+            min: 50000,
             max: 1000000,
-        },
-        {
-            name: '长期贷款利率',
-            dataIndex: 'longLoanRate',
-            unit: '%',
-            default: 4.25,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '短期贷款利率',
-            dataIndex: 'shortLoanRate',
-            unit: '%',
-            default: 3.55,
-            price: null,
-            min: 0,
-            max: 20,
-        },
-        {
-            name: '风机质保期',
-            dataIndex: 'deviceWarranty',
-            unit: '年',
-            default: 5,
-            price: null,
-            min: 1,
-            max: 50,
-        },
-        {
-            name: '材料费（质保期内）',
-            dataIndex: 'warrantyInMaterial',
-            unit: '元/kM',
-            default: 5,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '材料费（质保期外）',
-            dataIndex: 'warrantyOutMaterial',
-            unit: '元/kM',
-            default: 11,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '其他费',
-            dataIndex: 'otherFee',
-            unit: '元/kM',
-            default: 30,
-            price: null,
-            min: 0,
-            max: 1000,
+            type: '运维费用',
         },
         {
             name: '保险费率',
@@ -583,82 +533,215 @@
             price: null,
             min: 0,
             max: 1,
+            type: '运维费用',
         },
         {
-            name: '修理费（质保期内）',
-            dataIndex: 'warrantyInFix',
-            unit: '元/kM',
-            default: 16,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '修理费（质保期外）',
-            dataIndex: 'warrantyOutFix',
-            unit: '元/kM',
-            default: 40,
-            price: null,
-            min: 0,
-            max: 1000,
-        },
-        {
-            name: '折旧年限',
-            dataIndex: 'depreciationPeriod',
+            name: '光伏组件质保期',
+            dataIndex: 'deviceWarranty',
             unit: '年',
-            default: 5,
+            default: 3,
+            price: null,
+            min: 1,
+            max: 50,
+            type: '运维费用',
+        },
+        {
+            name: '设备折旧年限',
+            dataIndex: 'equipmentDepreciationPeriod',
+            unit: '年',
+            default: 20,
             price: null,
             min: 5,
             max: 20,
+            type: '运维费用',
         },
         {
-            name: '折旧残值',
-            dataIndex: 'depreciationResidual',
+            name: '设备折旧残值',
+            dataIndex: 'equipmentDepreciationResidual',
             unit: '%',
             default: 5,
             price: null,
             min: 0,
             max: 5,
+            type: '运维费用',
+        },
+        {
+            name: '修理费（质保期内）',
+            dataIndex: 'warrantyInFix',
+            unit: '固定资产原值%',
+            default: 16,
+            price: null,
+            min: 0,
+            max: 1000,
+            type: '运维费用',
+        },
+        {
+            name: warrantyOutFixX1Y1(),
+            dataIndex: 'warrantyOutFixX1Y1',
+            unit: '固定资产原值%',
+            default: 0.3,
+            price: null,
+            min: 0.01,
+            max: 1,
+            type: '运维费用',
+        },
+        {
+            name: warrantyOutFixX2X25(),
+            dataIndex: 'warrantyOutFixX2X25',
+            unit: '固定资产原值%',
+            default: 0.5,
+            price: null,
+            min: 0.01,
+            max: 1,
+            type: '运维费用',
+        },
+        {
+            name: '材料费',
+            dataIndex: 'warrantyMaterial',
+            unit: '元/kW',
+            default: 8,
+            price: null,
+            min: 0,
+            max: 100,
+            type: '运维费用',
+        },
+        {
+            name: '其他费',
+            dataIndex: 'otherFee',
+            unit: '元/kW',
+            default: 30,
+            price: null,
+            min: 0,
+            max: 100,
+            type: '运维费用',
+        },
+        {
+            name: '长期租地费用',
+            dataIndex: 'longTermLandRentalCosts',
+            unit: '元/亩/年',
+            default: 600,
+            price: null,
+            min: 0,
+            max: 10000,
+            type: '用地费用',
         },
         {
             name: '永久征地费',
-            dataIndex: 'landAcquisitionFee',
+            dataIndex: 'permanentLandTaxCollection',
             unit: '元/亩',
-            default: 246790,
+            default: 150000,
             price: null,
-            min: 25000,
-            max: 800000,
+            min: 100000,
+            max: 1000000,
+            type: '用地费用',
         },
         {
-            name: '永久征地补偿费',
-            dataIndex: 'landCompensation',
-            unit: '元/亩/年',
-            default: 213440,
+            name: '耕地占用税',
+            dataIndex: 'farmlandOccupationTax',
+            unit: '元/亩',
+            default: 330,
             price: null,
-            min: 2000,
-            max: 250000,
+            min: 100,
+            max: 1000,
+            type: '用地费用',
+        },
+        {
+            name: '耕地占用面积',
+            dataIndex: 'farmlandOccupationTax',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用',
+            isEdit: true,
+        },
+        {
+            name: '青苗补偿费',
+            dataIndex: 'compensationFeeYoungCrops',
+            unit: '元/亩',
+            default: 30000,
+            price: null,
+            min: 10000,
+            max: 100000,
+            type: '用地费用',
+        },
+        {
+            name: '青苗补偿面积',
+            dataIndex: 'compensationAreaYoungCrops',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用',
+            isEdit: true,
+        },
+        {
+            name: '林地补偿费',
+            dataIndex: 'forestCompensationFee',
+            unit: '元/亩',
+            default: 12000,
+            price: null,
+            min: 1000,
+            max: 100000,
+            type: '用地费用',
+        },
+        {
+            name: '林地补偿面积',
+            dataIndex: 'compensationAreaForestLand',
+            unit: '亩',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 1000000,
+            type: '用地费用',
+            isEdit: true,
+        },
+        {
+            name: '基本预备费费率',
+            dataIndex: 'basicContingencyRate',
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 0,
+            max: 100,
+            type: '预备费用',
         },
     ]);
+    const nameRowSpan = computedRowSpan(dataSource.value, 'type');
     // 表头常量
-    const columns = reactive([
+    const columns = ref([
+        {
+            title: '类型',
+            dataIndex: 'type',
+            width: '17%',
+            align: 'center',
+            customCell: (_, index) => {
+                return {
+                    rowSpan: nameRowSpan[index],
+                };
+            },
+        },
         {
             title: '费用项',
             dataIndex: 'name',
-            width: '25%',
+            width: '15%',
             align: 'center',
         },
         {
             title: '单位',
             dataIndex: 'unit',
-            width: '25%',
+            width: '15%',
             align: 'center',
         },
         {
-            title: '调整值/单价(元)',
+            title: '调整值',
             dataIndex: 'price',
-            width: '25%',
+            width: '20%',
             align: 'center',
             type: 1,
+            isEdit: true,
         },
     ]);
     // 项目基本信息
@@ -721,7 +804,7 @@
         return index;
     };
     const getDetailInfo = () => {
-        getProjectDetail(route.query.id).then((res) => {
+        getLightProjectDetail(route.query.id).then((res) => {
             console.log(res);
             if (res.code == 200) {
                 const projectDetail = res.data.projectInvestmentSetup || {};
@@ -729,63 +812,39 @@
                 projectBaseInfo.value = Object.assign(
                     projectBaseInfo.value,
                     res.data.projectBaseInfo,
+                    res.data.info,
                     {},
                 );
+                projectBaseInfo.value.preferPvModule = JSON.parse(projectBaseInfo.value.preferPvModule)
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
                     res.data.projectBuildCondition,
                     {},
                 );
-                // 项目投资设置
-                dataSource.value.map((ele) => {
-                    // ele.price = res.data.projectInvestmentSetup && res.data.projectInvestmentSetup[ele.dataIndex] !== ele.default ? res.data.projectInvestmentSetup[ele.dataIndex] : null;
-                    ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
-                });
-                operationLogs.value = res.data.operationLogs;
-
-                // 特殊字段（风电机组、塔筒、变压器、svg）数据处理
-                const formatSpeParData = (sourceData, dataIndexArr) => {
-                    dataIndexArr.map((ele) => {
-                        const index = getIndex(ele);
-                        if (sourceData[ele]) {
-                            const jsons = JSON.parse(sourceData[ele]);
-                            if (index > -1) {
-                                dataSource.value[index].isEdit = true;
-                                dataSource.value[index].default = jsons.equipmentFee;
-                                dataSource.value[index].name = jsons.name;
-                                dataSource.value[index].unit = jsons.unit;
-                                dataSource.value[index].price = jsons.equipmentFee;
-                                // 主变压器数据需要单独设置最大值最小值；
-                                if (ele == 'boosterJson') {
-                                    dataSource.value[index].min = jsons.equipmentFee * 0.95;
-                                    dataSource.value[index].max = jsons.equipmentFee * 1.1;
-                                }
-                            }
-                        } else {
-                            // 没有字段的，需要删除这条字段数据
-                            dataSource.value.splice(index, 1);
-                        }
-                    });
-                };
-                formatSpeParData(projectDetail, [
-                    'windGroupJson',
-                    'towerJson',
-                    'boosterJson',
-                    'svgGroupJson',
-                ]);
+                // 处理图片路径问题
                 projectBuildCondition.value.terrainFiles &&
                     projectBuildCondition.value.terrainFiles.forEach(async (item) => {
                         let path = await getTowerImg(item.objectKey);
                         item.obsPath = path;
                     });
-                projectBuildCondition.value.windTowerDataFiles &&
-                    projectBuildCondition.value.windTowerDataFiles.forEach((item) => {
-                        item.attachments.forEach(async (m) => {
-                            let path = await getTowerImg(m.objectKey);
-                            m.obsPath = path;
-                        });
-                    });
-                console.log('数据呢', projectBuildCondition.value.terrainFiles);
+
+                rangYear.value = res.data.projectInvestmentSetup?.deviceWarranty
+                // 项目投资设置
+                dataSource.value.forEach((ele) => {
+                    if(ele.dataIndex == 'warrantyOutFixX1Y1'){
+                        ele.name = warrantyOutFixX1Y1()
+                    }
+                    if(ele.dataIndex == 'warrantyOutFixX2X25'){
+                        ele.name = warrantyOutFixX1Y1()
+                    }
+                    if(res.data.projectInvestmentSetup) {
+                        ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
+                    }
+                });
+                console.log(dataSource.value,'--数据呢---',rangYear.value);
+                
+                operationLogs.value = res.data.operationLogs;
+                console.log('数据呢', projectBuildCondition.value);
             }
         });
     };

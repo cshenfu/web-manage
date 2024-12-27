@@ -128,20 +128,13 @@ const computedNodeData = [
 ]
 const projectTypeData = [
     {
-        label: '一键风电可研',
-        value: 1,
+        label: '一键光伏可研',
+        value: 10,
     },
-    {
-        label: 'AI找风资源',
-        value: 2,
-    },
-    {
-        label: '项目建议书',
-        value: 3,
-    }
 ]
 const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
+    selectDraft: false,
     node: null,
     itemType:null,
     companyName:'',

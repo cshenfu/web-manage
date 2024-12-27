@@ -22,11 +22,11 @@
                             >
                             
                         </p>
-                        <p>
+                        <p v-if="props.showMore">
                             <iconpark-icon size="20" name="dailiguanli" style="color: #036b64"></iconpark-icon>
                             <span
                                 >代理名称：<i
-                                    >{{ dataInfoDetail.agentName }}</i
+                                    >{{ dataInfoDetail.agentName?dataInfoDetail.agentName :'--' }}</i
                                 ></span
                             >
                             

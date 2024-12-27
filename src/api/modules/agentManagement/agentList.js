@@ -20,3 +20,7 @@ export const getAgentDetail = async(id) => {
 export const resetSecret = async(id) => {
     return await publicService.put(`/admin-api/basic/customer/agent/reset-secret/${id}`,);
 }
+// 代理管理所有列表
+export const getAllAgentList = async (data)=> {
+    return await publicService.get('/admin-api/basic/customer/agent/simple-list',data);
+}

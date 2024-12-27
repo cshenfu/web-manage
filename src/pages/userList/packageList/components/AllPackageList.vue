@@ -83,7 +83,7 @@
             ...val,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            listType: props.activeKey
+            listType: props.activeKey,
         }
         data.dateTime = undefined
         let res = await getPackageList(data)

@@ -85,24 +85,21 @@
             <template #operation="{ record }">
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
-                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <!-- <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
-                        <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span>
+                        <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span> -->
                     </template>
                     <template v-if="record.projectStatus == 5">
-                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
-                        <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                        <!-- <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span> -->
                     </template>
                     <template v-if="record.projectStatus == 6">
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
-                        <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 1)">word下载</span>
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 2)">PDF下载</span>
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源下载</span>
-                        </template>
+                        <span class="operation-btn-item"  @click.stop="download(record, 1)">word下载</span>
+                        <span class="operation-btn-item"  @click.stop="download(record, 2)">PDF下载</span>
                         <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
                     </template>
                     <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
@@ -215,15 +212,12 @@
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
-        getProjectList,
-        againProject,
         restartProject,
         stopProject,
         updateQueue,
         downloadReportFile,
-        updateStatus,
-        deleteProject
     } from '@/api/modules/projectManage';
+    import {getLightProject,auditLightProject,deleteLightProject} from '@/api/modules/lightProject/project';
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import {obsClientInfo} from '@/assets/js/static';
@@ -251,7 +245,6 @@
     // 搜索
     const handleSearch = (val) => {
         page.value.pageNo = 1;
-        console.log('搜索', val, page.value);
         getTableData(val);
     };
     // 重置
@@ -260,25 +253,22 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        console.log('请求是数据', val);
-        let { node, companyName, projectName,itemType,projectCode} = { ...val };
-        tableData.value =[{id:1097}]
-        // getProjectList({
-        //     itemType,
-        //     node,
-        //     companyName,
-        //     projectName,
-        //     projectCode,
-        //     pageNo: page.value.pageNo,
-        //     pageSize: page.value.pageSize,
-        //     projectStatus: props.activeKey,
-        // }).then((res) => {
-        //     console.log(res);
-        //     if (res.code == 200) {
-        //         page.value.total = res.data.total ? res.data.total : 0;
-        //         tableData.value = res.data.list || [];
-        //     }
-        // });
+        let { node, companyName, projectName,itemType,projectCode,selectDraft} = { ...val };
+        getLightProject({
+            itemType,
+            node,
+            companyName,
+            projectName,
+            projectCode,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+            projectStatus: props.activeKey,
+        }).then((res) => {
+            if (res.code == 200) {
+                page.value.total = res.data.total ? res.data.total : 0;
+                tableData.value = res.data.list || [];
+            }
+        });
     };
     watch(
         () => props.activeKey,
@@ -437,7 +427,7 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        deleteLightProject(currentSelectData.value.id).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(lightProjectListRef.value.searchKey);
@@ -468,7 +458,7 @@
                     openTipsProjectModal.value = !openTipsProjectModal.value;
                 })
                 .catch((error) => {
-                    console.log('错误', error);
+                    // console.log('错误', error);
                 })
         } else {
             openTipsProjectModal.value = !openTipsProjectModal.value;
@@ -478,14 +468,14 @@
     // 审核完成
     const checkFile = async(record)=> {
         try {
-            let res = await updateStatus(record.id)
+            let res = await auditLightProject(record.id)
             if(res.data) {
                 message.success('审核通过')
                 getTableData(lightProjectListRef.value.searchKey);
             }
 
         }catch(err) {
-            console.log('----',err);
+            // console.log('----',err);
         }
     }
     // 显示项目计算进度
@@ -531,11 +521,11 @@
                 if (err) {
                     console.error('Error-->' + err);
                 } else {
-                    console.log('Status-->', result.InterfaceResult);
+                    // console.log('Status-->', result.InterfaceResult);
                     if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
                         resolve(result.InterfaceResult.Content.SignedUrl)
                     } else {
-                        console.log('Status-->', result.InterfaceResult);
+                        // console.log('Status-->', result.InterfaceResult);
                         if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
                             resolve(result.InterfaceResult.Content.SignedUrl)
                         } else {
@@ -574,7 +564,7 @@
         //     okType: 'danger',
         //     cancelText: '取消',
         //     onOk() {
-        //         deleteProject(val.id).then(res => {
+        //         deleteLightProject(val.id).then(res => {
         //             if (res.code == 200) {
         //                 message.success('删除成功');
         //                 getTableData(lightProjectListRef.value.searchKey);

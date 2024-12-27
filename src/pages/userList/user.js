@@ -205,7 +205,7 @@ const SERVICE_TYPE_OPTIONS = [
 ]
 // 光御服务名称
 const LIGHT_SERVICE_TYPE_OPTIONS = [
-    { value: 1, label: '一键风电可研' },
+    { value: 10, label: '一键光伏可研' },
 ]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {

@@ -138,6 +138,7 @@
                         :rules="[{ required: false, message: '请输入代理方' }]"
                     >
                         <a-input
+                            :disabled="isEditClueFlag || isEditFlag"
                             v-model:value="formState['agentName']"
                             placeholder="请输入代理方"
                         ></a-input>
@@ -161,7 +162,7 @@
                     </a-form-item>
                     <a-form-item :name="`companyAccount`" label="用户账号">
                         <a-input
-                            :disabled="route.query.id?true:false"
+                            :disabled="isEditFlag"
                             v-model:value="formState['companyAccount']"
                             placeholder="请输入客户账号，使用英文字母字符区分大小写"
                         ></a-input>
@@ -381,7 +382,11 @@
     const requireTipsContent = ref('确定当前账号信息么?')
     const oldCompanyName = ref('')
     const isSameName = ref(false)
+    const isEditFlag = ref(false)
+    const isEditClueFlag = ref(false)
     onBeforeMount(async() => {
+        isEditFlag.value = route.query.id ? true: false
+        isEditClueFlag.value = route.query.clueId ? true: false
         sessionStorage.setItem('obsPath', 'company/user');
         await getProvince().then(res => {
             if(res.code === 200) {
@@ -395,7 +400,7 @@
                 parentCompanyOptions.value = [];
             }
         }).catch(err => {});
-        if(route.query.id) {
+        if(isEditFlag.value) {
             getCompanyDetailFn(route.query.id);
         }
         if(route.query.clueId){
@@ -681,8 +686,9 @@
         },
         designCompany: 1,
         designName	: '',
-        agentName: ''
-        
+        agentName: '', // 代理方名称
+        agentRelaId: '', // 代理方id
+         
     });
     // 确认窗口
     const handleSaveModal = (val)=> {
@@ -731,7 +737,7 @@
             useType,
             systemContact,
             designName,
-            agentName,
+            agentRelaId,
         } = {...formState.value,...formState.value.customer};
         console.log(accountManagerName);
         console.log(formState.value.customer);
@@ -756,10 +762,12 @@
             logo: matchResult,
             useType,
             systemContact,
-            designName:designName?designName:'五环绿能(北京)工程科技有限公司'
+            designName:designName?designName:'五环绿能(北京)工程科技有限公司',
+            agentRelaId,
         }
         if(route.query.id) {
             data.id = formState.value.companyId;
+            delete data.agentName
         }
         try {
             const res = route.query.id? await updateCompany(data) : await createUser(data);
@@ -794,6 +802,8 @@
                         accountManagerName: res.data.accountManagerName,
                         accountManagerTel: res.data.accountManagerTel
                     };
+                    formState.value.agentName = res.data.agentName
+                    formState.value.agentRelaId = res.data.agentRelaId
                     formState.value.address = {
                         areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
@@ -827,13 +837,17 @@
                         customerName:contactName,
                         customerPost:job,
                         enterpriseNature:companyType,
-                        phoneNum:contactPhone
+                        phoneNum:contactPhone,
+                        agentName,
+                        agentRelaId
                     } = res.data
                     formState.value = {
                         ...formState.value,
                         companyName,
                         companyProfile,
                         companyType,
+                        agentName,
+                        agentRelaId,
                     }
                     oldCompanyName.value = res.data.companyName;
                     formState.value.companyContactList =[ {contactName: '',contactPhone: '',dept:'',job:'',type:2}];

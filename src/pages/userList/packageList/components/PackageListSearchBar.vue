@@ -79,7 +79,7 @@
         deadline:null,
         companyName: null,
         companyCode: '',
-        itemType: null
+        itemType: props.componentType =='wind'? null : 10
     });
     const dateFormat = 'YYYY-MM-DD';
     // 搜索

@@ -129,8 +129,9 @@
                             :label="itemIndex == 0 ? '' : ''"
                             :rules="[{ required: true, trigger: 'blur', message: '请输入' }]"
                         >
-                            <span class="custom-form-item-title">{{
-                                featureOptions[item - 1]['label']
+                            <span class="custom-form-item-title">
+                                {{
+                                featureOptionsLabel(item)
                             }}</span>
                             <a-input-number
                                 :controls="false"
@@ -221,6 +222,7 @@
         </a-form>
     </div>
     <tips-modal
+        v-if="openTipsModal"
         :cancelKey="cancelKey"
         :tipType="modalType"
         class="tip-content-modal"
@@ -241,7 +243,7 @@
                 </ul>
                 <ul class="modal-package-ul" v-for="(item, itemIndex) in formState.feature || []">
                     <li>
-                        {{ featureOptions[item - 1]['label'] }}
+                        {{featureOptionsLabel(item) }}
                     </li>
                     <li>
                         <template v-if="formatCurrentPackage(item)">
@@ -394,7 +396,7 @@
         },
         {
             label: '一键光伏可研',
-            value: 4,
+            value: 10,
         },
         // {
         //     label: '风电场经济评价',
@@ -424,6 +426,11 @@
             value: 1,
         },
     ]);
+    // 筛选出服务lable名称
+    const featureOptionsLabel = (type)=> {        
+        const result = featureOptions.filter((item)=>item.value ==type)
+        return result[0]['label']
+    }
     onMounted(() => {
         if (sessionStorage.getItem('companyDetail')) {
             // 用户详情
