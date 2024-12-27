@@ -90,7 +90,7 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>地形现场照片</span>
-                                <div class="file-list" v-if="projectBuildCondition.terrainFiles.length > 0">
+                                <div class="file-list" v-if="projectBuildCondition.terrainFiles&&projectBuildCondition.terrainFiles.length > 0">
                                     <div class="file-list-imgs">
                                         <a-image
                                             style="width: 50px; height: 50px; font-size: 12px"
@@ -841,10 +841,10 @@
                         ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
                     }
                 });
-                console.log(dataSource.value,'--数据呢---',rangYear.value);
+                // console.log(dataSource.value,'--数据呢---',rangYear.value);
                 
                 operationLogs.value = res.data.operationLogs;
-                console.log('数据呢', projectBuildCondition.value);
+                // console.log('数据呢', projectBuildCondition.value);
             }
         });
     };

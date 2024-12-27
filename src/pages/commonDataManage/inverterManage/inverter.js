@@ -411,6 +411,18 @@ const GENERAL_TABLE_LIST_CLOUMN = [
         dataIndex: 'maxOperateTemperature',
     },
 ]
+// 设备类型
+const EQUIPMENT_TYPE_OPTIONS= [
+    {
+        label:'单面',
+        value: 1
+    },
+
+    {
+        label:'双面',
+        value: 2
+    },
+]
 export {
     INVERTER_TABLE_LIST_CLOUMN,
     POWER_DETAIL_TABLE_LIST_CLOUMN,
@@ -418,4 +430,5 @@ export {
     OUTPUT_PARAMETER_TABLE_LIST_CLOUMN,
     GENERAL_TABLE_LIST_CLOUMN,
     PROJECT_DETAIL_LOG,
+    EQUIPMENT_TYPE_OPTIONS
 }

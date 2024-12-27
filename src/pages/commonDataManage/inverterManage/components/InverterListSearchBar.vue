@@ -12,14 +12,14 @@
                 class="search-item-box"
                 placeholder="设备类型"
                 v-model:selectValue="searchKey.type"
-                :options="statusData"
+                :options="EQUIPMENT_TYPE_OPTIONS"
                 @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
                 placeholder="设备容量"
                 v-model:selectValue="searchKey.capacity"
-                :options="statusData"
+                :options="EQUIPMENT_CAPACITY_OPTIONS"
                 @updateSearch="handleSearch"
             ></select-search>
             <a-input
@@ -52,6 +52,7 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { computed, reactive, ref,onMounted,watch} from 'vue';
     import {useRouter} from 'vue-router';
+    import {EQUIPMENT_TYPE_OPTIONS} from '../inverter'
     const emit = defineEmits(['handleSearch']);
     const router = useRouter()
     const searchKey = ref({
@@ -60,6 +61,7 @@
         gridCode:'',
         code:''
     });
+    
     const statusData = ref([]);
     // 搜索
     const handleSearch = () => {
