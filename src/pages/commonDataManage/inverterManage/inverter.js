@@ -2,218 +2,228 @@ const INVERTER_TABLE_LIST_CLOUMN= [
     {
         title: '逆变器编号', 
         width:120,
-        dataIndex: 'value1',
+        dataIndex: 'inverterCode',
     },
     {
         title: '逆变器型号',
         width: 120,
-        scopedSlots: 'value2',
+        dataIndex: 'model',
     },
     {
         title: '制造商',
         width: 100,
-        scopedSlots: 'value3',
+        dataIndex: 'manufacturer',
     },
     {
         title: '设备类型',
         width: 100,
-        scopedSlots: 'value4',
+        dataIndex: 'inverterTypeStr',
     },
     {
         title: '设备容量（kW）',
         width: 160,
-        scopedSlots: 'value5',
+        dataIndex: 'capacity',
+    },
+    {
+        title: '价格（元/kW）',
+        width: 160,
+        dataIndex: 'unitPrice',
     },
     {
         title: '设备尺寸（mm）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'dimensions',
     },
     {
         title: '重量（kg）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'weight',
     },
     {
         title: '相对湿度',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'relativeHumidity',
     },
     {
         title: '防护等级',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'protectionLevel',
     },
     {
         title: '工作温度范围（℃）',
         width: 170,
-        dataIndex: 'value5',
+        dataIndex: 'operatingTempRange',
     },
     {
         title: '最高工作海拔（m）',
         width: 170,
-        dataIndex: 'value5',
+        dataIndex: 'maxOperatingAltitude',
     },
     {
         title: '工作湿度范围（%）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'workingHumidityRange',
     },
     {
         title: '冷却方式',
-        width: 100,
-        dataIndex: 'value5',
+        width: 120,
+        dataIndex: 'coolingMethod',
     },
     {
         title: '拓扑',
         width: 80,
-        dataIndex: 'value5',
+        dataIndex: 'topology',
     },
     {
         title: '输入端子',
-        width: 100,
-        dataIndex: 'value5',
+        width: 150,
+        dataIndex: 'inputTerminals',
     },
     {
         title: '输出端子',
-        width: 100,
-        dataIndex: 'value5',
+        width: 150,
+        dataIndex: 'outputTerminals',
     },
     {
         title: '最大效率（%）',
         width: 140,
-        dataIndex: 'value5',
+        dataIndex: 'maxEfficiency',
     },
     {
         title: '中国效率（%）',
         width: 140,
-        dataIndex: 'value5',
+        dataIndex: 'chinaEfficiency',
     },
     {
         title: '最大输入电压（V）',
         width: 180,
-        dataIndex: 'value5',
+        dataIndex: 'maxInputVoltage',
     },
     {
         title: '最小输入电压/启动电压（V）',
         width: 130,
-        dataIndex: 'value5',
+        dataIndex: 'minInputVoltage',
     },
     {
         title: 'MPPT电压范围（V）',
         width: 170,
-        dataIndex: 'value5',
+        dataIndex: 'mpptVoltageRange',
     },
     {
         title: '满载MPPT最大功率跟踪范围(V)',
         width: 160,
-        dataIndex: 'value5',
-    },
-    {
-        title: '最大输入电压（V）',
-        width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'fullLoadMpptRange',
     },
     {
         title: '额定输入电压（V）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'ratedInputVoltage',
     },
     {
         title: '输入端子最大允许电流（A）',
         width: 140,
-        dataIndex: 'value5',
+        dataIndex: 'inputTerminalMaxCurrent',
         selfHeader:'selfName'
     },
     {
         title: 'MPPT数量（个）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'mpptCount',
     },
     {
         title: '每路MPPT最大输入组串数（个）',
         width: 150,
-        dataIndex: 'value5',
+        dataIndex: 'maxInputSeriesCount',
     },
     {
         title: '最大输入电流（A）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'maxInputCurrent',
     },
     {
         title: '最大直流短路电流(A)',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'maxDcShortCircuitCurrent',
     },
     {
         title: '额定输出功率（kW）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'ratedOutputPower',
     },
     {
         title: '最大输出功率（kW）',
         width: 120,
-        dataIndex: 'value5',
-    },    
+        dataIndex: 'maxOutputPower',
+    },  
     {
-        title: '额定电网电压/额定输出电压（V））',
+        title: '额定输出电压（V）',
         width: 120,
-        scopedSlots: 'value5',
-    },
+        dataIndex: 'ratedInputVoltage',
+    },   
     {
         title: '功率因数',
         width: 120,
-        dataIndex: 'value5',
-    },
+        dataIndex: 'powerFactor',
+    },   
     {
-        title: '额定电网频率/输出电压频率（Hz）',
+        title: '输出电压频率（Hz）',
         width: 120,
-        scopedSlots: 'value5',
-    },
+        dataIndex: 'outputVoltageFrequency',
+    },   
     {
         title: '额定输出电流(A)',
         width: 120,
-        dataIndex: 'value5',
-    },
+        dataIndex: 'ratedOutputCurrent',
+    },   
     {
         title: '最大输出电流(A)',
         width: 120,
-        dataIndex: 'value5',
-    },
+        dataIndex: 'maxOutputCurrent',
+    },   
     {
         title: '总电流波形畸变率（%）',
         width: 120,
-        dataIndex: 'value5',
-    },
+        dataIndex: 'totalHarmonicDistortion',
+    },   
     {
-        title: '最大输出功率（kW）',
+        title: '最大视在功率（kW）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'maxOutputApparentPower',
+    },   
+    {
+        title: '电网电压范围（V））',
+        width: 120,
+        dataIndex: 'gridVoltageRange',
     },
     {
         title: '电网频率范围（Hz）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'gridFrequencyRange',
     },
     {
         title: '直流分量（%）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'dcComponent',
     },
     {
         title: '功率因数可调范围',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'powerFactorAdjustableRange',
     },
     {
         title: '馈电相数/输出端相数',
         width: 120,
-        scopedSlots: 'value5',
+        dataIndex: 'feedingPhaseCount',
     },
     {
         title: '创建时间',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'createTime',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        dataIndex: 'updateTime',
     },
     {
         title: '操作',
@@ -245,12 +255,12 @@ const PROJECT_DETAIL_LOG = [{
 const POWER_DETAIL_TABLE_LIST_CLOUMN = [
     {
         title: '最大效率（%）',
-        dataIndex: 'bladeLength',
+        dataIndex: 'maxEfficiency',
     },
     {
         title: '中国效率（%）',
         // width: 160,
-        dataIndex: 'wheelDiameter',
+        dataIndex: 'chinaEfficiency',
     },
 ]
 // 输入参数表格列
@@ -258,171 +268,168 @@ const INPUT_PARAMETER_TABLE_LIST_CLOUMN = [
     {
         title: '最小输入电压/启动电压（V）',
         // width: 160,
-        dataIndex: 'bladeLength',
+        dataIndex: 'minInputVoltage',
     },
     {
         title: 'MPPT电压范围（MPPT最大功率点跟踪范围）（V）',
         // width: 160,
-        dataIndex: 'wheelDiameter',
+        dataIndex: 'mpptVoltageRange',
     },
     {
         title: '满载MPPT最大功率点跟踪范围（V）',
         // width: 160,
-        dataIndex: 'hubHeight',
+        dataIndex: 'fullLoadMpptRange',
     },
     {
         title: '最大输入电压（V）',
         // width: 160,
-        dataIndex: 'cutInWindSpeed',
+        dataIndex: 'maxInputVoltage',
     },
     {
         title: '额定输入电压（V）',
         // width: 160,
-        dataIndex: 'ratedWindSpeed',
+        dataIndex: 'ratedInputVoltage',
     },
     {
         title: '输入端子最大允许电流（A）',
         // width: 160,
-        dataIndex: 'cutoutWindSpeed',
+        dataIndex: 'inputTerminalMaxCurrent',
     },
     {
         title: 'MPPT数量',
         // width: 160,
-        dataIndex: 'safeWindSpeed',
+        dataIndex: 'mpptCount',
     },
     {
         title: '每路MPPT最大输入组串数（输入路数）',
         // width: 160,
-        dataIndex: 'safeWindSpeed',
+        dataIndex: 'maxInputSeriesCount',
     },
     {
         title: '最大输入电流（A）',
         // width: 160,
-        dataIndex: 'safeWindSpeed',
+        dataIndex: 'maxInputCurrent',
     },
     {
         title: '最大直流短路电流（A）',
         // width: 160,
-        dataIndex: 'safeWindSpeed',
+        dataIndex: 'maxDcShortCircuitCurrent',
     }
 ]
 // 输出参数表格列
 const OUTPUT_PARAMETER_TABLE_LIST_CLOUMN = [
     {
         title: '额定输出功率（kW）',
-        dataIndex: 'deviceModel',
+        dataIndex: 'ratedOutputPower',
     },
     {
         title: '最大输出功率（kW）',
-        dataIndex: 'ratedPower',
-    },
-    {
-        title: '额定电网电压（V）',
-        dataIndex: 'ratedVoltage',
+        dataIndex: 'maxOutputPower',
     },
     {
         title: '功率因数（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'powerFactor',
     },
     {
-        title: '额定电网频率/输出电压频率（Hz）',
-        dataIndex: 'ratedFrequency',
+        title: '输出电压频率（Hz）',
+        dataIndex: 'outputVoltageFrequency',
     },
     {
         title: '额定输出电流（A）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'ratedOutputCurrent',
     },
     {
         title: '最大输出电流（A）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'maxOutputCurrent',
     },
     {
         title: '最大输出实载功率（kW）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'maxOutputPower',
     },
     {
         title: '电网电压范围（V）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'gridVoltageRange',
     },
     {
         title: '电网频率范围（Hz）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'gridFrequencyRange',
     },
     {
         title: '直流分量（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'dcComponent',
     },
     {
         title: '功率因数可调范围',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'powerFactorAdjustableRange',
     },
     {
         title: '馈电相数/输出端相数',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'feedingPhaseCount',
     },
     {
         title: '总电流波形畸变率（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'totalHarmonicDistortion',
     }
 ]
 const GENERAL_TABLE_LIST_CLOUMN = [
     {
         title: '设备尺寸（mm）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'dimensions',
     },
     {
         title: '重量（kg）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'weight',
     },
     {
         title: '工作温度范围（℃）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'operatingTempRange',
     },
     {
         title: '防护等级',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'protectionLevel',
     },
     {
         title: '最高工作海拔（m）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'maxOperatingAltitude',
     },
     {
         title: '工作湿度范围（%）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'workingHumidityRange',
     },
     {
         title: '冷却方式',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'coolingMethod',
     },
     {
         title: '相对湿度',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'relativeHumidity',
     },
     {
         title: '拓扑',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'topology',
     },
     {
         title: '输入端子',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'inputTerminals',
     },
     {
         title: '输出端子',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'outputTerminals',
     },
 ]
 // 设备类型
 const EQUIPMENT_TYPE_OPTIONS= [
     {
-        label:'单面',
+        label:'组串式',
         value: 1
     },
 
     {
-        label:'双面',
+        label:'集中式',
         value: 2
     },
 ]
+
 export {
     INVERTER_TABLE_LIST_CLOUMN,
     POWER_DETAIL_TABLE_LIST_CLOUMN,

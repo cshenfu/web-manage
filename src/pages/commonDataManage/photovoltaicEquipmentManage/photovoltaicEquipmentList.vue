@@ -6,7 +6,25 @@
     <photovoltaic-list-search-bar @handleSearch="handleSearch" ref="photovoltaicSearchRef"></photovoltaic-list-search-bar>
     <table-list id="photovoltaicListTable" class="user-table" :loading="loading" :tableData="dataList"
         :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
-        <template #operation>
+        <template #structuralDiagramComponents="{record}" >
+            <a-image
+                 v-if="record.structuralDiagramComponents"
+                :width="50"
+                :height="50"
+                :src="record.structuralDiagramComponents"
+            />
+            <span v-else> --</span>
+        </template>
+        <template #componentCharacteristicCurveDiagram="{record}">
+            <a-image
+                 v-if="record.componentCharacteristicCurveDiagram"
+                :width="50"
+                :height="50"
+                :src="record.componentCharacteristicCurveDiagram"
+            />
+            <span v-else> --</span>
+        </template>
+        <template #operation="{record}">
             <div class="operation-btn">
                 <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
                 <span class="operation-btn-item" @click.stop="uploadImg(record)">上传图片</span>
@@ -41,7 +59,8 @@ import {PHOTOVOLTAIC_TABLE_LIST_CLOUMN} from './photovoltaicEquipment';
 import ImportFileModal from './components/ImportFileModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
-
+import {getPvComponentList} from '@/api/modules/commonDataManage'
+import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
 
@@ -49,7 +68,7 @@ const importFileFlg = ref(false);
 const upLoadImgFlg = ref(false)
 const tipTitle =ref('')
 const photovoltaicSearchRef = ref(null)
-const dataList = ref([{id:2}]);
+const dataList = ref([]);
 const loading = ref(false);
 const page = ref({
     pageNo: 1,
@@ -78,8 +97,33 @@ const changePage = (val) => {
     page.value.pageSize = val.pageSize;
     getTableData(searchKey.value);
 };
-const getTableData =(val)=> {
+const getTableData = async(val)=> {
     console.log('获取光伏组件设备库表格数据', val);
+    let data = {
+        ...val,
+        pageNo: page.value.pageNo,
+        pageSize: page.value.pageSize,
+    }
+    try {
+        let res = await getPvComponentList(data)
+        if(res.code ==200 && res.data.list?.length ) {
+            dataList.value = res.data?.list.map((item,index)=> {
+               return {
+                    ...item,
+                    'createTime':item.createTime?dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                    'updateTime':item.updateTime?dayjs(item.updateTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+               }
+            })
+            page.value.total = res.data?.total;
+        }else {
+            dataList.value = []
+            page.value.total = 0
+        }
+        loading.value = false
+        
+    } catch (error) {
+        
+    }
 }
 const chooseSelectData = ref(null);
 const openTipsClimateModal = ref(false);

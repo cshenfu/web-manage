@@ -52,3 +52,27 @@ export async function updateGrid(data) {
 export async function importClimateData(data) {
     return await publicService.post('/climate/temperature/import', data, {__isModifyHeader:true});
 }
+// 光伏逆变器列表
+export async function getInverterList(data) {
+    return await publicService.post('/admin-api/basic/pv/inverterDevice/list/page', data);
+}
+// 光伏逆变器详情
+export async function getInverterDetail(id) {
+    return await publicService.get(`/admin-api/basic/pv/inverterDevice/get/${id}`);
+}
+// 光伏逆变器删除
+export async function deleteInverter(id) {
+    return await publicService.get(`/admin-api/basic/pv/inverterDevice/delete/${id}`);
+}
+// 光伏组件列表
+export async function getPvComponentList(data) {    
+    return await publicService.post('/admin-api/basic/pv/moduleDevice/list/page', data);
+}
+// 光伏组件详情
+export async function getPvComponentDetail(id) {
+    return await publicService.get(`/admin-api/basic/pv/moduleDevice/get/${id}`);
+}
+// 查询条件字典
+export async function getDictionaryList() {
+    return await publicService.get('/admin-api/basic/pv/inverterDevice/getCondition');
+}
