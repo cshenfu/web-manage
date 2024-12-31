@@ -154,6 +154,10 @@ const  windPressureDetail = {
 // 雪压
 const snowPressureDetail = {
     infoList: [
+        {
+            title: '所属区域',
+            fields: 'areaName',
+        },
         // {
         //     title: '数据类型',
         //     fields: 'dataTypeStr',
@@ -182,6 +186,10 @@ const snowPressureDetail = {
 // 降水
 const rainFallDetail = {
     infoList: [
+        {
+            title: '所属区域',
+            fields: 'areaNameStr',
+        },
         // {
         //     title: '数据类型',
         //     fields: 'dataTypeStr',
@@ -195,51 +203,83 @@ const rainFallDetail = {
         {
             title: '数据来源',
             type: 'file',
-            fields: 'remark',
+            fields: 'remarks',
         }
     ],
 }
 // 沙暴日
 const sandStormDetail = {
     infoList: [
+        {
+            title: '所属区域',
+            fields: 'areaNameStr',
+        },
         // {
         //     title: '数据类型',
         //     fields: 'dataTypeStr',
         // },
         {
             title: '沙暴日',
-            fields: 'rainfall',
+            fields: 'day',
         },
     ],
     fileList: [
         {
             title: '数据来源',
             type: 'file',
-            fields: 'remark',
+            fields: 'remarks',
         }
     ],
 }
 // 风速度
 const windSpeedDetail = {
     infoList: [
+        {
+            title: '所属区域',
+            fields: 'areaNameStr',
+        },
         // {
         //     title: '数据类型',
         //     fields: 'dataTypeStr',
         // },
         {
             title: '平均风速m/s',
-            fields: 'rainfall',
+            fields: 'avgWindSpeed',
         },
         {
             title: '最大风速m/s',
-            fields: 'rainfall',
+            fields: 'maxWindSpeed',
         },
     ],
     fileList: [
         {
             title: '数据来源',
             type: 'file',
-            fields: 'remark',
+            fields: 'remarks',
+        }
+    ],
+}
+// 冰雹
+const hailDetail = {
+    infoList: [
+        {
+            title: '所属区域',
+            fields: 'areaNameStr',
+        },
+        // {
+        //     title: '数据类型',
+        //     fields: 'dataTypeStr',
+        // },
+        {
+            title: '冰雹',
+            fields: 'day',
+        },
+    ],
+    fileList: [
+        {
+            title: '数据来源',
+            type: 'file',
+            fields: 'remarks',
         }
     ],
 }
@@ -265,26 +305,26 @@ const PLAIN_OPTIONS = [
         label: '风压',
         value: 4,
     },
-    // {
-    //     label: '雪压',
-    //     value: 5,
-    // },
-    // {
-    //     label: '降水',
-    //     value: 6,
-    // },
-    // {
-    //     label: '沙尘暴',
-    //     value: 7,
-    // },
-    // {
-    //     label: '风速',
-    //     value: 8,
-    // },
-    // {
-    //     label: '雾',
-    //     value: 9,
-    // },
+    {
+        label: '雪压',
+        value: 5,
+    },
+    {
+        label: '降水',
+        value: 6,
+    },
+    {
+        label: '沙尘暴',
+        value: 7,
+    },
+    {
+        label: '风速',
+        value: 8,
+    },
+    {
+        label: '冰雹',
+        value: 9,
+    },
 ]
 export {
     thunderDetail,
@@ -295,6 +335,7 @@ export {
     snowPressureDetail,
     rainFallDetail,
     sandStormDetail,
-    windSpeedDetail
+    windSpeedDetail,
+    hailDetail
 
 }

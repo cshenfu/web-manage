@@ -76,7 +76,7 @@
             default: false,
         },
     });
-    const emits = defineEmits(['updateLists','update:importFileFlg']);
+    const emits = defineEmits(['updateList','update:importFileFlg']);
     const openTipsImportFileModal = ref(props.importFileFlg);
     watch(
         () => props.importFileFlg,
@@ -149,11 +149,10 @@
                 return;
             }
             console.log(fileList.value);
-            // emits('updateList', false);
         } else {
             fileList.value = [];
             isShowRequire.value = false;
-            emits('updateList', false);
+            emits('updateList');
             emits('update:importFileFlg',false);
         }
     };

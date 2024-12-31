@@ -284,6 +284,14 @@
             label: '独立地物',
             value: 5,
         },
+        {
+            label: '林地',
+            value: 6,
+        },
+        {
+            label: '耕地',
+            value: 7,
+        },
     ]);
     const avoidanceTypeData = ref({});
     const roadType = ref([

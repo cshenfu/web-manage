@@ -4,26 +4,26 @@
             <select-search
                 class="search-item-box"
                 placeholder="制造商"
-                v-model:selectValue="searchKey.status"
-                :options="statusData"
+                v-model:selectValue="searchKey.manufacturer"
+                :options="manufacturerOptions"
                 @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
                 placeholder="组件类型"
-                v-model:selectValue="searchKey.type"
-                :options="statusData"
+                v-model:selectValue="searchKey.inverterType"
+                :options="INVERTER_TYPE_OPTIONS"
                 @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
                 placeholder="设备容量"
                 v-model:selectValue="searchKey.capacity"
-                :options="statusData"
+                :options="capacityOptions"
                 @updateSearch="handleSearch"
             ></select-search>
             <a-input
-                v-model:value="searchKey.gridCode"
+                v-model:value="searchKey.model"
                 placeholder="组件型号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
@@ -34,7 +34,7 @@
                 </template>
             </a-input>
             <a-input
-                v-model:value="searchKey.code"
+                v-model:value="searchKey.inverterCode"
                 placeholder="设备编号"
                 class="site-input-right search-item-box"
                 style="width: 240px; text-align: center"
@@ -52,15 +52,20 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import { computed, reactive, ref,onMounted,watch} from 'vue';
     import {useRouter} from 'vue-router';
+    import {INVERTER_TYPE_OPTIONS} from '../photovoltaicEquipment'
     const emit = defineEmits(['handleSearch']);
     const router = useRouter()
+    // 制造商
+    const manufacturerOptions = ref([])
+    // 设备容量
+    const capacityOptions = ref([])
     const searchKey = ref({
-        type:null,
+        manufacturer: null,
+        inverterType:null,
         capacity: null,
-        gridCode:'',
-        code:''
+        model:'',
+        inverterCode:''
     });
-    const statusData = ref([]);
     // 搜索
     const handleSearch = () => {
         emit('handleSearch', searchKey.value)

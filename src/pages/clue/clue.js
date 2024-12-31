@@ -10,6 +10,10 @@ const CLUE_TABLE_LIST_CLOUMN = [
         dataIndex: 'infoSourceDesc',
     },
     {
+        title: '代理信息', 
+        dataIndex: 'agentName',
+    },
+    {
         title: '公司名称', 
         scopedSlots: 'companyName',
     },

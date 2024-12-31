@@ -86,11 +86,13 @@
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <!-- Todo 没有联调 -->
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
                         <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span>
                     </template>
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <!-- Todo有接口，但不知道有没有用 -->
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
                     </template>
                     <template v-if="record.projectStatus == 6">

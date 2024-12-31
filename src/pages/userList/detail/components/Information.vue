@@ -10,16 +10,28 @@
                     <span>{{
                        dataInfoDetail.companyName ? dataInfoDetail.companyName : '--'
                     }}</span>
-                    <p>
-                        <iconpark-icon size="20" name="kehujingli"></iconpark-icon>
-                        <span
-                            >客户经理：<i
-                                >{{ dataInfoDetail.accountManagerName }}/{{
-                                    dataInfoDetail.accountManagerTel
-                                }}</i
-                            ></span
-                        >
-                    </p>
+                    <div>
+                        <p>
+                            <iconpark-icon size="20" name="kehujingli"></iconpark-icon>
+                            <span
+                                >客户经理：<i
+                                    >{{ dataInfoDetail.accountManagerName }}/{{
+                                        dataInfoDetail.accountManagerTel
+                                    }}</i
+                                ></span
+                            >
+                            
+                        </p>
+                        <p v-if="props.showMore">
+                            <iconpark-icon size="20" name="dailiguanli" style="color: #036b64"></iconpark-icon>
+                            <span
+                                >代理名称：<i
+                                    >{{ dataInfoDetail.agentName?dataInfoDetail.agentName :'--' }}</i
+                                ></span
+                            >
+                            
+                        </p>
+                    </div>
                 </h3>
                 <h5>
                     <a-tag color="#1CAF6B">{{ getCompanyType(dataInfoDetail.companyType) }}</a-tag>

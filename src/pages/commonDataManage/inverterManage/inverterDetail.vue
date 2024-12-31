@@ -8,11 +8,11 @@
             <a-row>
                 <a-col :span="8">
                     <span>逆变器设备编号</span>
-                    <p>{{devicePowerInfo?.deviceCode}}</p>
+                    <p>{{devicePowerInfo?.inverterCode}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>逆变器型号</span>
-                    <p>{{devicePowerInfo?.deviceModel}}</p>
+                    <p>{{devicePowerInfo?.model}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>制造商</span>
@@ -22,18 +22,18 @@
             <a-row>
                 <a-col :span="8">
                     <span>价格（元/kW）</span>
-                    <p>{{devicePowerInfo?.deviceCapacity}}</p>
+                    <p>{{devicePowerInfo?.unitPrice}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>设备类型</span>
-                    <p v-if="devicePowerInfo">
-                        {{ getDeviceType[devicePowerInfo.deviceType] }}
+                    <p>
+                        {{devicePowerInfo?.inverterTypeStr }}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>设备容量（kW）</span>
-                    <p v-if="devicePowerInfo">
-                        {{devicePowerInfo.powerType}}
+                    <p>
+                        {{devicePowerInfo?.capacity}}
                     </p>
                 </a-col>
             </a-row>
@@ -48,7 +48,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="powerData"
+                :tableData="allDataArray"
                 :tableColumn="POWER_DETAIL_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -63,7 +63,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="inputData"
+                :tableData="allDataArray"
                 :tableColumn="INPUT_PARAMETER_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -78,7 +78,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="outData"
+                :tableData="allDataArray"
                 :tableColumn="OUTPUT_PARAMETER_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -93,18 +93,18 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="generalData"
+                :tableData="allDataArray"
                 :tableColumn="GENERAL_TABLE_LIST_CLOUMN"
             >
             </table-list>
         </div>
-        <div class="impeller-content">
+        <!-- <div class="impeller-content">
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 主要日志
             </h4>
             <LogEle></LogEle>
-        </div>
+        </div> -->
     </div>
 </template>
 
@@ -119,23 +119,12 @@
         OUTPUT_PARAMETER_TABLE_LIST_CLOUMN,
         GENERAL_TABLE_LIST_CLOUMN,
     } from './inverter';
-    import {getwindPowerDetail} from '@/api/modules/windPower.js';
+    import {getInverterDetail} from '@/api/modules/commonDataManage'
     const route = useRoute();
-    // 功率
-    const powerData = ref([]);
-    // 输入参数
-    const inputData = ref([]);
-    // 输出参数
-    const outData = ref([]);
-    // 常规参数
-    const generalData = ref([]);
+    //所有参数数组
+    const allDataArray = ref([]) 
     const loading = ref(false);
     const devicePowerInfo = ref(null);
-    const getDeviceType = {
-        1: '直驱',
-        2: '双馈',
-        3: '中速永磁'
-    }
 
     onBeforeMount(() => {
     });
@@ -145,9 +134,11 @@
         }
     });
     const getDetailInfo = () => {
-        getwindPowerDetail(route.query.id).then(res => {
+        getInverterDetail(route.query.id).then(res => {
             if (res.code == 200) {
                 devicePowerInfo.value = res.data;
+                allDataArray.value= [{...res.data}];
+
             }
         })
     }

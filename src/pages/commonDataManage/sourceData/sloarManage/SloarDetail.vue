@@ -10,12 +10,13 @@
                 <h4 class="content-second-title require-item"><span>太阳能资源数据</span></h4>
                 <div class="list-content">
                     <Editor ref="powerEditorRef" :height="'400px'"
-                        v-model:dataHtml="dataDetail.currentPowerGrid">
+                        v-model:dataHtml="dataDetail.resourceData">
                     </Editor>
                 </div>
                 <h4 class="content-second-title">太阳能资源分布图</h4>
-                <div class="list-content">
-                    <img src="@/assets/img/customer-icon.png" alt="">
+                <div class="list-content" >
+                    <a-image style="width: 50px;font-size: 12px;" :src="dataDetail.filePath" alt="" v-if="dataDetail.filePath"></a-image>
+                    <span v-else class="empty-content">未上传数据</span>
                 </div>
             </div>
         </div>
@@ -26,7 +27,7 @@
     import { ref, reactive, onBeforeMount, onMounted,onUnmounted, nextTick } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
-    import {getGridDetail } from '@/api/modules/commonDataManage';
+    import {getSolarEnergyDetail } from '@/api/modules/sourceData/sloarManage';
     import { message } from 'ant-design-vue';
     import Editor from '@/components/editor/Editor.vue';
     const route = useRoute();
@@ -40,7 +41,8 @@
         noNum: 0,
     });
     const dataDetail = reactive({
-        currentPowerGrid: '',
+        resourceData: '',
+        filePath:''
 
     });
     // 获取左侧省市区选中数据
@@ -58,9 +60,11 @@
     };
     // 初始化详情
     const initDetail = async () => {
-        const res = await getGridDetail(route.query.id)
+        const res = await getSolarEnergyDetail(route.query.id)
         if (res.code == 200) { 
-            dataDetail.currentPowerGrid = res.data.currentPowerGrid
+            dataDetail.resourceData = res.data.resourceData
+            selectData.value.provice = res.data.areaNameStr
+            dataDetail.filePath = res.data.img.filePath
             if(res.data.addressCode){
                 let { provinceCode, provinceName, cityCode, cityName, districtCode, districtName } = res.data?.addressCode || {};
                 let provinceObj = {
@@ -195,6 +199,11 @@
         }
         .list-content {
             margin: 14px 0;
+            .empty-content {
+                color: #363B4D;
+                font-weight: 500;
+                margin-bottom: 24px
+            }
         }
     }
 </style>

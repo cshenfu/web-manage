@@ -187,6 +187,7 @@
     import BindDeviceModal from '../list/components/BindDeviceModal.vue';
     import BindManagersModal from '../list/components/BindManagersModal.vue';
     import {filterData,COMPANY_TYPE_OPTIONS} from '../user'
+    import { message } from 'ant-design-vue';
     import dayjs from 'dayjs';
     import {
         USER_DETAIL_ACCOUNT_CLOUMN,

@@ -242,7 +242,7 @@ const RAIN_FALL_TABLE_LIST_CLOUMN =[
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'areaName',
+        dataIndex: 'areaNameStr',
     },
     // {
     //     title: '数据类型',
@@ -250,9 +250,9 @@ const RAIN_FALL_TABLE_LIST_CLOUMN =[
     //     dataIndex: 'dataTypeStr',
     // },
     {
-        title: '降水量mmm',
+        title: '降水量mm',
         width: 120,
-        dataIndex: 'rain',
+        dataIndex: 'rainfall',
     },
 
     {
@@ -271,7 +271,7 @@ const DUST_STORM_TABLE_LIST_CLOUMN =[
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'areaName',
+        dataIndex: 'areaNameStr',
     },
     // {
     //     title: '数据类型',
@@ -281,7 +281,7 @@ const DUST_STORM_TABLE_LIST_CLOUMN =[
     {
         title: '沙尘暴日',
         width: 120,
-        dataIndex: 'dustDay',
+        dataIndex: 'day',
     },
 
     {
@@ -296,11 +296,11 @@ const DUST_STORM_TABLE_LIST_CLOUMN =[
     }
 ]
 // 风速
-const WIND_SPEED_TABLE_LIST_CLOUMN =[
+const WIND_SPEED_TABLE_LIST_CLOUMN = [
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'areaName',
+        dataIndex: 'areaNameStr',
     },
     // {
     //     title: '数据类型',
@@ -310,12 +310,12 @@ const WIND_SPEED_TABLE_LIST_CLOUMN =[
     {
         title: '平均风速m/s',
         width: 120,
-        dataIndex: 'speed',
+        dataIndex: 'avgWindSpeed',
     },
     {
         title: '最大风速m/s',
         width: 120,
-        dataIndex: 'maxSpeed',
+        dataIndex: 'maxWindSpeed',
     },
     {
         title: '更新时间',
@@ -328,12 +328,12 @@ const WIND_SPEED_TABLE_LIST_CLOUMN =[
         width: 136,
     }
 ]
-// 雾
-const FOG_TABLE_LIST_CLOUMN =[
+// 冰雹
+const HAIL_TABLE_LIST_CLOUMN =[
     {
         title: '所属区域',
         width: 120,
-        dataIndex: 'areaName',
+        dataIndex: 'areaNameStr',
     },
     // {
     //     title: '数据类型',
@@ -341,9 +341,9 @@ const FOG_TABLE_LIST_CLOUMN =[
     //     dataIndex: 'dataTypeStr',
     // },
     {
-        title: '雾日数',
+        title: '冰雹日数',
         width: 120,
-        dataIndex: 'fogDay',
+        dataIndex: 'day',
     },
 
     {
@@ -367,5 +367,5 @@ export {
     RAIN_FALL_TABLE_LIST_CLOUMN,
     DUST_STORM_TABLE_LIST_CLOUMN,
     WIND_SPEED_TABLE_LIST_CLOUMN,
-    FOG_TABLE_LIST_CLOUMN
+    HAIL_TABLE_LIST_CLOUMN
 };

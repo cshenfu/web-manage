@@ -12,10 +12,6 @@ import AllSloarList from './components/AllSloarList.vue';
 import SloarListSearchBar from './components/SloarListSearchBar.vue';
 import SloarMap from './components/SloarMap.vue';
 import {useRouter} from 'vue-router';
-const showComponents = shallowReactive({
-  'a': SloarMap,
-  'b': AllSloarList
-})
 const modeType = ref('a')
 const sloarRef = ref(null)
 onMounted(()=> {

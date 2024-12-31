@@ -252,22 +252,12 @@
         },
         {},
     );
-    // 表格
-    const getRowData = (row) => {
-        sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = row.itemType ==1? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
-        router.push({
-            path: path,
-            query: {
-                id: row.id,
-            },
-        });
-    };
+
     // 获取页面分页
     const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(projectListRef.value.searchKey);
+        getTableData();
     };
     const showContent = computed(()=> {
         return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
@@ -455,7 +445,7 @@
             let res = await updateStatus(record.id)
             if(res.data) {
                 message.success('审核通过')
-                getTableData(projectListRef.value.searchKey);
+                getTableData();
             }
 
         }catch(err) {
@@ -659,14 +649,19 @@
     }
     // 继续计算
     const continueComputedBtn = (val)=> {
-        console.log('继续计算',val);
+        restartProject(val.id).then((res) => {
+            if (res.code == 200) {
+                message.success('重启成功');
+                getTableData();
+            }
+        });
     }
     onBeforeMount(() => {});
     onMounted(() => {
         getTableData();
     });
     onActivated(() => {
-        getTableData();
+        // getTableData();
     })
 </script>
 <style scoped lang="scss">

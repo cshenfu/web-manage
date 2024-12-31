@@ -71,6 +71,11 @@ const USER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'accountManagerName',
     },
     {
+        title: '代理名称',
+        width:146,
+        dataIndex: 'agentName',
+    },
+    {
         title: '创建时间',
         width:146,
         dataIndex: 'createTime',
@@ -200,7 +205,7 @@ const SERVICE_TYPE_OPTIONS = [
 ]
 // 光御服务名称
 const LIGHT_SERVICE_TYPE_OPTIONS = [
-    { value: 1, label: '一键风电可研' },
+    { value: 10, label: '一键光伏可研' },
 ]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {

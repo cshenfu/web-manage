@@ -127,7 +127,10 @@ const getTableData = async(val) => {
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             infoStatus: infoStatus.value,
+            beginTime: val.dateTime ? val.dateTime[0] : '',
+            endTime: val.dateTime ? val.dateTime[1] : '',
         }
+        delete data.dateTime
         let res = await getPotentialList(data)
         if(res.code == 200) {
             dataList.value = res.data?.list.map((item,index)=> {

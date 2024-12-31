@@ -2,22 +2,22 @@ const SLOAR_TABLE_LIST_CLOUMN= [
     {
         title: '所属区域',
         width: 180,
-        scopedSlots: 'areaData',
+        dataIndex: 'areaNameStr',
     },
     {
         title: '太阳能资源数据',
         width: 100,
-        scopedSlots: 'isCurrentPowerGrid',
+        scopedSlots: 'hasResourceData',
     },
     {
         title: '太阳能资源分布图',
         width: 100,
-        scopedSlots: 'isNeedPrediction',
+        scopedSlots: 'hasImg',
     },
     {
         title: '更新时间',
         width: 160,
-        dataIndex: 'createTime',
+        dataIndex: 'updateTime',
     },
     {
         title: '操作',

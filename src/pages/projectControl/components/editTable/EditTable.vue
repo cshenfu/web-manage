@@ -31,7 +31,6 @@
 </style>
 <script setup>
     import { reactive, ref } from 'vue';
-
     const props = defineProps({
         columns: {
             type: Array,

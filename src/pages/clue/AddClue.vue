@@ -65,6 +65,17 @@
                             :options="NATURE_DATA"
                         />
                     </a-form-item>
+                    <a-form-item
+                        :name="`agentName`"
+                        label="代理方"
+
+                    >
+                        <a-input
+                            disabled
+                            v-model:value="formState['agentName']"
+                            placeholder="请输入代理方"
+                        ></a-input>
+                    </a-form-item>
                     <a-form-item :name="`systemContact`" label="联系人/手机号">
                         <a-input-group>
                             <a-row :gutter="16">
@@ -340,6 +351,8 @@
             customerPost: '',
         },
         companyProfile: '', // 公司简介
+        agentName:'', // 代理方
+        agentRelaId:'', // 代理方id
     });
     const onFinish = async (values) => {
         // console.log(uploadImgEle.value.fileList);
@@ -364,6 +377,7 @@
             companyProfile,
             infoSource,
             infoType,
+            agentRelaId,
         } = { ...formState.value,...formState.value.systemContact, ...formState.value.infos,};
         let data = {
             companyName,
@@ -377,11 +391,14 @@
             infoSource,
             businessLicensePath: matchResult,
             infoType:infoType.length > 1? infoType.join(','): infoType[0],
+            agentRelaId
         }
         data.infoType = infoType.join(',') ;
         if(route.query.id) {
-            data.potentialId = route.query.id
+            data.potentialId = route.query.id,
+            delete data.agentName
         }
+        console.log('-提交数据',data);
         try {
             let msg = route.query.id ? '编辑线索成功' :'新增线索成功'
             const res = route.query.id? await updateClue(data) : await createPotentialUser(data);
