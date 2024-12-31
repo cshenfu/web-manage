@@ -72,6 +72,18 @@ export async function getPvComponentList(data) {
 export async function getPvComponentDetail(id) {
     return await publicService.get(`/admin-api/basic/pv/moduleDevice/get/${id}`);
 }
+// 光伏组件删除
+export async function deletePvComponent(id) {
+    return await publicService.del(`/admin-api/basic/pv/moduleDevice/delete/${id}`)
+}
+// 光伏组件查询条件字典
+export async function getPvComponentCondition() {
+    return await publicService.get('/admin-api/basic/pv/moduleDevice/getCondition');
+}
+// 光伏组件导入
+export async function importModuleDevice(data){
+    return await publicService.post('/admin-api/basic/pv/moduleDevice/import',data,{__isModifyHeader:true});
+}
 // 查询条件字典
 export async function getDictionaryList() {
     return await publicService.get('/admin-api/basic/pv/inverterDevice/getCondition');

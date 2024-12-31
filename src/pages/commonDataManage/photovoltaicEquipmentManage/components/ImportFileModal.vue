@@ -16,7 +16,7 @@
                     <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
                     <span class="tuning-tip-title">{{ contentTip }}</span>
                 </div>
-                <template v-if="!problemList.length">
+                <div>
                     <div class="tuning-example"
                         >导入前请先下载数据模版，<span @click="downloadFile()">下载模版</span></div
                     >
@@ -55,9 +55,16 @@
                             ></iconpark-icon>
                         </li>
                     </ul>
-                </template>
+                </div>
                 <ul class="problem-list" v-if="problemList.length">
-                    <li v-for="(item, index) in problemList" :key="index">{{ item.problem }}</li>
+                    <li v-for="(item, index) in problemList" :key="index">
+                        <a-popover overlay-class-name="name-popover-self">
+                            <template #content>
+                                {{ item.lines }}
+                            </template>
+                            <div class="ellipsis-text-name">{{ item.problem }}</div>
+                        </a-popover>
+                    </li>
                 </ul>
             </template>
         </tips-modal>
@@ -70,7 +77,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
-    import { importwindPower } from '@/api/modules/windPower.js';
+    import { importModuleDevice } from '@/api/modules/commonDataManage.js';
     const props = defineProps({
         importFileFlg: {
             type: Boolean,
@@ -107,6 +114,7 @@
     // 删除文件
     const delFile = (index) => {
         fileList.value.splice(index, 1);
+        problemList.value = []
     };
     const handleChange = (info) => {
         if (info.file.status == 'uploading') {
@@ -129,16 +137,23 @@
                 console.log(fileList.value[0].originFileObj);
                 const formData = new FormData();
                 formData.append('file', fileList.value[0].originFileObj);
-                importwindPower(formData)
+                importModuleDevice(formData)
                     .then((res) => {
                         console.log(res);
-                        if (res.code == 200) {
+                        const failureNames = Object.keys(res.data.failureNames)
+                        let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+                        if (flag) {
                             problemList.value = [];
-                            contentTip.value = '';
                             fileList.value = [];
                             message.success('操作成功！');
+                            emits('updateList');
+                             emits('update:importFileFlg',false);
                         } else {
-                            showFileErrorInfo();
+                            problemList.value = showFileErrorInfo(res.data.failureNames)
+                            // failureNames.forEach(item => {
+                            //     problemList.value.push({problem: res.data.failureNames[item]?res.data.failureNames[item]:item})
+                            // })
+                            console.log('提交失败', problemList.value);
                         }
                     })
                     .catch((err) => {
@@ -157,17 +172,21 @@
             emits('update:importFileFlg',false);
         }
     };
-    const showFileErrorInfo = () => {
-        fileList.value = [];
-        contentTip.value = '系统检测到以下数据有问题，请调整后重新上传';
-        problemList.value = [
-            {
-                name: '设备型号',
-                problem: '设备型号不能为空',
-                index: 0,
-            },
-        ];
-        console.log('problemList', problemList.value);
+    const showFileErrorInfo = (obj) => {
+        let countMap = {};
+        for (let key in obj) {
+            if (obj.hasOwnProperty(key)) {
+                let value = obj[key];
+                if (countMap[value]) {
+                    countMap[value].count++;
+                    countMap[value].lines.push(key);
+                } else {
+                    countMap[value] = { problem: value, count: 1, lines: [key] };
+                }
+            }
+        }
+        let result = Object.values(countMap);
+        return result
     };
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -176,7 +195,8 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     const downloadFile = (path) => {
-        path && window.open(path);
+        let url = path?path:'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%85%89%E4%BC%8F%E7%BB%84%E4%BB%B6%E6%A8%A1%E7%89%88.xlsx'
+        url && window.open(url);
     };
 
     defineExpose({});
@@ -258,6 +278,7 @@
             font-size: 12px;
             color: #363b4d;
             line-height: 14px;
+            cursor: pointer
         }
     }
 </style>

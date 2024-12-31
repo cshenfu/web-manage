@@ -12,14 +12,14 @@
                 class="search-item-box"
                 placeholder="组件类型"
                 v-model:selectValue="searchKey.inverterType"
-                :options="INVERTER_TYPE_OPTIONS"
+                :options="inverterTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
             <select-search
                 class="search-item-box"
                 placeholder="设备容量"
                 v-model:selectValue="searchKey.capacity"
-                :options="capacityOptions"
+                :options="equipmentCapacityOptions"
                 @updateSearch="handleSearch"
             ></select-search>
             <a-input
@@ -50,15 +50,17 @@
 <script setup>
     import SearchBar from '@/components/searchBar/SearchBar';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
-    import { computed, reactive, ref,onMounted,watch} from 'vue';
+    import { computed, reactive, ref,onMounted,onBeforeMount} from 'vue';
     import {useRouter} from 'vue-router';
-    import {INVERTER_TYPE_OPTIONS} from '../photovoltaicEquipment'
+    import{ getPvComponentCondition} from '@/api/modules/commonDataManage'
     const emit = defineEmits(['handleSearch']);
     const router = useRouter()
+    // 类型
+    const inverterTypeOptions = ref([])
     // 制造商
-    const manufacturerOptions = ref([])
+    const manufacturerOptions = ref([]);
     // 设备容量
-    const capacityOptions = ref([])
+    const equipmentCapacityOptions = ref([])
     const searchKey = ref({
         manufacturer: null,
         inverterType:null,
@@ -79,6 +81,38 @@
         }
         emit('handleSearch', searchKey.value);
     };
+        // 获取所有的查询条件
+        const getAllSearchData = async()=>{        
+        try {
+            let res = await getPvComponentCondition()
+            if(res.code ==200 && res.data){
+                for (const key in res.data.pvModuleDeviceEnum) {
+                    inverterTypeOptions.value.push({
+                            'value': key, 
+                            'label': res.data.pvModuleDeviceEnum[key]
+                        });
+                }
+                manufacturerOptions.value = res.data.manufacturer.map((item)=> {
+                    return {
+                        'label':item,
+                        'value':item
+                    }
+                })
+                equipmentCapacityOptions.value = res.data.capacity.map((item)=> {
+                    return {
+                        'label':item,
+                        'value':item
+                    }
+                })
+            }
+        } catch (error) {
+            console.log('error',error);
+            
+        }
+    }
+    onBeforeMount(async()=>{
+        await getAllSearchData()
+    })
     onMounted(async() => {
         handleSearch()
     });
