@@ -1,6 +1,7 @@
 <template>
     <div class="user-list">
         <project-list-search-bar
+            :componentType="'light'"
             ref="lightProjectListRef"
             @handleSearch="handleSearch"
             @resetSearch="resetSearch"

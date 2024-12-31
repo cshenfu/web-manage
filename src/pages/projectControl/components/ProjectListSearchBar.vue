@@ -2,6 +2,7 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
         <select-search 
+            :width="'180px'"
             class="search-item-box"  
             placeholder="计算节点" 
             v-model:selectValue="searchKey.node" 
@@ -62,70 +63,19 @@
 import SearchBar from '@/components/searchBar/SearchBar'
 import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
 import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
+import{WINDNODEDATA,LIGHTNODEDATA}  from '../projectList'
+import { computed, onMounted } from 'vue';
 import { ref,reactive } from 'vue'
-const emit = defineEmits(['handleSearch','resetSearch'])
-const computedNodeData = [
-    {
-        label: '中尺度数据获取',
-        value: '1',
-    },
-    {
-        label: '百科数据生成',
-        value: '2',
-    },
-    {
-        label: '中尺度数据解析',
-        value: '3',
-    },
-    {
-        label: '测风塔数据插补订正',
-        value: '4',
-    },
-    {
-        label: '地勘报告数据解析',
-        value: '5',
-    },
-    {
-        label: '地质数据核对',
-        value: '6',
-    },
-    {
-        label: '流场模拟计算',
-        value: '7',
-    },
-    {
-        label: '发电量计算',
-        value: '8',
-    },    
-    {
-        label: '道路自动设计',
-        value: '9',
-    },
-    {
-        label: '线路自动设计',
-        value: '10',
-    },    
-    {
-        label: '风机基础智能设计',
-        value: '11',
-    },
-    {
-        label: '技术经济智能概算',
-        value: '12',
-    },
-    {
-        label: '财务智能评价',
-        value: '13',
-    },
-    {
-        label: '测风塔数据分析',
-        value: '14',
-    },
-    {
-        label: '文档生成',
-        value: '15',
+const props = defineProps({
+    componentType: {
+        type: String,
+        default: 'wind'
     }
-]
+})
+const emit = defineEmits(['handleSearch','resetSearch'])
+const computedNodeData = computed(()=>{
+    return props.componentType=='wind'?WINDNODEDATA :LIGHTNODEDATA
+})
 const projectTypeData = [
     {
         label: '一键光伏可研',
