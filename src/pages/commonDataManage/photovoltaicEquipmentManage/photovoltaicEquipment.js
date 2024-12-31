@@ -279,17 +279,7 @@ const WORKING_CONDITION_TABLE_LIST_CLOUMN = [
         dataIndex: 'fireRating',
     },
 ]
-const INVERTER_TYPE_OPTIONS  = [
-    {
-        label:'单面',
-        value: 1
-    },
 
-    {
-        label:'双面',
-        value: 2
-    },
-]
 export {
     PHOTOVOLTAIC_TABLE_LIST_CLOUMN,
     PERFORMANCE_PARAMETER_TABLE_LIST_CLOUMN,
@@ -297,5 +287,4 @@ export {
     TEMPERATURE_COEFFICIENT_TABLE_LIST_CLOUMN,
     WORKING_CONDITION_TABLE_LIST_CLOUMN,
     PROJECT_DETAIL_LOG,
-    INVERTER_TYPE_OPTIONS
 }

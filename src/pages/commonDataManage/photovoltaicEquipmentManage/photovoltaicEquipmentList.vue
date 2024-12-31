@@ -59,7 +59,7 @@ import {PHOTOVOLTAIC_TABLE_LIST_CLOUMN} from './photovoltaicEquipment';
 import ImportFileModal from './components/ImportFileModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
-import {getPvComponentList} from '@/api/modules/commonDataManage'
+import {getPvComponentList,deletePvComponent} from '@/api/modules/commonDataManage'
 import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
@@ -134,9 +134,21 @@ const deleteFile = (val) => {
     tipTitle.value = '删除提示';
 };
 // 关闭删除弹窗
-const handleChangeClose = (val) => {
+const handleChangeClose = async(val) => {
     if (val) {
         console.log('删除');
+        try {
+            let res = await deletePvComponent(chooseSelectData.value.id)
+            if(res.code ==200 && res.data ){
+                message.success('删除成功！')
+                page.value.pageNo = 1;
+                getTableData(searchKey.value);
+                openTipsClimateModal.value = !openTipsClimateModal.value;
+            }
+        } catch (error) {
+            console.log('错误',error);
+            
+        }
         
     } else {
         openTipsClimateModal.value = !openTipsClimateModal.value;
