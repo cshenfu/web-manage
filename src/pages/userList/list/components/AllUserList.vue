@@ -373,7 +373,7 @@
         }
     }
     onBeforeMount(() => {
-        sessionStorage.setItem('obsPath', 'company/user');
+        sessionStorage.setItem('obsPath', 'company/user/');
     });
     onMounted(() => {
         getTableData(userListRef.value.searchKey)

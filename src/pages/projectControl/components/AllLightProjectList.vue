@@ -214,6 +214,7 @@
     import dayjs from 'dayjs';
     import {
         restartProject,
+        continueProject,
         stopProject,
         updateQueue,
         downloadReportFile,

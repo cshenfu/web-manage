@@ -157,7 +157,7 @@ const PHOTOVOLTAIC_TABLE_LIST_CLOUMN= [
     {
         title: '操作',
         scopedSlots: 'operation',
-        width: 120,
+        width: 150,
         fixed: 'right',
     },
 ]

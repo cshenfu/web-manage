@@ -178,8 +178,8 @@ const COMPANY_LEVEL_OPTIONS= [
 ]
 // 服务类型
 const PACKAGE_TYPE_OPTIONS= [
-    { value: 0, label: '试用套餐' },
-    { value: 1, label: '按次收费' },
+    { value: 1, label: '试用套餐' },
+    { value: 0, label: '按次收费' },
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [

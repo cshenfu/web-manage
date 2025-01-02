@@ -183,6 +183,7 @@
         deleteProject,
         replaceReport,
         getReviseListPage,
+        continueProject,
     } from '@/api/modules/projectManage';
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
@@ -649,9 +650,9 @@
     }
     // 继续计算
     const continueComputedBtn = (val)=> {
-        restartProject(val.id).then((res) => {
+        continueProject(val.id).then((res) => {
             if (res.code == 200) {
-                message.success('重启成功');
+                message.success('继续计算开启成功');
                 getTableData();
             }
         });

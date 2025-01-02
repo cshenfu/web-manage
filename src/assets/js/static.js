@@ -214,6 +214,12 @@ const dataServiceData = [
         key: 'climateData',
         headerKey:'dataServiceData'
       },
+      {
+        title: '太阳能资源数据',
+        url: '/sourceData/sloarList',
+        key: 'solarEnergyResourceData',
+        headerKey:'dataServiceData'
+      }
     ]
   },
   {
@@ -239,20 +245,6 @@ const dataServiceData = [
       //     },
       //   ],
       // },
-    ]
-  },
-  // Todo 光伏新需求
-  {
-    title:'资源数据',
-    icon:'ziyuanshuju',
-    key:'sourceData',
-    children: [
-      {
-        title: '太阳能资源数据',
-        url: '/sourceData/sloarList',
-        key: 'solarEnergyResourceData',
-        headerKey:'sourceData'
-      }
     ]
   },
   // {

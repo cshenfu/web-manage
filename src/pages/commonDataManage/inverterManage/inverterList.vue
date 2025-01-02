@@ -58,7 +58,6 @@ const page = ref({
     pageSize: 10,
     total: 0,
 });
-const searchKey =ref({})
 // 表格
 const getRowData = (row) => {
     router.push({
@@ -79,10 +78,9 @@ const handleSearch= (e) => {
 const changePage = (val) => {
     page.value.pageNo = val.page;
     page.value.pageSize = val.pageSize;
-    getTableData(searchKey.value);
+    getTableData(inverterSearchRef.value.searchKey);
 };
 const getTableData = async(val)=> {
-    console.log('获取逆变器设备库表格数据', val);
     let data = {
         ...val,
         pageNo: page.value.pageNo,
@@ -125,7 +123,7 @@ const handleChangeClose = async (val) => {
             if(res.code ==200 && res.data ){
                 message.success('删除成功！')
                 page.value.pageNo = 1;
-                getTableData(searchKey.value);
+                getTableData(inverterSearchRef.value.searchKey);
                 openTipsClimateModal.value = !openTipsClimateModal.value;
             }
         } catch (error) {
