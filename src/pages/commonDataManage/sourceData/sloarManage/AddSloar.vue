@@ -242,7 +242,7 @@
 
     };
     onBeforeMount(() => {
-        sessionStorage.setItem('obsPath', 'source/sloar');
+        sessionStorage.setItem('obsPath', 'source/sloar/');
     });
     onMounted(() => {
         if(route.query.id) {

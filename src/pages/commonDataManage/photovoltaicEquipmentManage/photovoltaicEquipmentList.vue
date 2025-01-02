@@ -5,7 +5,7 @@
     </div>
     <photovoltaic-list-search-bar @handleSearch="handleSearch" ref="photovoltaicSearchRef"></photovoltaic-list-search-bar>
     <table-list id="photovoltaicListTable" class="user-table" :loading="loading" :tableData="dataList"
-        :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
+        :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page"  @changePage="changePage">
         <template #structuralDiagramComponents="{record}" >
             <a-image
                  v-if="record.structuralDiagramComponents"
@@ -26,6 +26,7 @@
         </template>
         <template #operation="{record}">
             <div class="operation-btn">
+                <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
                 <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
                 <span class="operation-btn-item" @click.stop="uploadImg(record)">上传图片</span>
             </div>
@@ -46,7 +47,7 @@
             <span class="modalTip">确定删除该数据么？</span>
         </template>
     </tips-modal>
-    <upload-photovoltaic-img v-model:upLoadImgFlg="upLoadImgFlg"></upload-photovoltaic-img>
+    <upload-photovoltaic-img v-if="upLoadImgFlg" v-model:upLoadImgFlg="upLoadImgFlg" :chooseDataId="chooseDataId" @updateList="handleSearch"></upload-photovoltaic-img>
   </div>
 </template>
 
@@ -60,6 +61,7 @@ import ImportFileModal from './components/ImportFileModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
 import {getPvComponentList,deletePvComponent} from '@/api/modules/commonDataManage'
+import { message, Upload } from 'ant-design-vue';
 import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
@@ -68,6 +70,7 @@ const importFileFlg = ref(false);
 const upLoadImgFlg = ref(false)
 const tipTitle =ref('')
 const photovoltaicSearchRef = ref(null)
+const chooseDataId  = ref(0)
 const dataList = ref([]);
 const loading = ref(false);
 const page = ref({
@@ -95,10 +98,9 @@ const handleSearch= (e) => {
 const changePage = (val) => {
     page.value.pageNo = val.page;
     page.value.pageSize = val.pageSize;
-    getTableData(searchKey.value);
+    getTableData(photovoltaicSearchRef.value.searchKey);
 };
 const getTableData = async(val)=> {
-    console.log('获取光伏组件设备库表格数据', val);
     let data = {
         ...val,
         pageNo: page.value.pageNo,
@@ -142,7 +144,7 @@ const handleChangeClose = async(val) => {
             if(res.code ==200 && res.data ){
                 message.success('删除成功！')
                 page.value.pageNo = 1;
-                getTableData(searchKey.value);
+                getTableData(photovoltaicSearchRef.value.searchKey);
                 openTipsClimateModal.value = !openTipsClimateModal.value;
             }
         } catch (error) {
@@ -154,10 +156,12 @@ const handleChangeClose = async(val) => {
         openTipsClimateModal.value = !openTipsClimateModal.value;
     }
 };
+
 // 上传图片
 const uploadImg = (val) => {
   console.log('上传图片', val);
-  upLoadImgFlg.value =true
+  chooseDataId.value = val.id
+  upLoadImgFlg.value = true
 }
 const goPath = () => {
     importFileFlg.value = true;

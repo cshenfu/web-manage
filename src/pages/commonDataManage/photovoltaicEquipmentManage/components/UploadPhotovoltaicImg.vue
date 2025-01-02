@@ -24,14 +24,14 @@
                     layout="vertical"
                     :rules="rules"
                 >
-                    <a-form-item name="photovoltaicImg" label="光伏组件结构图">
-                        <div class="flex-horizontal">
-                            <uploadImg ref="uploadPhotovoltaicImg" :maxFileLength="1"></uploadImg>
-                        </div>
-                    </a-form-item>
-                    <a-form-item name="inverterImg" label="光伏组件结构图">
+                    <a-form-item  label="光伏件结构图">
                         <div class="flex-horizontal">
                             <uploadImg ref="uploadInverterImg" :maxFileLength="1"></uploadImg>
+                        </div>
+                    </a-form-item>
+                    <a-form-item  label="组件特性曲线图">
+                        <div class="flex-horizontal">
+                            <uploadImg ref="uploadPhotovoltaicImg" :maxFileLength="1"></uploadImg>
                         </div>
                     </a-form-item>
                 </a-form>
@@ -51,13 +51,17 @@
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
+    import {uploadPvComponentImg,getPvComponentDetail} from '@/api/modules/commonDataManage'
     const props = defineProps({
         upLoadImgFlg: {
             type: Boolean,
             default: false,
         },
+        chooseDataId: {
+            type: Number,
+        }
     });
-    const emits = defineEmits(['update:upLoadImgFlg']);
+    const emits = defineEmits(['update:upLoadImgFlg','updateList']);
     const openTipsImportFileModal = ref(props.upLoadImgFlg);
     const tipTitle = '上传图片';
     const imgFormRef = ref(null);
@@ -84,30 +88,59 @@
     );
     const rules = {
         photovoltaicImg:[
-            { required: true,validator: validateLogo,trigger: 'change',_selfType:'photovoltaicImg'},
+        // validator: validateLogo
+            { required: false,trigger: 'change',_selfType:'photovoltaicImg'},
         ],
         inverterImg:[
-            { required: true,validator: validateLogo,trigger: 'change',_selfType:'inverterImg'},
+            { required: false,trigger: 'change',_selfType:'inverterImg'},
         ]
     }
     const formState =ref({
         photovoltaicImg:[],
         inverterImg:[],
     })
-    const handleChangeClose = (val) => {
-        if (val) {
-            imgFormRef.value.validate().then((val)=> {
-
-            }).catch((err) => {
-                console.log('错误', err);
-            });
-        } else {
-            imgFormRef.value.clearValidate();
-            emits('update:upLoadImgFlg',false);                                                                                                                              
+    const handleChangeClose = async (val) => {
+        let componentCharacteristicCurveDiagram = uploadPhotovoltaicImg.value.getData()
+        let structuralDiagramComponents = uploadInverterImg.value.getData()
+        try {
+            let data = {
+                id: props.chooseDataId,
+                componentCharacteristicCurveDiagram: componentCharacteristicCurveDiagram?.length > 0? componentCharacteristicCurveDiagram[0]['filePath']: '',
+                structuralDiagramComponents: structuralDiagramComponents?.length > 0?structuralDiagramComponents[0]['filePath']: '',
+            }
+            console.log('上传数据',data)
+            let res = await uploadPvComponentImg(data)
+            if(res.code ==200 && res.data ){
+                message.success('上传成功！')
+                imgFormRef.value.clearValidate();
+                emits('update:upLoadImgFlg',false);   
+                emits('updateList');   
+            }
+        }catch(err){
+            console.log('err',err)
         }
     };
+    // 获取详情
+    const getDetailInfo = async () => {
+        try {
+            let res  = await getPvComponentDetail(props.chooseDataId)
+            if(res.code == 200){
+                if(res.data.componentCharacteristicCurveDiagram){
+                    uploadPhotovoltaicImg.value.updateFileData([res.data.componentCharacteristicCurveDiagram]);
+                }
+                if(res.data.structuralDiagramComponents){
+                    uploadInverterImg.value.updateFileData([res.data.structuralDiagramComponents]);
+                }
+                
+            }
+        } catch (error) {
+            
+        }
+    }
     
-    onBeforeMount(() => {
+    onBeforeMount(async() => {
+        await getDetailInfo()
+        sessionStorage.setItem('obsPath', 'pv-moduleDevice/');
     });
     onMounted(() => {
         // Todo 需要回显原先数据的图片

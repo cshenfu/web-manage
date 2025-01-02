@@ -15,6 +15,10 @@ export async function againProject(data) {
 export async function restartProject(data) {
     return await publicService.put('/admin-api/wind/project/restart/' + data);
 }
+// 继续计算
+export async function continueProject(id) {
+    return await publicService.put(`/admin-api/wind/project/revise/goon/${id}`);
+}
 // 终止计算
 export async function stopProject(data) {
     return await publicService.put('/admin-api/wind/project/stop' , data);

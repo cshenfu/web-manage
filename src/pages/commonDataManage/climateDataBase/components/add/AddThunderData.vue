@@ -363,7 +363,7 @@ const getThunderDetail = async()=>{
     }
 }
 onMounted(() => {
-    sessionStorage.setItem('obsPath', 'climate/thunder');
+    sessionStorage.setItem('obsPath', 'climate/thunder/');
     if(isAddOrEdit.value) {
         getThunderDetail()
     }

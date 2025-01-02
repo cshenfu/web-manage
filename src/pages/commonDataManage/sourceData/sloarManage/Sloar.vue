@@ -27,7 +27,6 @@ onActivated(() => {
 </script>
 <style scoped lang='scss'>
 .current-power {
-  margin-top: 16px;
   background-color: #fff;
     padding: 24px 24px  16px 24px;
     position: relative;

@@ -247,7 +247,7 @@ const getNumber = async()=> {
 }
 onBeforeMount(async() => {
     await getNumber()
-    sessionStorage.setItem('obsPath', 'clue/follow');
+    sessionStorage.setItem('obsPath', 'clue/follow/');
 })
 onMounted(() => {
     getTableData(clueListRef.value.searchKey)

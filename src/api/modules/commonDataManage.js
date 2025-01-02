@@ -84,6 +84,10 @@ export async function getPvComponentCondition() {
 export async function importModuleDevice(data){
     return await publicService.post('/admin-api/basic/pv/moduleDevice/import',data,{__isModifyHeader:true});
 }
+// 光伏组件上传图图片
+export async function uploadPvComponentImg(data) {
+    return await publicService.post('/admin-api/basic/pv/moduleDevice/updatePicUrl', data);
+}
 // 查询条件字典
 export async function getDictionaryList() {
     return await publicService.get('/admin-api/basic/pv/inverterDevice/getCondition');

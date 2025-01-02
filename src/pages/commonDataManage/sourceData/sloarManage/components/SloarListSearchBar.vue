@@ -1,5 +1,4 @@
 <template>
-
      <div class="user-tabs">
         <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div>
     </div>

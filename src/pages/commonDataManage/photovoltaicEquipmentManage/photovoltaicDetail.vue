@@ -49,6 +49,7 @@
                 :height="50"
                 :src="devicePowerInfo.structuralDiagramComponents"
             />
+            <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
         <div class="impeller-content">
             <h4 class="content-title">
@@ -61,6 +62,7 @@
                 :height="50"
                 :src="devicePowerInfo.componentCharacteristicCurveDiagram"
             />
+            <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
         <div class="impeller-content">
             <h4 class="content-title">

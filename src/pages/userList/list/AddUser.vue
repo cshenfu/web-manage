@@ -387,7 +387,7 @@
     onBeforeMount(async() => {
         isEditFlag.value = route.query.id ? true: false
         isEditClueFlag.value = route.query.clueId ? true: false
-        sessionStorage.setItem('obsPath', 'company/user');
+        sessionStorage.setItem('obsPath', 'company/user/');
         await getProvince().then(res => {
             if(res.code === 200) {
                 customerAddressOptions.value =  res.data?.subList;
