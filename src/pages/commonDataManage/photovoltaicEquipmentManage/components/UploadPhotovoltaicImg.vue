@@ -111,7 +111,9 @@
             console.log('上传数据',data)
             let res = await uploadPvComponentImg(data)
             if(res.code ==200 && res.data ){
-                message.success('上传成功！')
+                if(val) {
+                    message.success('上传成功！')
+                }
                 imgFormRef.value.clearValidate();
                 emits('update:upLoadImgFlg',false);   
                 emits('updateList');   
