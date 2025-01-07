@@ -8,19 +8,19 @@
         :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page"  @changePage="changePage">
         <template #structuralDiagramComponents="{record}" >
             <a-image
-                 v-if="record.structuralDiagramComponents"
+                 v-if="record.sCompeleteUrl"
                 :width="50"
                 :height="50"
-                :src="record.structuralDiagramComponents"
+                :src="record.sCompeleteUrl"
             />
             <span v-else> --</span>
         </template>
         <template #componentCharacteristicCurveDiagram="{record}">
             <a-image
-                 v-if="record.componentCharacteristicCurveDiagram"
+                 v-if="record.cCompeleteUrl"
                 :width="50"
                 :height="50"
-                :src="record.componentCharacteristicCurveDiagram"
+                :src="record.cCompeleteUrl"
             />
             <span v-else> --</span>
         </template>
@@ -62,6 +62,8 @@ import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
 import {getPvComponentList,deletePvComponent} from '@/api/modules/commonDataManage'
 import { message, Upload } from 'ant-design-vue';
+import {getTempDownloadUrl} from '@/api/modules/public';
+import {obsClientInfo} from '@/assets/js/static.js';
 import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
@@ -110,12 +112,19 @@ const getTableData = async(val)=> {
         let res = await getPvComponentList(data)
         if(res.code ==200 && res.data.list?.length ) {
             dataList.value = res.data?.list.map((item,index)=> {
+                let cCompeleteUrl,sCompeleteUrl
+                cCompeleteUrl = item.componentCharacteristicCurveDiagram?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.componentCharacteristicCurveDiagram}` :''
+                sCompeleteUrl = item.structuralDiagramComponents?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.structuralDiagramComponents}` :''
                return {
                     ...item,
                     'createTime':item.createTime?dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') : '--',
                     'updateTime':item.updateTime?dayjs(item.updateTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                    'cCompeleteUrl': cCompeleteUrl,
+                    'sCompeleteUrl': sCompeleteUrl,
                }
             })
+            console.log(' dataList.value ', dataList.value );
+            
             page.value.total = res.data?.total;
         }else {
             dataList.value = []
@@ -124,6 +133,7 @@ const getTableData = async(val)=> {
         loading.value = false
         
     } catch (error) {
+        console.log('cuowu',error);
         
     }
 }
