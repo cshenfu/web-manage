@@ -64,6 +64,10 @@ export async function getInverterDetail(id) {
 export async function deleteInverter(id) {
     return await publicService.get(`/admin-api/basic/pv/inverterDevice/delete/${id}`);
 }
+// 光伏逆变器导入
+export async function importInverter(data) {
+    return await publicService.post('/admin-api/basic/pv/inverterDevice/import', data, {__isModifyHeader:true});
+}
 // 光伏组件列表
 export async function getPvComponentList(data) {    
     return await publicService.post('/admin-api/basic/pv/moduleDevice/list/page', data);

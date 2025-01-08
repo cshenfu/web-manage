@@ -134,26 +134,22 @@
     const handleChangeClose = (val) => {
         if (val) {
             if (fileList.value.length > 0) {
-                console.log(fileList.value[0].originFileObj);
                 const formData = new FormData();
                 formData.append('file', fileList.value[0].originFileObj);
                 importModuleDevice(formData)
                     .then((res) => {
-                        console.log(res);
-                        const failureNames = Object.keys(res.data.failureNames)
-                        let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
-                        if (flag) {
-                            problemList.value = [];
-                            fileList.value = [];
-                            message.success('操作成功！');
-                            emits('updateList');
-                             emits('update:importFileFlg',false);
-                        } else {
-                            problemList.value = showFileErrorInfo(res.data.failureNames)
-                            // failureNames.forEach(item => {
-                            //     problemList.value.push({problem: res.data.failureNames[item]?res.data.failureNames[item]:item})
-                            // })
-                            console.log('提交失败', problemList.value);
+                        if(res.code ==200){
+                            const failureNames = Object.keys(res.data.failureNames)
+                            let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+                            if (flag) {
+                                problemList.value = [];
+                                fileList.value = [];
+                                message.success('操作成功！');
+                                emits('updateList');
+                                emits('update:importFileFlg',false);
+                            } else {
+                                problemList.value = showFileErrorInfo(res.data.failureNames)
+                            }
                         }
                     })
                     .catch((err) => {

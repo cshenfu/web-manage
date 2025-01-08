@@ -5,6 +5,7 @@
             class="search-item-box"  
             placeholder="计算节点" 
             v-model:selectValue="searchKey.node" 
+            style="width: 240px;"
             :options="computedNodeData"
             @updateSearch="handleSearch"
         >
@@ -110,8 +111,8 @@ const computedNodeData = [
 ]
 const projectTypeData = [
     {
-        label: '一键可研',
-        value: 1,
+        label: '一键光伏可研',
+        value: 10,
     },
 ]
 const selectCompanyNameRef = ref(null)

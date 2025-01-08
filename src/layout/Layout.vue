@@ -162,13 +162,13 @@
         }
     };
     // 监听侧边栏收缩
-    watch(
-        () => collapsed.value,
-        () => {
-            // state.openKeys = collapsed.value ? [] : state.rootSubmenuKeys;
-            console.log('观察', state.openKeys);
-        },
-    );
+    // watch(
+    //     () => collapsed.value,
+    //     () => {
+    //         // state.openKeys = collapsed.value ? [] : state.rootSubmenuKeys;
+    //         console.log('观察', state.openKeys);
+    //     },
+    // );
     // 监听路由
     watch(
         () => route.path,

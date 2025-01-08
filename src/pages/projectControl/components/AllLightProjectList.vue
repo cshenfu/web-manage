@@ -205,7 +205,7 @@
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
-    import ProjectListSearchBar from './ProjectListSearchBar.vue';
+    import ProjectListSearchBar from './LightProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { LIGHT_TABLE_LIST_CLOUMN } from '../projectList.js';

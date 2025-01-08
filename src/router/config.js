@@ -4,6 +4,7 @@ export const routes = [{
     component: () => import('@/layout/Layout.vue'),
     redirect: '/user',
     children: [
+        // 用户列表
         {
             path: '/user',
             name: 'userListAll',
@@ -76,6 +77,7 @@ export const routes = [{
                 }
             ]
         },
+        // 服务列表
         {
             path: '/package',
             name: 'package',
@@ -110,6 +112,7 @@ export const routes = [{
                 },
             ]
         },
+        // 加密管理
         {
             path: '/encrypt',
             name: 'encrypt',
@@ -244,6 +247,7 @@ export const routes = [{
                 },
             ]
         },
+        // 光伏项目
         {
             path: 'lightProject',
             component: () => import('@/pages/projectControl/Index.vue'),
@@ -274,6 +278,7 @@ export const routes = [{
                 }, 
             ]
         },
+        // 线索管理
         {
             path: 'clue',
             name: 'clueIndex',
@@ -589,31 +594,6 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
                         activeKey: 'designData',
-                        keepAlive: true
-                    }
-                }
-            ]
-        },
-        {
-            path: '/costLibrary',
-            name: 'costLibrary',
-            component: () => import('@/pages/commonDataManage/costLibrary/index.vue'),
-            redirect: '/costLibrary/list',
-            meta: {
-                title: '项目造价库',
-                showBreadcrumb: true,
-            },
-            children: [
-                {
-                    path: '/costLibrary/list',
-                    name: 'costLibrary',
-                    component: () => import('@/pages/commonDataManage/costLibrary/components/costLibraryList.vue'),
-                    meta: {
-                        title: '项目造价库列表',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'costLibrary',
                         keepAlive: true
                     }
                 }
@@ -1129,6 +1109,32 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'gridCurrentManage',
                         activeKey: 'gridCurrentData',
+                    }
+                }
+            ]
+        },
+        // 造价
+        {
+            path: '/costLibrary',
+            name: 'costLibrary',
+            component: () => import('@/pages/commonDataManage/costLibrary/index.vue'),
+            redirect: '/costLibrary/list',
+            meta: {
+                title: '造价数据',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/costLibrary/list',
+                    name: 'costLibraryList',
+                    component: () => import('@/pages/commonDataManage/costLibrary/components/costLibraryList.vue'),
+                    meta: {
+                        title: '基本数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'costLibrary',
+                        activeKey: 'costBasicData',
+                        keepAlive: true
                     }
                 }
             ]

@@ -12,9 +12,12 @@ const isEamil = (str) => {
     const emial = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return emial.test(str);  
 } 
+// 华为云路径验证
+const regexObsPath = /https?:\/\/[^/]+(.*)/;
 
 export {
     isAltitude,
     isPhone,
-    isEamil
+    isEamil,
+    regexObsPath
 }

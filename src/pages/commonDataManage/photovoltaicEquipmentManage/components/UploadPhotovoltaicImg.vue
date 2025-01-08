@@ -52,6 +52,8 @@
     import { message, Upload } from 'ant-design-vue';
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
     import {uploadPvComponentImg,getPvComponentDetail} from '@/api/modules/commonDataManage'
+    import {regexObsPath} from '@/utils/regular'
+    import {obsClientInfo} from '@/assets/js/static.js';
     const props = defineProps({
         upLoadImgFlg: {
             type: Boolean,
@@ -102,16 +104,29 @@
     const handleChangeClose = async (val) => {
         let componentCharacteristicCurveDiagram = uploadPhotovoltaicImg.value.getData()
         let structuralDiagramComponents = uploadInverterImg.value.getData()
+        let cNewPath ,sNewPath
+        if(componentCharacteristicCurveDiagram?.length > 0){
+            let matchResult = componentCharacteristicCurveDiagram[0]['filePath'].match(regexObsPath);
+            cNewPath = matchResult && matchResult[1];
+             
+        }
+        if(structuralDiagramComponents?.length > 0){
+            let matchResult = structuralDiagramComponents[0]['filePath'].match(regexObsPath);
+            sNewPath = matchResult && matchResult[1];
+             
+        }
         try {
             let data = {
                 id: props.chooseDataId,
-                componentCharacteristicCurveDiagram: componentCharacteristicCurveDiagram?.length > 0? componentCharacteristicCurveDiagram[0]['filePath']: '',
-                structuralDiagramComponents: structuralDiagramComponents?.length > 0?structuralDiagramComponents[0]['filePath']: '',
+                componentCharacteristicCurveDiagram:cNewPath || '',
+                structuralDiagramComponents: sNewPath || '',
             }
             console.log('上传数据',data)
             let res = await uploadPvComponentImg(data)
             if(res.code ==200 && res.data ){
-                message.success('上传成功！')
+                if(val) {
+                    message.success('上传成功！')
+                }
                 imgFormRef.value.clearValidate();
                 emits('update:upLoadImgFlg',false);   
                 emits('updateList');   
@@ -125,11 +140,15 @@
         try {
             let res  = await getPvComponentDetail(props.chooseDataId)
             if(res.code == 200){
-                if(res.data.componentCharacteristicCurveDiagram){
-                    uploadPhotovoltaicImg.value.updateFileData([res.data.componentCharacteristicCurveDiagram]);
+                let cCompeleteUrl,sCompeleteUrl
+                cCompeleteUrl = res.data.componentCharacteristicCurveDiagram?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${res.data.componentCharacteristicCurveDiagram}` :''
+                sCompeleteUrl = res.data.structuralDiagramComponents?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${res.data.structuralDiagramComponents}` :''
+                if(cCompeleteUrl){
+
+                    uploadPhotovoltaicImg.value.updateFileData([cCompeleteUrl]);
                 }
-                if(res.data.structuralDiagramComponents){
-                    uploadInverterImg.value.updateFileData([res.data.structuralDiagramComponents]);
+                if(sCompeleteUrl){
+                    uploadInverterImg.value.updateFileData([sCompeleteUrl]);
                 }
                 
             }
