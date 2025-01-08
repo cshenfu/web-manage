@@ -8,13 +8,13 @@
             <select-search
                 class="search-item-box"
                 placeholder="类型"
-                v-model:selectValue="searchInfo.status"
-                :options="[]"
+                v-model:selectValue="searchInfo.type"
+                :options="TYPE_OPTIONS"
             ></select-search>
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.geologyCode"
+                v-model:value="searchInfo.name"
                 placeholder="名称"
                 allowClear
             >
@@ -26,7 +26,8 @@
     import { reactive, ref, onMounted } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
-    const emits = defineEmits(['viewType']);
+    import{ TYPE_OPTIONS} from '../costLibrary'
+    const emits = defineEmits(['handleSearchCommon','resetSearchCommon']);
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -39,27 +40,25 @@
     const isSelectOpen = ref({
         first: false,
     });
-    const viewType = ref(2);
     const searchInfo = ref({
-        rangeType: '1',
-        geo: [],
+        type: null,
+        name: '',
     });
     // 搜索
-    const handleSearchEvent = (infos) => {
-        console.log(searchInfo.value);
+    const handleSearchEvent = () => {
         emits('handleSearchCommon', searchInfo.value);
     };
     // 重置
-    const resetSearchEvent = (infos) => {
-        console.log(infos);
-        searchInfo.value = {
-            rangeType: '1',
-            geo: [],
-        };
-        emits('resetSearchCommon');
+    const resetSearchEvent = () => {
+        for (const key in searchInfo.value) {
+            if (Object.hasOwnProperty.call(searchInfo.value, key)) {
+                searchInfo.value[key] = null;
+            }
+        }
+        emits('resetSearchCommon', searchInfo.value);
     };
     defineExpose({
-        viewType,
+        searchInfo
     });
 </script>
 <style scoped lang="scss">
