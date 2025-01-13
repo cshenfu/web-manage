@@ -122,9 +122,9 @@
             <div class="form-item-title" v-if="formState.feature.length">购买信息</div>
             <div class="form-item-list" v-for="(item, itemIndex) in formState.feature || []">
                 <a-row>
-                    <a-col :span="5">
+                    <a-col :span="6">
                         <a-form-item
-                            style="margin-left: 130px; margin-right: 20px"
+                            style="margin-left: 180px; margin-right: 70px"
                             :name="['companyContactList', itemIndex, 'count']"
                             :label="itemIndex == 0 ? '' : ''"
                             :rules="[{ required: true, trigger: 'blur', message: '请输入' }]"
@@ -383,8 +383,12 @@
     // 包含功能常量
     const featureOptions = reactive([
         {
-            label: '一键风电可研',
+            label: '一键风电可研（集中式）',
             value: 1,
+        },
+        {
+            label: '一键风电可研（分散式）',
+            value: 4,
         },
         {
             label: 'AI找风资源',
@@ -738,10 +742,10 @@
     .custom-form-item-title {
         position: absolute;
         display: inline-block;
-        width: 120px;
+        width: 190px;
         line-height: 30px;
         font-size: 13px;
-        left: -125px;
+        left: -150px;
         color: #7c8294;
     }
     .form-item-list {

@@ -247,19 +247,19 @@ const dataServiceData = [
       // },
     ]
   },
-  // {
-  //   title: '造价数据',
-  //   icon:'qixiang',
-  //   key: 'costLibrary',
-  //   children:[
-  //     {
-  //       title: '基本数据',
-  //       url: '/costLibrary',
-  //       key: 'costBasicData',
-  //       headerKey:'dataServiceData'
-  //     },
-  //   ]
-  // },
+  {
+    title: '造价数据',
+    icon:'qixiang',
+    key: 'costLibrary',
+    children:[
+      {
+        title: '基本数据',
+        url: '/costLibrary',
+        key: 'costBasicData',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
   // {
   //   title: '通用数据管理',
   //     icon: 'tongyongshujuguanli',

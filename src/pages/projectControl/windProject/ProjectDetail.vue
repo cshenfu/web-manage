@@ -579,7 +579,26 @@
             max: 3,
             type: '预备费',
         },
-
+        {
+            name: '上网电价',
+            dataIndex: 'basicContingencyRate2', // Todo 需要联调
+            unit: '元/kWh',
+            default: '系统自动取费',
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },        
+        {
+            name: '先点比例',
+            dataIndex: 'basicContingencyRate2',// Todo 需要联调
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },
         {
             name: '工程前期费',
             dataIndex: 'preConstructionFee',
@@ -1086,7 +1105,7 @@
                     const ele = dataSource.value[index];
                     ele.price =
                         res.data.projectInvestmentSetup[ele.dataIndex] == null
-                            ? '系统自动计算'
+                            ? ele.default
                             : res.data.projectInvestmentSetup[ele.dataIndex];
                     if (ele.dataIndex == 'energyStorageDeviceFee') {
                         // 储能设备费，如果不是自建不需要展示

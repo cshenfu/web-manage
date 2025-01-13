@@ -8,13 +8,13 @@
             <select-search
                 class="search-item-box"
                 placeholder="类型"
-                v-model:selectValue="searchInfo.type"
+                v-model:selectValue="searchKey.type"
                 :options="TYPE_OPTIONS"
             ></select-search>
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model:value="searchInfo.name"
+                v-model:value="searchKey.name"
                 placeholder="名称"
                 allowClear
             >
@@ -40,25 +40,25 @@
     const isSelectOpen = ref({
         first: false,
     });
-    const searchInfo = ref({
+    const searchKey = ref({
         type: null,
         name: '',
     });
     // 搜索
     const handleSearchEvent = () => {
-        emits('handleSearchCommon', searchInfo.value);
+        emits('handleSearchCommon', searchKey.value);
     };
     // 重置
     const resetSearchEvent = () => {
-        for (const key in searchInfo.value) {
-            if (Object.hasOwnProperty.call(searchInfo.value, key)) {
-                searchInfo.value[key] = null;
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
             }
         }
-        emits('resetSearchCommon', searchInfo.value);
+        emits('resetSearchCommon', searchKey.value);
     };
     defineExpose({
-        searchInfo
+        searchKey
     });
 </script>
 <style scoped lang="scss">

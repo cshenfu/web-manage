@@ -41,6 +41,10 @@ export const updateDryRain = async(data) => {
 export const deleteDryRain = async(id) => {
     return await publicService.del(`/admin-api/basic/climate/acid-rain/delete/${id}`)
 }
+// 酸雨批量导入
+export const batchImportDryRain = async(id)=> {
+    return await publicService.post('/basic/climate/acid-rain/import',data,{__isModifyHeader:true})
+}
 // 温度列表
 export const getTemperatureList = async(params) => {
     return await publicService.get('/admin-api/basic/climate/temperature/page', params);
@@ -60,6 +64,10 @@ export const deleteTemperature = async(id) => {
 // 温度更新
 export const updateTemperature = async(data) => {
     return await publicService.put('/admin-api/basic/climate/temperature/update', data);
+}
+// 温度批量导入
+export const batchImportTemperature = async(data) => {
+    return await publicService.post('/admin-api/basic/climate/temperature/importTemperature', data,{__isModifyHeader:true});
 }
 // 风压列表
 export const getWindPressureList = async(params) => {

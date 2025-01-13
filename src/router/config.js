@@ -1252,17 +1252,17 @@ export const routes = [{
         }
     ]
 },
-{
-    path: '/operate/login',
-    name: 'login',
-    component: () => import('@/pages/login/Login.vue'),
-},
-{
-    path: '/autoMapResult',
-    name: 'autoMapResult',
-    component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
-    meta: {
-        title: 'AI找风资源项目地图结果页',
+    {
+        path: '/operate/login',
+        name: 'login',
+        component: () => import('@/pages/login/Login.vue'),
     },
-},
+    {
+        path: '/autoMapResult',
+        name: 'autoMapResult',
+        component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
+        meta: {
+            title: 'AI找风资源项目地图结果页',
+        },
+    },
 ];

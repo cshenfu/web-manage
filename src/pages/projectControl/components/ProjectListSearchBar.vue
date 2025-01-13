@@ -16,6 +16,7 @@
             v-model:selectValue="searchKey.itemType" 
             :options="projectTypeData"
             @updateSearch="handleSearch"
+            style="width: 180px;"
         >
         </select-search>
         <!-- <a-input
@@ -78,8 +79,12 @@ const computedNodeData = computed(()=>{
 })
 const projectTypeData = [
     {
-        label: '一键风电可研',
+        label: '一键风电可研（集中式）',
         value: 1,
+    },
+    {
+        label: '一键风电可研（分散式）',
+        value: 4,
     },
     {
         label: 'AI找风资源',
