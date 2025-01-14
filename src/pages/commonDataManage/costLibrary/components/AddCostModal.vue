@@ -126,7 +126,7 @@
         type: [{ required: true, message: '请选择类型', trigger: 'change' }],
         name: [{ required: true, message: '请输入费用名称', trigger: 'blur' }],
         unit: [{ required: true, message: '请输入单位', trigger: 'blur' }],
-        default: [{ required: true, message: '请输入默认值姓名', trigger: 'blur' }],
+        default: [{ required: true, message: '请输入默认值', trigger: 'blur' }],
         max: [{ required: true, message: '请输入最大值',  trigger: 'blur' }],
         min: [{ required: true,message: '请输入最小值',trigger: 'blur' }],
     }
@@ -196,6 +196,7 @@
     onBeforeMount(() => {
         costDefaultData.value = props.selectData;
         if(costDefaultData.value) {
+            modalTitle.value=   "更新"
             // getData()
         }
     });

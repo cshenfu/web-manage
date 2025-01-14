@@ -3,7 +3,7 @@
     <template v-if="isHasBuy">
       <!-- Todo -->
       <ul class="my-package-tab">
-        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.name}}</li>
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.label}}</li>
       </ul>
       <div class="package-content">
         <iconpark-icon name="fuwucishu" class="fuwu-cishu"></iconpark-icon>
@@ -31,6 +31,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PackageList from './components/PackageList.vue';
 import {getCompanyServiceDetail} from "@/api/modules/user"
 import {packageList} from '@/api/modules/package'
+import { SERVICE_TYPE_OPTIONS} from '../user'
 const ALL_PACAKAGE_DATA = [
   {
     name:'一键风电可研',
@@ -74,7 +75,7 @@ const allDataFn = async()=> {
       res.data.forEach(item => {
         data.push(item.itemType)
       })
-      tabLists.value = ALL_PACAKAGE_DATA.filter(m => data.includes(m.value));
+      tabLists.value = SERVICE_TYPE_OPTIONS.filter(m => data.includes(m.value));
       tabIndex.value = tabLists.value[0]['value']
     }else{
       tabLists.value = []
