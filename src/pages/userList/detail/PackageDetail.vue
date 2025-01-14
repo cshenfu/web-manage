@@ -3,7 +3,7 @@
     <template v-if="isHasBuy">
       <!-- Todo -->
       <ul class="my-package-tab">
-        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.label}}</li>
+        <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.itemType? 'tab-active' : ''" @click="chooseTab(item.itemType)">{{item.itemName}}</li>
       </ul>
       <div class="package-content">
         <iconpark-icon name="fuwucishu" class="fuwu-cishu"></iconpark-icon>
@@ -71,12 +71,13 @@ const allDataFn = async()=> {
   try {
     let res = await packageList(route.query.companyId)
     if(res.data&& res.data.length) {
-      let data = []
-      res.data.forEach(item => {
-        data.push(item.itemType)
-      })
-      tabLists.value = SERVICE_TYPE_OPTIONS.filter(m => data.includes(m.value));
-      tabIndex.value = tabLists.value[0]['value']
+      // let data = []
+      // res.data.forEach(item => {
+      //   data.push(item.itemType)
+      // })
+      // tabLists.value = SERVICE_TYPE_OPTIONS.filter(m => data.includes(m.value));
+      tabLists.value = res.data;
+      tabIndex.value = tabLists.value[0]['itemType']
     }else{
       tabLists.value = []
       tabIndex.value= 0
