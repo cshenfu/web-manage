@@ -77,7 +77,8 @@ const allDataFn = async()=> {
       // })
       // tabLists.value = SERVICE_TYPE_OPTIONS.filter(m => data.includes(m.value));
       tabLists.value = res.data;
-      tabIndex.value = tabLists.value[0]['itemType']
+      // tabIndex.value = tabLists.value[0]['itemType']
+      tabIndex.value = Number(route.query.itemType) || tabLists.value[0]['itemType']
     }else{
       tabLists.value = []
       tabIndex.value= 0

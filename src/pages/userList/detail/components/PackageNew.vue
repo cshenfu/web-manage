@@ -76,6 +76,7 @@
                     state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
                     residueNum: element?.residueNum, // 剩余次数
                     totalNum: element?.totalNum, // 套餐总次数
+                    itemType: element?.itemType
                 }) 
             });
         }else {
@@ -115,25 +116,8 @@
         router.push({
             path: '/user/packageDetail',
             query: {
-                companyId: route.query.id
-            }
-        });
-    };
-    const getUserPackage = () => {
-        packageDetail({
-            itemType: props.itemType, // 第一期只有一键风电可研
-            companyId: route.query.id,
-        }).then((res) => {
-            if (res['code'] == 200 && res.data) {
-                data.value = [{
-                    id: res.data?.id,
-                    title: res.data?.itemName,
-                    type: res.data?.isTry,
-                    rangeDate: `${dayjs(res.data?.startTime).format('YYYY-MM-DD')}~${dayjs(res.data?.endTime).format('YYYY-MM-DD')}`,
-                    state: 1, // 1 已生效 2 待生效 3 已取消 4 已结束
-                    residueNum: res.data?.residueNum, // 剩余次数
-                    totalNum: res.data?.totalNum, // 套餐总次数
-                }]
+                companyId: route.query.id,
+                itemType: card.itemType
             }
         });
     };
