@@ -353,6 +353,14 @@
                                 }}</p>
                             </a-col>
                             <a-col :span="8">
+                                <span>送出工程接入方式</span>
+                                <p>{{
+                                    projectBuildCondition.sendOutType
+                                        ? projectBuildCondition.sendOutType
+                                        : '--'
+                                }}</p>
+                            </a-col>
+                            <a-col :span="8">
                                 <span>送出工程单价/万元</span>
                                 <p>{{
                                     projectBaseInfo.sendOutUnitPrice
@@ -581,7 +589,7 @@
         },
         {
             name: '上网电价',
-            dataIndex: 'basicContingencyRate2', // Todo 需要联调
+            dataIndex: 'feedInTariff',
             unit: '元/kWh',
             default: '系统自动取费',
             price: null,
@@ -590,8 +598,8 @@
             type: '发电上网',
         },        
         {
-            name: '先点比例',
-            dataIndex: 'basicContingencyRate2',// Todo 需要联调
+            name: '限电比例',
+            dataIndex: 'powerRationingRatio',
             unit: '%',
             default: 0,
             price: null,
