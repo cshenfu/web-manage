@@ -545,7 +545,7 @@
             min: 60,
             max: 80,
             type: '设备相关',
-            show: sessionStorage.getItem('energyStorage') == 1  // 只有储能系统为自建情况下才显示
+            show: false // 只有储能系统为自建情况下才显示
         },
         {
             name: '项目资金比例',
@@ -993,7 +993,8 @@
         }
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(
+    const nameRowSpan = ref([])
+    nameRowSpan.value = computedRowSpan(
         dataSource.value.filter((ele) => ele.show == null || ele.show),
         'type',
     );
@@ -1006,7 +1007,7 @@
             align: 'center',
             customCell: (_, index) => {
                 return {
-                    rowSpan: nameRowSpan[index],
+                    rowSpan: nameRowSpan.value[index],
                 };
             },
         },
@@ -1135,6 +1136,10 @@
                             m.obsPath = path;
                         });
                     });
+                    nameRowSpan.value = computedRowSpan(
+                        dataSource.value.filter((ele) => ele.show == null || ele.show),
+                        'type',
+                    );
                 console.log('数据呢', projectBuildCondition.value.terrainFiles);
             }
         });
