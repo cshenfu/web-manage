@@ -1,5 +1,6 @@
 <template>
     <div class="cost-library-list-template">
+        <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增数据</div>
         <div class="library-list-left">
             <!-- <div class="span-group">
                 <span :class="itemType == 1 ? 'active' : ''" @click="onChangeItemType(1)"
@@ -11,7 +12,7 @@
             </div> -->
             <ul class="library-list-content" v-show="itemType == 1">
                 <li
-                    @click="itemTypeActive = itemIndex"
+                    @click="changeType(itemIndex)"
                     :class="itemTypeActive == itemIndex ? 'active' : ''"
                     v-for="(item, itemIndex) in itemTypeList"
                 >
@@ -21,7 +22,8 @@
             <ul class="library-list-content" v-show="itemType == 2"></ul>
         </div>
         <div class="library-list-right">
-            <costLibrarySearch 
+            <costLibrarySearch
+                ref="costLibraryRef"
                 @handleSearchCommon="handleSearchEvent"
                 @resetSearchCommon="resetSearchEvent">
             </costLibrarySearch>
@@ -49,12 +51,17 @@
                 </template>
                 <template #operation="{ record }">
                     <div class="operation-btn">
-                        <span class="operation-btn-item" v-if="itemTypeActive !== 6" @click.stop="edit(record)">编辑</span>
-                        <span class="operation-btn-item" v-if="itemTypeActive !== 5" @click.stop="del(record)">删除</span>
+                        <span class="operation-btn-item" @click.stop="edit(record)">更新</span>
                     </div>
                 </template>
             </table-list>
         </div>
+        <add-cost-modal
+            :selectData="selectData"
+            @updateCostList="handleSearchEvent"
+            v-if="openTipsManageModal"
+            v-model:openTipsManageModal='openTipsManageModal'>
+        </add-cost-modal>
     </div>
 </template>
 <script setup>
@@ -70,6 +77,8 @@
     } from '../costLibrary';
     import tableList from '@/components/tableList/TableList.vue';
     import costLibrarySearch from './costLibrarySearch.vue';
+    import AddCostModal from './AddCostModal.vue';
+    const costLibraryRef = ref(null)
     const itemType = ref(1);
     // const itemTypeList = ref([
     //     {
@@ -115,11 +124,15 @@
             thArr: COST_TABLE_LIST_CLOUMN_COMMON_PRICE,
         },
     ]);
+    // 选中的数据
+    const selectData = ref(null)
+    // 弹窗是否展示
+    const openTipsManageModal = ref(false); 
     const itemTypeActive = ref(0);
     const loading = ref(false);
     const dataList = ref([
         {
-            value1: '12138',
+            id: '12138',
         },
     ]);
     const page = ref({
@@ -130,6 +143,10 @@
     // 搜索
     const handleSearchEvent = (val)=> {
         console.log('搜索列表',val);
+        let data = val? val: costLibraryRef.value.searchKey
+        page.value.pageNo = 1;
+        selectData.value = null
+        getTableData(data)
         
     }
     // 重置
@@ -145,6 +162,13 @@
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
     };
+    // 选中项目类型
+    const changeType = (item) => {
+        itemTypeActive.value= item
+        page.value.pageNo = 1;
+        selectData.value = null;
+        handleSearchEvent()
+    }
     // 更改类型
     const onChangeItemType = (value) => {
         itemType.value = value;
@@ -153,19 +177,27 @@
     };
     // 编辑
     const edit = (row) => {
-
+        selectData.value = row;
+        openTipsManageModal.value= true;
     }
-    // 删除
-    const del = (row) => {
-
+    // 新增数据
+    const goPath = ()=> {
+        openTipsManageModal.value= true;
     }
     // 加载数据表格
-    const onInitTableData = () => {};
+    const getTableData = (val) => {
+        let data = {
+            ...val,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+        }
+    };
 </script>
 <style scoped lang="scss">
     .cost-library-list-template {
         display: flex;
         align-items: stretch;
+        position: relative;
         .library-list-left {
             flex: none;
             width: 250px;

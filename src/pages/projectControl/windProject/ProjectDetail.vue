@@ -353,6 +353,14 @@
                                 }}</p>
                             </a-col>
                             <a-col :span="8">
+                                <span>送出工程接入方式</span>
+                                <p>{{
+                                    projectBuildCondition.sendOutType
+                                        ? projectBuildCondition.sendOutType
+                                        : '--'
+                                }}</p>
+                            </a-col>
+                            <a-col :span="8">
                                 <span>送出工程单价/万元</span>
                                 <p>{{
                                     projectBaseInfo.sendOutUnitPrice
@@ -537,7 +545,7 @@
             min: 60,
             max: 80,
             type: '设备相关',
-            show: sessionStorage.getItem('energyStorage') == 1  // 只有储能系统为自建情况下才显示
+            show: false // 只有储能系统为自建情况下才显示
         },
         {
             name: '项目资金比例',
@@ -579,7 +587,26 @@
             max: 3,
             type: '预备费',
         },
-
+        {
+            name: '上网电价',
+            dataIndex: 'feedInTariff',
+            unit: '元/kWh',
+            default: '系统自动取费',
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },        
+        {
+            name: '限电比例',
+            dataIndex: 'powerRationingRatio',
+            unit: '%',
+            default: 0,
+            price: null,
+            min: 1,
+            max: 3,
+            type: '发电上网',
+        },
         {
             name: '工程前期费',
             dataIndex: 'preConstructionFee',
@@ -966,7 +993,8 @@
         }
         return rowSpanData;
     };
-    const nameRowSpan = computedRowSpan(
+    const nameRowSpan = ref([])
+    nameRowSpan.value = computedRowSpan(
         dataSource.value.filter((ele) => ele.show == null || ele.show),
         'type',
     );
@@ -979,7 +1007,7 @@
             align: 'center',
             customCell: (_, index) => {
                 return {
-                    rowSpan: nameRowSpan[index],
+                    rowSpan: nameRowSpan.value[index],
                 };
             },
         },
@@ -1086,7 +1114,7 @@
                     const ele = dataSource.value[index];
                     ele.price =
                         res.data.projectInvestmentSetup[ele.dataIndex] == null
-                            ? '系统自动计算'
+                            ? ele.default
                             : res.data.projectInvestmentSetup[ele.dataIndex];
                     if (ele.dataIndex == 'energyStorageDeviceFee') {
                         // 储能设备费，如果不是自建不需要展示
@@ -1108,6 +1136,10 @@
                             m.obsPath = path;
                         });
                     });
+                    nameRowSpan.value = computedRowSpan(
+                        dataSource.value.filter((ele) => ele.show == null || ele.show),
+                        'type',
+                    );
                 console.log('数据呢', projectBuildCondition.value.terrainFiles);
             }
         });

@@ -50,6 +50,8 @@ import mitt from '@/utils/eventBus';
 import  {useObsUpload } from '@/components/obsClient/obsUpload'
 import  {importClimateData} from '@/api/modules/commonDataManage'
 import {
+    batchImportDryRain,
+    batchImportTemperature,
     batchImportSnow,
     batchImportRainFall,
     batchImportDustStorm,
@@ -143,28 +145,43 @@ const submitFile = async() => {
     try {
         // let res = await importClimateData(formData)
         let res = await baseStaticFn(formData,dataType.value)
-        const failureNames = Object.keys(res.data.failureNames)
-        let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
-        console.log('--导入--',  res);
-        if(flag) {
-            mitt.emit('updateListData',dataType.value);
-            dataType.value = 1
-            fileList.value = [];
-            isShowRequire.value = false;
-            emit('update:importFileFlg', false)
-        }else {
-            failureNames.forEach(item => {
-                problemList.value.push({item: res.data.failureNames[item]})
-            })
-            message.warning(problemList.value[0]['item'])
-            console.log('我就是看看文件',problemList.value);
-            
+        if(res.code ==200){
+            const failureNames = Object.keys(res.data.failureNames)
+            let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+            if (flag) {
+                dataType.value = 1
+                fileList.value = [];
+                isShowRequire.value = false;
+                message.success('操作成功！');
+                mitt.emit('updateListData',dataType.value);
+                emit('update:importFileFlg', false)
+            } else {
+                problemList.value = showFileErrorInfo(res.data.failureNames)
+                console.log('提交失败', problemList.value);
+            }
         }
+
     }catch(err){
         console.log('报错');
         
     }
 }
+const showFileErrorInfo = (obj) => {
+    let countMap = {};
+    for (let key in obj) {
+        if (obj.hasOwnProperty(key)) {
+            let value = obj[key];
+            if (countMap[value]) {
+                countMap[value].count++;
+                countMap[value].lines.push(key);
+            } else {
+                countMap[value] = { problem: value, count: 1, lines: [key] };
+            }
+        }
+    }
+    let result = Object.values(countMap);
+    return result
+};
 // 区分导入类型
 const  baseStaticFn = async(params,type)=> {
     let res 
@@ -174,12 +191,12 @@ const  baseStaticFn = async(params,type)=> {
             // case 1:
             //     res = await getThunderstormList(params)
             //     break;
-            // case 2:
-            //     res = await getDryRainList(params)
-            //     break;
-            // case 3:
-            //     res = await getTemperatureList(params)
-            //     break;
+            case 2:
+                res = await batchImportDryRain(params)
+                break;
+            case 3:
+                res = await batchImportTemperature(params)
+                break;
             // case 4:
             //     res = await getWindPressureList(params)
             //     break;

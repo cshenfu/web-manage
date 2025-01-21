@@ -19,6 +19,7 @@ const CLUE_TABLE_LIST_CLOUMN = [
     },
     {
         title: '状态',
+        width: 120,
         scopedSlots: 'infoStatusDesc',
     },
     {

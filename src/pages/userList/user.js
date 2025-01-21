@@ -199,7 +199,14 @@ const BIND_TYPE_OPTIONS= [
 ]
 // 服务名称
 const SERVICE_TYPE_OPTIONS = [
-    { value: 1, label: '一键风电可研' },
+    {
+        label: '一键风电可研（集中式）',
+        value: 1,
+    },
+    {
+        label: '一键风电可研（分散式）',
+        value: 4,
+    },
     { value: 2, label: 'AI找风资源' },
     { value: 3, label: '风电项目建议书' },
 ]

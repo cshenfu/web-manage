@@ -342,7 +342,7 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = row.itemType ==1? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
+        let path = (row.itemType ==1 || row.itemType ==4)? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
         router.push({
             path: path,
             query: {
@@ -767,7 +767,7 @@
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 0px 0px 48px 0 !important;
+        // padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;
