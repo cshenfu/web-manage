@@ -68,7 +68,7 @@
             <template #isDel="{ record }">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
-                        {{ record.reason }}
+                        <!-- {{ record.reason }} -->
                     </template>
                     <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
                 </a-popover>
