@@ -56,6 +56,11 @@ const operationCenterData = [
         url: '/projectControl/pendingList',
         key: 'pendingReviewList',
       },
+      {
+        title: '队列管理',
+        url: '/projectControl/queue',
+        key: 'queueManagment',
+      },
     ],
   },
   {

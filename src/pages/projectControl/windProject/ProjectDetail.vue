@@ -394,6 +394,14 @@
                                 </template>
                             </a-col>
                             <a-col :span="24">
+                                <span>征地类型</span>
+                                <p>{{
+                                    projectBuildCondition.landAcquisitionType==1
+                                        ? '长期征地'
+                                        : '永久征地'
+                                }}</p>
+                            </a-col>
+                            <a-col :span="24">
                                 <span>环评报告</span>
                                 <template v-if="projectBuildCondition.eiaReportFile?.objectKey">
                                     <p

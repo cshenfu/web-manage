@@ -30,7 +30,7 @@
             :tipType="'danger'"
             class="tip-content-modal"
             :okText="'确定删除'"
-            :openTipsModal.sync="openTipsClimateModal"
+            v-model:openTipsModal="openTipsClimateModal"
             @handleChangeFileModal="handleChangeClose"
         >
             <template #contentBody>

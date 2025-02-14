@@ -178,37 +178,42 @@ const COST_TABLE_LIST_CLOUMN_COMMON_PRICE= [
     {
         title: '类型',
         width: 180,
-        dataIndex: 'value2',
+        dataIndex: 'type',
+    },
+    {
+        title: '编码', 
+        width: 140,
+        dataIndex: 'code',
     },
     {
         title: '名称',
         width: 140,
-        dataIndex: 'value3',
+        dataIndex: 'name',
     },
     {
         title: '单位',
         width: 100,
-        dataIndex: 'value4',
+        dataIndex: 'unit',
     },
     {
         title: '默认值',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'defaultValue',
     },
     {
         title: '最大值',
         width: 160,
-        dataIndex: 'max',
+        dataIndex: 'maxValue',
     },
     {
         title: '最小值',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'minValue',
     },
     {
         title: '更新日期',
-        width: 100,
-        dataIndex: 'updateTime',
+        width: 150,
+        dataIndex: 'updateTimeStr',
     },
 
     {
@@ -299,15 +304,15 @@ const COST_TABLE_LIST_CLOUMN_PRICE = [
 const TYPE_OPTIONS = [
     {
         label:'通用',
-        value: 1
+        value: '通用'
     },
     {
         label:'风电',
-        value: 2
+        value: '风电'
     },
     {
         label:'光伏',
-        value: 3
+        value: '光伏'
     },
 ]
 export{

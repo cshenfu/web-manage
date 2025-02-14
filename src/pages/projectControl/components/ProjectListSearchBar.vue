@@ -57,6 +57,15 @@
                 <iconpark-icon name="sousuo" size="12"></iconpark-icon>
             </template>
         </a-input>
+        <select-search 
+            class="search-item-box"  
+            placeholder="删除状态" 
+            v-model:selectValue="searchKey.isShowDel" 
+            :options="showDelData"
+            @updateSearch="handleSearch"
+            style="width: 180px;"
+        >
+        </select-search>
       </a-flex>
   </SearchBar>
 </template>
@@ -95,6 +104,16 @@ const projectTypeData = [
         value: 3,
     },
 ]
+const showDelData = [
+    {
+        label:'未删除',
+        value: 1,
+    },
+    {
+        label:'已删除',
+        value: 2,
+    }
+]
 const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
     selectDraft: false,
@@ -102,7 +121,8 @@ const searchKey = reactive({
     itemType:null,
     companyName:'',
     projectName:'',
-    projectCode:''
+    projectCode:'',
+    isShowDel: null
 });
 // 搜索
 const handleSearch = (val) => {

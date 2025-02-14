@@ -9,6 +9,7 @@
                 class="search-item-box"
                 placeholder="类型"
                 v-model:selectValue="searchKey.type"
+                @updateSearch="handleSearchEvent"
                 :options="TYPE_OPTIONS"
             ></select-search>
             <a-input
@@ -16,6 +17,14 @@
                 style="width: 240px"
                 v-model:value="searchKey.name"
                 placeholder="名称"
+                allowClear
+            >
+            </a-input>
+            <a-input
+                class="search-item-box"
+                style="width: 240px"
+                v-model:value="searchKey.code"
+                placeholder="编码"
                 allowClear
             >
             </a-input>
@@ -43,6 +52,7 @@
     const searchKey = ref({
         type: null,
         name: '',
+        code:''
     });
     // 搜索
     const handleSearchEvent = () => {
@@ -58,7 +68,8 @@
         emits('resetSearchCommon', searchKey.value);
     };
     defineExpose({
-        searchKey
+        searchKey,
+        resetSearchEvent
     });
 </script>
 <style scoped lang="scss">

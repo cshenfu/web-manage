@@ -55,3 +55,19 @@ export async function getReviseDetail (projectId) {
 export async function updateRevise(data) {
     return await publicService.put(`/admin-api/wind/project/revise/update`,data);
 }
+// 任务队列列表
+export async function getQueueList(data) {
+    return await publicService.post('/admin-api/basic/queue/admin/queueList', data);
+}
+// 重新发送
+export async function resendTask(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/restartRemoveQueueList/${data.reverseAppCode}/${data.projectId}`);
+}
+// 置顶
+export async function topUpQueue(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/setElementToTo/${data.reverseAppCode}/${data.projectId}`);
+}
+// 删除任务
+export async function deleteTask(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/removeAppLock/${data.reverseAppCode}/${data.projectId}`);
+}

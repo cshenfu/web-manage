@@ -65,6 +65,14 @@
                     <div class="ellipsis-text-name">{{ record.reason }}</div>
                 </a-popover>
             </template>
+            <template #isDel="{ record }">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.reason }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
+                </a-popover>
+            </template>
             <template #createTime="{ record }">
                 <div
                     >{{
@@ -311,13 +319,14 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName,itemType,projectCode } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode,isShowDel } = { ...val };
         getProjectList({
             itemType,
             node,
             companyName,
             projectName,
             projectCode,
+            isShowDel: isShowDel?isShowDel:0,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
