@@ -106,6 +106,7 @@
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import {addProjectCost,updateProjectCost,getProjectCostDetail} from '@/api/modules/sourceData/costLibraryManage'
     import {TYPE_OPTIONS} from '../costLibrary'
+    import {regexNumber} from '@/utils/regular'
     const props = defineProps({
         openTipsManageModal: {
             type: Boolean,
@@ -119,6 +120,18 @@
         }
     });
     const emits = defineEmits(['update:openTipsManageModal','updateCostList']);
+    // 校验code
+    const validateCode= async (_rult, value) => {
+        if (value) {
+            if (regexNumber(value)) {
+                return Promise.resolve();
+            } else {
+                return Promise.reject('请输入纯数字code');
+            }
+        } else {
+            return Promise.reject('请输入编码');
+        }
+    };
     // 类型选项
     const typeOptions = TYPE_OPTIONS
     const modalTitle = ref('新增')
@@ -127,7 +140,7 @@
     const rules = {
         type: [{ required: true, message: '请选择类型', trigger: 'change' }],
         name: [{ required: true, message: '请输入费用名称', trigger: 'blur' }],
-        code: [{ required: true, message: '请输入编码', trigger: 'blur' }],
+        code: [{ required: true, trigger: 'blur', validator: validateCode, }],
         unit: [{ required: true, message: '请输入单位', trigger: 'blur' }],
         defaultValue: [{ required: true, message: '请输入默认值', trigger: 'blur' }],
         maxValue: [{ required: true, message: '请输入最大值',  trigger: 'blur' }],

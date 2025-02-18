@@ -195,7 +195,7 @@
             dataList.value = res.data?.list.map((item,index)=> {
                return {
                     ...item,
-                    'updateTimeStr':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
+                    'updateTimeStr':dayjs(item.updateTime).format('YYYY-MM-DD HH:mm:ss'),
                }
             })
             page.value.total = res.data?.total;

@@ -396,7 +396,7 @@
                             <a-col :span="24">
                                 <span>征地类型</span>
                                 <p>{{
-                                    projectBuildCondition.landAcquisitionType==1
+                                    projectBaseInfo.landAcquisitionType==1
                                         ? '长期征地'
                                         : '永久征地'
                                 }}</p>

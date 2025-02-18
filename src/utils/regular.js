@@ -14,10 +14,16 @@ const isEamil = (str) => {
 } 
 // 华为云路径验证
 const regexObsPath = /https?:\/\/[^/]+(.*)/;
+//  纯数字校验
+const regexNumber = (str) => {
+    const num =/^\d+$/
+    return num.test(str);
 
+}
 export {
     isAltitude,
     isPhone,
     isEamil,
-    regexObsPath
+    regexObsPath,
+    regexNumber
 }
