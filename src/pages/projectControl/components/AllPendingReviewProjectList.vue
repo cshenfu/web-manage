@@ -402,7 +402,11 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        let data = {
+            projectId: currentSelectData.value.id,
+            reason: currentSelectData.value.reason
+        }
+        deleteProject(data).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData();

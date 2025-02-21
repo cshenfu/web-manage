@@ -12,7 +12,7 @@
             </div> -->
             <ul class="library-list-content" v-show="itemType == 1">
                 <li
-                    @click="changeType(itemIndex)"
+                    @click="changeType(itemIndex,item.title)"
                     :class="itemTypeActive == itemIndex ? 'active' : ''"
                     v-for="(item, itemIndex) in itemTypeList"
                 >
@@ -32,7 +32,6 @@
                 :tableData="dataList"
                 :tableColumn="itemTypeList[itemTypeActive]['thArr']"
                 :page="page"
-                @getRowData="getRowData"
                 @changePage="changePage"
             >
                 <template #areaData="{ record }">
@@ -57,6 +56,7 @@
             </table-list>
         </div>
         <add-cost-modal
+            :itemTypeActiveName="itemTypeActiveName"
             :selectData="selectData"
             @updateCostList="handleSearchEvent"
             v-if="openTipsManageModal"
@@ -65,7 +65,7 @@
     </div>
 </template>
 <script setup>
-    import { ref } from 'vue';
+    import { ref,onMounted } from 'vue';
     import {
         COST_TABLE_LIST_CLOUMN_PRICE,
         COST_TABLE_LIST_CLOUMN_COMMON_DATA,
@@ -78,6 +78,8 @@
     import tableList from '@/components/tableList/TableList.vue';
     import costLibrarySearch from './costLibrarySearch.vue';
     import AddCostModal from './AddCostModal.vue';
+    import {getProjectCost} from '@/api/modules/sourceData/costLibraryManage';
+    import dayjs from 'dayjs';
     const costLibraryRef = ref(null)
     const itemType = ref(1);
     // const itemTypeList = ref([
@@ -129,11 +131,9 @@
     // 弹窗是否展示
     const openTipsManageModal = ref(false); 
     const itemTypeActive = ref(0);
+    const itemTypeActiveName = ref(itemTypeList.value[0]['title']);
     const loading = ref(false);
     const dataList = ref([
-        {
-            id: '12138',
-        },
     ]);
     const page = ref({
         pageNo: 1,
@@ -142,7 +142,6 @@
     });
     // 搜索
     const handleSearchEvent = (val)=> {
-        console.log('搜索列表',val);
         let data = val? val: costLibraryRef.value.searchKey
         page.value.pageNo = 1;
         selectData.value = null
@@ -151,23 +150,21 @@
     }
     // 重置
     const resetSearchEvent = (val) => {
-        console.log('重置列表---', val)
+        handleSearchEvent(val)
     } 
-    // 表格
-    const getRowData = (row) => {
-        console.log('点击行', row);
-    };
     // 获取页面分页
     const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
+        getTableData(costLibraryRef.value.searchKey)
     };
     // 选中项目类型
-    const changeType = (item) => {
-        itemTypeActive.value= item
+    const changeType = (index,item) => {
+        itemTypeActive.value= index
+        itemTypeActiveName.value= item
         page.value.pageNo = 1;
         selectData.value = null;
-        handleSearchEvent()
+        costLibraryRef.value.resetSearchEvent()
     }
     // 更改类型
     const onChangeItemType = (value) => {
@@ -182,16 +179,37 @@
     }
     // 新增数据
     const goPath = ()=> {
+        selectData.value = null;
         openTipsManageModal.value= true;
     }
     // 加载数据表格
-    const getTableData = (val) => {
+    const getTableData = async(val) => {
         let data = {
             ...val,
+            parentType: itemTypeActiveName.value,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
         }
-    };
+        let res = await getProjectCost(data)
+        if(res.code == 200) {
+            dataList.value = res.data?.list.map((item,index)=> {
+               return {
+                    ...item,
+                    'updateTimeStr':dayjs(item.updateTime).format('YYYY-MM-DD HH:mm:ss'),
+               }
+            })
+            page.value.total = res.data?.total;
+            // console.log('获取数据',res.data);
+        }else {
+            dataList.value = []
+            page.value.total = 0
+
+        }
+        loading.value = false
+}
+onMounted(() => {
+    handleSearchEvent(costLibraryRef.value.searchKey)
+})
 </script>
 <style scoped lang="scss">
     .cost-library-list-template {

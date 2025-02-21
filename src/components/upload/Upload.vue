@@ -38,7 +38,7 @@
             </div>
         </div>
         <div class="up-list" v-if="showUploadList">
-            <ul>
+            <ul v-if="fileList.length > 0">
                 <template v-for="(item, index) in fileList" :key="item.name">
                     <li v-if="name !=='pic'" class="file-list">
                         <div class="name-icon">
@@ -70,14 +70,16 @@
                     <li v-else class="img-list"  
                         @mouseover="showDelteBtn(index)"
                         @mouseleave="hideDelteBtn()">
-                        <a-image style="width: 50px;font-size: 12px;" :src="item.filePath"></a-image>
-                        <iconpark-icon
-                            v-show="showDelteBtnIndex == index"
-                            name="guanbi"
-                            size="14"
-                            class="img-icon-delete"
-                            @click="deleteItem(index)"
-                        ></iconpark-icon>
+                        <template v-if="item.filePath"> 
+                            <a-image style="width: 50px;font-size: 12px;" :src="item.filePath"></a-image>
+                            <iconpark-icon
+                                v-show="showDelteBtnIndex == index"
+                                name="guanbi"
+                                size="14"
+                                class="img-icon-delete"
+                                @click="deleteItem(index)"
+                            ></iconpark-icon>
+                        </template>
                     </li>
                 </template>
             </ul>

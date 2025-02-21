@@ -156,7 +156,7 @@ export const routes = [{
             component: () => import('@/pages/projectControl/Index.vue'),
             redirect: '/projectContro/list',
             meta: {
-                title: '项目列表',
+                title: '项目管理',
                 showBreadcrumb: true,
             },
             children: [
@@ -166,7 +166,7 @@ export const routes = [{
                     component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                     meta: {
                         title: '风电项目列表',
-                        showBreadcrumb: false,
+                        showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'projectList',
@@ -238,10 +238,22 @@ export const routes = [{
                     component: () => import('@/pages/projectControl/windProject/PendingReviewList.vue'),
                     meta: {
                         title: '待审核列表',
-                        showBreadcrumb: false,
+                        showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'pendingReviewList',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/projectControl/queue',
+                    component: () => import('@/pages/projectControl/windProject/QueueManagement.vue'),
+                    meta: {
+                        title: '队列管理列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'queueManagment',
                         keepAlive: true
                     },
                 },
@@ -1134,6 +1146,45 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'costLibrary',
                         activeKey: 'costBasicData',
+                        keepAlive: true
+                    }
+                }
+            ]
+        },
+        // 概算管理
+        {
+            path: '/windQuota',
+            name: 'windQuotaManagement',
+            component: () => import('@/pages/dataService/budgetManagement/index.vue'),
+            redirect: '/windQuota/list',
+            meta: {
+                title: '概算管理',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/windQuota/list',
+                    name: 'windQuotaList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/windQuotaList.vue'),
+                    meta: {
+                        title: '风电定额',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'windQuotaManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/windQuota/pricManagement',
+                    name: 'pricManagement',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/pricManagement.vue'),
+                    meta: {
+                        title: '单价库管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'windQuotaManagement',
+                        activeKey: 'windPowerQuota',
                         keepAlive: true
                     }
                 }

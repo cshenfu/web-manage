@@ -65,6 +65,14 @@
                     <div class="ellipsis-text-name">{{ record.reason }}</div>
                 </a-popover>
             </template>
+            <template #isDel="{ record }">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.deleteReason }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
+                </a-popover>
+            </template>
             <template #createTime="{ record }">
                 <div
                     >{{
@@ -101,8 +109,8 @@
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <!-- <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span> -->
-                        <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源管理</span>
+                        <template v-if="record.itemType == 1 || record.itemType == 3 || record.itemType == 4">
+                            <span class="operation-btn-item"  @click.stop="download(record, 3)">资源管理</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
@@ -311,13 +319,14 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName,itemType,projectCode } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode,isShowDel } = { ...val };
         getProjectList({
             itemType,
             node,
             companyName,
             projectName,
             projectCode,
+            isShowDel: isShowDel?isShowDel:0,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
@@ -506,7 +515,11 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        let data = {
+            projectId: currentSelectData.value.id,
+            reason: currentSelectData.value.reason
+        }
+        deleteProject(data).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(projectListRef.value.searchKey);

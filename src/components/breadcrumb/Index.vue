@@ -4,7 +4,7 @@
         <template v-for="(item, index) in breadList">
             <a-breadcrumb-item
               class="bread-item"
-              v-if="item.name"
+              v-if="item.meta.showBreadcrumb"
               :key="index"
               @click="handleBreadcrumbClick(item)"
 
@@ -22,7 +22,7 @@ import { useRouter,useRoute } from 'vue-router';
 
 const router = useRouter();
 let route = useRoute();
-const breadList  = ref([]);
+const breadList = ref([]);
 const queryData = ref({})
 const handleBreadcrumbClick = (item) => {
   if(route.path==item.path)return
@@ -31,7 +31,7 @@ const handleBreadcrumbClick = (item) => {
       query:{...queryData.value}
     });
 }
-let getMatched=()=>{
+const getMatched=()=>{  
     let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);
     breadList.value = result;
 }
@@ -45,8 +45,7 @@ onActivated(()=>{
   getMatched();
 })
 watch(() => route, (newValue, oldValue) => { //监听路由路径是否发生变化，之后更改面包屑
-    let result =  route.matched.filter(item => (item.meta && item.meta.title)&& item.meta.showBreadcrumb);
-    breadList.value = [...new Set(result)];
+  getMatched();
     queryData.value = route.query;
 },{deep:true,immediate:true})
 

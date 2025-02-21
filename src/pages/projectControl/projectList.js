@@ -1,7 +1,13 @@
 import {getTempDownloadUrl} from '@/api/modules/public';
+import Operation from 'ant-design-vue/es/transfer/operation';
 import { values } from 'lodash';
 // 风电项目-列表表头
 const PROJECT_TABLE_LIST_CLOUMN= [
+    {
+        title: '计算ID', 
+        width:120,
+        dataIndex: 'startCalculateSort',
+    },
     {
         title: '项目编号', 
         width:120,
@@ -57,6 +63,11 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         title: '累计耗时',
         width:100,
         dataIndex: 'totalCostTime',
+    },
+    {
+        title: '删除状态',
+        width:100,
+        scopedSlots: 'isDel',
     },
     {
         title: '场区覆盖面积',
@@ -315,6 +326,54 @@ const ADJUST_TYPE_OPTIONS = [
         type: 'auto'
     }
 ]
+// 队列管理列表
+const QUEUE_MANAGE_LIST = [
+    {
+        title: '环境', 
+        dataIndex: 'envSelf',
+    },
+    {
+        title: '项目编号', 
+        dataIndex: 'projectCode',
+    },
+    {
+        title: '项目ID',
+        dataIndex: 'projectId',
+    },
+    {
+        title: '当前状态',
+        scopedSlots: 'status',
+    },
+    {
+        title: '任务创建时间',
+        dataIndex: 'createTimeSelf',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:164,
+        fixed: 'right',
+    }
+
+]
+// 队列管理状态
+const QUEUE_MANAGE_STATUS = [
+    {
+        label:'已发送',
+        value: 1,
+        classNames: 'pending-icon'
+    },
+    {
+        label:'排队中',
+        value: 2,
+        classNames: 'bind-icon'
+    },
+    {
+        label:'已取消',
+        value: 3,
+        classNames: ''
+    }
+]
 const WINDNODEDATA = [
     {
         label: '中尺度数据获取',
@@ -450,6 +509,7 @@ export{
     ADJUST_PROCESS_TABLE_LIST_CLOUMN,
     PENDING_PROJECT_TABLE_LIST_CLOUMN,
     LIGHTNODEDATA,
-    WINDNODEDATA
-
+    WINDNODEDATA,
+    QUEUE_MANAGE_LIST,
+    QUEUE_MANAGE_STATUS
 }

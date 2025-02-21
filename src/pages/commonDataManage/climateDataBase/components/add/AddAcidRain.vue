@@ -295,7 +295,7 @@
     import linkage from '@/components/linkage/linkage.vue';
     import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
     import Upload from '../../../../../components/upload/Upload.vue';
-    import { addDryRain,getDryRainDetail } from '@/api/modules/climate';
+    import { addDryRain,getDryRainDetail,updateDryRain } from '@/api/modules/climate';
     import { DATA_SOURCE_FILE_TYPES, MAP_FILE_TYPES, VECTOR_MAP_FILE_TYPES } from './add';
     import { message } from 'ant-design-vue';
     const props = defineProps({
@@ -513,7 +513,7 @@
             };
             formState.value.thunderMap.forEach((item) => {
                 mapImage.fileName = item.fileName;
-                mapImage.filePath = item.data.length && item.data[0].filePath;
+                mapImage.filePath = item.data.length > 0? item.data[0].filePath : '';
             });
             let params = {
                 dataType,
