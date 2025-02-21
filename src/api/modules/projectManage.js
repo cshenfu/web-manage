@@ -36,8 +36,8 @@ export async function updateStatus(data) {
     return await publicService.put(`/admin-api/wind/project/update-status/${data}`);
 }
 // 项目删除
-export async function deleteProject(projectId) {
-    return await publicService.del('/admin-api/wind/project/delete/' + projectId);
+export async function deleteProject(data) {
+    return await publicService.del(`/admin-api/wind/project/delete/${data.projectId}/${data.reason}`);
 }
 // 报告替换
 export async function replaceReport(data) {

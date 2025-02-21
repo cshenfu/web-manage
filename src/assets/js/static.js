@@ -265,6 +265,19 @@ const dataServiceData = [
       },
     ]
   },
+  {
+    title: '概算管理',
+    icon:'gaisuanguanli',
+    key:'budgetManagement',
+    children: [
+      {
+          title: '风电定额',
+          url: '/windQuota',
+          key: 'windPowerQuota',
+          headerKey:'dataServiceData'
+        },
+    ]
+  }
   // {
   //   title: '通用数据管理',
   //     icon: 'tongyongshujuguanli',

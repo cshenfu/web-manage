@@ -134,14 +134,14 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
-                                <p
+                                <!-- <p
                                     v-html="
                                         formatBoosterStationLocations(
                                             projectBaseInfo.boosterStationLocations,
                                         )
                                     "
                                 >
-                                </p>
+                                </p> -->
                             </a-col>
                         </a-row>
                     </div>
@@ -1117,6 +1117,8 @@
                     res.data.projectBuildCondition,
                     {},
                 );
+                // 新增的升压站转换
+                projectBuildCondition.value.boosterStationPointFile = projectBuildCondition.value.boosterStationPointFile
                 // 项目投资设置
                 for (let index = 0; index < dataSource.value.length; index++) {
                     const ele = dataSource.value[index];

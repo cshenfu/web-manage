@@ -68,7 +68,7 @@
             <template #isDel="{ record }">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
-                        <!-- {{ record.reason }} -->
+                        {{ record.deleteReason }}
                     </template>
                     <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
                 </a-popover>
@@ -515,7 +515,11 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        let data = {
+            projectId: currentSelectData.value.id,
+            reason: currentSelectData.value.reason
+        }
+        deleteProject(data).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(projectListRef.value.searchKey);

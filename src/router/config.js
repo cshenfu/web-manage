@@ -1151,6 +1151,45 @@ export const routes = [{
                 }
             ]
         },
+        // 概算管理
+        {
+            path: '/windQuota',
+            name: 'windQuotaManagement',
+            component: () => import('@/pages/dataService/budgetManagement/index.vue'),
+            redirect: '/windQuota/list',
+            meta: {
+                title: '概算管理',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/windQuota/list',
+                    name: 'windQuotaList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/windQuotaList.vue'),
+                    meta: {
+                        title: '风电定额',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'windQuotaManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/windQuota/pricManagement',
+                    name: 'pricManagement',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/pricManagement.vue'),
+                    meta: {
+                        title: '单价库管理',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'windQuotaManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                }
+            ]
+        },
         {
             path: '/staffManage',
             name: 'staffManage',
