@@ -134,14 +134,14 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
-                                <!-- <p
+                                <p
                                     v-html="
                                         formatBoosterStationLocations(
                                             projectBaseInfo.boosterStationLocations,
                                         )
                                     "
                                 >
-                                </p> -->
+                                </p>
                             </a-col>
                         </a-row>
                     </div>
