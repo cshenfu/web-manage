@@ -85,6 +85,8 @@
 
     // 处理菜单点击
     const handleMenuClick = (key, dataRef) => {
+        console.log('我就是看看',key,"dataRef",dataRef);
+        
         switch (key) {
             case 'edit':
                 message.info(`编辑节点: ${dataRef.title}`);

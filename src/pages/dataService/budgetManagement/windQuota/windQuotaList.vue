@@ -28,7 +28,7 @@ const dataList = ref([{id:1}]);
 // 单价库管理
 const edit = (record) =>{
     router.push({
-        path:'/windQuota/pricManagement',
+        path:'/windQuota/priceManagement',
         query: {
             id: record.id
         }
@@ -39,6 +39,12 @@ const edit = (record) =>{
 // 查看
 const check = (record) =>{
     console.log(record)
+    router.push({
+        path:'/windQuota/quotaDetailList',
+        query: {
+            id: record.id
+        }
+    })
 }
 
 onBeforeMount(() => {

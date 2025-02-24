@@ -53,9 +53,63 @@ const GENERAL_TABLE_HEADER = [
         dataIndex: 'price',
     },
 ]
+// 清单信息表头
+const INV_LISTHEADER  = [
+    {
+        title: '编号',
+        dataIndex: 'code',
+    },
+    {
+        title: '型号',
+        dataIndex: 'code',
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+    },
+    {
+        title: '单价(元)',
+        dataIndex: 'unit',
+    },
+    {
+        title: '数量',
+        dataIndex: 'num',
+    },
+    {
+        title: '小计（元）',
+        dataIndex: 'unit',
+    },
+]
+// 定额详细列表
+const QUOTA_DETAIL_CLOUMN = [
+    {
+        title: '定额编码',
+        dataIndex: 'unit',
+    },
+    {
+        title: '定额名称',
+        dataIndex: 'unit',
+    },
+    {
+        title: '计量单位',
+        dataIndex: 'num',
+    },
+    {
+        title: '计量数量',
+        dataIndex: 'unit',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width:160,
+        fixed: 'right',
+    },
+]
 export {
     WIND_BUDGET_HEADER,
     PERSON_PRICE_TABLE_HEADER,
     GENERAL_TABLE_HEADER,
-    OTHER_SOURCE_HEADER
+    OTHER_SOURCE_HEADER,
+    INV_LISTHEADER,
+    QUOTA_DETAIL_CLOUMN
 }

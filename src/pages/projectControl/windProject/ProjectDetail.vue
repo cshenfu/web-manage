@@ -134,14 +134,32 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
-                                <!-- <p
-                                    v-html="
-                                        formatBoosterStationLocations(
-                                            projectBaseInfo.boosterStationLocations,
-                                        )
-                                    "
-                                >
-                                </p> -->
+                                <template v-if="isBoosterStationPointFile" >
+                                    <div >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "【封闭区域】":'【中心点】'}}</div>
+                                        {{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}
+                                        （<p style="display: inline-block;" v-for="(item, index) in projectBuildCondition.boosterStationPointFile" :key="index">
+                                            <a
+                                                href="javascript:;"
+                                                style="display: inline-block;margin-right: 10px;"
+                                                @click="
+                                                    downLoadFile(
+                                                        item.objectKey,
+                                                    )
+                                                "
+                                                >点位{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
+                                            >
+                                        </p>）                  
+                                </template>
+                                <template v-else>
+                                    <p
+                                        v-html="
+                                            formatBoosterStationLocations(
+                                                projectBaseInfo.boosterStationLocations,
+                                            )
+                                        "
+                                    >
+                                    </p>
+                                </template>
                             </a-col>
                         </a-row>
                     </div>
@@ -1006,6 +1024,7 @@
         dataSource.value.filter((ele) => ele.show == null || ele.show),
         'type',
     );
+    const isBoosterStationPointFile =ref(false)
     // 表头常量
     const columns = ref([
         {
@@ -1065,7 +1084,8 @@
         preferDeviceCodes: '', // 倾向使用风机
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
-        itemTypeStr: '', //项目类型
+        itemTypeStr: '', //项目类型,
+        userBoosterStationAreaPoint :[] //封闭区域
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1088,6 +1108,7 @@
         terrainFiles: [], // 地形现场图片
         coordinateFile: [], // 场区坐标
         windTurbineFile: [], // 风机点位
+        boosterStationPointFile: [], //升压站
     });
     // 当前项目
     const currentProject = ref();
@@ -1104,7 +1125,7 @@
     const getDetailInfo = () => {
         getProjectDetail(route.query.id).then((res) => {
             console.log(res);
-            if (res.code == 200) {
+            if (res.code == 200 && res.data) {
                 const projectDetail = res.data.projectInvestmentSetup || {};
                 currentProject.value = res.data.companyDetailInfo;
                 projectBaseInfo.value = Object.assign(
@@ -1118,7 +1139,8 @@
                     {},
                 );
                 // 新增的升压站转换
-                projectBuildCondition.value.boosterStationPointFile = projectBuildCondition.value.boosterStationPointFile
+                projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value.userBoosterStationAreaPoint? JSON.parse(projectBaseInfo.value.userBoosterStationAreaPoint):[]
+                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile.length > 0
                 // 项目投资设置
                 for (let index = 0; index < dataSource.value.length; index++) {
                     const ele = dataSource.value[index];
@@ -1188,11 +1210,11 @@
         if (data && JSON.parse(data).length > 0) {
             JSON.parse(data).forEach((item, itemIndex) => {
                 str +=
-                    '<span style="display:block;margin: 10px 0">' +
+                    '<span style="margin: 10px">' +
                     `点位${itemIndex + 1}：${item.lng},${item.lat}——${item.isBest == true ? '最优' : '非最优'}` +
                     '</span>';
             });
-            return str;
+            return `<div >【中心点】</div><p>中心点（${str}）</p>`;
         } else {
             return '暂无';
         }
