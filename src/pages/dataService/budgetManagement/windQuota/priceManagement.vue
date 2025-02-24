@@ -21,7 +21,7 @@
       </table-list>
     </div>
     <!-- 导入数据 -->
-    <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
+    <import-file-modal :componentType="'priceManage'" v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
   </div>
 </template>
 

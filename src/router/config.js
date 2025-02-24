@@ -1170,20 +1170,33 @@ export const routes = [{
                         title: '风电定额',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'windQuotaManagement',
+                        menuKey: 'budgetManagement',
                         activeKey: 'windPowerQuota',
                         keepAlive: true
                     }
                 },
                 {
-                    path: '/windQuota/pricManagement',
-                    name: 'pricManagement',
-                    component: () => import('@/pages/dataService/budgetManagement/windQuota/pricManagement.vue'),
+                    path: '/windQuota/priceManagement',
+                    name: 'priceManagement',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/priceManagement.vue'),
                     meta: {
                         title: '单价库管理',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'windQuotaManagement',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/windQuota/quotaDetailList',
+                    name: 'quotaDetailList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/quotaDetailList.vue'),
+                    meta: {
+                        title: '定额详细列表',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
                         activeKey: 'windPowerQuota',
                         keepAlive: true
                     }

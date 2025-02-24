@@ -134,10 +134,10 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
-                                <template v-if="isBoosterStationPointFile" > >
+                                <template v-if="isBoosterStationPointFile" >
                                     <div >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "【封闭区域】":'【中心点】'}}</div>
                                         {{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}
-                                        （<p style="display: inline-block;" v-for="(item,index) in projectBuildCondition.boosterStationPointFile">
+                                        （<p style="display: inline-block;" v-for="(item, index) in projectBuildCondition.boosterStationPointFile" :key="index">
                                             <a
                                                 href="javascript:;"
                                                 style="display: inline-block;margin-right: 10px;"

@@ -82,6 +82,10 @@
             type: Boolean,
             default: false,
         },
+        componentType: {
+            type: String,
+            
+        }
     });
     const emits = defineEmits(['updateList','update:importFileFlg']);
     const openTipsImportFileModal = ref(props.importFileFlg);
@@ -134,27 +138,28 @@
             if (fileList.value.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileList.value[0].originFileObj);
-                importInverter(formData)
-                    .then((res) => {
-                        console.log(res);
-                        if(res.code ==200){
-                            const failureNames = Object.keys(res.data.failureNames)
-                            let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
-                            if (flag) {
-                                problemList.value = [];
-                                fileList.value = [];
-                                message.success('操作成功！');
-                                emits('updateList');
-                                emits('update:importFileFlg',false);
-                            } else {
-                                problemList.value = showFileErrorInfo(res.data.failureNames)
-                                console.log('提交失败', problemList.value);
-                            }
-                        }
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                // Todo 区别是哪个导入
+                // importInverter(formData)
+                //     .then((res) => {
+                //         console.log(res);
+                //         if(res.code ==200){
+                //             const failureNames = Object.keys(res.data.failureNames)
+                //             let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+                //             if (flag) {
+                //                 problemList.value = [];
+                //                 fileList.value = [];
+                //                 message.success('操作成功！');
+                //                 emits('updateList');
+                //                 emits('update:importFileFlg',false);
+                //             } else {
+                //                 problemList.value = showFileErrorInfo(res.data.failureNames)
+                //                 console.log('提交失败', problemList.value);
+                //             }
+                //         }
+                //     })
+                //     .catch((err) => {
+                //         console.log(err);
+                //     });
                 isShowRequire.value = false;
             } else {
                 isShowRequire.value = true;
@@ -184,12 +189,6 @@
         let result = Object.values(countMap);
         return result
     };
-    onBeforeMount(() => {
-        //console.log('2.组件挂载页面之前执行----onBeforeMount')
-    });
-    onMounted(() => {
-        //console.log('3.-组件挂载到页面之后执行-------onMounted')
-    });
     const downloadFile = (path) => {
         let url = path?path:'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%80%86%E5%8F%98%E5%99%A8%E8%AE%BE%E5%A4%87%E5%BA%93%E6%A8%A1%E7%89%88.xlsx'
         url && window.open(url);
