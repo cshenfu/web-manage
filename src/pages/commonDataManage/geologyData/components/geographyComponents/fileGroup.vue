@@ -599,7 +599,10 @@
         return index !== -1 ? avoidanceType.value[index].label : ' ';
     };
     const delFile = (item) => {
+        // console.log(formatFileData, roadTypeData);
+        // debugger;
         if (formatFileData.value[item.name]['fileList'].length) {
+            formatFileData.value[item.name]['type'] = 1;
             formatFileData.value[item.name]['fileList'].map((ele) => {
                 fileList.value.map((item, index) => {
                     if (item.uid === ele.uid) {
@@ -608,8 +611,10 @@
                 });
             });
         }
+        delete avoidanceTypeData.value[item.name];
         delete formatFileData.value[item.name];
         delete roadTypeData.value[item.name];
+        console.log(formatFileData, roadTypeData);
         checkFileAllCheckKey();
     };
     // 编辑详情情况下进行文件回显
