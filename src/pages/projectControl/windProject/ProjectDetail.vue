@@ -133,20 +133,22 @@
                                 <!-- <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p> -->
                             </a-col>
                             <a-col :span="24">
-                                <span>升压站坐标{{isBoosterStationPointFile  }}</span>
-                                
-                                <template v-if="isBoosterStationPointFile" >
-                                    <p  v-for="(item,index) in projectBuildCondition.boosterStationPointFile"
-                                        ><a
-                                            href="javascript:;"
-                                            @click="
-                                                downLoadFile(
-                                                    item.objectKey,
-                                                )
-                                            "
-                                            >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
-                                        >
-                                    </p>
+                                <span>升压站坐标</span>
+                                <template v-if="isBoosterStationPointFile" > >
+                                    <div >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "【封闭区域】":'【中心点】'}}</div>
+                                        {{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}
+                                        （<p style="display: inline-block;" v-for="(item,index) in projectBuildCondition.boosterStationPointFile">
+                                            <a
+                                                href="javascript:;"
+                                                style="display: inline-block;margin-right: 10px;"
+                                                @click="
+                                                    downLoadFile(
+                                                        item.objectKey,
+                                                    )
+                                                "
+                                                >点位{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
+                                            >
+                                        </p>）                  
                                 </template>
                                 <template v-else>
                                     <p
@@ -1208,11 +1210,11 @@
         if (data && JSON.parse(data).length > 0) {
             JSON.parse(data).forEach((item, itemIndex) => {
                 str +=
-                    '<span style="display:block;margin: 10px 0">' +
+                    '<span style="margin: 10px">' +
                     `点位${itemIndex + 1}：${item.lng},${item.lat}——${item.isBest == true ? '最优' : '非最优'}` +
                     '</span>';
             });
-            return str;
+            return `<div >【中心点】</div><p>中心点（${str}）</p>`;
         } else {
             return '暂无';
         }
