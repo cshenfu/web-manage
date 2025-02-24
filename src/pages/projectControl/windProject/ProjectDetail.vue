@@ -133,7 +133,8 @@
                                 <!-- <p v-html="formatCoordinate( projectBaseInfo.devicePoints )"></p> -->
                             </a-col>
                             <a-col :span="24">
-                                <span>升压站坐标</span>
+                                <span>升压站坐标{{isBoosterStationPointFile  }}</span>
+                                
                                 <template v-if="isBoosterStationPointFile" >
                                     <p  v-for="(item,index) in projectBuildCondition.boosterStationPointFile"
                                         ><a
@@ -143,7 +144,7 @@
                                                     item.objectKey,
                                                 )
                                             "
-                                            >封闭区域{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
+                                            >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
                                         >
                                     </p>
                                 </template>
@@ -1081,7 +1082,8 @@
         preferDeviceCodes: '', // 倾向使用风机
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
-        itemTypeStr: '', //项目类型
+        itemTypeStr: '', //项目类型,
+        userBoosterStationAreaPoint :[] //封闭区域
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1104,6 +1106,7 @@
         terrainFiles: [], // 地形现场图片
         coordinateFile: [], // 场区坐标
         windTurbineFile: [], // 风机点位
+        boosterStationPointFile: [], //升压站
     });
     // 当前项目
     const currentProject = ref();
@@ -1134,8 +1137,8 @@
                     {},
                 );
                 // 新增的升压站转换
-                projectBuildCondition.value.boosterStationPointFile = projectBuildCondition.value.boosterStationPointFile
-                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile?.length > 0
+                projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value.userBoosterStationAreaPoint? JSON.parse(projectBaseInfo.value.userBoosterStationAreaPoint):[]
+                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile.length > 0
                 // 项目投资设置
                 for (let index = 0; index < dataSource.value.length; index++) {
                     const ele = dataSource.value[index];

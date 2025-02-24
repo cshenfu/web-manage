@@ -1,5 +1,8 @@
 <template>
   <div class="pric-list">
+    <div class="user-tabs">
+        <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
+    </div>
     <tree-list :dataSource="dataSource" ref="treeListRef" @getChooseSelectKey="getChooseSelectKey"></tree-list>
     <div class="right-content">
       <budget-list-search-bar             
@@ -8,15 +11,17 @@
         @resetSearch="resetSearch">
       </budget-list-search-bar>
       <table-list
-      class="user-table"
-      :loading="loading"
-      :tableData="tableData"
-      :tableColumn="computedCloumn"
-      :page="page"
-      @changePage="changePage"
-    >
-    </table-list>
+        class="user-table"
+        :loading="loading"
+        :tableData="tableData"
+        :tableColumn="computedCloumn"
+        :page="page"
+        @changePage="changePage"
+      >
+      </table-list>
     </div>
+    <!-- 导入数据 -->
+    <import-file-modal v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
   </div>
 </template>
 
@@ -27,6 +32,7 @@ import TreeList from '../components/TreeList.vue';
 import TableList from '@/components/tableList/TableList.vue';
 import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER} from '../budget';
 import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
+import ImportFileModal from '../components/ImportFileModal.vue';
 const dataSource = ref([
 {
       title: '人工单价',
@@ -119,32 +125,20 @@ const getTableData = (val) => {
     //     }
     // });
 };
-/**
-* 路由实例
-*/
-const router = useRouter();
-//console.log('1-开始创建组件-setup')
-/**
-* 数据部分
-*/
-const data = reactive({})
+const importFileFlg = ref(false)
+const goPath = () => {
+    importFileFlg.value = true;
+}
 onBeforeMount(() => {
 })
 onMounted(() => {
 })
-watchEffect(()=>{
-})
-// 使用toRefs解构
-// let { } = { ...toRefs(data) } 
-defineExpose({
-  ...toRefs(data)
-})
-
 </script>
 <style scoped lang='scss'>
 .pric-list{
   width: 100%;
   display: flex;
+  position: relative;
   .right-content {
     height: 100%;
     background-color: #fff;
