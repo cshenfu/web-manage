@@ -47,7 +47,7 @@
   import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
   import ImportFileModal from '../components/ImportFileModal.vue';
   import CheckBaseInfo from '../components/CheckBaseInfo.vue';
-  import {getQuotaCategoryTree,getQuotaList,getQuotaDetail,getQuotaPriceByCode,importQuota} from '@/api/modules/soureceData/budgetManagement'
+  import {getQuotaCategoryTree,getQuotaList,getQuotaDetail,getQuotaPriceByCode,importQuota} from '@/api/modules/sourceData/budgetManagement'
   
   const  fieldNames = {
     children: 'children',
