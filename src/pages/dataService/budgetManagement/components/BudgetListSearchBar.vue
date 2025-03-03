@@ -3,8 +3,8 @@
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
         <a-input
             allowClear
-            v-model:value="searchKey.projectName"
-            placeholder="项目名称"
+            v-model:value="searchKey.name"
+            placeholder="名称"
             class="site-input-right search-item-box"
             style="width: 220px; text-align: center"
         >
@@ -14,8 +14,8 @@
         </a-input>
         <a-input
             allowClear
-            v-model:value="searchKey.projectCode"
-            placeholder="项目编号"
+            v-model:value="searchKey.code"
+            placeholder="编号"
             class="site-input-right search-item-box"
             style="width: 220px; text-align: center"
         >
@@ -38,8 +38,8 @@ const props = defineProps({
 const emit = defineEmits(['handleSearch','resetSearch'])
 const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
-    projectName:'',
-    projectCode:'',
+    name:'',
+    code:'',
 });
 // 搜索
 const handleSearch = (val) => {

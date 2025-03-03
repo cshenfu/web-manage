@@ -4,6 +4,12 @@
         <ul class="user-tabs-ul">
             <li
                 class="user-tabs-li"
+                @click="chooseTabs(0)"
+                :class="activeKey == 0 ? 'active' : ''"
+                >中尺度
+            </li>
+            <li
+                class="user-tabs-li"
                 @click="chooseTabs(1)"
                 :class="activeKey == 1 ? 'active' : ''"
                 >流程发电量

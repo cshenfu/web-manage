@@ -2,12 +2,29 @@
   <div class="quota-detail">
     <div class="header">
         <div class="title">
-          <span class="code">{{ quotaData.code }}</span>
-          <span class="name">{{ quotaData.name }}</span>
+          <span class="code">{{ quotaData?.parentUnitPriceCode }}</span>
+          <span class="name">{{ quotaData?.parentUnitPriceName }}</span>
         </div>
-        <a-tabs v-model:activeKey="activeTab">
-          <a-tab-pane key="list" tab="清单信息" />
-          <a-tab-pane key="basic" tab="基本信息" />
+        <a-tabs 
+          v-model:activeKey="activeTab"
+          @change="emit('tab-change', $event)"
+        >
+          <!-- 动态渲染清单标签 -->
+          <a-tab-pane 
+            v-if="visibleTabs.some(t => t.key === 'list')"
+            key="list"
+            tab="清单信息"
+          >
+            <slot name="list-tab" />
+          </a-tab-pane>
+
+          <!-- 固定基本信息标签 -->
+          <a-tab-pane 
+            key="basic"
+            tab="基本信息"
+          >
+            <slot name="basic-tab" />
+          </a-tab-pane>
         </a-tabs>
       </div>
       <!--清单信息  -->
@@ -20,52 +37,109 @@
         :isShowPage ="false"
       >
       </table-list>
-      <!-- 基本信息表格 -->
-      <a-descriptions bordered  :column="1" size="small" class="info-table" v-if="activeTab =='basic'">
-        <a-descriptions-item label="定额编号">
-          {{ quotaData.code }}
-        </a-descriptions-item>
-        <a-descriptions-item label="定额名称">
-          {{ quotaData.name }}
-        </a-descriptions-item>
-        <a-descriptions-item label="计量单位">
-          {{ quotaData.unit }}
-        </a-descriptions-item>
-        <a-descriptions-item label="计量数量">
-          {{ quotaData.quantity }}
-        </a-descriptions-item>
-        <a-descriptions-item label="适用范围">
-          <div class="long-text">{{ quotaData.scope }}</div>
-        </a-descriptions-item>
-        <a-descriptions-item label="工作内容">
-          <div class="long-text">{{ quotaData.workContent }}</div>
-        </a-descriptions-item>
-        <a-descriptions-item label="备注">
-          <div class="long-text">{{ quotaData.remarks }}</div>
-        </a-descriptions-item>
-      </a-descriptions>
-  </div>
+      <template bordered size="small"  v-if="activeTab =='basic'">
+        <a-descriptions>
+          <a-descriptions-item 
+              v-for="(item, index) in descriptionItems"
+              :key="index"
+              :label="item.label"
+              :span="getItemSpan(item)"
+            >
+              <template v-if="item.isLongText">
+                <div class="long-text">{{ formatContent(item) }}</div>
+              </template>
+              <template v-else>
+                {{ formatContent(item) }}
+              </template>
+          </a-descriptions-item>
+        </a-descriptions>
+      </template>
+</div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref,computed,watch } from 'vue';
 import {INV_LISTHEADER} from '../budget'
 import tableList from '@/components/tableList/TableList.vue';
+const props = defineProps({
+  showListTab: {
+    type: Boolean,
+    default: false
+  },
+  // 初始激活标签
+  initialTab: {
+    type: String,
+    default: 'basic',
+  },
+  quotaData: {
+    type: Object,
+    default: () => {}
+  },
+  descriptionItems: {
+    type: Array,
+    default: () => []
+  },
+  tableData: {
+    type: Array,
+    default: () => []
+  },
+})
+const emit = defineEmits(['tab-change'])
 const loading = ref(false)
-const tableData = ref([])
 // 当前激活的标签页
-const activeTab = ref('list');
+const activeTab = ref(props.initialTab)
+// 标签页配置
+const tabConfigs = computed(() => [
+  {
+    key: 'list',
+    label: '清单信息',
+    visible: props.showListTab,
+    required: () => props.showListTab // 动态显示条件
+  },
+  {
+    key: 'basic',
+    label: '基本信息',
+    visible: true, // 始终显示
+    required: () => true
+  }
+])
 
-// 定额数据
-const quotaData = ref({
-  code: '安1001',
-  name: '履带式起重机-双项风电机组-轮毂安装高度90-100m',
-  unit: '台',
-  quantity: '1',
-  scope: '适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围适用范围',
-  workContent: '工作内容工作内容工作内容工作内容工作内容工作内容工作内容工作内容工作内容工作内容工作内容工作内容',
-  remarks: '备注内容'
-});
+// 可见标签页计算
+const visibleTabs = computed(() => 
+  tabConfigs.value.filter(tab => tab.visible && tab.required())
+)
+
+// 自动切换激活标签
+const validateActiveTab = () => {
+  if (!visibleTabs.value.some(tab => tab.key === activeTab.value)) {
+    const validTab = visibleTabs.value[0]?.key || ''
+    activeTab.value = validTab
+    emit('tab-change', validTab)
+  }
+}
+
+// 监听显示状态变化
+watch(() => props.showListTab, () => {
+  validateActiveTab()
+})
+
+// 内容格式化方法
+const formatContent = (item) => {
+  const value = props.quotaData?.[item.field];
+  
+  if (item.format) {
+    return item.format(value);
+  }
+  
+  return value || item.placeholder || '-';
+};
+// 动态计算span值
+const getItemSpan = (item) => {
+  if (typeof item.fullRow === 'function') {
+    return item.fullRow(props.data[item.field]) ? LAYOUT_CONFIG.column : item.span
+  }
+  return item.span
+}
 </script>
 
 <style scoped lang="scss">
@@ -115,5 +189,10 @@ const quotaData = ref({
 
 :deep(.ant-card-body) {
   padding: 24px;
+}
+.long-text {
+  max-width: 400px;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 </style>

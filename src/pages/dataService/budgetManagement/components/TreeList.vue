@@ -1,77 +1,114 @@
 <template>
-    <div class="tree-menu">
-      <div class="container" :style="{ width: sidebarWidth + 'px' }">
-          <div class="sidebar" :style="{ width: sidebarWidth + 'px' }">
-            <a-tree class="tree-list-self" v-model:selectedKeys="selectedKeys" :tree-data="dataSource" :defaultExpandedKeys="defaultExpandedKeys" @select="onSelect">
-                    <template #title="{ title, dataRef }">
-                        <a-dropdown :trigger="['contextmenu']">
-                            <span>{{ title }}</span>
-                            <template #overlay>
-                                <a-menu
-                                    class="context-menu"
-                                    :style="contextMenuStyle"
-                                >
-                                    <template v-if="dataRef.level === 0">
-                                        <a-menu-item
-                                            key="addChild"
-                                            @click="handleMenuClick('addChild', dataRef)"
-                                        >
-                                            添加子类
-                                        </a-menu-item>
-                                    </template>
-                                    <template v-else>
-                                        <a-menu-item
-                                            key="edit"
-                                            @click="handleMenuClick('edit', dataRef)"
-                                        >
-                                            编辑名称
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="addChild"
-                                            @click="handleMenuClick('addChild', dataRef)"
-                                        >
-                                            添加子类
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="addFixed"
-                                            @click="handleMenuClick('addFixed', dataRef)"
-                                        >
-                                            添加定额
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="delete"
-                                            danger
-                                            @click="handleMenuClick('delete', dataRef)"
-                                        >
-                                            删除
-                                        </a-menu-item>
-                                    </template>
-                                </a-menu>
-                            </template>
-                        </a-dropdown>
-                    </template>
-                </a-tree>
-          </div>
-          <div class="resizer" @mousedown="startResize">
-            <iconpark-icon class="arrow" name="shuangjiantoushouqi"></iconpark-icon>
-          </div>
-      </div>
+    <div class="tree-menu" v-if="dataSource.length > 0">
+        <div class="container" :style="{ width: sidebarWidth + 'px' }" >
+            <div class="sidebar" :style="{ width: sidebarWidth + 'px' }">
+                <a-tree class="tree-list-self" v-model:selectedKeys="selectedKeys"  :tree-data="normalizedData" :defaultExpandedKeys="defaultExpandedKeys" @select="onSelect">
+                        <template #title="{ title, dataRef }">
+                            <a-dropdown :trigger="['contextmenu']">
+                                <span>{{ title }}</span>
+                                <template #overlay>
+                                    <a-menu
+                                        class="context-menu"
+                                        :style="contextMenuStyle"
+                                    >
+                                        <template v-if="dataRef.level === 0">
+                                            <a-menu-item
+                                                key="addChild"
+                                                @click="handleMenuClick('addChild', dataRef)"
+                                            >
+                                                添加子类
+                                            </a-menu-item>
+                                        </template>
+                                        <template v-else>
+                                            <a-menu-item
+                                                key="edit"
+                                                @click="handleMenuClick('edit', dataRef)"
+                                            >
+                                                编辑名称
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="addChild"
+                                                @click="handleMenuClick('addChild', dataRef)"
+                                            >
+                                                添加子类
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="addFixed"
+                                                @click="handleMenuClick('addFixed', dataRef)"
+                                            >
+                                                添加定额
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="delete"
+                                                danger
+                                                @click="handleMenuClick('delete', dataRef)"
+                                            >
+                                                删除
+                                            </a-menu-item>
+                                        </template>
+                                    </a-menu>
+                                </template>
+                            </a-dropdown>
+                        </template>
+                    </a-tree>
+            </div>
+            <div class="resizer" @mousedown="startResize">
+                <iconpark-icon class="arrow" name="shuangjiantoushouqi"></iconpark-icon>
+            </div>
+        </div>
+        <div></div>
     </div>
+    <div class="tree-empty" v-else>暂无数据</div>
 </template>
 
 <script setup>
-    import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+    import { ref, onMounted, onUnmounted, computed } from 'vue';
     import { message } from 'ant-design-vue';
     const props = defineProps({
         dataSource: {
             type: Array,
             default: () => [],
         },
+        customFieldNames : {
+            type: Object,
+            default: ()=> {
+                return {
+                    title: 'title',
+                    key: 'key',
+                    children: 'children'
+                }
+            }
+        }
     });
+
     const emits =defineEmits(['getChooseSelectKey'])
-    const selectedKeys = ref(['2']);
-    const defaultExpandedKeys = ref(['2']);
+    const selectedKeys = ref([]);
+    const defaultExpandedKeys = ref([]);
+    // 合并默认配置和自定义配置
+    const normalizeNode = (node, fields) => {
+        return {
+                ...node,
+                title: node[fields.title],
+                key: node[fields.key],
+                children: node[fields.children]?.map(child => 
+                normalizeNode(child, fields) // 递归处理子节点
+            )
+        }
+    }
+
+    const normalizedData = computed(() => {
+        // 获取合并后的字段配置（包含默认值处理）
+        const fields = {
+            ...props.customFieldNames
+        }
+        let result =props.dataSource.map(node => 
+                normalizeNode(node, fields) // 从根节点开始处理
+            )
+        return result
+    })
     const onSelect = (key,e) => {
+        console.log('点击之后的key',);
+        
       selectedKeys.value = key;
     //  需要其他的值时候，就传e,
       emits('getChooseSelectKey',e)
@@ -135,7 +172,10 @@
       document.removeEventListener('mousemove', resize);
       document.removeEventListener('mouseup', stopResize);
     };
-
+    onMounted(()=> {
+        selectedKeys.value = props.dataSource && props.dataSource.length > 0 ?[props.dataSource[0].id] :[]
+        defaultExpandedKeys.value = props.dataSource && props.dataSource.length > 0 ?[props.dataSource[0].id] :[]
+    })
     onUnmounted(() => {
       document.removeEventListener('mousemove', resize);
       document.removeEventListener('mouseup', stopResize);
@@ -214,5 +254,13 @@
     flex-grow: 1;
     // padding: 10px;
   }
-
+.tree-empty {
+    width: 300px;
+    background-color: #fff;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(100vh - 120px);
+}
 </style>

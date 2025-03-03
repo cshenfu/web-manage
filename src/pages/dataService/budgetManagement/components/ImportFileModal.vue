@@ -55,8 +55,8 @@
                         </li>
                     </ul>
                 </div>
-                <ul class="problem-list" v-if="problemList.length">
-                    <li v-for="(item, index) in problemList" :key="index">
+                <ul class="problem-list" v-if="computedProblemList.length">
+                    <li v-for="(item, index) in computedProblemList" :key="index">
                         <a-popover overlay-class-name="name-popover-self">
                             <template #content>
                                 {{ item.lines }}
@@ -76,25 +76,32 @@
     import { useRoute, useRouter } from 'vue-router';
     import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
-    import { importInverter } from '@/api/modules/commonDataManage.js';
     const props = defineProps({
         importFileFlg: {
             type: Boolean,
             default: false,
         },
-        componentType: {
-            type: String,
-            
+        problemList: {
+            type: Array || Object,
+            default: ()=>[] || {}
         }
     });
-    const emits = defineEmits(['updateList','update:importFileFlg']);
+    const emits = defineEmits(['updateFiles','downPath']);
     const openTipsImportFileModal = ref(props.importFileFlg);
     watch(
-        () => props.importFileFlg,
-        (val) => {
-            openTipsImportFileModal.value = val;
-        },
+       [ () => props.importFileFlg],
+        ([valFlg,oldFlg]) => {
+            openTipsImportFileModal.value = valFlg;
+            
+        }
     );
+    const computedProblemList= computed(()=> {
+        if (Array.isArray(props.problemList) && props.problemList.length > 0) {
+            return props.problemList
+        }else {
+            return showFileErrorInfo(props.problemList)
+        }
+    })
     const fileList = ref([]);
     const isShowRequire = ref(false);
     // 上传前拦截
@@ -132,34 +139,12 @@
     };
     const tipTitle = '导入数据';
     const contentTip = ref('导入基于设备型号，相同设备型号会进行数据覆盖');
-    const problemList = ref([]); // 上传之后问题了列表
     const handleChangeClose = (val) => {
         if (val) {
             if (fileList.value.length > 0) {
                 const formData = new FormData();
                 formData.append('file', fileList.value[0].originFileObj);
-                // Todo 区别是哪个导入
-                // importInverter(formData)
-                //     .then((res) => {
-                //         console.log(res);
-                //         if(res.code ==200){
-                //             const failureNames = Object.keys(res.data.failureNames)
-                //             let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
-                //             if (flag) {
-                //                 problemList.value = [];
-                //                 fileList.value = [];
-                //                 message.success('操作成功！');
-                //                 emits('updateList');
-                //                 emits('update:importFileFlg',false);
-                //             } else {
-                //                 problemList.value = showFileErrorInfo(res.data.failureNames)
-                //                 console.log('提交失败', problemList.value);
-                //             }
-                //         }
-                //     })
-                //     .catch((err) => {
-                //         console.log(err);
-                //     });
+                emits('updateFiles',formData)
                 isShowRequire.value = false;
             } else {
                 isShowRequire.value = true;
@@ -189,9 +174,8 @@
         let result = Object.values(countMap);
         return result
     };
-    const downloadFile = (path) => {
-        let url = path?path:'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%80%86%E5%8F%98%E5%99%A8%E8%AE%BE%E5%A4%87%E5%BA%93%E6%A8%A1%E7%89%88.xlsx'
-        url && window.open(url);
+    const downloadFile = () => {
+        emits('downPath')
     };
 
     defineExpose({});

@@ -3,7 +3,7 @@
     <div class="user-tabs">
         <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>导入数据</div>
     </div>
-    <tree-list :dataSource="dataSource" ref="treeListRef" @getChooseSelectKey="getChooseSelectKey"></tree-list>
+    <tree-list :dataSource="dataSource" ref="treeListRef" :customFieldNames="fieldNames" @getChooseSelectKey="getChooseSelectKey"></tree-list>
     <div class="right-content">
       <budget-list-search-bar             
         ref="budgetSearchRef"
@@ -17,11 +17,27 @@
         :tableColumn="computedCloumn"
         :page="page"
         @changePage="changePage"
+        @getRowData="getRowData"
       >
       </table-list>
+      <check-base-info
+        :initialTab ="chooseData.showListTab?'list':'basic'"
+        :tableData= "basicPriceData" 
+        @tab-change="handleDetailTabChange" 
+        :showListTab="chooseData.showListTab" 
+        :quotaData="chooseData" 
+        v-if="isShowDetail" 
+        :descriptionItems="PRICE_BASE_INFO">
+      </check-base-info>
     </div>
     <!-- 导入数据 -->
-    <import-file-modal :componentType="'priceManage'" v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateList="handleSearch"></import-file-modal>
+    <import-file-modal 
+      :componentType="'priceManage'" 
+      :problemList="problemList" 
+      v-model:importFileFlg="importFileFlg" 
+      v-if="importFileFlg"
+      @downPath="downTempalte"
+      @updateFiles="updateFiles"></import-file-modal>
   </div>
 </template>
 
@@ -30,58 +46,82 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed,
 import { useRoute, useRouter } from 'vue-router';
 import TreeList from '../components/TreeList.vue';
 import TableList from '@/components/tableList/TableList.vue';
-import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER} from '../budget';
+import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER,MECHANICAL_PRICE_HEADER,PRICE_BASE_INFO,TEMPLATE_LINK} from '../budget';
 import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
 import ImportFileModal from '../components/ImportFileModal.vue';
-const dataSource = ref([
-{
-      title: '人工单价',
-      key: '2',
-      level: 0,
-      children: []
-    },
-    {
-      title: '陆上风电场工程',
-      key: '1',
-      level: 0,
-      children: [
-        {
-          title: '施工辅助工程',
-          key: '1-1',
-          level: 1,
-          children: [
-            {
-              title: '设备及安装工程',
-              key: '1-1-1',
-              level: 2,
-              children: [
-                {
-                  title: '发电场设备及安装工程',
-                  key: '1-1-1-1',
-                  level: 3,
-                  children: [
-                    {
-                      title: '表1 风电机组安装',
-                      key: '1-1-1-1-1',
-                      level: 4,
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ])
+import CheckBaseInfo from '../components/CheckBaseInfo.vue';
+import { message, Upload } from 'ant-design-vue';
+import {getBasicUnitPriceTree,getBasePriceList,getBasicUnitPriceDetail,importBasePrice,getBasicPriceInfoByCode} from '@/api/modules/sourceData/budgetManagement'
+
+const route = useRoute();
+const router = useRouter() 
+const dataSource = ref([])
+const  fieldNames = ref({
+  children: 'children',
+  title: 'unitPriceCategoryName',
+  key: 'id'
+})
+//   展示文件
+const isShowDetail = ref(false)
 const treeListRef =ref(null)  
 const loading =ref(false)
-const tableData = ref([])
+const tableData = ref([{id:1,unit:2222},{id:2,unit:3333}]) // 右侧表格数据
 const budgetSearchRef= ref(null)
+const chooseData = ref({})  // 选中的数据
+const basicPriceData = ref([]) //订单信息数据
+const leftSelect =ref({}) // 右侧表格表头标识
+// 表头模块配置
+const HEADER_MODULES = {
+  "base": GENERAL_TABLE_HEADER,
+  "person": PERSON_PRICE_TABLE_HEADER,
+  "mechanical": MECHANICAL_PRICE_HEADER,
+  "other": OTHER_SOURCE_HEADER
+}
+// 表头组合策略配置
+const HEADER_STRATEGIES = {
+  'p0001': {
+    modules: ['base', 'person'],
+  },
+  'p0005': {
+    modules: ['base', 'person'],
+    insertions: [
+      { module: 'mechanical', position: 2 }
+    ]
+  },
+  default: {
+    modules: ['base', 'other']
+  }
+}
+// 计算表头
 const computedCloumn = computed(() => {
-  const result =  treeListRef.value?.selectedKeys ==2?[...GENERAL_TABLE_HEADER,...PERSON_PRICE_TABLE_HEADER] :[...GENERAL_TABLE_HEADER,...OTHER_SOURCE_HEADER]
-  return result 
+  const selectedKey = leftSelect.value?.node?leftSelect.value.node.itemTypeCode :leftSelect.value.itemTypeCode
+  const strategy = HEADER_STRATEGIES[selectedKey] || HEADER_STRATEGIES.default
+  console.log('键类型:', typeof selectedKey) 
+  console.log( HEADER_STRATEGIES,'这是啥',strategy);
+  
+  // 组合基础模块
+  let headers = strategy.modules.flatMap(moduleKey =>   
+    HEADER_MODULES[moduleKey] || []
+  )
+
+  // 处理插入项
+  if (strategy.insertions) {
+    strategy.insertions.forEach(({ module, position }) => {
+      const insertHeaders = HEADER_MODULES[module]
+      if (insertHeaders) {
+        headers.splice(
+          Math.min(position, headers.length), 
+          0, 
+          ...insertHeaders
+        )
+      }
+    })
+  }
+console.log(leftSelect.value,'鸟头',headers);
+
+  return headers
 })
+
 const page = ref({
     pageNo: 1,
     pageSize: 10,
@@ -89,7 +129,28 @@ const page = ref({
 });
 const getChooseSelectKey =(val)=> {
   console.log('获取选中的值',val);
-  
+  leftSelect.value = {...val};
+  isShowDetail.value = false
+  getTableData(budgetSearchRef.value.searchKey);
+}
+// 获取左侧树的数据
+const getTreeData = async() => {
+  try {
+    let quotaCatalogId = route.query.id
+    const res = await getBasicUnitPriceTree(quotaCatalogId)
+    if(res.code == 200 && res.data?.length > 0){
+      dataSource.value = res.data;
+      console.log('我就是看看',res.data);
+      
+      // leftSelect.value = res.data[0]
+      // flagCode.value = res.data[0]['code']
+    }else {
+      dataSource.value =[]
+    }
+  } catch (error) {
+    console.log('获取左侧树报错了',error);
+    
+  }
 }
 const handleSearch = (val) => {
     page.value.pageNo = 1;
@@ -107,31 +168,121 @@ const changePage = (val) => {
 };
 // 获取表格数据
 const getTableData = (val) => {
-    let { node, companyName, projectName,itemType,projectCode,isShowDel } = { ...val };
-    // getProjectList({
-    //     itemType,
-    //     node,
-    //     companyName,
-    //     projectName,
-    //     projectCode,
-    //     isShowDel: isShowDel?isShowDel:0,
-    //     pageNo: page.value.pageNo,
-    //     pageSize: page.value.pageSize,
-    //     projectStatus: props.activeKey,
-    // }).then((res) => {
-    //     if (res.code == 200) {
-    //         page.value.total = res.data.total ? res.data.total : 0;
-    //         tableData.value = res.data.list || [];
-    //     }
-    // });
+    loading.value = true;
+    let {pageNo,pageSize} = {...page.value}
+    getBasePriceList({
+        quotaCatalogId:Number(route.query.id),
+        id: leftSelect.value?.node?leftSelect.value.node.id :leftSelect.value.id,
+        unitPriceCode:val.code,
+        unitPriceName:val.name,
+        pageNo,
+        pageSize
+    }).then((res) => {
+        if (res.code == 200) {
+            page.value.total = res.data.total ? res.data.total : 0;
+            tableData.value = res.data.list || [];
+        }else{
+          page.value.total =  0;
+          tableData.value = [];
+        }
+    }).finally(() => {
+      loading.value = false;
+    })
 };
+
+  //查看详情
+const getRowData = (row)=> {
+    isShowDetail.value = true;
+    chooseData.value.parentData= row
+    let flag = chooseData.value.parentData.showListTab? 'lsit' :'basic'
+    handleDetailTabChange(flag)
+}   
 const importFileFlg = ref(false)
 const goPath = () => {
     importFileFlg.value = true;
 }
-onBeforeMount(() => {
+// 上传文件报错
+const problemList =ref([])
+// 上传文件
+const updateFiles = async(val) => {
+  let data = val
+  try {
+    data.append('quotaCatalogId', route.query.id);
+    let res = await importBasePrice(data)
+    if(res.code ==200){
+      if(res.data){
+        getTreeData()
+        tableData.value = [];
+        problemList.value = []
+        message.success('操作成功！');
+        importFileFlg.value = false;
+      }
+        // const failureNames = Object.keys(res.data.failureNames)
+        // let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+        // if (flag) {
+        //     getTreeData()
+        //     tableData.value = [];
+        //     problemList.value = [];
+        //     message.success('操作成功！');
+        //     importFileFlg.value = false;
+        // } else {
+        //     problemList.value = res.data.failureNames
+        //     console.log('提交失败', problemList.value);
+        // }
+    }
+  } catch (error) {
+    
+  }
+}
+// 清单、基本信息tab切换
+const handleDetailTabChange= async(val) =>{
+  let quotaCatalogId = route.query.id;
+  let unitPriceCode = chooseData.value.parentData.unitPriceCode;
+  if(val =='list') {
+    await getBasicUnitPriceDetailData(quotaCatalogId,unitPriceCode)
+  }else {
+    await getBasicPriceInfoByCodeData(quotaCatalogId,unitPriceCode)
+  }
+  
+}
+// 获取基本信息
+const getBasicUnitPriceDetailData = async(quotaCatalogId,unitPriceCode) => {
+  try {
+
+    let res = await getBasicUnitPriceDetail(quotaCatalogId,unitPriceCode)
+    if(res.code == 200 && res.data){
+      chooseData.value.detail = {...res.data};
+    }else {
+    }
+  } catch (error) {
+    
+  }
+}
+// 获取清单信息
+const getBasicPriceInfoByCodeData = async(quotaCatalogId,unitPriceCode) => {
+  try {
+
+    let res = await getBasicPriceInfoByCode(quotaCatalogId,unitPriceCode)
+      if(res.code == 200 && res.data){
+        basicPriceData.value = res.data
+      }else {
+        basicPriceData.value = []
+      }
+    } catch (error) {
+      
+    }
+}
+// 下载文件
+const downTempalte=()=> {
+  let url = TEMPLATE_LINK.wind['price']
+  url && window.open(url);
+}
+onBeforeMount(async() => {
 })
-onMounted(() => {
+onMounted(async () => {
+  await getTreeData()
+  // 初始化右侧表格
+  // getTableData(budgetSearchRef.value.searchKey);
 })
 </script>
 <style scoped lang='scss'>
