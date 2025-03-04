@@ -30,11 +30,18 @@ const OTHER_SOURCE_HEADER= [
         dataIndex: 'scopeMethod',
     },
 ]
-//  机械单价
-const MECHANICAL_PRICE_HEADER = [
+//  通用型号
+const COMMON_PRICE_HEADER = [
     {
         title: '型号',
         dataIndex: 'model',
+    }
+]
+// 机械类别
+const MECHANICAL_PRICE_HEADER = [
+    {
+        title: '类别',
+        dataIndex: 'category',
     }
 ]
 // 通用表头
@@ -205,4 +212,6 @@ export {
     PRICE_BASE_INFO,
     QUOTA_BASE_INFO,
     TEMPLATE_LINK,
+    COMMON_PRICE_HEADER,
+    
 }

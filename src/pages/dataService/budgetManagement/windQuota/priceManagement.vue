@@ -21,11 +21,11 @@
       >
       </table-list>
       <check-base-info
-        :initialTab ="chooseData.showListTab?'list':'basic'"
+        :initialTab ="chooseData.parentData.isExistFlag?'list':'basic'"
         :tableData= "basicPriceData" 
         @tab-change="handleDetailTabChange" 
-        :showListTab="chooseData.showListTab" 
-        :quotaData="chooseData" 
+        :showListTab="chooseData.parentData.isExistFlag ==0?false:true" 
+        :quotaData="chooseData.detail" 
         v-if="isShowDetail" 
         :descriptionItems="PRICE_BASE_INFO">
       </check-base-info>
@@ -46,7 +46,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed,
 import { useRoute, useRouter } from 'vue-router';
 import TreeList from '../components/TreeList.vue';
 import TableList from '@/components/tableList/TableList.vue';
-import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER,MECHANICAL_PRICE_HEADER,PRICE_BASE_INFO,TEMPLATE_LINK} from '../budget';
+import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER,MECHANICAL_PRICE_HEADER,COMMON_PRICE_HEADER,PRICE_BASE_INFO,TEMPLATE_LINK} from '../budget';
 import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
 import ImportFileModal from '../components/ImportFileModal.vue';
 import CheckBaseInfo from '../components/CheckBaseInfo.vue';
@@ -65,16 +65,18 @@ const  fieldNames = ref({
 const isShowDetail = ref(false)
 const treeListRef =ref(null)  
 const loading =ref(false)
-const tableData = ref([{id:1,unit:2222},{id:2,unit:3333}]) // 右侧表格数据
+const tableData = ref([]) // 右侧表格数据
 const budgetSearchRef= ref(null)
 const chooseData = ref({})  // 选中的数据
 const basicPriceData = ref([]) //订单信息数据
-const leftSelect =ref({}) // 右侧表格表头标识
+const leftSelect =ref({}) // 左侧选中的数
+const cloumnFlag = ref('') // 右侧表格计算标志
 // 表头模块配置
 const HEADER_MODULES = {
   "base": GENERAL_TABLE_HEADER,
   "person": PERSON_PRICE_TABLE_HEADER,
   "mechanical": MECHANICAL_PRICE_HEADER,
+  "model": COMMON_PRICE_HEADER,
   "other": OTHER_SOURCE_HEADER
 }
 // 表头组合策略配置
@@ -83,22 +85,24 @@ const HEADER_STRATEGIES = {
     modules: ['base', 'person'],
   },
   'p0005': {
-    modules: ['base', 'person'],
+    modules: ['base', 'other'],
     insertions: [
-      { module: 'mechanical', position: 2 }
+      { module: 'model', position: 2 },
+      { module: 'mechanical', position: 3 },
     ]
   },
   default: {
-    modules: ['base', 'other']
+    modules: ['base', 'other'],
+    insertions: [
+      { module: 'model', position: 2 }
+    ]
   }
 }
 // 计算表头
 const computedCloumn = computed(() => {
-  const selectedKey = leftSelect.value?.node?leftSelect.value.node.itemTypeCode :leftSelect.value.itemTypeCode
+  const selectedKey = cloumnFlag.value
   const strategy = HEADER_STRATEGIES[selectedKey] || HEADER_STRATEGIES.default
-  console.log('键类型:', typeof selectedKey) 
-  console.log( HEADER_STRATEGIES,'这是啥',strategy);
-  
+
   // 组合基础模块
   let headers = strategy.modules.flatMap(moduleKey =>   
     HEADER_MODULES[moduleKey] || []
@@ -117,8 +121,6 @@ const computedCloumn = computed(() => {
       }
     })
   }
-console.log(leftSelect.value,'鸟头',headers);
-
   return headers
 })
 
@@ -129,7 +131,10 @@ const page = ref({
 });
 const getChooseSelectKey =(val)=> {
   console.log('获取选中的值',val);
-  leftSelect.value = {...val};
+  leftSelect.value = {...val}
+  if(val.node.itemTypeCode) {
+    cloumnFlag.value = val.node.itemTypeCode;
+  }
   isShowDetail.value = false
   getTableData(budgetSearchRef.value.searchKey);
 }
@@ -140,10 +145,7 @@ const getTreeData = async() => {
     const res = await getBasicUnitPriceTree(quotaCatalogId)
     if(res.code == 200 && res.data?.length > 0){
       dataSource.value = res.data;
-      console.log('我就是看看',res.data);
-      
-      // leftSelect.value = res.data[0]
-      // flagCode.value = res.data[0]['code']
+      cloumnFlag.value = res.data[0]['itemTypeCode']
     }else {
       dataSource.value =[]
     }
@@ -194,7 +196,7 @@ const getTableData = (val) => {
 const getRowData = (row)=> {
     isShowDetail.value = true;
     chooseData.value.parentData= row
-    let flag = chooseData.value.parentData.showListTab? 'lsit' :'basic'
+    let flag = row.isExistFlag ==1? 'list' :'basic'
     handleDetailTabChange(flag)
 }   
 const importFileFlg = ref(false)
@@ -238,10 +240,11 @@ const updateFiles = async(val) => {
 const handleDetailTabChange= async(val) =>{
   let quotaCatalogId = route.query.id;
   let unitPriceCode = chooseData.value.parentData.unitPriceCode;
+
   if(val =='list') {
-    await getBasicUnitPriceDetailData(quotaCatalogId,unitPriceCode)
-  }else {
     await getBasicPriceInfoByCodeData(quotaCatalogId,unitPriceCode)
+  }else {
+    await getBasicUnitPriceDetailData(quotaCatalogId,unitPriceCode)
   }
   
 }
@@ -263,6 +266,8 @@ const getBasicPriceInfoByCodeData = async(quotaCatalogId,unitPriceCode) => {
   try {
 
     let res = await getBasicPriceInfoByCode(quotaCatalogId,unitPriceCode)
+    console.log('走的清妈',res);
+    
       if(res.code == 200 && res.data){
         basicPriceData.value = res.data
       }else {
@@ -296,6 +301,7 @@ onMounted(async () => {
     flex: 1;
     padding: 20px;
     overflow-x: hidden;
+    margin-left: 20px;
   }
 }
 </style>

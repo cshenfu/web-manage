@@ -105,8 +105,9 @@ const tabConfigs = computed(() => [
 ])
 
 // 可见标签页计算
-const visibleTabs = computed(() => 
-  tabConfigs.value.filter(tab => tab.visible && tab.required())
+const visibleTabs = computed(() => {
+    return tabConfigs.value.filter(tab => tab.visible && tab.required())
+  }
 )
 
 // 自动切换激活标签
@@ -183,7 +184,7 @@ const getItemSpan = (item) => {
 }
 
 :deep(.ant-descriptions-item-label) {
-  width: 100px;
+  min-width: 100px;
   background: #fafafa;
 }
 

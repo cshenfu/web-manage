@@ -48,53 +48,14 @@
   import ImportFileModal from '../components/ImportFileModal.vue';
   import CheckBaseInfo from '../components/CheckBaseInfo.vue';
   import {getQuotaCategoryTree,getQuotaList,getQuotaDetail,getQuotaPriceByCode,importQuota} from '@/api/modules/sourceData/budgetManagement'
-  
+  const route = useRoute()
+  const touter = useRouter()
   const  fieldNames = {
     children: 'children',
     title: 'categoryName',
     key: 'id'
   }
-  const dataSource = ref([
-  {
-        title: '人工单价',
-        key: '2',
-        level: 0,
-        children: []
-      },
-      {
-        title: '陆上风电场工程',
-        key: '1',
-        level: 0,
-        children: [
-          {
-            title: '施工辅助工程',
-            key: '1-1',
-            level: 1,
-            children: [
-              {
-                title: '设备及安装工程',
-                key: '1-1-1',
-                level: 2,
-                children: [
-                  {
-                    title: '发电场设备及安装工程',
-                    key: '1-1-1-1',
-                    level: 3,
-                    children: [
-                      {
-                        title: '表1 风电机组安装',
-                        key: '1-1-1-1-1',
-                        level: 4,
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ])
+  const dataSource = ref([])
   //   展示文件
   const isShowDetail = ref(false)
   const treeListRef =ref(null)  
@@ -119,7 +80,8 @@
       let quotaCatalogId = route.query.id
       const res = await getQuotaCategoryTree(quotaCatalogId)
       if(res.code == 200 && res.data?.length > 0){
-        dataSource.value = res.data
+        dataSource.value = res.data;
+        cloumnFlag.value = res.data[0]['itemTypeCode']
       }else {
         dataSource.value =[]
       }
@@ -238,7 +200,8 @@ const updateFiles = async(val) => {
     
   }
 }
-  onBeforeMount(() => {
+  onBeforeMount(async() => {
+    await getTreeData()
   })
   onMounted(() => {
   })
@@ -254,6 +217,7 @@ const updateFiles = async(val) => {
       flex: 1;
       padding: 20px;
       overflow-x: hidden;
+      margin-left: 10px;
     }
   }
   </style>

@@ -2,7 +2,13 @@
     <div class="tree-menu" v-if="dataSource.length > 0">
         <div class="container" :style="{ width: sidebarWidth + 'px' }" >
             <div class="sidebar" :style="{ width: sidebarWidth + 'px' }">
-                <a-tree class="tree-list-self" v-model:selectedKeys="selectedKeys"  :tree-data="normalizedData" :defaultExpandedKeys="defaultExpandedKeys" @select="onSelect">
+                <a-tree class="tree-list-self"
+                    showLine 
+                    v-model:selectedKeys="selectedKeys"  
+                    :tree-data="normalizedData" 
+                    :defaultExpandedKeys="defaultExpandedKeys"
+                    @expand="expandTree"
+                    @select="onSelect">
                         <template #title="{ title, dataRef }">
                             <a-dropdown :trigger="['contextmenu']">
                                 <span>{{ title }}</span>
@@ -62,7 +68,7 @@
 </template>
 
 <script setup>
-    import { ref, onMounted, onUnmounted, computed } from 'vue';
+    import { ref, onMounted, onUnmounted, computed,watch } from 'vue';
     import { message } from 'ant-design-vue';
     const props = defineProps({
         dataSource: {
@@ -95,9 +101,8 @@
             )
         }
     }
-
+    // 处理数据
     const normalizedData = computed(() => {
-        // 获取合并后的字段配置（包含默认值处理）
         const fields = {
             ...props.customFieldNames
         }
@@ -106,9 +111,10 @@
             )
         return result
     })
+    const expandTree = (key,e)=> {
+        emits('getChooseSelectKey',e)
+    }
     const onSelect = (key,e) => {
-        console.log('点击之后的key',);
-        
       selectedKeys.value = key;
     //  需要其他的值时候，就传e,
       emits('getChooseSelectKey',e)
@@ -172,9 +178,12 @@
       document.removeEventListener('mousemove', resize);
       document.removeEventListener('mouseup', stopResize);
     };
-    onMounted(()=> {
-        selectedKeys.value = props.dataSource && props.dataSource.length > 0 ?[props.dataSource[0].id] :[]
+    watch(()=>props.dataSource,(nl,ol) =>{
+        // selectedKeys.value = props.dataSource && props.dataSource.length > 0 ?[props.dataSource[0].id] :[]
         defaultExpandedKeys.value = props.dataSource && props.dataSource.length > 0 ?[props.dataSource[0].id] :[]
+    },{deep:true,immediate:true})
+    onMounted(()=> {
+        
     })
     onUnmounted(() => {
       document.removeEventListener('mousemove', resize);
