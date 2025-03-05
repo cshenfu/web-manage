@@ -24,17 +24,26 @@
             </div>
         </template>
         </table-list>
-        <check-base-info 
-        :initialTab ="chooseData.showListTab?'list':'basic'"
-        :tableData= "basicPriceData" 
-        @tab-change="handleDetailTabChange" 
-        :showListTab="chooseData.showListTab" 
-        :quotaData="chooseData" 
-        v-if="isShowDetail" 
-        :descriptionItems="PRICE_BASE_INFO"></check-base-info>
+        <check-base-info
+          :key="refreshKey"
+          :initialTab ="chooseData.parentData.isExistFlag?'list':'basic'"
+          :tableData= "basicPriceData" 
+          @tab-change="handleDetailTabChange" 
+          :showListTab="chooseData.parentData.isExistFlag ==0?false:true" 
+          :quotaData="chooseData.detail"
+          :tableColumn="QUOTA_LIST_HEADER"
+          v-if="isShowDetail" 
+          :descriptionItems="QUOTA_BASE_INFO">
+        </check-base-info>
       </div>
       <!-- 导入数据 -->
-      <import-file-modal :componentType ="'detailList'"   :problemList="problemList" v-model:importFileFlg="importFileFlg" v-if="importFileFlg" @updateFiles="updateFiles"></import-file-modal>
+      <import-file-modal 
+        :componentType ="'detailList'"   
+        v-model:problemList="problemList"
+        v-model:importFileFlg="importFileFlg" 
+        v-if="importFileFlg" 
+        @updateFiles="updateFiles">
+      </import-file-modal>
     </div>
   </template>
   
@@ -43,7 +52,7 @@
   import { useRoute, useRouter } from 'vue-router';
   import TreeList from '../components/TreeList.vue';
   import TableList from '@/components/tableList/TableList.vue';
-  import {QUOTA_DETAIL_CLOUMN} from '../budget';
+  import {QUOTA_DETAIL_CLOUMN,QUOTA_BASE_INFO,QUOTA_LIST_HEADER} from '../budget';
   import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
   import ImportFileModal from '../components/ImportFileModal.vue';
   import CheckBaseInfo from '../components/CheckBaseInfo.vue';
@@ -64,6 +73,8 @@
   const budgetSearchRef= ref(null)
   const chooseData = ref({})  // 选中的数据
   const basicPriceData = ref([]) //订单信息数据
+  const leftSelect =ref({}) // 左侧选中的数
+  const refreshKey = ref(0) // 假刷新
   const page = ref({
       pageNo: 1,
       pageSize: 10,
@@ -71,7 +82,9 @@
   });
   const getChooseSelectKey =(val)=> {
     console.log('获取选中的值',val);
+    leftSelect.value = {...val}
     isShowDetail.value = false
+    getTableData(budgetSearchRef.value.searchKey);
     
   }
   // 获取左侧树的数据
@@ -81,7 +94,6 @@
       const res = await getQuotaCategoryTree(quotaCatalogId)
       if(res.code == 200 && res.data?.length > 0){
         dataSource.value = res.data;
-        cloumnFlag.value = res.data[0]['itemTypeCode']
       }else {
         dataSource.value =[]
       }
@@ -109,6 +121,8 @@
     loading.value = true;
     let {pageNo,pageSize} = {...page.value}
     getQuotaList({
+      quotaCatalogId:Number(route.query.id),
+      id: leftSelect.value?.node?leftSelect.value.node.id :leftSelect.value.id,
       quotaCode:val.code,
       quotaName:val.name,
       pageNo,
@@ -128,26 +142,31 @@
 
     //查看详情
   const check = (row)=> {
+    isShowDetail.value = true
+    refreshKey.value++;
     chooseData.value.parentData= row
-    let flag = chooseData.value.parentData.showListTab? 'lsit' :'basic'
+    let flag = row.isExistFlag ==1? 'list' :'basic'
     handleDetailTabChange(flag)
   }
   // 清单、基本信息tab切换
 const handleDetailTabChange= async(val) =>{
+  console.log('进来了额',val);
+  
   let quotaCatalogId = route.query.id;
-  let unitPriceCode = chooseData.value.parentData.unitPriceCode;
+  let quotaCode = chooseData.value.parentData.quotaCode;
   if(val =='list') {
-    await getBasicUnitQuotaDetailData(quotaCatalogId,unitPriceCode)
+    await getBasicQuotafoByCodeData(quotaCatalogId,quotaCode)
+   
   }else {
-    await getBasicQuotafoByCodeData(quotaCatalogId,unitPriceCode)
+    await getBasicUnitQuotaDetailData(quotaCatalogId,quotaCode)
   }
   
 }
 // 获取基本信息
-const getBasicUnitQuotaDetailData = async(quotaCatalogId,unitPriceCode) => {
+const getBasicUnitQuotaDetailData = async(quotaCatalogId,quotaCode) => {
   try {
 
-    let res = await getQuotaDetail(quotaCatalogId,unitPriceCode)
+    let res = await getQuotaDetail(quotaCatalogId,quotaCode)
     if(res.code == 200 && res.data){
       chooseData.value.detail = {...res.data};
     }else {
@@ -157,10 +176,9 @@ const getBasicUnitQuotaDetailData = async(quotaCatalogId,unitPriceCode) => {
   }
 }
 // 获取清单信息
-const getBasicQuotafoByCodeData = async(quotaCatalogId,unitPriceCode) => {
+const getBasicQuotafoByCodeData = async(quotaCatalogId,quotaCode) => {
   try {
-
-    let res = await getQuotaPriceByCode(quotaCatalogId,unitPriceCode)
+    let res = await getQuotaPriceByCode(quotaCatalogId,quotaCode)
       if(res.code == 200 && res.data){
         basicPriceData.value = res.data
       }else {
@@ -170,7 +188,7 @@ const getBasicQuotafoByCodeData = async(quotaCatalogId,unitPriceCode) => {
       
     }
 }
-  const importFileFlg = ref(false)
+const importFileFlg = ref(false)
   const goPath = () => {
       importFileFlg.value = true;
   }
@@ -182,6 +200,13 @@ const updateFiles = async(val) => {
   try {
     data.append('quotaCatalogId', route.query.id);
     let res = await importQuota(data)
+    // if(res.data){
+    //   getTreeData()
+    //   tableData.value = [];
+    //   problemList.value = []
+    //   message.success('操作成功！');
+    //   importFileFlg.value = false;
+    // }
     if(res.code ==200){
         const failureNames = Object.keys(res.data.failureNames)
         let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
@@ -212,7 +237,7 @@ const updateFiles = async(val) => {
     display: flex;
     position: relative;
     .right-content {
-      height: 100%;
+      height: calc(100vh - 120px);
       background-color: #fff;
       flex: 1;
       padding: 20px;

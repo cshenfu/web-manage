@@ -141,24 +141,55 @@ const PRICE_BASE_INFO = [
         span: 3
     }
 ]
+// 清单信息表头
+const QUOTA_LIST_HEADER  = [
+    {
+        title: '编号',
+        dataIndex: 'unitPriceCode',
+    },
+    {
+        title: '费用类型',
+        dataIndex: 'priceType',
+    },
+    {
+        title: '型号',
+        dataIndex: 'model',
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+    },
+    {
+        title: '单价(元)',
+        dataIndex: 'quotaUnitPrice',
+    },
+    {
+        title: '数量',
+        dataIndex: 'quantity',
+    },
+    {
+        title: '小计（元）',
+        dataIndex: 'subtotal',
+    },
+]
 //  定额基本信息
 const QUOTA_BASE_INFO = [
-    { label: '定额编号', field: 'code',span: 3 },
-    { label: '定额名称', field: 'name' },
-    { label: '计量单位', field: 'unit' },
+    { label: '定额编号', field: 'quotaCode',span: 3 },
+    { label: '定额名称', field: 'quotaName',span: 3  },
+    { label: '计量单位', field: 'unit',span: 3  },
     { label: '计量数量', field: 'quantity', format: (v) => Number(v).toFixed(1),span: 3 },
     { 
         label: '适用范围', 
-        field: 'scope',
+        field: 'scopeMethod',
         isLongText: false, // 长文本
-        placeholder: '暂无适用范围信息', // 占位符
+        placeholder: '--', // 占位符
         span: 3
     },
     { 
         label: '工作内容', 
         field: 'workContent',
         isLongText: false,
-        placeholder: '暂无工作内容描述',
+        placeholder: '--',
         span: 3
     },
     { 
@@ -213,5 +244,5 @@ export {
     QUOTA_BASE_INFO,
     TEMPLATE_LINK,
     COMMON_PRICE_HEADER,
-    
+    QUOTA_LIST_HEADER
 }

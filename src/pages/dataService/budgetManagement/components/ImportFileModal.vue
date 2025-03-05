@@ -57,7 +57,7 @@
                 </div>
                 <ul class="problem-list" v-if="computedProblemList.length">
                     <li v-for="(item, index) in computedProblemList" :key="index">
-                        <a-popover overlay-class-name="name-popover-self">
+                        <a-popover overlay-class-name="name-popover-self name-popover-self-large">
                             <template #content>
                                 {{ item.lines }}
                             </template>
@@ -82,11 +82,11 @@
             default: false,
         },
         problemList: {
-            type: Array || Object,
+            type: [Array, Object],
             default: ()=>[] || {}
         }
     });
-    const emits = defineEmits(['updateFiles','downPath']);
+    const emits = defineEmits(['updateFiles','downPath','update:problemList',"update:importFileFlg"]);
     const openTipsImportFileModal = ref(props.importFileFlg);
     watch(
        [ () => props.importFileFlg],
@@ -119,6 +119,7 @@
             message.error('请上传xlsx、xls格式文件');
             return false || Upload.LIST_IGNORE;
         }
+        emits('update:problemList',[]);
         isShowRequire.value = false;
     };
     // 删除文件
@@ -154,7 +155,7 @@
         } else {
             fileList.value = [];
             isShowRequire.value = false;
-            emits('updateList');
+            emits('update:problemList',[]);
             emits('update:importFileFlg',false);
         }
     };
@@ -245,6 +246,8 @@
     }
 
     .problem-list {
+        max-height: 50vh;
+        overflow-y: auto;
         margin-top: 20px;
 
         li {

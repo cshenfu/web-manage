@@ -1,39 +1,39 @@
 <template>
   <div class="quota-detail">
     <div class="header">
-        <div class="title">
-          <span class="code">{{ quotaData?.parentUnitPriceCode }}</span>
-          <span class="name">{{ quotaData?.parentUnitPriceName }}</span>
-        </div>
-        <a-tabs 
-          v-model:activeKey="activeTab"
-          @change="emit('tab-change', $event)"
-        >
-          <!-- 动态渲染清单标签 -->
-          <a-tab-pane 
-            v-if="visibleTabs.some(t => t.key === 'list')"
-            key="list"
-            tab="清单信息"
-          >
-            <slot name="list-tab" />
-          </a-tab-pane>
-
-          <!-- 固定基本信息标签 -->
-          <a-tab-pane 
-            key="basic"
-            tab="基本信息"
-          >
-            <slot name="basic-tab" />
-          </a-tab-pane>
-        </a-tabs>
+      <div class="title">
+        <span class="code">{{ quotaData?.parentUnitPriceCode }}</span>
+        <span class="name">{{ quotaData?.parentUnitPriceName }}</span>
       </div>
+      <a-tabs 
+        v-model:activeKey="activeTab"
+        @change="emit('tab-change', $event)"
+      >
+        <!-- 动态渲染清单标签 -->
+        <a-tab-pane 
+          v-if="visibleTabs.some(t => t.key === 'list')"
+          key="list"
+          tab="清单信息"
+        >
+          <slot name="list-tab" />
+        </a-tab-pane>
+
+        <!-- 固定基本信息标签 -->
+        <a-tab-pane 
+          key="basic"
+          tab="基本信息"
+        >
+          <slot name="basic-tab" />
+        </a-tab-pane>
+      </a-tabs>
+    </div>
       <!--清单信息  -->
       <table-list
         v-if="activeTab =='list'"
         class="user-table"
         :loading="loading"
         :tableData="tableData"
-        :tableColumn="INV_LISTHEADER"
+        :tableColumn="tableColumn"
         :isShowPage ="false"
       >
       </table-list>
@@ -83,6 +83,10 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
+  tableColumn:{
+    type: Array,
+    default:()=>[]
+  }
 })
 const emit = defineEmits(['tab-change'])
 const loading = ref(false)

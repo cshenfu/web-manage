@@ -21,19 +21,21 @@
       >
       </table-list>
       <check-base-info
+        :key="refreshKey"
         :initialTab ="chooseData.parentData.isExistFlag?'list':'basic'"
         :tableData= "basicPriceData" 
         @tab-change="handleDetailTabChange" 
         :showListTab="chooseData.parentData.isExistFlag ==0?false:true" 
-        :quotaData="chooseData.detail" 
+        :quotaData="chooseData.detail"
+        :tableColumn="INV_LISTHEADER"
         v-if="isShowDetail" 
         :descriptionItems="PRICE_BASE_INFO">
       </check-base-info>
     </div>
     <!-- 导入数据 -->
-    <import-file-modal 
+    <import-file-modal
       :componentType="'priceManage'" 
-      :problemList="problemList" 
+      v-model:problemList="problemList" 
       v-model:importFileFlg="importFileFlg" 
       v-if="importFileFlg"
       @downPath="downTempalte"
@@ -46,7 +48,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed,
 import { useRoute, useRouter } from 'vue-router';
 import TreeList from '../components/TreeList.vue';
 import TableList from '@/components/tableList/TableList.vue';
-import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER,MECHANICAL_PRICE_HEADER,COMMON_PRICE_HEADER,PRICE_BASE_INFO,TEMPLATE_LINK} from '../budget';
+import {PERSON_PRICE_TABLE_HEADER,GENERAL_TABLE_HEADER,OTHER_SOURCE_HEADER,MECHANICAL_PRICE_HEADER,COMMON_PRICE_HEADER,PRICE_BASE_INFO,TEMPLATE_LINK,INV_LISTHEADER} from '../budget';
 import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
 import ImportFileModal from '../components/ImportFileModal.vue';
 import CheckBaseInfo from '../components/CheckBaseInfo.vue';
@@ -71,6 +73,7 @@ const chooseData = ref({})  // 选中的数据
 const basicPriceData = ref([]) //订单信息数据
 const leftSelect =ref({}) // 左侧选中的数
 const cloumnFlag = ref('') // 右侧表格计算标志
+const refreshKey = ref(0) // 假刷新
 // 表头模块配置
 const HEADER_MODULES = {
   "base": GENERAL_TABLE_HEADER,
@@ -130,7 +133,6 @@ const page = ref({
     total: 0,
 });
 const getChooseSelectKey =(val)=> {
-  console.log('获取选中的值',val);
   leftSelect.value = {...val}
   if(val.node.itemTypeCode) {
     cloumnFlag.value = val.node.itemTypeCode;
@@ -148,6 +150,7 @@ const getTreeData = async() => {
       cloumnFlag.value = res.data[0]['itemTypeCode']
     }else {
       dataSource.value =[]
+      cloumnFlag.value =''
     }
   } catch (error) {
     console.log('获取左侧树报错了',error);
@@ -195,8 +198,9 @@ const getTableData = (val) => {
   //查看详情
 const getRowData = (row)=> {
     isShowDetail.value = true;
-    chooseData.value.parentData= row
-    let flag = row.isExistFlag ==1? 'list' :'basic'
+    chooseData.value.parentData= row;
+    let flag = row.isExistFlag ==1? 'list' :'basic';
+    refreshKey.value++;
     handleDetailTabChange(flag)
 }   
 const importFileFlg = ref(false)
@@ -212,25 +216,25 @@ const updateFiles = async(val) => {
     data.append('quotaCatalogId', route.query.id);
     let res = await importBasePrice(data)
     if(res.code ==200){
-      if(res.data){
-        getTreeData()
-        tableData.value = [];
-        problemList.value = []
-        message.success('操作成功！');
-        importFileFlg.value = false;
-      }
-        // const failureNames = Object.keys(res.data.failureNames)
-        // let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
-        // if (flag) {
-        //     getTreeData()
-        //     tableData.value = [];
-        //     problemList.value = [];
-        //     message.success('操作成功！');
-        //     importFileFlg.value = false;
-        // } else {
-        //     problemList.value = res.data.failureNames
-        //     console.log('提交失败', problemList.value);
-        // }
+      // if(res.data){
+      //   getTreeData()
+      //   tableData.value = [];
+      //   problemList.value = []
+      //   message.success('操作成功！');
+      //   importFileFlg.value = false;
+      // }
+        const failureNames = Object.keys(res.data.failureNames)
+        let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+        if (flag) {
+            getTreeData()
+            tableData.value = [];
+            problemList.value = [];
+            message.success('操作成功！');
+            importFileFlg.value = false;
+        } else {
+            problemList.value = res.data.failureNames
+            console.log('提交失败', problemList.value);
+        }
     }
   } catch (error) {
     
@@ -266,8 +270,6 @@ const getBasicPriceInfoByCodeData = async(quotaCatalogId,unitPriceCode) => {
   try {
 
     let res = await getBasicPriceInfoByCode(quotaCatalogId,unitPriceCode)
-    console.log('走的清妈',res);
-    
       if(res.code == 200 && res.data){
         basicPriceData.value = res.data
       }else {
@@ -296,7 +298,7 @@ onMounted(async () => {
   display: flex;
   position: relative;
   .right-content {
-    height: 100%;
+    height: calc(100vh - 120px);
     background-color: #fff;
     flex: 1;
     padding: 20px;
