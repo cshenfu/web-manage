@@ -109,7 +109,7 @@
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <!-- <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span> -->
-                        <template v-if="record.itemType == 1 || record.itemType == 3 || record.itemType == 4">
+                        <template v-if="record.itemType !== 2">
                             <span class="operation-btn-item"  @click.stop="download(record, 3)">资源管理</span>
                         </template>
                         <template v-if="record.itemType == 2">
