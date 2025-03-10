@@ -66,8 +66,7 @@ const removeEmpty = (obj) => {
     return obj;
 };
 // 根据searchKey.rangeType获取相对应的省的数据、省市的数据、省市区的数据
-const filterAreaInfo = (type,val) => {   
-    console.log(type); 
+const filterAreaInfo = (type,val) => {    
     let result = [];
     switch (type) {
         case 0:

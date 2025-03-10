@@ -16,10 +16,10 @@
         </ul>
     </div>
     <div class="fixed-group">
-        <a-button type="primary" ghost @click="importFile">
+        <!-- <a-button type="primary" ghost @click="importFile">
             <iconpark-icon name="daoru"></iconpark-icon>
             导入数据
-        </a-button>
+        </a-button> -->
         <a-button type="primary" style="margin-left: 16px" @click="add">
             <iconpark-icon name="xinzeng"></iconpark-icon>
             新增数据
@@ -145,7 +145,7 @@ const openDropDown = (open, type) => {
     isSelectOpen.value[type] = open;
 };
 const changeAreaData = (val) => {
-    // areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
+    areaCodeOptions.value = filterAreaInfo(val * 1, areaCodeData.value);
     searchKey.value.affiliationCode = []
     mitt.emit('handleSearch', searchKey.value)
 };
@@ -153,7 +153,7 @@ onMounted(async () => {
     try {
         const res = await getProvince();
         if (res.code === 200) {
-            // areaCodeData.value = res.data?.subList;
+            areaCodeData.value = res.data?.subList;
             // areaCodeOptions.value = filterAreaInfo(1, areaCodeData.value);
             areaCodeOptions.value =res.data?.subList;
         }

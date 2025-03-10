@@ -30,7 +30,7 @@
             :tipType="'danger'"
             class="tip-content-modal"
             :okText="'确定删除'"
-            :openTipsModal.sync="openTipsClimateModal"
+            v-model:openTipsModal="openTipsClimateModal"
             @handleChangeFileModal="handleChangeClose"
         >
             <template #contentBody>
@@ -54,7 +54,7 @@
         RAIN_FALL_TABLE_LIST_CLOUMN,
         DUST_STORM_TABLE_LIST_CLOUMN,
         WIND_SPEED_TABLE_LIST_CLOUMN,
-        FOG_TABLE_LIST_CLOUMN
+        HAIL_TABLE_LIST_CLOUMN
     } from './allList';
     import { message } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -70,9 +70,15 @@
         deleteDryRain,
         deleteTemperature,
         getSnowPressureList,
+        deleteSnowPressure,
         getRainFallList,
+        deleteRainFall,
         getDustStormList,
-        getFogList
+        deleteDustStorm,
+        getWindSpeedList,
+        deleteWindSpeed,
+        getHailList,
+        deleteHail,
     } from "@/api/modules/climate";
     import dayjs from 'dayjs';
     const props = defineProps({
@@ -87,7 +93,7 @@
         6:  RAIN_FALL_TABLE_LIST_CLOUMN,
         7:  DUST_STORM_TABLE_LIST_CLOUMN,
         8:  WIND_SPEED_TABLE_LIST_CLOUMN,
-        9:  FOG_TABLE_LIST_CLOUMN,
+        9:  HAIL_TABLE_LIST_CLOUMN,
     };
     const router = useRouter();
     const tableData = ref([])
@@ -179,11 +185,8 @@
                 case 8:
                     res = await getWindSpeedList(params)
                     break;
-                case 8:
-                    res = await getWindSpeedList(params)
-                    break;
                 case 9:
-                    res = await getFogList(params)
+                    res = await getHailList(params)
                     break;
             }
             if(res.data.list?.length  > 0) {
@@ -194,8 +197,10 @@
                 page.value.total = 0
             }
         } catch (error) {
-            message.error(error.msg)
-            tableData.value = [{id:111,rainFall:'100'}]
+            console.log('错误',error);
+            
+            tableData.value = []
+            page.value.total = 0
         }
     }
     // 更改日期格式
@@ -247,6 +252,21 @@
                 case 4:
                     res =  await deleteWindPressure(chooseSelectData.value.id)
                     break;
+                case 5:
+                    res = await deleteSnowPressure(chooseSelectData.value.id)
+                    break;
+                case 6:
+                    res = await deleteRainFall(chooseSelectData.value.id)
+                    break;     
+                case 7:
+                    res = await deleteDustStorm(chooseSelectData.value.id)
+                    break;     
+                case 8:
+                    res = await deleteWindSpeed(chooseSelectData.value.id)
+                    break;     
+                case 9:
+                    res = await deleteHail(chooseSelectData.value.id)
+                    break;     
             }
             if(res.data) {
                 message.success('删除成功')
@@ -272,6 +292,9 @@
             resetSearch(val);
         });
         mitt.on('updateListData', (val) => {
+            initColumn(val)
+            console.log('导入更新',searchKey.value);
+            
             getTableData(searchKey.value);
         });
     }

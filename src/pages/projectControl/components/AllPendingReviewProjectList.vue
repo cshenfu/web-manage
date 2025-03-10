@@ -34,8 +34,8 @@
                 <div class="operation-btn">
                     <template v-if="activeKey == 7">
                         <span class="operation-btn-item"  @click.stop="checkFile(record)">审核通过</span>
-                        <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源管理</span>
+                        <template v-if="record.itemType !== 2 ">
+                            <span class="operation-btn-item"  @click.stop="download(record, 3)">资源管理</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
@@ -183,6 +183,7 @@
         deleteProject,
         replaceReport,
         getReviseListPage,
+        continueProject,
     } from '@/api/modules/projectManage';
     import {getCertificate} from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
@@ -252,22 +253,12 @@
         },
         {},
     );
-    // 表格
-    const getRowData = (row) => {
-        sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = row.itemType ==1? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
-        router.push({
-            path: path,
-            query: {
-                id: row.id,
-            },
-        });
-    };
+
     // 获取页面分页
     const changePage = (val) => {
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(projectListRef.value.searchKey);
+        getTableData();
     };
     const showContent = computed(()=> {
         return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
@@ -411,7 +402,11 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        let data = {
+            projectId: currentSelectData.value.id,
+            reason: currentSelectData.value.reason
+        }
+        deleteProject(data).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData();
@@ -455,7 +450,7 @@
             let res = await updateStatus(record.id)
             if(res.data) {
                 message.success('审核通过')
-                getTableData(projectListRef.value.searchKey);
+                getTableData();
             }
 
         }catch(err) {
@@ -659,19 +654,24 @@
     }
     // 继续计算
     const continueComputedBtn = (val)=> {
-        console.log('继续计算',val);
+        continueProject(val.id).then((res) => {
+            if (res.code == 200) {
+                message.success('继续计算开启成功');
+                getTableData();
+            }
+        });
     }
     onBeforeMount(() => {});
     onMounted(() => {
         getTableData();
     });
     onActivated(() => {
-        getTableData();
+        // getTableData();
     })
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 0px 0px 48px 0 !important;
+        // padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;

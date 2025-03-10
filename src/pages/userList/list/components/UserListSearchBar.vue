@@ -128,6 +128,11 @@
                 :options="companyTypeOptions"
                 @updateSearch="handleSearch"
             ></select-search>
+            <select-search-agent-name 
+                ref="selectAgentNameRef"
+                @updateSearchList="(val)=>handleSearch(val)"
+            >
+            </select-search-agent-name>
         </a-flex>
     </SearchBar>
 </template>
@@ -136,9 +141,11 @@
     import SearchBar from '@/components/searchBar/SearchBar';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue'; 
     import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
+    import SelectSearchAgentName from '@/components/selectSearch/SelectSearchAgentName.vue';
     import { reactive,ref,onMounted } from 'vue';
     import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,BIND_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS} from '../../user'
     import { getProvince, } from '@/api/modules/public';
+    import {getAllAgentList} from '@/api/modules/agentManagement/agentList.js'
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     // 用户状态
     const stopUseOptions = STOP_USER_STATUS_OPTIONS;
@@ -152,8 +159,11 @@
     const useTypeOptions = USE_TYPE_OPTIONS
     // 绑定状态
     const bindTypeOptions = BIND_TYPE_OPTIONS
+
     // 用户列表
     const selectCompanyNameRef = ref(null)
+    // 代理列表
+    const selectAgentNameRef = ref(null)
     const searchKey = reactive({
         areaCode: [],
         companyname: null,
@@ -167,6 +177,7 @@
         companyCode: '',
         accountManagerName: '',
         accountManagerTel:'',
+        agentId:null
     });
     const dateFormat = 'YYYY-MM-DD';
     const dateFormatAll = 'YYYY-MM-DD HH:mm:ss';
@@ -198,8 +209,10 @@
         }
         searchKey.dateTime = []
         selectCompanyNameRef.value.clearSearch()
+        selectAgentNameRef.value.clearSearch()
         emit('resetSearch', searchKey);
     };
+
     defineExpose({
         searchKey,
     });

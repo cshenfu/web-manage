@@ -105,7 +105,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from
 import { useRoute, useRouter } from 'vue-router';
 import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
 import Upload from '@/components/upload/Upload.vue';
-import {addWindPressure,getWindPressureDetail,updateWindPressure} from "@/api/modules/climate";
+import {addSnow,getSnowDetail,updateSnow} from "@/api/modules/climate";
 import {message} from 'ant-design-vue';
 const props = defineProps({
     selectData:{
@@ -193,7 +193,7 @@ const resetForm = () => {
 
 onMounted(() => { 
     if(isAddOrEdit.value){
-        getWindPressureDetailData()
+        getSnowPressureDetailData()
     }
 });
 const saveData = () => {
@@ -211,7 +211,7 @@ const submitData = async()=> {
     try{
         let {dataType, n10, n50, n100,remark} = formState.value;
         let params = {
-            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            areaCode:props.selectData.code[props.selectData.code.length - 1],
             dataType,
             n10,
             n50,
@@ -219,9 +219,10 @@ const submitData = async()=> {
             remark
         }
         if(route.query.id){
-            params.id = formState.value.id
+            params.id = formState.value.id,
+            delete params.areaCode
         }
-        let res = isAddOrEdit.value ? await updateWindPressure(params) : await addWindPressure(params)
+        let res = isAddOrEdit.value ? await updateSnow(params) : await addSnow(params)
         if(res.code ==200 && res.data) {
             message.success('提交成功');
             windPressureRef.value.resetFields();
@@ -234,12 +235,11 @@ const submitData = async()=> {
     }
 }
 // 获取详情
-const getWindPressureDetailData = async()=> {
+const getSnowPressureDetailData = async()=> {
     try{
-        let res = await getWindPressureDetail(route.query.id)
+        let res = await getSnowDetail(route.query.id)
         if(res.code ==200 && res.data) {
             let {dataType, n10, n50, n100, remark,areaCode} = res.data;
-            // Todo 需要联调字段回显
             formState.value = {
                 id: res.data.id,
                 dataType,

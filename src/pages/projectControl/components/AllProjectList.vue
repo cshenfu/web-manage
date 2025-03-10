@@ -1,6 +1,7 @@
 <template>
     <div class="user-list ">
         <project-list-search-bar
+            :componentType="'wind'"
             ref="projectListRef"
             @handleSearch="handleSearch"
             @resetSearch="resetSearch"
@@ -64,6 +65,14 @@
                     <div class="ellipsis-text-name">{{ record.reason }}</div>
                 </a-popover>
             </template>
+            <template #isDel="{ record }">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.deleteReason }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
+                </a-popover>
+            </template>
             <template #createTime="{ record }">
                 <div
                     >{{
@@ -86,11 +95,13 @@
                 <div class="operation-btn">
                     <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <!-- Todo 没有联调 -->
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
                         <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span>
                     </template>
                     <template v-if="record.projectStatus == 5">
                         <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <!-- Todo有接口，但不知道有没有用 -->
                         <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
                     </template>
                     <template v-if="record.projectStatus == 6">
@@ -98,8 +109,8 @@
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <!-- <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span> -->
-                        <template v-if="record.itemType == 1 || record.itemType == 3">
-                            <span class="operation-btn-item" v-if="record.itemType == 1 || record.itemType == 3" @click.stop="download(record, 3)">资源管理</span>
+                        <template v-if="record.itemType !== 2">
+                            <span class="operation-btn-item"  @click.stop="download(record, 3)">资源管理</span>
                         </template>
                         <template v-if="record.itemType == 2">
                             <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
@@ -308,13 +319,14 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName,itemType,projectCode } = { ...val };
+        let { node, companyName, projectName,itemType,projectCode,isShowDel } = { ...val };
         getProjectList({
             itemType,
             node,
             companyName,
             projectName,
             projectCode,
+            isShowDel: isShowDel?isShowDel:0,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
@@ -339,7 +351,7 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = row.itemType ==1? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
+        let path = (row.itemType ==1 || row.itemType ==4)? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
         router.push({
             path: path,
             query: {
@@ -503,7 +515,11 @@
     }
     // 提交删除项目
     const submitDelProject =()=> {
-        deleteProject(currentSelectData.value.id).then(res => {
+        let data = {
+            projectId: currentSelectData.value.id,
+            reason: currentSelectData.value.reason
+        }
+        deleteProject(data).then(res => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(projectListRef.value.searchKey);
@@ -764,7 +780,7 @@
 </script>
 <style scoped lang="scss">
     .user-list {
-        padding: 0px 0px 48px 0 !important;
+        // padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;
             padding: 0 8px;

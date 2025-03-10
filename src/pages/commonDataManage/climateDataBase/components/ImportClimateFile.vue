@@ -12,7 +12,7 @@
                     <span>数据类型</span>
                     <a-radio-group v-model:value="dataType" :options="plainOptions" />
                 </div>
-                <template v-if="!problemList.length">
+                <div >
                     <div class="tuning-example"  @click="downTemplate">导入前请先下载数据模版，<span>下载模版</span></div>
                     <a-upload class="content-add-upload" name="file" :maxCount="1" :showUploadList="false"
                         v-model:file-list="fileList" :customRequest="customRequest" :before-upload="beforeUpload"
@@ -23,7 +23,7 @@
                         </div>
                     </a-upload>
                     <span v-show="isShowRequire" class="content-add-tip">请上传导入文件</span>
-                    <div class="tips-memo content-add-tip"> 说明：导入基于设备编号，相同设备编号会进行数据覆盖</div>
+                    <div class="tips-memo content-add-tip"> 说明：导入相同省市区数据会进行数据覆盖</div>
                     <ul v-if="fileList.length">
                         <li v-for="(file, fileIndex) in fileList" :key="fileIndex" class="file-list">
                             <iconpark-icon name="qitawenjian"></iconpark-icon>
@@ -31,10 +31,10 @@
                             <iconpark-icon @click="delFile(fileIndex)" class="file-del-icon" name="shanchu"></iconpark-icon>
                         </li>
                     </ul>
-                </template>
-                <ul class="problem-list" v-if="problemList.length">
+                </div>
+                <!-- <ul class="problem-list" v-if="problemList.length">
                     <li v-for="(item, index) in problemList" :key="index">{{ item.problem }}</li>
-                </ul>
+                </ul> -->
             </template>
         </tips-modal>
     </div>
@@ -49,6 +49,15 @@ import { message, Upload } from 'ant-design-vue';
 import mitt from '@/utils/eventBus';
 import  {useObsUpload } from '@/components/obsClient/obsUpload'
 import  {importClimateData} from '@/api/modules/commonDataManage'
+import {
+    batchImportDryRain,
+    batchImportTemperature,
+    batchImportSnow,
+    batchImportRainFall,
+    batchImportDustStorm,
+    batchImportWindSpeed,
+    batchImportHail
+} from '@/api/modules/climate'
 import {PLAIN_OPTIONS} from '../climateDataBase'
 const props = defineProps({
     importFileFlg: {
@@ -63,18 +72,16 @@ watch(() => props.importFileFlg, (val) => {
 });
 const dataType = ref(1);
 const plainOptions = PLAIN_OPTIONS;
-// const templateUrl = {
-//     1:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-雷暴模版.xlsx',
-//     2:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-酸雨模版.xlsx',
-//     3:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-温度模版.xlsx',
-//     4:'https://whln-public.obs.cn-north-4.myhuaweicloud.com/climate/气候数据-风压模版.xlsx',
-// }
 const templateUrl = {
     1: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雷暴模版.xlsx',
     2: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-酸雨模版.xlsx',
     3: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-温度模版.xlsx',
     4: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-风压模版.xlsx',
-    5: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雪压模版.xlsx'
+    5: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雪压模版.xlsx',
+    6: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-降水量模版.xlsx',
+    7: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-沙尘模版.xlsx',
+    8: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-风速模版.xlsx',
+    9: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-冰雹模版.xlsx',
 }
 const fileList = ref([]);
 const isShowRequire = ref(false);
@@ -133,40 +140,93 @@ const handleChangeClose = (val) => {
     }
 };
 const submitFile = async() => {
-    // setTimeout(() => {
-    //     fileList.value = [];
-    //     contentTip.value = '系统检测到以下数据有问题，请调整后重新上传'
-    //     problemList.value = [{
-    //         name: '设备型号',
-    //         problem: '设备型号不能为空',
-    //         index: 0
-    //     }];
-    //     console.log('problemList', problemList.value);
-    // }, 3000);
     const formData = new FormData();
-    formData.append('file', fileList.value[0].file);
+    formData.append('file', fileList.value[0].originFileObj);
     try {
-        let res = await importClimateData(formData)
+        // let res = await importClimateData(formData)
+        let res = await baseStaticFn(formData,dataType.value)
+        if(res.code ==200){
+            const failureNames = Object.keys(res.data.failureNames)
+            let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+            if (flag) {
+                dataType.value = 1
+                fileList.value = [];
+                isShowRequire.value = false;
+                message.success('操作成功！');
+                mitt.emit('updateListData',dataType.value);
+                emit('update:importFileFlg', false)
+            } else {
+                problemList.value = showFileErrorInfo(res.data.failureNames)
+                console.log('提交失败', problemList.value);
+            }
+        }
+
     }catch(err){
         console.log('报错');
         
     }
-    mitt.emit('updateListData',dataType.value);
-    dataType.value = 1
-    fileList.value = [];
-    isShowRequire.value = false;
-    emit('update:importFileFlg', false)
-
+}
+const showFileErrorInfo = (obj) => {
+    let countMap = {};
+    for (let key in obj) {
+        if (obj.hasOwnProperty(key)) {
+            let value = obj[key];
+            if (countMap[value]) {
+                countMap[value].count++;
+                countMap[value].lines.push(key);
+            } else {
+                countMap[value] = { problem: value, count: 1, lines: [key] };
+            }
+        }
+    }
+    let result = Object.values(countMap);
+    return result
+};
+// 区分导入类型
+const  baseStaticFn = async(params,type)=> {
+    let res 
+    try {
+        switch (type) {
+            // Todo 后端没有给接口
+            // case 1:
+            //     res = await getThunderstormList(params)
+            //     break;
+            case 2:
+                res = await batchImportDryRain(params)
+                break;
+            case 3:
+                res = await batchImportTemperature(params)
+                break;
+            // case 4:
+            //     res = await getWindPressureList(params)
+            //     break;
+            case 5:
+                res = await batchImportSnow(params)
+                break;
+            case 6:
+                res = await batchImportRainFall(params)
+                break;
+            case 7:
+                res = await batchImportDustStorm(params)
+                break;
+            case 8:
+                res = await batchImportWindSpeed(params)
+                break;
+            case 9:
+                res = await batchImportHail(params)
+                break;
+        }
+    } catch (error) {
+    }
+    return res
 }
 // 下载模版
 const downTemplate = ()=> {
     window.open(templateUrl[dataType.value])
 }
 onBeforeMount(() => {
-    //console.log('2.组件挂载页面之前执行----onBeforeMount')
 });
 onMounted(() => {
-    //console.log('3.-组件挂载到页面之后执行-------onMounted')
 });
 
 defineExpose({});

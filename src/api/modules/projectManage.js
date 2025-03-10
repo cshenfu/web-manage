@@ -15,6 +15,10 @@ export async function againProject(data) {
 export async function restartProject(data) {
     return await publicService.put('/admin-api/wind/project/restart/' + data);
 }
+// 继续计算
+export async function continueProject(id) {
+    return await publicService.put(`/admin-api/wind/project/revise/goon/${id}`);
+}
 // 终止计算
 export async function stopProject(data) {
     return await publicService.put('/admin-api/wind/project/stop' , data);
@@ -32,8 +36,8 @@ export async function updateStatus(data) {
     return await publicService.put(`/admin-api/wind/project/update-status/${data}`);
 }
 // 项目删除
-export async function deleteProject(projectId) {
-    return await publicService.del('/admin-api/wind/project/delete/' + projectId);
+export async function deleteProject(data) {
+    return await publicService.post(`/admin-api/wind/project/delete`,data,{__isModifyHeader:true});
 }
 // 报告替换
 export async function replaceReport(data) {
@@ -50,4 +54,20 @@ export async function getReviseDetail (projectId) {
 // 项目发电量调整
 export async function updateRevise(data) {
     return await publicService.put(`/admin-api/wind/project/revise/update`,data);
+}
+// 任务队列列表
+export async function getQueueList(data) {
+    return await publicService.post('/admin-api/basic/queue/admin/queueList', data);
+}
+// 重新发送
+export async function resendTask(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/restartRemoveQueueList/${data.reverseAppCode}/${data.projectId}`);
+}
+// 置顶
+export async function topUpQueue(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/setElementToTo/${data.reverseAppCode}/${data.projectId}`);
+}
+// 删除任务
+export async function deleteTask(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/removeAppLock/${data.reverseAppCode}/${data.projectId}`);
 }

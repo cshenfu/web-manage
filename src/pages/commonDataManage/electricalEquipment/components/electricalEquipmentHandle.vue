@@ -296,7 +296,7 @@
     const route = useRoute();
     const uploadImgEle = ref();
     onBeforeMount(async () => {
-        sessionStorage.setItem('obsPath', 'company/user');
+        sessionStorage.setItem('obsPath', 'company/user/');
         await getProvince()
             .then((res) => {
                 if (res.code === 200) {

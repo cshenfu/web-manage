@@ -10,20 +10,20 @@
                 layout="vertical" :model="formState">
                 <a-row>
                     <a-col :span="12">
-                            <a-form-item label="降水量mm" name="rain">
+                            <a-form-item label="降水量mm" name="rainfall">
                                 <a-input-number style="width: 424px" :controls="false" placeholder="请输入降水量mm"
-                                    class="right-input" v-model:value="formState.rain" addon-after="mm"></a-input-number>
+                                    class="right-input" v-model:value="formState.rainfall" addon-after="mm"></a-input-number>
                             </a-form-item>
                         </a-col>
                     <a-col :span="12">
-                        <a-form-item name="remark" label="来源">
-                            <a-input style="width: 424px"  v-model:value.trim="formState.remark"
+                        <a-form-item name="remarks" label="来源">
+                            <a-input style="width: 424px"  v-model:value.trim="formState.remarks"
                             placeholder="请输入来源"></a-input>
                         </a-form-item>
                         <!-- <a-row>
                             <a-col :span="24">
-                                <div v-for="(item, index) in formState.remark" :key="index">
-                                    <a-form-item :name="['remark', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
+                                <div v-for="(item, index) in formState.remarks" :key="index">
+                                    <a-form-item :name="['remarks', index]" :label="index == 0 ? '数据来源' : ''" :rules="[
                                         {
                                             required: false,
                                             trigger: 'blur',
@@ -40,7 +40,7 @@
                                                 <template #tip>
                                                     <div class="tip-content">
                                                         <div class="tip-content-add">
-                                                            <a-form-item :name="['remark', index]">
+                                                            <a-form-item :name="['remarks', index]">
                                                                 <a-input placeholder="请输入图片名称" @blur="(e) =>
                                                                         saveIndex(
                                                                             e,
@@ -51,11 +51,11 @@
                                                                     style="width: 356px"></a-input>
                                                             </a-form-item>
                                                             <iconpark-icon class="add-icon" name="shanjian" size="16"
-                                                                @click="deleteMap(index, 'source')" v-show="formState.remark.length > 1
+                                                                @click="deleteMap(index, 'source')" v-show="formState.remarks.length > 1
                                                                     "></iconpark-icon>
                                                             <iconpark-icon class="add-icon" name="tianjia" size="16"
                                                                 @click="addMap('source')" v-show="index ==
-                                                                    formState.remark.length - 1
+                                                                    formState.remarks.length - 1
                                                                     "></iconpark-icon>
                                                         </div>
 
@@ -71,7 +71,6 @@
                         </a-row> -->
                     </a-col>
                 </a-row>
-
                 <a-form-item style="text-align: center" class="footer-list">
                     <a-button class="handle-button" @click="resetForm"> 取消 </a-button>
                     <a-button class="handle-button" type="primary" @click="saveData">保存</a-button>
@@ -86,7 +85,7 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from
 import { useRoute, useRouter } from 'vue-router';
 import CommonAddDataHeader from '@/components/linkage/CommonAddDataHeader';
 import Upload from '@/components/upload/Upload.vue';
-import {addWindPressure,getWindPressureDetail,updateWindPressure} from "@/api/modules/climate";
+import {addRainFall,getRainFallDetail,updateRainFall} from "@/api/modules/climate";
 import {message} from 'ant-design-vue';
 const props = defineProps({
     selectData:{
@@ -134,32 +133,32 @@ const validateFileName = (rule, value, callback) => {
 };
 const formState = ref({
     dataType: 0,
-    rain:'',
-    remark:'',
+    rainfall:'',
+    remarks:'',
 });
 const saveIndex = (e, index, type) => {
-    rainFallRef.value.validateFields([['remark', index]]);
+    rainFallRef.value.validateFields([['remarks', index]]);
 };
 const rules = {
-    rain: [{ required: true, message: '请输入降水量mm', trigger: 'blur' }],
-    remark:[{required: false, message: '请输入来源', trigger: 'blur'}]
+    rainfall: [{ required: true, message: '请输入降水量mm', trigger: 'blur' }],
+    remarks:[{required: false, message: '请输入来源', trigger: 'blur'}]
 };
 
 // 新增分布图
 const addMap = (type) => {
-    formState.value.remark.push({
+    formState.value.remarks.push({
         data: [],
         fileName: '',
     });
 };
 // 删除分布图
 const deleteMap = (index, type) => {
-    formState.value.remark.splice(index, 1);
+    formState.value.remarks.splice(index, 1);
 };
 // 获取文件
 const getUploadFile = (val, index, type) => {
-    formState.value.remark[index]['data'] = val;
-    rainFallRef.value.validateFields([['remark', index]]);
+    formState.value.remarks[index]['data'] = val;
+    rainFallRef.value.validateFields([['remarks', index]]);
 };
 
 // 重置表单
@@ -170,7 +169,7 @@ const resetForm = () => {
 
 onMounted(() => { 
     if(isAddOrEdit.value){
-        getWindPressureDetailData()
+        getRainFallDetailData()
     }
 });
 const saveData = () => {
@@ -186,47 +185,43 @@ const saveData = () => {
 // 提交数据
 const submitData = async()=> {
     try{
-        let {dataType, n10, n50, n100,remark} = formState.value;
+        let {dataType,rainfall,remarks} = formState.value;
         let params = {
-            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            affiliationCode: props.selectData.code[props.selectData.code.length - 1],
             dataType,
-            n10,
-            n50,
-            n100,
-            remark
+            rainfall,
+            remarks
         }
         if(route.query.id){
             params.id = formState.value.id
+            delete params.affiliationCode
         }
-        let res = isAddOrEdit.value ? await updateWindPressure(params) : await addWindPressure(params)
+        let res = isAddOrEdit.value ? await updateRainFall(params) : await addRainFall(params)
         if(res.code ==200 && res.data) {
             message.success('提交成功');
             rainFallRef.value.resetFields();
             router.go(-1)
         }else {
-            message.error(res.msg);
+            // message.error(res.msg);
         }
     }catch(error){
 
     }
 }
 // 获取详情
-const getWindPressureDetailData = async()=> {
+const getRainFallDetailData = async()=> {
     try{
-        let res = await getWindPressureDetail(route.query.id)
+        let res = await getRainFallDetail(route.query.id)
         if(res.code ==200 && res.data) {
-            let {dataType, n10, n50, n100, remark,areaCode} = res.data;
+            let {dataType,rainfall, remarks} = res.data;
             // Todo 需要联调字段回显
             formState.value = {
                 id: res.data.id,
                 dataType,
-                n10,
-                n50,
-                n100,
-                areaCode,
-                remark
+                rainfall,
+                remarks
             }
-            editSelectData.value.provice = res.data.areaName;
+            editSelectData.value.provice = res.data.areaNameStr;
         }
     }catch(error){
 

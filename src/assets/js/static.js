@@ -43,7 +43,7 @@ const operationCenterData = [
   },
   {
     title: '风电项目',
-    icon: 'xiangmuguankong',
+    icon: 'fengdian-fe869311',
     key: 'project',
     children: [
       {
@@ -56,11 +56,16 @@ const operationCenterData = [
         url: '/projectControl/pendingList',
         key: 'pendingReviewList',
       },
+      {
+        title: '队列管理',
+        url: '/projectControl/queue',
+        key: 'queueManagment',
+      },
     ],
   },
   {
     title: '光伏项目',
-    icon: 'xiangmuguankong',
+    icon: 'guangfu-fe86931c',
     key: 'lightProject',
     children: [
       {
@@ -80,6 +85,18 @@ const operationCenterData = [
         url: '/clue/list',
         key: 'cluetList',
       }
+    ]
+  },
+  {
+    title: '代理管理',
+    icon: 'dailiguanli',
+    key: 'agentManagement',
+    children: [
+      {
+        title: '代理列表',
+        url: '/agent/list',
+        key: 'agentList',
+      },
     ]
   },
   {
@@ -202,6 +219,12 @@ const dataServiceData = [
         key: 'climateData',
         headerKey:'dataServiceData'
       },
+      {
+        title: '太阳能资源数据',
+        url: '/sourceData/sloarList',
+        key: 'solarEnergyResourceData',
+        headerKey:'dataServiceData'
+      }
     ]
   },
   {
@@ -229,20 +252,32 @@ const dataServiceData = [
       // },
     ]
   },
-  // Todo 光伏新需求
-  // {
-  //   title:'资源数据',
-  //   icon:'dianwang',
-  //   key:'sourceData',
-  //   children: [
-  //     {
-  //       title: '太阳能资源数据',
-  //       url: '/sourceData/sloarList',
-  //       key: 'solarEnergyResourceData',
-  //       headerKey:'sourceData'
-  //     }
-  //   ]
-  // },
+  {
+    title: '造价数据',
+    icon:'zaojiashuju',
+    key: 'costLibrary',
+    children:[
+      {
+        title: '基本数据',
+        url: '/costLibrary',
+        key: 'costBasicData',
+        headerKey:'dataServiceData'
+      },
+    ]
+  },
+  {
+    title: '概算管理',
+    icon:'gaisuanguanli',
+    key:'budgetManagement',
+    children: [
+      {
+          title: '风电定额',
+          url: '/windQuota',
+          key: 'windPowerQuota',
+          headerKey:'dataServiceData'
+        },
+    ]
+  }
   // {
   //   title: '通用数据管理',
   //     icon: 'tongyongshujuguanli',
@@ -285,7 +320,7 @@ const dataServiceData = [
 const systemSettingsData = [
   {
     title: '组织管理',
-    icon: 'xiangmumobanguanli',
+    icon: 'zuzhiguanli',
     key: 'organization',
     children: [
       {

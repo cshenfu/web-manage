@@ -4,6 +4,7 @@ export const routes = [{
     component: () => import('@/layout/Layout.vue'),
     redirect: '/user',
     children: [
+        // 用户列表
         {
             path: '/user',
             name: 'userListAll',
@@ -76,6 +77,7 @@ export const routes = [{
                 }
             ]
         },
+        // 服务列表
         {
             path: '/package',
             name: 'package',
@@ -110,6 +112,7 @@ export const routes = [{
                 },
             ]
         },
+        // 加密管理
         {
             path: '/encrypt',
             name: 'encrypt',
@@ -153,7 +156,7 @@ export const routes = [{
             component: () => import('@/pages/projectControl/Index.vue'),
             redirect: '/projectContro/list',
             meta: {
-                title: '项目列表',
+                title: '项目管理',
                 showBreadcrumb: true,
             },
             children: [
@@ -163,7 +166,7 @@ export const routes = [{
                     component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
                     meta: {
                         title: '风电项目列表',
-                        showBreadcrumb: false,
+                        showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'projectList',
@@ -235,15 +238,28 @@ export const routes = [{
                     component: () => import('@/pages/projectControl/windProject/PendingReviewList.vue'),
                     meta: {
                         title: '待审核列表',
-                        showBreadcrumb: false,
+                        showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
                         activeKey: 'pendingReviewList',
                         keepAlive: true
                     },
                 },
+                {
+                    path: '/projectControl/queue',
+                    component: () => import('@/pages/projectControl/windProject/QueueManagement.vue'),
+                    meta: {
+                        title: '队列管理列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'project',
+                        activeKey: 'queueManagment',
+                        keepAlive: true
+                    },
+                },
             ]
         },
+        // 光伏项目
         {
             path: 'lightProject',
             component: () => import('@/pages/projectControl/Index.vue'),
@@ -274,6 +290,7 @@ export const routes = [{
                 }, 
             ]
         },
+        // 线索管理
         {
             path: 'clue',
             name: 'clueIndex',
@@ -310,6 +327,32 @@ export const routes = [{
                 }, 
             ]
         },
+        // 代理管理
+        {
+            path: 'agentManagement',
+            name: 'toolsManagementIndex',
+            component: () => import('@/pages/operationManage/agentManagement/Index.vue'),
+            redirect: '/agent/list',
+            meta: {
+                title: '代理管理',
+                showBreadcrumb: true,
+            },
+            children:[
+                {
+                    path: '/agent/list',
+                    name: 'agentList',
+                    component: () => import('@/pages/operationManage/agentManagement/AgentList.vue'),
+                    meta: {
+                        title: '代理列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'agentManagement',
+                        activeKey: 'agentList',
+                    },
+                }, 
+            ]
+        },
+        // 辅助工具
         {
             path: 'tools',
             name: 'toolsManagement',
@@ -330,18 +373,6 @@ export const routes = [{
                         headerKey: 'operationCenterData',
                         menuKey: 'toolsManagement',
                         activeKey: 'addWatermark',
-                    },
-                }, 
-                {
-                    path: '/clue/add',
-                    name: 'addClue',
-                    component: () => import('@/pages/clue/AddClue'),
-                    meta: {
-                        title: '新增线索',
-                        showBreadcrumb: true,
-                        headerKey: 'operationCenterData',
-                        menuKey: 'clue',
-                        activeKey: 'cluetList',
                     },
                 }, 
             ]
@@ -575,31 +606,6 @@ export const routes = [{
                         headerKey: 'dataServiceData',
                         menuKey: 'commonDataManage',
                         activeKey: 'designData',
-                        keepAlive: true
-                    }
-                }
-            ]
-        },
-        {
-            path: '/costLibrary',
-            name: 'costLibrary',
-            component: () => import('@/pages/commonDataManage/costLibrary/index.vue'),
-            redirect: '/costLibrary/list',
-            meta: {
-                title: '项目造价库',
-                showBreadcrumb: true,
-            },
-            children: [
-                {
-                    path: '/costLibrary/list',
-                    name: 'costLibrary',
-                    component: () => import('@/pages/commonDataManage/costLibrary/components/costLibraryList.vue'),
-                    meta: {
-                        title: '项目造价库列表',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'commonDataManage',
-                        activeKey: 'costLibrary',
                         keepAlive: true
                     }
                 }
@@ -1021,6 +1027,55 @@ export const routes = [{
                 },
             }]
         }, 
+        // 太阳能资源数据
+        {
+            path: '/sourceData',
+            name: 'solarAll',
+            component: () => import('@/pages/commonDataManage/sourceData/Index.vue'),
+            redirect: '/sourceData/sloarList',
+            meta: {
+                title: '气象数据',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/sourceData/sloarList',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/Sloar.vue'),
+                    meta: {
+                        title: '太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'meteorologicalData',
+                        activeKey: 'solarEnergyResourceData',
+                        keepAlive: true
+                    },
+                },
+                {
+                    path: '/sourceData/sloarAdd',
+                    name: 'addSloar',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/AddSloar.vue'),
+                    meta: {
+                        title: '新增太阳能资源数据',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'meteorologicalData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                },
+                {
+                    path: '/sourceData/sloarDetail',
+                    name: 'sloarDetail',
+                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/SloarDetail.vue'),
+                    meta: {
+                        title: '太阳能资源数据详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'meteorologicalData',
+                        activeKey: 'solarEnergyResourceData',
+                    }
+                }
+            ]
+        },
         // 电网现状及规划数据库
         {
             path: '/currentPower',
@@ -1070,50 +1125,80 @@ export const routes = [{
                 }
             ]
         },
-        // 太阳能资源数据
+        // 造价
         {
-            path: '/sourceData',
-            name: 'solarAll',
-            component: () => import('@/pages/commonDataManage/sourceData/Index.vue'),
-            redirect: '/sourceData/sloarList',
+            path: '/costLibrary',
+            name: 'costLibrary',
+            component: () => import('@/pages/commonDataManage/costLibrary/index.vue'),
+            redirect: '/costLibrary/list',
             meta: {
-                title: '资源数据',
+                title: '造价数据',
                 showBreadcrumb: true,
             },
-            children: [{
-                    path: '/sourceData/sloarList',
-                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/Sloar.vue'),
-                    meta: {
-                        title: '太阳能资源数据',
-                        showBreadcrumb: true,
-                        headerKey: 'dataServiceData',
-                        menuKey: 'sourceData',
-                        activeKey: 'solarEnergyResourceData',
-                        keepAlive: true
-                    },
-                },
+            children: [
                 {
-                    path: '/sourceData/sloarAdd',
-                    name: 'addSloar',
-                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/AddSloar.vue'),
+                    path: '/costLibrary/list',
+                    name: 'costLibraryList',
+                    component: () => import('@/pages/commonDataManage/costLibrary/components/costLibraryList.vue'),
                     meta: {
-                        title: '新增太阳能资源数据',
+                        title: '基本数据',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'sourceData',
-                        activeKey: 'solarEnergyResourceData',
+                        menuKey: 'costLibrary',
+                        activeKey: 'costBasicData',
+                        keepAlive: true
+                    }
+                }
+            ]
+        },
+        // 概算管理
+        {
+            path: '/windQuota',
+            name: 'windQuotaManagement',
+            component: () => import('@/pages/dataService/budgetManagement/index.vue'),
+            redirect: '/windQuota/list',
+            meta: {
+                title: '概算管理',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/windQuota/list',
+                    name: 'windQuotaList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/windQuotaList.vue'),
+                    meta: {
+                        title: '风电定额',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
                     }
                 },
                 {
-                    path: '/sourceData/sloarDetail',
-                    name: 'sloarDetail',
-                    component: () => import('@/pages/commonDataManage/sourceData/sloarManage/SloarDetail.vue'),
+                    path: '/windQuota/priceManagement',
+                    name: 'priceManagement',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/priceManagement.vue'),
                     meta: {
-                        title: '太阳能资源数据详情',
+                        title: '单价库管理',
                         showBreadcrumb: true,
                         headerKey: 'dataServiceData',
-                        menuKey: 'sourceData',
-                        activeKey: 'solarEnergyResourceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                },
+                {
+                    path: '/windQuota/quotaDetailList',
+                    name: 'quotaDetailList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/quotaDetailList.vue'),
+                    meta: {
+                        title: '定额详细列表',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
                     }
                 }
             ]
@@ -1231,17 +1316,17 @@ export const routes = [{
         }
     ]
 },
-{
-    path: '/operate/login',
-    name: 'login',
-    component: () => import('@/pages/login/Login.vue'),
-},
-{
-    path: '/autoMapResult',
-    name: 'autoMapResult',
-    component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
-    meta: {
-        title: 'AI找风资源项目地图结果页',
+    {
+        path: '/operate/login',
+        name: 'login',
+        component: () => import('@/pages/login/Login.vue'),
     },
-},
+    {
+        path: '/autoMapResult',
+        name: 'autoMapResult',
+        component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
+        meta: {
+            title: 'AI找风资源项目地图结果页',
+        },
+    },
 ];

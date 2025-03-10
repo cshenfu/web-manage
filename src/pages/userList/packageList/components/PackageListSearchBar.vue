@@ -2,6 +2,7 @@
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex gap="12px" :vertical="false" wrap="wrap" class="my-project-list-search">
             <select-search
+                :allowClear="false"
                 class="search-item-box"
                 placeholder="服务功能"
                 v-model:selectValue="searchKey.itemType"
@@ -79,7 +80,7 @@
         deadline:null,
         companyName: null,
         companyCode: '',
-        itemType: null
+        itemType: props.componentType =='wind'? 1 : 10
     });
     const dateFormat = 'YYYY-MM-DD';
     // 搜索

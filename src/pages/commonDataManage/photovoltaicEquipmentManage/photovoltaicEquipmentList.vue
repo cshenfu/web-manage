@@ -5,9 +5,28 @@
     </div>
     <photovoltaic-list-search-bar @handleSearch="handleSearch" ref="photovoltaicSearchRef"></photovoltaic-list-search-bar>
     <table-list id="photovoltaicListTable" class="user-table" :loading="loading" :tableData="dataList"
-        :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page" @getRowData="getRowData" @changePage="changePage">
-        <template #operation>
+        :tableColumn="PHOTOVOLTAIC_TABLE_LIST_CLOUMN" :page="page"  @changePage="changePage">
+        <template #structuralDiagramComponents="{record}" >
+            <a-image
+                 v-if="record.sCompeleteUrl"
+                :width="50"
+                :height="50"
+                :src="record.sCompeleteUrl"
+            />
+            <span v-else> --</span>
+        </template>
+        <template #componentCharacteristicCurveDiagram="{record}">
+            <a-image
+                 v-if="record.cCompeleteUrl"
+                :width="50"
+                :height="50"
+                :src="record.cCompeleteUrl"
+            />
+            <span v-else> --</span>
+        </template>
+        <template #operation="{record}">
             <div class="operation-btn">
+                <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
                 <span class="operation-btn-item" @click.stop="deleteFile(record)">删除</span>
                 <span class="operation-btn-item" @click.stop="uploadImg(record)">上传图片</span>
             </div>
@@ -28,7 +47,7 @@
             <span class="modalTip">确定删除该数据么？</span>
         </template>
     </tips-modal>
-    <upload-photovoltaic-img v-model:upLoadImgFlg="upLoadImgFlg"></upload-photovoltaic-img>
+    <upload-photovoltaic-img v-if="upLoadImgFlg" v-model:upLoadImgFlg="upLoadImgFlg" :chooseDataId="chooseDataId" @updateList="handleSearch"></upload-photovoltaic-img>
   </div>
 </template>
 
@@ -41,7 +60,11 @@ import {PHOTOVOLTAIC_TABLE_LIST_CLOUMN} from './photovoltaicEquipment';
 import ImportFileModal from './components/ImportFileModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
-
+import {getPvComponentList,deletePvComponent} from '@/api/modules/commonDataManage'
+import { message, Upload } from 'ant-design-vue';
+import {getTempDownloadUrl} from '@/api/modules/public';
+import {obsClientInfo} from '@/assets/js/static.js';
+import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
 
@@ -49,7 +72,8 @@ const importFileFlg = ref(false);
 const upLoadImgFlg = ref(false)
 const tipTitle =ref('')
 const photovoltaicSearchRef = ref(null)
-const dataList = ref([{id:2}]);
+const chooseDataId  = ref(0)
+const dataList = ref([]);
 const loading = ref(false);
 const page = ref({
     pageNo: 1,
@@ -76,10 +100,42 @@ const handleSearch= (e) => {
 const changePage = (val) => {
     page.value.pageNo = val.page;
     page.value.pageSize = val.pageSize;
-    getTableData(searchKey.value);
+    getTableData(photovoltaicSearchRef.value.searchKey);
 };
-const getTableData =(val)=> {
-    console.log('获取光伏组件设备库表格数据', val);
+const getTableData = async(val)=> {
+    let data = {
+        ...val,
+        pageNo: page.value.pageNo,
+        pageSize: page.value.pageSize,
+    }
+    try {
+        let res = await getPvComponentList(data)
+        if(res.code ==200 && res.data.list?.length ) {
+            dataList.value = res.data?.list.map((item,index)=> {
+                let cCompeleteUrl,sCompeleteUrl
+                cCompeleteUrl = item.componentCharacteristicCurveDiagram?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.componentCharacteristicCurveDiagram}` :''
+                sCompeleteUrl = item.structuralDiagramComponents?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.structuralDiagramComponents}` :''
+               return {
+                    ...item,
+                    'createTime':item.createTime?dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                    'updateTime':item.updateTime?dayjs(item.updateTime).format('YYYY-MM-DD HH:mm:ss') : '--',
+                    'cCompeleteUrl': cCompeleteUrl,
+                    'sCompeleteUrl': sCompeleteUrl,
+               }
+            })
+            console.log(' dataList.value ', dataList.value );
+            
+            page.value.total = res.data?.total;
+        }else {
+            dataList.value = []
+            page.value.total = 0
+        }
+        loading.value = false
+        
+    } catch (error) {
+        console.log('cuowu',error);
+        
+    }
 }
 const chooseSelectData = ref(null);
 const openTipsClimateModal = ref(false);
@@ -90,18 +146,32 @@ const deleteFile = (val) => {
     tipTitle.value = '删除提示';
 };
 // 关闭删除弹窗
-const handleChangeClose = (val) => {
+const handleChangeClose = async(val) => {
     if (val) {
         console.log('删除');
+        try {
+            let res = await deletePvComponent(chooseSelectData.value.id)
+            if(res.code ==200 && res.data ){
+                message.success('删除成功！')
+                page.value.pageNo = 1;
+                getTableData(photovoltaicSearchRef.value.searchKey);
+                openTipsClimateModal.value = !openTipsClimateModal.value;
+            }
+        } catch (error) {
+            console.log('错误',error);
+            
+        }
         
     } else {
         openTipsClimateModal.value = !openTipsClimateModal.value;
     }
 };
+
 // 上传图片
 const uploadImg = (val) => {
   console.log('上传图片', val);
-  upLoadImgFlg.value =true
+  chooseDataId.value = val.id
+  upLoadImgFlg.value = true
 }
 const goPath = () => {
     importFileFlg.value = true;

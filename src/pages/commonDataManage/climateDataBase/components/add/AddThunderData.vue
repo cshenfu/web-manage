@@ -166,7 +166,8 @@ const checkReuqired = (mes)=> {
         if(positiveIntegerPattern(value)) {
             return Promise.resolve();
         }else {
-            return Promise.reject('请输入正整数');
+            // return Promise.reject('请输入正整数');
+            return Promise.resolve();
         }
     }
 }
@@ -316,12 +317,12 @@ const submitData = async() => {
         }
          formState.value.thunderMap.forEach(item => {
             mapImage.fileName = item.fileName
-            mapImage.filePath = item.data.length&&item.data[0].filePath
+            mapImage.filePath = item.data.length > 0 ? item.data[0].filePath : '';
         })
         let params = {
             dataType,
             thunderstormDays:Number(thunderstormDays),
-            areaCode: isAddOrEdit.value?  '': props.selectData.code[props.selectData.code.length - 1],
+            areaCode:props.selectData.code[props.selectData.code.length - 1],
             remark,
             mapImage
         }
@@ -335,7 +336,7 @@ const submitData = async() => {
             thunderFormRef.value.resetFields();
             router.go(-1)
         }else {
-            message.error(res.msg);
+            // message.error(res.msg);
         }
     } catch (error) {
         console.log('报错',error);
@@ -352,8 +353,8 @@ const getThunderDetail = async()=>{
                 dataType,thunderstormDays,id,areaCode,remark
             }
             formState.value.thunderMap = [{
-                data: [res.data.mapImage],
-                fileName: res.data.mapImage.fileName
+                data: res.data.mapImage?[res.data.mapImage]:[],
+                fileName: res.data.mapImage?res.data.mapImage.fileName:''
             }]
             // 回显省市区
             editSelectData.value.provice = res.data.areaName;
@@ -363,7 +364,7 @@ const getThunderDetail = async()=>{
     }
 }
 onMounted(() => {
-    sessionStorage.setItem('obsPath', 'climate/thunder');
+    sessionStorage.setItem('obsPath', 'climate/thunder/');
     if(isAddOrEdit.value) {
         getThunderDetail()
     }

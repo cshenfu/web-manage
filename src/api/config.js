@@ -3,7 +3,7 @@
 const requestConfig = {
     development: {
         publicServiceUrl: 'https://testmapi.wh-ge.com/',
-        // publicServiceUrl: ' http://120.46.205.206:10004/',
+        // publicServiceUrl: 'http://172.16.13.87:10004/',
     },
     test: {
         publicServiceUrl: 'https://testmapi.wh-ge.com/',

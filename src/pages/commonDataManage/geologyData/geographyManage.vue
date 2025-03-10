@@ -100,6 +100,18 @@
                 :essentialFileType="['.tif']"
             ></fileGroup>
         </div>
+        <div class="flex-box">
+            <p>彩云地形图</p>
+            <fileGroup
+                ref="lightFileGroupRef"
+                :simple="true"
+                :file-up-desc="'支持DWG格式，最多上传1个文件，文件最大500M'"
+                :maxFileSize="500"
+                :maxNum="1"
+                :acceptFileType="'.dwg'"
+                :essentialFileType="['.dwg']"
+            ></fileGroup>
+        </div>
         <div align="center">
             <a-button style="margin-right: 32px" @click="goBack">取消</a-button>
             <a-button type="primary" @click="submitBefore">保存</a-button>
@@ -148,6 +160,8 @@
     const coarseFileGroupRef = ref(null);
     // 可布机区域ref
     const deployFileGroupRef = ref(null);
+    // 彩云地形图ref
+    const lightFileGroupRef = ref(null);
     // 记载中
     const loading = ref(false);
     const router = useRouter();
@@ -220,6 +234,10 @@
                             break;
                         case 'TileData':
                             fileType = 9;
+                            break;
+                        case 'LightData':
+                            fileType = 100;
+                            break;
                         default:
                             break;
                     }
@@ -330,6 +348,7 @@
             roadFileGroupRef.value,
             coarseFileGroupRef.value,
             deployFileGroupRef.value,
+            lightFileGroupRef.value,
         ];
         arrs.map((ele) => {
             if (!ele.fileAllCheckKey) {
@@ -352,6 +371,7 @@
             'ExistingRoad',
             'Roughness',
             'MachineArea',
+            'LightData'
         ];
         const arrs = [
             elevationFileGroupRef.value,
@@ -360,6 +380,7 @@
             roadFileGroupRef.value,
             coarseFileGroupRef.value,
             deployFileGroupRef.value,
+            lightFileGroupRef.value,
         ];
         const length = arrs.length;
         formatUploadFileData.value = {};
@@ -470,6 +491,11 @@
                 route.query.id,
                 8,
             );
+            lightFileGroupRef.value.echoFileListData(
+                formatUploadFileData.value['LightData'],
+                route.query.id,
+                100,
+            );
         });
     };
     const downloadFileEvent = (path) => {
@@ -480,13 +506,16 @@
     const echoFileDataEvent = () => {
         getGeologyDetail(route.query.id).then((res) => {
             // 请求详情回显地形图数据
-            // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域
+            // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域 10 彩云地形图
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];
                 console.log(filesData);
                 filesData.length &&
                     filesData.map((ele) => {
                         switch (ele.fileType) {
+                            case 100:
+                                filterDetailFiles('LightData', 100, filesData);
+                                break;
                             case 4:
                                 filterDetailFiles('ElevationData', 4, filesData);
                                 break;
@@ -507,6 +536,7 @@
                                 break;
                             case 1:
                                 filterDetailFiles('地形图', 1, filesData);
+                                break;
                         }
                         // }
                     });

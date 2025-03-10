@@ -406,12 +406,13 @@ const submitData = async () => {
             summerOutdoorTemperature,
             winterIndoorTemperature,
             winterOutdoorTemperature,
-            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            areaCode: props.selectData.code[props.selectData.code.length - 1],
             remark,
             mapImage
         }
         if (isAddOrEdit.value) {
             params.id = formState.value.id
+            delete params.areaCode
         }
         let res = isAddOrEdit.value ? await updateTemperature(params) : await addTemperature(params)
         if (res.code == 200 && res.data) {

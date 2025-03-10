@@ -284,6 +284,14 @@
             label: '独立地物',
             value: 5,
         },
+        {
+            label: '林地',
+            value: 6,
+        },
+        {
+            label: '耕地',
+            value: 7,
+        },
     ]);
     const avoidanceTypeData = ref({});
     const roadType = ref([
@@ -569,17 +577,9 @@
         if (!avoidanceTypeData.value[item.name]) {
             avoidanceTypeData.value[item.name] = {};
         }
-        avoidanceTypeData.value[item.name]['type'] = key;
-        formatFileData.value[item.name]['type'] = key;
-        
+        avoidanceTypeData.value[item.name]['type'] = key;        
         for (const key in formatFileData.value) {
-            if (Object.hasOwnProperty.call(formatFileData.value, key)) {
-                const element = formatFileData.value[key];
-                if (!element.type) {
-                    // 默认区域类型 不可用
-                    element.type = 1;
-                }
-            }
+            formatFileData.value[key]['type'] = avoidanceTypeData.value[key]['type'] ? avoidanceTypeData.value[key]['type'] : 1;
         }
     };
     const computedRoadType = (value) => {
@@ -591,7 +591,10 @@
         return index !== -1 ? avoidanceType.value[index].label : ' ';
     };
     const delFile = (item) => {
+        // console.log(formatFileData, roadTypeData);
+        // debugger;
         if (formatFileData.value[item.name]['fileList'].length) {
+            formatFileData.value[item.name]['type'] = 1;
             formatFileData.value[item.name]['fileList'].map((ele) => {
                 fileList.value.map((item, index) => {
                     if (item.uid === ele.uid) {
@@ -600,8 +603,10 @@
                 });
             });
         }
+        delete avoidanceTypeData.value[item.name];
         delete formatFileData.value[item.name];
         delete roadTypeData.value[item.name];
+        console.log(formatFileData, roadTypeData);
         checkFileAllCheckKey();
     };
     // 编辑详情情况下进行文件回显

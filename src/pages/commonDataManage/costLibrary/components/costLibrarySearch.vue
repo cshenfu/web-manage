@@ -8,14 +8,23 @@
             <select-search
                 class="search-item-box"
                 placeholder="类型"
-                v-model:selectValue="searchInfo.status"
-                :options="[]"
+                v-model:selectValue="searchKey.type"
+                @updateSearch="handleSearchEvent"
+                :options="TYPE_OPTIONS"
             ></select-search>
             <a-input
                 class="search-item-box"
                 style="width: 240px"
-                v-model="searchInfo.geologyCode"
+                v-model:value="searchKey.name"
                 placeholder="名称"
+                allowClear
+            >
+            </a-input>
+            <a-input
+                class="search-item-box"
+                style="width: 240px"
+                v-model:value="searchKey.code"
+                placeholder="编码"
                 allowClear
             >
             </a-input>
@@ -26,7 +35,8 @@
     import { reactive, ref, onMounted } from 'vue';
     import SearchBar from '@/components/searchBar/SearchBar.vue';
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
-    const emits = defineEmits(['viewType']);
+    import{ TYPE_OPTIONS} from '../costLibrary'
+    const emits = defineEmits(['handleSearchCommon','resetSearchCommon']);
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -39,27 +49,27 @@
     const isSelectOpen = ref({
         first: false,
     });
-    const viewType = ref(2);
-    const searchInfo = ref({
-        rangeType: '1',
-        geo: [],
+    const searchKey = ref({
+        type: null,
+        name: '',
+        code:''
     });
     // 搜索
-    const handleSearchEvent = (infos) => {
-        console.log(searchInfo.value);
-        emits('handleSearchCommon', searchInfo.value);
+    const handleSearchEvent = () => {
+        emits('handleSearchCommon', searchKey.value);
     };
     // 重置
-    const resetSearchEvent = (infos) => {
-        console.log(infos);
-        searchInfo.value = {
-            rangeType: '1',
-            geo: [],
-        };
-        emits('resetSearchCommon');
+    const resetSearchEvent = () => {
+        for (const key in searchKey.value) {
+            if (Object.hasOwnProperty.call(searchKey.value, key)) {
+                searchKey.value[key] = null;
+            }
+        }
+        emits('resetSearchCommon', searchKey.value);
     };
     defineExpose({
-        viewType,
+        searchKey,
+        resetSearchEvent
     });
 </script>
 <style scoped lang="scss">

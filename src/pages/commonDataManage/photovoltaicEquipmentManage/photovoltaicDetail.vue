@@ -8,11 +8,11 @@
             <a-row>
                 <a-col :span="8">
                     <span>组件编号</span>
-                    <p>{{devicePowerInfo?.deviceCode}}</p>
+                    <p>{{devicePowerInfo?.moduleCode}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>组件型号</span>
-                    <p>{{devicePowerInfo?.deviceModel}}</p>
+                    <p>{{devicePowerInfo?.moduleModel}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>制造商</span>
@@ -22,18 +22,18 @@
             <a-row>
                 <a-col :span="8">
                     <span>价格</span>
-                    <p>{{devicePowerInfo?.deviceCapacity}}</p>
+                    <p>{{devicePowerInfo?.price}}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>组件类型</span>
-                    <p v-if="devicePowerInfo">
-                        {{ getDeviceType[devicePowerInfo.deviceType] }}
+                    <p>
+                        {{ devicePowerInfo.componentTypeStr}}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>组件容量</span>
-                    <p v-if="devicePowerInfo">
-                        {{devicePowerInfo.powerType}}
+                    <p>
+                        {{devicePowerInfo.capacity}}
                     </p>
                 </a-col>
             </a-row>
@@ -44,12 +44,12 @@
                 组件结构图
             </h4>
             <a-image
-                    v-for="(item,index) in componentStructureData"
-                    :key="index"
-                    :width="50"
-                    :height="50"
-                    :src="item"
-                />
+                v-if="devicePowerInfo?.structuralDiagramComponents"
+                :width="50"
+                :height="50"
+                :src="devicePowerInfo.structuralDiagramComponents"
+            />
+            <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
         <div class="impeller-content">
             <h4 class="content-title">
@@ -57,12 +57,12 @@
                 特性曲线图
             </h4>
             <a-image
-                    v-for="(item,index) in characteristicCurveData"
-                    :key="index"
-                    :width="50"
-                    :height="50"
-                    :src="item"
-                />
+                v-if="devicePowerInfo?.componentCharacteristicCurveDiagram"
+                :width="50"
+                :height="50"
+                :src="devicePowerInfo.componentCharacteristicCurveDiagram"
+            />
+            <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
         <div class="impeller-content">
             <h4 class="content-title">
@@ -74,7 +74,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="generalData"
+                :tableData="allDataArray"
                 :tableColumn="GENERAL_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -89,7 +89,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="performanceData"
+                :tableData="allDataArray"
                 :tableColumn="PERFORMANCE_PARAMETER_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -104,7 +104,7 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="temperatureData"
+                :tableData="allDataArray"
                 :tableColumn="TEMPERATURE_COEFFICIENT_TABLE_LIST_CLOUMN"
             >
             </table-list>
@@ -119,18 +119,18 @@
                 bordered
                 class="user-table"
                 :loading="loading"
-                :tableData="workingData"
+                :tableData="allDataArray"
                 :tableColumn="WORKING_CONDITION_TABLE_LIST_CLOUMN"
             >
             </table-list>
         </div>
-        <div class="impeller-content">
+        <!-- <div class="impeller-content">
             <h4 class="content-title">
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 主要日志
             </h4>
             <LogEle></LogEle>
-        </div>
+        </div> -->
     </div>
 </template>
 
@@ -145,149 +145,22 @@
         TEMPERATURE_COEFFICIENT_TABLE_LIST_CLOUMN,
         WORKING_CONDITION_TABLE_LIST_CLOUMN
     } from './photovoltaicEquipment';
-    import {getwindPowerDetail} from '@/api/modules/windPower.js';
+    import {getPvComponentDetail} from '@/api/modules/commonDataManage';
     const route = useRoute();
     const loading = ref(false);
-    const devicePowerInfo = ref(null);
-    const getDeviceType = {
-        1: '直驱',
-        2: '双馈',
-        3: '中速永磁'
-    }
-    // 组件结构图
-    const componentStructureData = ref([]);
-    // 特性曲线图
-    const characteristicCurveData = ref([]);
-    // 常规参数
-    const generalData = ref([]);
-    // 性能参数
-    const performanceData = ref([]);
-    // 温度系数
-    const temperatureData = ref([]);
-    // 工作参数
-    const workingData = ref([]);
-    const data = ref([
-        {
-            name: '2m/s',
-            value: '3',
-            Ct: 3,
-        },
-        {
-            name: '2.5m/s',
-            value: '4',
-            Ct: 4,
-        },
-        {
-            name: '3m/s',
-            value: '5',
-            Ct: 5,
-        },
-        // {
-        //     name: '3.5m/s',
-        //     value: '6',
-        //     Ct: 6
-        // },
-        // {
-        //     name: '4m/s',
-        //     value: '7',
-        //     Ct: 7
-        // },
-        // {
-        //     name: '4.5m/s',
-        //     value: '7',
-        //     Ct: 7
-        // },
-        // {
-        //     name: '4.5m/s',
-        //     value: '8',
-        //     Ct: 8
-        // },
-        // {
-        //     name: '5m/s',
-        //     value: '9',
-        //     Ct: 9
-        // }, {
-        //     name: '5.5m/s',
-        //     value: '10',
-        //     Ct: 10
-        // }, {
-        //     name: '6m/s',
-        //     value: '11',
-        //     Ct: 11
-        // },
-        // {
-        //     name: '6.5m/s',
-        //     value: '12',
-        //     Ct: 12
-        // },
+    const devicePowerInfo = ref({
+        moduleCode:'',
+        moduleModel: '',
+        manufacturer:'',
+        price:'',
+        componentTypeStr: '',
+        capacity:'',
+        structuralDiagramComponents:'',
+        componentCharacteristicCurveDiagram:''
+    });
 
-        // {
-        //     name: '7m/s',
-        //     value: '13',
-        //     Ct: 13
-        // },
-        // {
-        //     name: '7.5m/s',
-        //     value: '14',
-        //     Ct: 14
-        // },
-        // {
-        //     name: '8m/s',
-        //     value: '15',
-        //     Ct: 15
-        // },
-        // {
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // },
-        // {
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // } ,{
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // } ,{
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // } ,{
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // } ,{
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // } ,{
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // },
-        // {
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // },
-        // {
-        //     name: '9m/s',
-        //     value: '116',
-        //     Ct: 17
-        // }
-    ]);
-    const powerData = ref([]);
-    const chunkArray = (arr, chunkSize) => {
-        return arr.reduce((acc, _, i) => {
-            if (i % chunkSize === 0) acc.push([]);
-            acc[acc.length - 1].push(_);
-            return acc;
-        }, []);
-    };
-    powerData.value = chunkArray(data.value, 11);
     // 组件信息
-    const generatorData = ref([]);
+    const allDataArray = ref([]);
     onBeforeMount(() => {
     });
     onMounted(() => {
@@ -296,15 +169,11 @@
         }
     });
     const getDetailInfo = () => {
-        getwindPowerDetail(route.query.id).then(res => {
+        getPvComponentDetail(route.query.id).then(res => {
             if (res.code == 200) {
                 devicePowerInfo.value = res.data;
-                generatorData.value = [{
-                    deviceModel: res.data.deviceModel,
-                    ratedPower: res.data.ratedPower,
-                    ratedVoltage: res.data.ratedVoltage,
-                    ratedFrequency: res.data.ratedFrequency,
-                }];
+                allDataArray.value= [{...res.data}];
+
             }
         })
     }

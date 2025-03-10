@@ -2,157 +2,162 @@ const PHOTOVOLTAIC_TABLE_LIST_CLOUMN= [
     {
         title: '组件编号', 
         width:120,
-        dataIndex: 'value1',
+        dataIndex: 'moduleCode',
     },
     {
         title: '组件型号',
         width: 120,
-        scopedSlots: 'value2',
+        dataIndex: 'moduleModel',
     },
     {
         title: '制造商',
         width: 100,
-        scopedSlots: 'value3',
+        dataIndex: 'manufacturer',
     },
     {
         title: '价格(元/kW)',
         width: 120,
-        dataIndex: 'value4',
+        dataIndex: 'price',
     },
     {
         title: '组件类型',
         width: 100,
-        dataIndex: 'value4',
+        dataIndex: 'componentTypeStr',
     },
     {
         title: '组件结构图',
         width: 120,
-        scopedSlots: 'value5',
+        scopedSlots: 'structuralDiagramComponents',
     },
     {
         title: '组件特性曲线图',
         width: 140,
-        scopedSlots: 'value5',
+        scopedSlots: 'componentCharacteristicCurveDiagram',
     },
     {
         title: '组件容量 (Wp)',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'capacity',
     },
     {
         title: '组件尺寸（mm）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'dimensions',
     },
     {
         title: '电池片数量(片)',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'cellCountData',
     },
     {
         title: '组件重量(kg)',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'weight',
     },
     {
         title: '首年功率衰减（%）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'firstYearDegradation',
     },
     {
         title: '逐年衰减（%）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'annualDegradation',
     },
     {
         title: '最大功率（Wp）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'maxPower',
     },
     {
         title: '开路电压 (V)',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'openCircuitVoltage',
     },
     {
         title: '短路电流 (A)',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'shortCircuitCurrent',
     },
     {
         title: '峰值功率电压（V）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'peakPowerVoltage',
     },
     {
         title: '组件效率（%）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'efficiency',
     },
     {
         title: '工作温度（℃）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'operatingTemperature',
     },
     {
         title: '开路电压和短路电流公差（%）',
         width: 190,
-        dataIndex: 'value5',
+        dataIndex: 'voltageCurrentTolerance',
     },
     {
         title: '最大保险丝额定电流（A）',
         width: 170,
-        dataIndex: 'value5',
+        dataIndex: 'maxFuseCurrent',
     },
     {
         title: '最大系统电压（V）',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'maxSystemVoltage',
     },
     {
         title: '安全防护等级',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'safetyProtectionLevel',
     },
     {
         title: '标称工作温度（℃） ',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'nominalWorkingTemperature',
     },
     {
         title: '双面因子（%）',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'bifacialFactor',
     },
     {
         title: '防火等级',
         width: 100,
-        dataIndex: 'value5',
+        dataIndex: 'fireRating',
     },
     {
         title: '短路电流温度系数（%）',
         width: 150,
-        dataIndex: 'value5',
+        dataIndex: 'shortCircuitCurrentTempCoeff',
     },
     {
         title: '开路电压温度系数（%）',
         width: 150,
-        dataIndex: 'value5',
+        dataIndex: 'openCircuitVoltageTempCoeff',
     },
     {
         title: '峰值功率温度系数（%）',
         width: 160,
-        dataIndex: 'value5',
+        dataIndex: 'peakPowerTempCoeff',
     },
     {
         title: '创建时间',
         width: 120,
-        dataIndex: 'value5',
+        dataIndex: 'createTime',
+    },
+    {
+        title: '更新时间',
+        width: 120,
+        dataIndex: 'updateTime',
     },
     {
         title: '操作',
         scopedSlots: 'operation',
-        width: 120,
+        width: 150,
         fixed: 'right',
     },
 ]
@@ -179,106 +184,107 @@ const PROJECT_DETAIL_LOG = [{
 const GENERAL_TABLE_LIST_CLOUMN =  [
     {
         title: '组件尺寸（mm）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'dimensions',
     },
     {
         title: '电池片数量',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'cellCountData',
     },
     {
         title: '重量（kg）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'weight',
     },
 
 ]
 const PERFORMANCE_PARAMETER_TABLE_LIST_CLOUMN =[
     {
         title: '最大功率 (Wp)',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'maxPower',
     },
     {
-        title: '额定功率电压 (V)',
-        dataIndex: 'ratedFrequency',
+        title: '峰值功率电压 (V)',
+        dataIndex: 'peakPowerVoltage',
     },
     {
-        title: '额定功率电流 (A)',
-        dataIndex: 'ratedFrequency',
+        title: '峰值功率电流 (A)',
+        dataIndex: 'peakPowerCurrent',
     },
     {
         title: '开路电压 (V)',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'openCircuitVoltage',
     },
     {
         title: '短路电流 (A)',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'shortCircuitCurrent',
     },
     {
         title: '组件效率（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'efficiency',
     },
     {
         title: '首年衰减率（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'firstYearDegradation',
     },
     {
         title: '逐年衰减（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'annualDegradation',
     },
 ]
 const TEMPERATURE_COEFFICIENT_TABLE_LIST_CLOUMN = [
     {
         title: '短路电流温度系数（%）',
-        dataIndex: 'ratedFrequency',
+        dataIndex: 'shortCircuitCurrentTempCoeff',
     },
     {
         title: '开路电压温度系数（%）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'openCircuitVoltageTempCoeff',
     },
     {
         title: '峰值功率温度系数（%）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'peakPowerTempCoeff',
     },
 ]
 // 工作参数 
 const WORKING_CONDITION_TABLE_LIST_CLOUMN = [
     {
         title: '工作温度（℃）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'operatingTemperature',
     },
     {
         title: '开路电压和短路电流公差(%)',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'voltageCurrentTolerance',
     },
     {
         title: '最大保险丝额定电流(A)',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'maxFuseCurrent',
     },
     {
         title: '安全防护等级',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'safetyProtectionLevel',
     },
     {
         title: '最大系统电压（V）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'maxSystemVoltage',
     },
     {
         title: '标称工作温度（℃）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'nominalWorkingTemperature',
     },
     {
         title: '双面因子（%）',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'bifacialFactor',
     },
     {
         title: '组件防火等级',
-        dataIndex: 'maxOperateTemperature',
+        dataIndex: 'fireRating',
     },
 ]
+
 export {
     PHOTOVOLTAIC_TABLE_LIST_CLOUMN,
     PERFORMANCE_PARAMETER_TABLE_LIST_CLOUMN,
     GENERAL_TABLE_LIST_CLOUMN,
     TEMPERATURE_COEFFICIENT_TABLE_LIST_CLOUMN,
     WORKING_CONDITION_TABLE_LIST_CLOUMN,
-    PROJECT_DETAIL_LOG
+    PROJECT_DETAIL_LOG,
 }

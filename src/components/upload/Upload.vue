@@ -38,7 +38,7 @@
             </div>
         </div>
         <div class="up-list" v-if="showUploadList">
-            <ul>
+            <ul v-if="fileList.length > 0">
                 <template v-for="(item, index) in fileList" :key="item.name">
                     <li v-if="name !=='pic'" class="file-list">
                         <div class="name-icon">
@@ -67,8 +67,19 @@
                         </div>
                     <!-- <div v-if="item.processSelf" class="loader-check"><div class="loader"></div> <span class="is-check-data">{{item.processSelf}}文件上传中…</span></div> -->
                     </li>
-                    <li v-else class="img-list">
-                        <a-image style="width: 50px;font-size: 12px;" :src="item.filePath"></a-image>
+                    <li v-else class="img-list"  
+                        @mouseover="showDelteBtn(index)"
+                        @mouseleave="hideDelteBtn()">
+                        <template v-if="item.filePath"> 
+                            <a-image style="width: 50px;font-size: 12px;" :src="item.filePath"></a-image>
+                            <iconpark-icon
+                                v-show="showDelteBtnIndex == index"
+                                name="guanbi"
+                                size="14"
+                                class="img-icon-delete"
+                                @click="deleteItem(index)"
+                            ></iconpark-icon>
+                        </template>
                     </li>
                 </template>
             </ul>
@@ -355,6 +366,13 @@
             .img-list  {
                 width: 50px;
                 margin-top: 10px;
+                position: relative;
+                cursor: pointer;
+                .img-icon-delete {
+                    position: absolute;
+                    top: -8px;
+                    right: -12px;
+                }
             }
         }
     }

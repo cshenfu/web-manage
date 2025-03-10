@@ -12,10 +12,6 @@ import AllSloarList from './components/AllSloarList.vue';
 import SloarListSearchBar from './components/SloarListSearchBar.vue';
 import SloarMap from './components/SloarMap.vue';
 import {useRouter} from 'vue-router';
-const showComponents = shallowReactive({
-  'a': SloarMap,
-  'b': AllSloarList
-})
 const modeType = ref('a')
 const sloarRef = ref(null)
 onMounted(()=> {
@@ -31,7 +27,6 @@ onActivated(() => {
 </script>
 <style scoped lang='scss'>
 .current-power {
-  margin-top: 16px;
   background-color: #fff;
     padding: 24px 24px  16px 24px;
     position: relative;

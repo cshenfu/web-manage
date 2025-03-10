@@ -71,6 +71,11 @@ const USER_TABLE_LIST_CLOUMN= [
         scopedSlots: 'accountManagerName',
     },
     {
+        title: '代理名称',
+        width:146,
+        dataIndex: 'agentName',
+    },
+    {
         title: '创建时间',
         width:146,
         dataIndex: 'createTime',
@@ -173,8 +178,8 @@ const COMPANY_LEVEL_OPTIONS= [
 ]
 // 服务类型
 const PACKAGE_TYPE_OPTIONS= [
-    { value: 0, label: '试用套餐' },
-    { value: 1, label: '按次收费' },
+    { value: 1, label: '试用套餐' },
+    { value: 0, label: '按次收费' },
 ]
 // 公司类型
 const COMPANY_TYPE_OPTIONS= [
@@ -194,13 +199,20 @@ const BIND_TYPE_OPTIONS= [
 ]
 // 服务名称
 const SERVICE_TYPE_OPTIONS = [
-    { value: 1, label: '一键风电可研' },
+    {
+        label: '一键风电可研（集中式）',
+        value: 1,
+    },
+    {
+        label: '一键风电可研（分散式）',
+        value: 4,
+    },
     { value: 2, label: 'AI找风资源' },
     { value: 3, label: '风电项目建议书' },
 ]
 // 光御服务名称
 const LIGHT_SERVICE_TYPE_OPTIONS = [
-    { value: 1, label: '一键风电可研' },
+    { value: 10, label: '一键光伏可研' },
 ]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {

@@ -212,7 +212,7 @@ const submitData = async()=> {
     try{
         let {dataType, n10, n50, n100,remark} = formState.value;
         let params = {
-            areaCode: isAddOrEdit.value?formState.value.areaCode : props.selectData.code[props.selectData.code.length - 1],
+            areaCode: props.selectData.code[props.selectData.code.length - 1],
             dataType,
             n10,
             n50,
@@ -221,6 +221,7 @@ const submitData = async()=> {
         }
         if(route.query.id){
             params.id = formState.value.id
+            delete params.areaCode
         }
         let res = isAddOrEdit.value ? await updateWindPressure(params) : await addWindPressure(params)
         if(res.code ==200 && res.data) {
@@ -228,7 +229,7 @@ const submitData = async()=> {
             windPressureRef.value.resetFields();
             router.go(-1)
         }else {
-            message.error(res.msg);
+            // message.error(res.msg);
         }
     }catch(error){
 

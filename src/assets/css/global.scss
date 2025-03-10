@@ -389,6 +389,14 @@ $primary-color:#036B64;
 .name-popover-self {
   width: 400px;
 }
+// pover样式
+.name-popover-self-large {
+  .ant-popover-inner-content{
+    max-height: 80vh;
+    overflow-y: auto;
+    // border: 1px solid #ccc;
+  }
+}
 // 按钮圆角统一设置成4px
 .ant-btn{
   border-radius: 4px;
