@@ -577,17 +577,9 @@
         if (!avoidanceTypeData.value[item.name]) {
             avoidanceTypeData.value[item.name] = {};
         }
-        avoidanceTypeData.value[item.name]['type'] = key;
-        formatFileData.value[item.name]['type'] = key;
-        
+        avoidanceTypeData.value[item.name]['type'] = key;        
         for (const key in formatFileData.value) {
-            if (Object.hasOwnProperty.call(formatFileData.value, key)) {
-                const element = formatFileData.value[key];
-                if (!element.type) {
-                    // 默认区域类型 不可用
-                    element.type = 1;
-                }
-            }
+            formatFileData.value[key]['type'] = avoidanceTypeData.value[key]['type'] ? avoidanceTypeData.value[key]['type'] : 1;
         }
     };
     const computedRoadType = (value) => {
