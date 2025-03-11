@@ -351,7 +351,7 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = (row.itemType ==1 || row.itemType ==4)? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
+        let path = (row.itemType ==1 || row.itemType ==4 || row.itemType ==5)? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
         router.push({
             path: path,
             query: {
