@@ -1140,7 +1140,7 @@
                 );
                 // 新增的升压站转换
                 projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value.userBoosterStationAreaPoint? JSON.parse(projectBaseInfo.value.userBoosterStationAreaPoint):[]
-                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile.length > 0
+                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile?.length > 0 ?true : false
                 // 项目投资设置
                 for (let index = 0; index < dataSource.value.length; index++) {
                     const ele = dataSource.value[index];
