@@ -1,5 +1,5 @@
 <template>
-    <div class="user-list ">
+    <div class="user-list">
         <project-list-search-bar
             :componentType="'wind'"
             ref="projectListRef"
@@ -14,7 +14,7 @@
             :page="page"
             @changePage="changePage"
         >
-            <template #projectCode="{record}">
+            <template #projectCode="{ record }">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
                         {{ record.id }}
@@ -70,7 +70,7 @@
                     <template #content>
                         {{ record.deleteReason }}
                     </template>
-                    <div class="ellipsis-text-name">{{ record.isDel ==1?'已删除':'--' }}</div>
+                    <div class="ellipsis-text-name">{{ record.isDel == 1 ? '已删除' : '--' }}</div>
                 </a-popover>
             </template>
             <template #createTime="{ record }">
@@ -93,16 +93,35 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
-                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                    <template
+                        v-if="
+                            record.projectStatus == 3 ||
+                            record.projectStatus == 4 ||
+                            record.projectStatus == 8
+                        "
+                    >
+                        <span class="operation-btn-item" @click.stop="terminate(record)"
+                            >终止计算</span
+                        >
                         <!-- Todo 没有联调 -->
-                        <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
-                        <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span>
+                        <span class="operation-btn-item" @click.stop="pauseFn(record)"
+                            >暂停计算</span
+                        >
+                        <span
+                            class="operation-btn-item"
+                            v-if="record.projectStatus == 3"
+                            @click.stop="changeSort(record)"
+                            >调整队列</span
+                        >
                     </template>
                     <template v-if="record.projectStatus == 5">
-                        <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
+                        <span class="operation-btn-item" @click.stop="terminate(record)"
+                            >终止计算</span
+                        >
                         <!-- Todo有接口，但不知道有没有用 -->
-                        <span class="operation-btn-item" @click.stop="restart(record)">重启计算</span>
+                        <span class="operation-btn-item" @click.stop="restart(record)"
+                            >重启计算</span
+                        >
                     </template>
                     <template v-if="record.projectStatus == 6">
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
@@ -110,16 +129,22 @@
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
                         <!-- <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span> -->
                         <template v-if="record.itemType !== 2">
-                            <span class="operation-btn-item"  @click.stop="download(record, 3)">资源管理</span>
+                            <span class="operation-btn-item" @click.stop="download(record, 3)"
+                                >资源管理</span
+                            >
                         </template>
                         <template v-if="record.itemType == 2">
-                            <span class="operation-btn-item" @click.stop="previewDataBtn(record)">数据预览</span>
+                            <span class="operation-btn-item" @click.stop="previewDataBtn(record)"
+                                >数据预览</span
+                            >
                             <!-- <span class="operation-btn-item" @click.stop="adjustDataBtn(record)">调整</span> -->
                         </template>
 
-                        <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
+                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
-                    <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
+                    <span class="operation-btn-item" @click.stop="getRowData(record)"
+                        >查看详情</span
+                    >
                     <!-- <div v-if="record.projectStatus == 7" class="status-content">
                     <div class="status-tag pending-icon">完成待审核</div>
                 </div>
@@ -149,7 +174,7 @@
             :openTipsModal.sync="openTipsProjectModal"
             @handleChangeFileModal="handleChangeSortModal"
         >
-            <template #customTitle>{{tipTitle}}</template>
+            <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <a-form
                     :colon="false"
@@ -186,7 +211,9 @@
                     <template v-if="showContent">
                         <div class="tuning-tip">
                             <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                            <span class="tuning-tip-title">{{ `确定${tipModalContent}该项目计算么？` }}</span>
+                            <span class="tuning-tip-title">{{
+                                `确定${tipModalContent}该项目计算么？`
+                            }}</span>
                         </div>
                     </template>
                     <a-form-item
@@ -231,39 +258,55 @@
                             <p class="flex-link" @click="downLoadFile(listItem.filePath)">
                                 <span>下载</span>
                                 <template v-if="!listItem.fileClassify">
-                                <a-upload class="content-add-upload export-data" name="file" :maxCount="1" :showUploadList="false"
-                                    v-model:file-list="fileList" :customRequest="(e)=>customRequest(e,listItem)"
-                                    :before-upload="(a,b)=>beforeUpload(a,b,listItem)">
-                                    <span class="repalce-btn">替换</span>
-                                </a-upload>
-                            </template>
+                                    <a-upload
+                                        class="content-add-upload export-data"
+                                        name="file"
+                                        :maxCount="1"
+                                        :showUploadList="false"
+                                        v-model:file-list="fileList"
+                                        :customRequest="(e) => customRequest(e, listItem)"
+                                        :before-upload="(a, b) => beforeUpload(a, b, listItem)"
+                                    >
+                                        <span class="repalce-btn">替换</span>
+                                    </a-upload>
+                                </template>
                             </p>
                         </div>
                     </li>
                 </ul>
             </div>
             <div class="loading-spin" v-if="isReplaceFinally">
-                <a-spin  tip="文件替换中，请稍等..."  />
+                <a-spin tip="文件替换中，请稍等..." />
             </div>
         </a-modal>
         <!-- AI找风资源调整 -->
         <adjust-data-modal
             :adjustModalType="adjustModalType"
             v-if="openAdjustDataModal"
-            v-model:openTipsProjectModal="openAdjustDataModal" 
-            :currentData="currentSelectData">
+            v-model:openTipsProjectModal="openAdjustDataModal"
+            :currentData="currentSelectData"
+        >
         </adjust-data-modal>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,onActivated} from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        watch,
+        computed,
+        onActivated,
+    } from 'vue';
     import ProjectListSearchBar from './ProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
     import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
-    import { message,Upload } from 'ant-design-vue';
+    import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -275,13 +318,13 @@
         downloadReportFile,
         updateStatus,
         deleteProject,
-        replaceReport
+        replaceReport,
     } from '@/api/modules/projectManage';
-    import {getCertificate} from '@/api/modules/public';
+    import { getCertificate } from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
-    import {obsClientInfo} from '@/assets/js/static';
+    import { obsClientInfo } from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
-    import * as pdfjsLib from "pdfjs-dist";
+    import * as pdfjsLib from 'pdfjs-dist';
     // import pdfWorker from "/js/pdf.worker.mjs";
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.js';
     import mammoth from 'mammoth';
@@ -302,7 +345,7 @@
         pageSize: 10,
         total: 0,
     });
-    const adjustModalType = ref(1)
+    const adjustModalType = ref(1);
     let tableData = ref([]);
 
     // 按钮操作
@@ -319,14 +362,14 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName,itemType,projectCode,isShowDel } = { ...val };
+        let { node, companyName, projectName, itemType, projectCode, isShowDel } = { ...val };
         getProjectList({
             itemType,
             node,
             companyName,
             projectName,
             projectCode,
-            isShowDel: isShowDel?isShowDel:0,
+            isShowDel: isShowDel ? isShowDel : 0,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             projectStatus: props.activeKey,
@@ -351,7 +394,12 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path = (row.itemType ==1 || row.itemType ==4 || row.itemType ==5)? '/projectContro/detail': row.itemType ==2? '/projectContro/autoDetail': '/projectContro/proposalDetail';
+        let path =
+            row.itemType == 1 || row.itemType == 4 || row.itemType == 5
+                ? '/projectContro/detail'
+                : row.itemType == 2
+                  ? '/projectContro/autoDetail'
+                  : '/projectContro/proposalDetail';
         router.push({
             path: path,
             query: {
@@ -365,13 +413,17 @@
         page.value.pageSize = val.pageSize;
         getTableData(projectListRef.value.searchKey);
     };
-    const showContent = computed(()=> {
-        return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
-    })
+    const showContent = computed(() => {
+        return (
+            tipModalType.value == 'terminate' ||
+            tipModalType.value == 'pause' ||
+            tipModalType.value == 'del'
+        );
+    });
     const openTipsProjectModal = ref(false);
-    const okText = ref("确定调整")
-    const tipModalContent = ref('')
-    const tipTitle= ref('')
+    const okText = ref('确定调整');
+    const tipModalContent = ref('');
+    const tipTitle = ref('');
     const changeSortFormRef = ref(null);
     const labelCol = {
         style: {
@@ -383,17 +435,17 @@
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'sortChange';
         tipTitle.value = '调整队列';
-        okText.value = '确定调整'
+        okText.value = '确定调整';
         openTipsProjectModal.value = !openTipsProjectModal.value;
     };
     // 暂停计算
     const stop = (val) => {
         console.log('暂停计算', val);
-    }
+    };
     // 重启计算
     const restart = (val) => {
         restartProject(val.id).then((res) => {
@@ -405,25 +457,24 @@
     };
     // 终止计算
     const terminate = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'terminate';
         tipModalContent.value = '终止';
         tipTitle.value = '终止计算';
-        okText.value = '确定终止'
+        okText.value = '确定终止';
         openTipsProjectModal.value = !openTipsProjectModal.value;
     };
     // 暂停计算
     const pauseFn = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'pause';
         tipModalContent.value = '暂停';
         tipTitle.value = '暂停计算';
-        okText.value = '确定暂停'
+        okText.value = '确定暂停';
         openTipsProjectModal.value = !openTipsProjectModal.value;
-        
-    }
+    };
     // 重新计算
     const reCalculate = (val) => {
         againProject(val.id).then((res) => {
@@ -472,8 +523,8 @@
         }
     };
     const downloadReportEvent = (val) => {
-        downloadReportFile(val.id).then(res => {
-        // downloadReportFile(158).then((res) => {
+        downloadReportFile(val.id).then((res) => {
+            // downloadReportFile(158).then((res) => {
             if (res.code == 200 && res.data.length) {
                 visibleDownloadModal.value = true;
                 downloadModalList.value = formatReportFiles(res.data);
@@ -489,87 +540,84 @@
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
             queueIndex: currentSelectData.value.sort,
-        })
-            .then((res) => {
-                if (res.code == 200) {
-                    message.success('调整队列成功！');
-                    getTableData(projectListRef.value.searchKey);
-                }
-            })
+        }).then((res) => {
+            if (res.code == 200) {
+                message.success('调整队列成功！');
+                getTableData(projectListRef.value.searchKey);
+            }
+        });
     };
     // 提交终止计算
     const submitTerminate = () => {
         stopProject({
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
-        })
-            .then((res) => {
-                if (res.code == 200) {
-                    getTableData(projectListRef.value.searchKey);
-                }
-            })
+        }).then((res) => {
+            if (res.code == 200) {
+                getTableData(projectListRef.value.searchKey);
+            }
+        });
     };
     // 提交暂停计算
-    const submitPauseFn = ()=> {
+    const submitPauseFn = () => {
         console.log('暂停计算');
-    }
+    };
     // 提交删除项目
-    const submitDelProject =()=> {
+    const submitDelProject = () => {
         let data = {
             projectId: currentSelectData.value.id,
-            reason: currentSelectData.value.reason
-        }
-        deleteProject(data).then(res => {
+            reason: currentSelectData.value.reason,
+        };
+        deleteProject(data).then((res) => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(projectListRef.value.searchKey);
             }
-        })
-    }
+        });
+    };
     // 获取调整队列
     const handleChangeSortModal = (val) => {
         if (val) {
             changeSortFormRef.value
                 .validateFields()
                 .then(() => {
-                   switch (tipModalType.value) {
-                    case 'sortChange':
-                        submitSortChange();
-                        break;
-                    case 'terminate':
-                        submitTerminate();
-                        break;
-                    case 'pause':
-                        submitPauseFn();
-                        break;
-                    case 'del':
-                        submitDelProject()
-                        break;
-                   }
+                    switch (tipModalType.value) {
+                        case 'sortChange':
+                            submitSortChange();
+                            break;
+                        case 'terminate':
+                            submitTerminate();
+                            break;
+                        case 'pause':
+                            submitPauseFn();
+                            break;
+                        case 'del':
+                            submitDelProject();
+                            break;
+                    }
                     changeSortFormRef.value.resetFields();
                     openTipsProjectModal.value = !openTipsProjectModal.value;
                 })
                 .catch((error) => {
                     console.log('错误', error);
-                })
+                });
         } else {
             openTipsProjectModal.value = !openTipsProjectModal.value;
             changeSortFormRef.value.resetFields();
         }
     };
     // 审核完成
-    const checkFile = async(record)=> {
+    const checkFile = async (record) => {
         try {
-            let res = await updateStatus(record.id)
-            if(res.data) {
-                message.success('审核通过')
+            let res = await updateStatus(record.id);
+            if (res.data) {
+                message.success('审核通过');
                 getTableData(projectListRef.value.searchKey);
             }
-
-        }catch(err) {
-            console.log('----',err);
+        } catch (err) {
+            console.log('----', err);
         }
-    }
+    };
     // 显示项目计算进度
     const showProjectProcess = (record) => {
         router.push({
@@ -577,7 +625,7 @@
         });
     };
     // 下载文件
-    const downLoadFile = async(path) => {
+    const downLoadFile = async (path) => {
         const formatPath = path.split(':443/')[1].split('?')[0];
         let obsClient = null;
         await getCertificate().then((res) => {
@@ -587,7 +635,7 @@
                     sk: res.data.secret,
                     securityToken: res.data.securityToken,
                     endPoint: obsClientInfo.endPoint,
-                }
+                };
                 obsClient = new ObsClient({
                     access_key_id: infos['ak'], // ak
                     secret_access_key: infos['sk'], // sk
@@ -596,187 +644,186 @@
                 });
                 // console.log(obsClientInfo);
             }
-        })
-        let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
+        });
+        let url = await getFileUrl(decodeURIComponent(formatPath), obsClient);
         window.open(url);
-    }
+    };
     // 获取文件的url
-    const getFileUrl = async (filePath,obsClient) => {
+    const getFileUrl = async (filePath, obsClient) => {
         return new Promise((resolve, reject) => {
-            obsClient.getObject({
-                // Bucket:'whln',
-                Bucket:obsClientInfo.privateBucketname,
-                Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                SaveByType: 'file',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    console.log('Status-->', result.InterfaceResult);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        resolve(result.InterfaceResult.Content.SignedUrl)
+            obsClient.getObject(
+                {
+                    // Bucket:'whln',
+                    Bucket: obsClientInfo.privateBucketname,
+                    Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
+                    SaveByType: 'file',
+                },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
                     } else {
                         console.log('Status-->', result.InterfaceResult);
                         if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl)
+                            resolve(result.InterfaceResult.Content.SignedUrl);
                         } else {
+                            console.log('Status-->', result.InterfaceResult);
+                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                                resolve(result.InterfaceResult.Content.SignedUrl);
+                            } else {
+                            }
                         }
                     }
-                }
-            },
-        )}).then((res) => {
-            return res
-        })
+                },
+            );
+        }).then((res) => {
+            return res;
+        });
     };
     // 预览数据
     const previewDataBtn = (record) => {
         sessionStorage.setItem('projectName', record.projectName);
         sessionStorage.setItem('projectID', record.id);
-        sessionStorage.setItem('currentProjectCapacity',record.currentProjectCapacity)
+        sessionStorage.setItem('currentProjectCapacity', record.currentProjectCapacity);
         router.push({
             path: '/projectContro/tdMapResult',
             id: record.id,
-        })
-    }
+        });
+    };
     // 删除项目
     const del = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'del';
         tipModalContent.value = '删除';
         tipTitle.value = '删除提示';
-        okText.value = '确定删除'
+        okText.value = '确定删除';
         openTipsProjectModal.value = !openTipsProjectModal.value;
-    }
+    };
     // 调整--AI找风资源以及一键风电
-    const openAdjustDataModal =ref(false)
+    const openAdjustDataModal = ref(false);
     const adjustDataBtn = (record) => {
-        console.log('调整',record);
+        console.log('调整', record);
         adjustModalType.value = record.itemType;
-        currentSelectData.value = {...record};
+        currentSelectData.value = { ...record };
         openAdjustDataModal.value = true;
-    }
+    };
     // 替换报告
-    const fileList =ref([])
-    const replaceReportType =ref('')
-    const isReplaceFinally =ref(false)
+    const fileList = ref([]);
+    const replaceReportType = ref('');
+    const isReplaceFinally = ref(false);
     // 上传前拦截
-    const beforeUpload = async(file,fileList,val) => {
-        const limitFileType = checkUploadFileLimit(val)
-        let isRegister
+    const beforeUpload = async (file, fileList, val) => {
+        const limitFileType = checkUploadFileLimit(val);
+        let isRegister;
         const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
 
-        if (limitFileType.indexOf(type) !==-1) {
+        if (limitFileType.indexOf(type) !== -1) {
             if (file.size / 1024 / 1024 > 1000000) {
                 message.error('文件最大限制为1000M');
                 return false || Upload.LIST_IGNORE;
             } else {
-                if(type =='pdf') {
-                    isRegister =  await checkPdfEncryption(file)
-                }else {
-                    isRegister =  await checkDocxEncryption(file)
+                if (type == 'pdf') {
+                    isRegister = await checkPdfEncryption(file);
+                } else {
+                    isRegister = await checkDocxEncryption(file);
                 }
-                if(isRegister) {
+                if (isRegister) {
                     message.error('当前文件是加密文件，请上传非加密文件！');
                     return false || Upload.LIST_IGNORE;
                 }
             }
-            
         } else {
-            const msg = limitFileType.map(str => str).join('、')
+            const msg = limitFileType.map((str) => str).join('、');
             message.error(`请上传${msg}格式文件`);
             return false || Upload.LIST_IGNORE;
         }
-        
     };
     // 自定义上传逻辑
-    const customRequest = async (file,val) => {
-        console.log(file,'打印',val);
+    const customRequest = async (file, val) => {
+        console.log(file, '打印', val);
         try {
             const formData = new FormData();
             formData.append('file', file.file);
-            formData.append('projectId',val.projectId)
-            formData.append('type', replaceReportType.value)
-            isReplaceFinally.value = true
-            let res = await replaceReport(formData)
-            
-            if(res.code ==200 && res.data) {
+            formData.append('projectId', val.projectId);
+            formData.append('type', replaceReportType.value);
+            isReplaceFinally.value = true;
+            let res = await replaceReport(formData);
+
+            if (res.code == 200 && res.data) {
                 let data = {
-                    id: val.projectId
-                }
-                message.success('报告替换完成')
-                downloadReportEvent(data)
-                fileList.value = []
-                isReplaceFinally.value = false
+                    id: val.projectId,
+                };
+                message.success('报告替换完成');
+                downloadReportEvent(data);
+                fileList.value = [];
+                isReplaceFinally.value = false;
             }
-        }catch(err) {
+        } catch (err) {
             // console.log('上传出错',err);
-        }finally {
-            isReplaceFinally.value = false
+        } finally {
+            isReplaceFinally.value = false;
         }
     };
     // 校验上传文件的限制类型
     const checkUploadFileLimit = (val) => {
-
-        let result = []
-        switch (val.fileName){
-            case 'word报告': 
-                replaceReportType.value = 1
-                result = ['doc','docx']
+        let result = [];
+        switch (val.fileName) {
+            case 'word报告':
+                replaceReportType.value = 1;
+                result = ['doc', 'docx'];
 
                 break;
-            case 'PDF报告': 
-                replaceReportType.value = 2
-                result = ['pdf']
+            case 'PDF报告':
+                replaceReportType.value = 2;
+                result = ['pdf'];
                 break;
         }
-        return  result
-    } 
+        return result;
+    };
     // 校验pdf文件
-    const checkPdfEncryption=  async (file) => {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-          const arrayBuffer = e.target.result;
-          try {
-            const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            console.log('--pdfDocument--',pdfDocument)
-            resolve(false);
-          } catch (error) {
-            resolve(true); 
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      });
-    }
+    const checkPdfEncryption = async (file) => {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const arrayBuffer = e.target.result;
+                try {
+                    const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    console.log('--pdfDocument--', pdfDocument);
+                    resolve(false);
+                } catch (error) {
+                    resolve(true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    };
     // 校验word文件
-    const checkDocxEncryption = async (file)=> {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-          const arrayBuffer = e.target.result;
-          try {
-            await mammoth.extractRawText({ arrayBuffer });
-            resolve(false);
-          } catch (error) {
-            resolve(true);
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      });
-    }
+    const checkDocxEncryption = async (file) => {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const arrayBuffer = e.target.result;
+                try {
+                    await mammoth.extractRawText({ arrayBuffer });
+                    resolve(false);
+                } catch (error) {
+                    resolve(true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    };
     // 继续计算
-    const continueComputedBtn = (val)=> {
-        console.log('继续计算',val);
-    }
+    const continueComputedBtn = (val) => {
+        console.log('继续计算', val);
+    };
     onBeforeMount(() => {});
     onMounted(() => {
         // getTableData(projectListRef.value.searchKey);
     });
     onActivated(() => {
         getTableData(projectListRef.value.searchKey);
-    })
+    });
 </script>
 <style scoped lang="scss">
     .user-list {
@@ -893,8 +940,8 @@
                 border-right: 1px solid #ddd;
             }
             &:last-child {
-                    border: none;
-                }
+                border: none;
+            }
         }
     }
     .loading-spin {
@@ -903,14 +950,14 @@
         position: absolute;
         top: 0;
         left: 0;
-        background-color:rgba(0, 0, 0, 0.25);
+        background-color: rgba(0, 0, 0, 0.25);
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 10;
     }
-    .flex-ul-title{
-        background-color: #F2F7F7;
+    .flex-ul-title {
+        background-color: #f2f7f7;
         font-weight: bold;
     }
     .flex-ul-content {
@@ -924,7 +971,7 @@
             border-top: none;
             li {
                 border-right: 1px solid #ddd;
-                
+
                 flex: 1;
                 &:nth-child(1) {
                     flex: none;
@@ -934,7 +981,6 @@
                 &:last-child {
                     border: none;
                 }
-                
             }
         }
     }
@@ -953,7 +999,8 @@
                 flex: none;
                 width: 100px;
             }
-            &.flex-link,span{
+            &.flex-link,
+            span {
                 color: #036b64;
                 cursor: pointer;
 
