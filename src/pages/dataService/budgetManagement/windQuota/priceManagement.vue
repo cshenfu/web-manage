@@ -84,10 +84,10 @@ const HEADER_MODULES = {
 }
 // 表头组合策略配置
 const HEADER_STRATEGIES = {
-  'p0001': {
+  'P0001': {
     modules: ['base', 'person'],
   },
-  'p0005': {
+  'P0005': {
     modules: ['base', 'other'],
     insertions: [
       { module: 'model', position: 2 },
