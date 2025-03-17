@@ -73,7 +73,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import TreeList from '../components/TreeList.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import { QUOTA_DETAIL_CLOUMN, QUOTA_BASE_INFO, QUOTA_LIST_HEADER } from '../budget';
+    import { QUOTA_DETAIL_CLOUMN, QUOTA_BASE_INFO, QUOTA_LIST_HEADER,TEMPLATE_LINK } from '../budget';
     import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
     import ImportFileModal from '../components/ImportFileModal.vue';
     import CheckBaseInfo from '../components/CheckBaseInfo.vue';
@@ -245,7 +245,7 @@
         } catch (error) {}
     };
     const downTempalte = () => {
-        let url = TEMPLATE_LINK.wind['price'];
+        let url = TEMPLATE_LINK.wind['quota'];
         url && window.open(url);
     };
     onBeforeMount(async () => {
