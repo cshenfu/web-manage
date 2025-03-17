@@ -106,7 +106,7 @@
                                 <p>
                                     {{
                                         projectBaseInfo.preferHubHeight
-                                            ? projectBaseInfo.preferHubHeight
+                                            ? projectBaseInfo.preferHubHeight + projectBaseInfo.hubTypeStr
                                             : '--'
                                     }}</p
                                 >
@@ -1085,7 +1085,9 @@
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
         itemTypeStr: '', //项目类型,
-        userBoosterStationAreaPoint :[] //封闭区域
+        userBoosterStationAreaPoint :[], //封闭区域
+        hubTypeStr: '',
+        hubType:'',
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1133,6 +1135,7 @@
                     res.data.projectBaseInfo,
                     {},
                 );
+                projectBaseInfo.value.hubTypeStr = projectBaseInfo.value.hubType? '【指定】':'【倾向】' 
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
                     res.data.projectBuildCondition,
