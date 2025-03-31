@@ -443,6 +443,7 @@
                         formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
                     }
                 }
+                console.log('avoidanceTypeData', avoidanceTypeData.value);
                 // 验证缺少的文件类型
                 const checkFilesType = () => {
                     if (props.essentialFileType.length > 0) {
@@ -617,12 +618,10 @@
         fileList.value = [];
         roadTypeData.value = {};
         avoidanceTypeData.value = {};
-        console.log(data);
         if (data && Object.keys(data).length) {
             for (const key in data) {
                 if (Object.hasOwnProperty.call(data, key)) {
                     const element = data[key];
-                    console.log(element);
                     fileList.value = fileList.value.concat(element.fileList);
                     roadTypeData.value[key] = {};
                     avoidanceTypeData.value[key] = {};
