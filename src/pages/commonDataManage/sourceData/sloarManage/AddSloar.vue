@@ -138,7 +138,8 @@
                     resourceData: formState.resourceData,
                     img: {
                         fileName:'',
-                        filePath:''
+                        filePath:'',
+                        objectKey:'source/sloar/'
                     }
                 };
                 if(route.query.id) {
