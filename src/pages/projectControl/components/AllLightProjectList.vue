@@ -358,9 +358,11 @@
     // word下载
     const download = (val, type) => {
         if (type == 1) {
-            val.reportObjectKey && window.open(val.reportObjectKey);
+            // val.reportObjectKey && window.open(val.reportObjectKey);
+            val.reportObjectKey && downLoadOrigin(val.reportObjectKey);
         } else if (type == 2) {
-            val.pdfReportObjectKey && window.open(val.pdfReportObjectKey);
+            // val.pdfReportObjectKey && window.open(val.pdfReportObjectKey);
+            val.pdfReportObjectKey && downLoadOrigin(val.pdfReportObjectKey);
         } else if (type == 3) {
             // 资源下载显示弹窗
             downloadReportEvent(val);
@@ -486,6 +488,38 @@
             path: '/projectContro/progress',
         });
     };
+    const downLoadOrigin = async(path) => {
+        console.log('path',path);
+        if (!path) {
+            return;
+        }
+        let formatPath = '';
+        if (path.indexOf(':443/') == -1) {
+            formatPath = path;
+        } else {
+            formatPath = path?.split(':443/')[1].split('?')[0];
+        }
+        let obsClient = null;
+        await getCertificate().then((res) => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                }
+                obsClient = new ObsClient({
+                    access_key_id: infos['ak'], // ak
+                    secret_access_key: infos['sk'], // sk
+                    security_token: infos['securityToken'],
+                    server: infos['endPoint'], // endPoint
+                });
+                console.log(obsClientInfo);
+            }
+        })
+        let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
+        window.open(url);
+    }
     // 下载文件
     const downLoadFile = async(path) => {
         // const formatPath = path.split(':443/')[1].split('?')[0];
