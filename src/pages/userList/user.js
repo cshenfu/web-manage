@@ -207,6 +207,10 @@ const SERVICE_TYPE_OPTIONS = [
         label: '一键风电可研（分散式）',
         value: 4,
     },
+    {
+        label: '一键风电可研（基地项目）',
+        value: 5,
+    },
     { value: 2, label: 'AI找风资源' },
     { value: 3, label: '风电项目建议书' },
 ]

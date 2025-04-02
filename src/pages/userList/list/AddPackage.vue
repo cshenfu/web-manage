@@ -379,7 +379,6 @@
         1: '国企',
         2: '私企',
     };
-    console.log('有么有称呼',route);
     // 包含功能常量
     const featureOptions = reactive([
         {
@@ -389,6 +388,10 @@
         {
             label: '一键风电可研（分散式）',
             value: 4,
+        },
+        {
+            label: '一键风电可研（基地项目）',
+            value: 5,
         },
         {
             label: 'AI找风资源',
@@ -447,6 +450,7 @@
         // errorPackage();
     });
     // 获取所有的套餐
+    
     const getAllPackage = async () => {
         try {
             let res = await packageList(route.query.id)

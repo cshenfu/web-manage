@@ -96,6 +96,10 @@ const projectTypeData = [
         value: 4,
     },
     {
+        label: '一键风电可研（基地项目）',
+        value: 5,
+    },
+    {
         label: 'AI找风资源',
         value: 2,
     },

@@ -443,6 +443,7 @@
                         formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
                     }
                 }
+                console.log('avoidanceTypeData', avoidanceTypeData.value);
                 // 验证缺少的文件类型
                 const checkFilesType = () => {
                     if (props.essentialFileType.length > 0) {
@@ -577,17 +578,9 @@
         if (!avoidanceTypeData.value[item.name]) {
             avoidanceTypeData.value[item.name] = {};
         }
-        avoidanceTypeData.value[item.name]['type'] = key;
-        formatFileData.value[item.name]['type'] = key;
-        
+        avoidanceTypeData.value[item.name]['type'] = key;        
         for (const key in formatFileData.value) {
-            if (Object.hasOwnProperty.call(formatFileData.value, key)) {
-                const element = formatFileData.value[key];
-                if (!element.type) {
-                    // 默认区域类型 不可用
-                    element.type = 1;
-                }
-            }
+            formatFileData.value[key]['type'] = avoidanceTypeData.value[key]['type'] ? avoidanceTypeData.value[key]['type'] : 1;
         }
     };
     const computedRoadType = (value) => {
@@ -625,12 +618,10 @@
         fileList.value = [];
         roadTypeData.value = {};
         avoidanceTypeData.value = {};
-        console.log(data);
         if (data && Object.keys(data).length) {
             for (const key in data) {
                 if (Object.hasOwnProperty.call(data, key)) {
                     const element = data[key];
-                    console.log(element);
                     fileList.value = fileList.value.concat(element.fileList);
                     roadTypeData.value[key] = {};
                     avoidanceTypeData.value[key] = {};
