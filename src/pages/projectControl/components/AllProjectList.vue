@@ -232,7 +232,7 @@
             </template>
         </tips-modal>
         <!-- 资源下载显示弹窗 -->
-        <a-modal
+        <!-- <a-modal
             ref="modalRef"
             v-model:open="visibleDownloadModal"
             :wrap-style="{ overflow: 'hidden' }"
@@ -278,7 +278,16 @@
             <div class="loading-spin" v-if="isReplaceFinally">
                 <a-spin tip="文件替换中，请稍等..." />
             </div>
-        </a-modal>
+        </a-modal> -->
+        <down-resource-management
+            v-if="visibleDownloadModal"
+            v-model:visibleDownloadModal="visibleDownloadModal"
+            :downloadModalList="downloadModalList"
+            :isReplaceFinally="isReplaceFinally"
+            @customRequest="customRequest"
+            @replaceAllFileFn="replaceAllFileFn"
+        >
+        </down-resource-management>
         <!-- AI找风资源调整 -->
         <adjust-data-modal
             :adjustModalType="adjustModalType"
@@ -305,8 +314,7 @@
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { PROJECT_TABLE_LIST_CLOUMN } from '../projectList.js';
-    import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
-    import { message, Upload } from 'ant-design-vue';
+    import { message, Result, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -319,22 +327,37 @@
         updateStatus,
         deleteProject,
         replaceReport,
+        replaceReportFileAgain,
     } from '@/api/modules/projectManage';
     import { getCertificate } from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
     import { obsClientInfo } from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
-    import * as pdfjsLib from 'pdfjs-dist';
-    // import pdfWorker from "/js/pdf.worker.mjs";
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.js';
-    import mammoth from 'mammoth';
+    import {
+        checkPdfEncryption,
+        checkDocxEncryption,
+        isExcelEncrypted,
+    } from '@/utils/checkFileIsEncryption';
+    import DownResourceManagement from './DownResourceManagement.vue';
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
-
+    const fileMapType = {
+        0: {
+            'word报告': ['doc', 'docx'],
+            'PDF报告': ['pdf'],
+        },
+        3: ['xls', 'xlsx'],
+        4: {
+            '财务评价xlsx': ['xls', 'xlsx'],
+            '财务评价doc': ['doc', 'docx'],
+        },
+        5: ['doc', 'docx'],
+        6: ['pdf'],
+    };
     const loading = ref(false);
     const router = useRouter();
     const projectListRef = ref();
@@ -499,6 +522,7 @@
         } else if (type == 2) {
             val.pdfReportObjectKey && window.open(val.pdfReportObjectKey);
         } else if (type == 3) {
+            currentSelectData.value = val;
             // 资源下载显示弹窗
             downloadReportEvent(val);
         }
@@ -509,6 +533,7 @@
         } else {
             const formatJson = {};
             data.forEach((item) => {
+                item.fileSuffix = updateSuffix(item, fileMapType);
                 if (formatJson[item.fileClassify]) {
                     formatJson[item.fileClassify]['list'].push(item);
                 } else {
@@ -521,6 +546,30 @@
             });
             return formatJson;
         }
+    };
+    const updateSuffix = (item, arr) => {
+        let result = [];
+        if (item.fileClassify == 0) {
+            if (item.fileName == 'word报告') {
+                result = arr[0]['word报告'];
+                return result;
+            } else {
+                result = arr[0]['PDF报告'];
+                return result;
+            }
+        }
+        if (item.fileClassify == 4) {        
+            if (item.fileName == '财务评价xlsx') {
+                result = arr[item.fileClassify]['财务评价xlsx'];
+                return result;
+            } else {
+                result = arr[item.fileClassify]['财务评价doc'];
+                return result;
+            }
+        }
+
+        result = arr[item.fileClassify]?arr[item.fileClassify]:[];
+        return result
     };
     const downloadReportEvent = (val) => {
         downloadReportFile(val.id).then((res) => {
@@ -624,61 +673,6 @@
             path: '/projectContro/progress',
         });
     };
-    // 下载文件
-    const downLoadFile = async (path) => {
-        const formatPath = path.split(':443/')[1].split('?')[0];
-        let obsClient = null;
-        await getCertificate().then((res) => {
-            if (res && res.data) {
-                const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
-                    endPoint: obsClientInfo.endPoint,
-                };
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-                // console.log(obsClientInfo);
-            }
-        });
-        let url = await getFileUrl(decodeURIComponent(formatPath), obsClient);
-        window.open(url);
-    };
-    // 获取文件的url
-    const getFileUrl = async (filePath, obsClient) => {
-        return new Promise((resolve, reject) => {
-            obsClient.getObject(
-                {
-                    // Bucket:'whln',
-                    Bucket: obsClientInfo.privateBucketname,
-                    Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                    SaveByType: 'file',
-                },
-                function (err, result) {
-                    if (err) {
-                        console.error('Error-->' + err);
-                    } else {
-                        console.log('Status-->', result.InterfaceResult);
-                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl);
-                        } else {
-                            console.log('Status-->', result.InterfaceResult);
-                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                                resolve(result.InterfaceResult.Content.SignedUrl);
-                            } else {
-                            }
-                        }
-                    }
-                },
-            );
-        }).then((res) => {
-            return res;
-        });
-    };
     // 预览数据
     const previewDataBtn = (record) => {
         sessionStorage.setItem('projectName', record.projectName);
@@ -709,43 +703,14 @@
     };
     // 替换报告
     const fileList = ref([]);
-    const replaceReportType = ref('');
     const isReplaceFinally = ref(false);
-    // 上传前拦截
-    const beforeUpload = async (file, fileList, val) => {
-        const limitFileType = checkUploadFileLimit(val);
-        let isRegister;
-        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-
-        if (limitFileType.indexOf(type) !== -1) {
-            if (file.size / 1024 / 1024 > 1000000) {
-                message.error('文件最大限制为1000M');
-                return false || Upload.LIST_IGNORE;
-            } else {
-                if (type == 'pdf') {
-                    isRegister = await checkPdfEncryption(file);
-                } else {
-                    isRegister = await checkDocxEncryption(file);
-                }
-                if (isRegister) {
-                    message.error('当前文件是加密文件，请上传非加密文件！');
-                    return false || Upload.LIST_IGNORE;
-                }
-            }
-        } else {
-            const msg = limitFileType.map((str) => str).join('、');
-            message.error(`请上传${msg}格式文件`);
-            return false || Upload.LIST_IGNORE;
-        }
-    };
     // 自定义上传逻辑
     const customRequest = async (file, val) => {
-        console.log(file, '打印', val);
         try {
             const formData = new FormData();
             formData.append('file', file.file);
             formData.append('projectId', val.projectId);
-            formData.append('type', replaceReportType.value);
+            formData.append('type', val.fileType);
             isReplaceFinally.value = true;
             let res = await replaceReport(formData);
 
@@ -764,54 +729,23 @@
             isReplaceFinally.value = false;
         }
     };
-    // 校验上传文件的限制类型
-    const checkUploadFileLimit = (val) => {
-        let result = [];
-        switch (val.fileName) {
-            case 'word报告':
-                replaceReportType.value = 1;
-                result = ['doc', 'docx'];
 
-                break;
-            case 'PDF报告':
-                replaceReportType.value = 2;
-                result = ['pdf'];
-                break;
+    // 替换所有报告
+    const replaceAllFileFn = async () => {
+        console.log('替换所有的报告', currentSelectData.value);
+        try {
+            let res = await replaceReportFileAgain(currentSelectData.value.id);
+            if (res.code == 200 && res.data) {
+                let data = {
+                    id: currentSelectData.value.id,
+                };
+                message.success('报告替换完成');
+                downloadReportEvent(data);
+                isReplaceFinally.value = false;
+            }
+        } catch (err) {
+            console.log('报错', err);
         }
-        return result;
-    };
-    // 校验pdf文件
-    const checkPdfEncryption = async (file) => {
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const arrayBuffer = e.target.result;
-                try {
-                    const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    console.log('--pdfDocument--', pdfDocument);
-                    resolve(false);
-                } catch (error) {
-                    resolve(true);
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        });
-    };
-    // 校验word文件
-    const checkDocxEncryption = async (file) => {
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const arrayBuffer = e.target.result;
-                try {
-                    await mammoth.extractRawText({ arrayBuffer });
-                    resolve(false);
-                } catch (error) {
-                    resolve(true);
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        });
     };
     // 继续计算
     const continueComputedBtn = (val) => {

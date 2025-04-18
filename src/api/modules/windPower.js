@@ -17,3 +17,7 @@ export async function delwindPower(id) {
 export async function importwindPower(data) {
     return await publicService.post(`/admin-api/basic/device/import`, data, {__isModifyHeader:true});
 }
+// 复制数据
+export async function copyUserWindData(data){
+    return await publicService.put('/admin-api/basic/device/copy', data);
+}

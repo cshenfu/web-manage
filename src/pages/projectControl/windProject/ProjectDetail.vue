@@ -97,7 +97,7 @@
                                 <!-- <p>金风 JF-903294 6.25MW、明阳 7MW（手动填写）</p> -->
                                 <p
                                     v-html="
-                                        formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)
+                                        formatPreferDeviceCodes(projectBaseInfo)
                                     "
                                 ></p>
                             </a-col>
@@ -1005,7 +1005,7 @@
         // },
     ]);
     const computedRowSpan = (data, key) => {
-        console.log(data);
+        // console.log(data);
         const rowSpanData = Array(data.length).fill(1);
         let i = 0;
         while (i < data.length) {
@@ -1225,8 +1225,9 @@
     // 倾向使用风机
     const formatPreferDeviceCodes = (data) => {
         let str = '';
-        if (data && data.split(';').length > 0) {
-            const datas = data.split(';');
+        let type = data.flag? '【用户库】': '【平台库】'
+        if (data.preferDeviceCodes && data.preferDeviceCodes.split(';').length > 0) {
+            const datas = data.preferDeviceCodes.split(';');
             datas.forEach((item, itemIndex) => {
                 str +=
                     item.split(',')[0] +
@@ -1234,8 +1235,7 @@
                     item.split(',')[1] +
                     (itemIndex == datas.length - 1 ? '' : '、');
             });
-            console.log(str);
-            return str + '（手动填写）';
+            return type + str + '（手动填写）';
         } else {
             return '暂无';
         }

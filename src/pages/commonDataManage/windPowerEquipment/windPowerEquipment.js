@@ -41,14 +41,14 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
         dataIndex: 'powerType',
     },
     {
+        title: '空气密度(kg/m³)',
+        width: 160,
+        dataIndex: 'airDensity',
+    },
+    {
         title: '功率曲线',
         width: 120,
         scopedSlots: 'devicePowerThrustCurveId',
-    },
-    {
-        title: '叶片长度(m)',
-        width: 120,
-        dataIndex: 'bladeLength',
     },
     {
         title: '叶轮直径(m)',
@@ -132,7 +132,7 @@ const EQUIPMENT_TABLE_LIST_CLOUMN= [
     },
   
     {
-        title: '更新时间',
+        title: '创建时间',
         width: 160,
         scopedSlots: 'createTime',
     },
@@ -268,7 +268,27 @@ const PROJECT_DETAIL_LOG = [{
     title: '附件',
     scopedSlots: 'attachments'
 }]
+// 用户风机数据
+const  USER_EQUIPMENT_TABLE_LIST_CLOUMN= [
+    {
+        title: '所属账号', 
+        width:120,
+        dataIndex: 'userName', 
+    }
+]
+// 功率调节
+const POWER_REGULATION = [
+    {
+        label: '变桨',
+        value:1
 
+    },
+    {
+        label: '变速变桨',
+        value:2
+
+    }
+]
 export {
     EQUIPMENT_TABLE_LIST_CLOUMN,
     IMPELLER_INFORMATION_TABLE_LIST_CLOUMN,
@@ -276,5 +296,7 @@ export {
     TEMPERATURE_TABLE_LIST_CLOUMN,
     WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
     TOWER_INFORMATION_TABLE_LIST_CLOUMN,
-    PROJECT_DETAIL_LOG
+    PROJECT_DETAIL_LOG,
+    USER_EQUIPMENT_TABLE_LIST_CLOUMN,
+    POWER_REGULATION
 }
