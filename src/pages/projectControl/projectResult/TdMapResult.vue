@@ -119,7 +119,7 @@
             data: '--',
         },
         {
-            name: '轮毂高度处<br/>平均风速m/s',
+            name: '测风塔轮毂高度处<br/>平均风速m/s',
             dataIndex: 'hubHeightWindSpeed',
             data: '--',
         },
