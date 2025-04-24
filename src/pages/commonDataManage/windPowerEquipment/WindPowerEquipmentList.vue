@@ -11,6 +11,10 @@
                 ><iconpark-icon name="daoru" size="12" class="add-icon"></iconpark-icon>
                 导入数据</div
             >
+            <div class="btn-list-item" @click="goPath"
+                ><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>
+                新增数据</div
+            >
         </div>
         <div class="user-tabs">
             <ul class="user-tabs-ul">
@@ -27,10 +31,6 @@
                     >公共数据</li
                 >
             </ul>
-            <div class="add-btn" @click="goPath"
-                ><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon>
-                新增数据</div
-            >
         </div>
         <!-- 搜索 -->
         <wind-power-equipment-list-search-bar
@@ -129,9 +129,36 @@
             </template>
         </tips-modal>
         <!-- 导入数据 -->
-        <import-file-modal v-model:importFileFlg="importFileFlg"></import-file-modal>
+        <!-- 导入数据 -->
+        <import-file-modal
+            importFileMemo="目前支持excel、wtg格式导入"
+            :fileTypes="['xlsx', 'xls', 'wtg']"
+            v-model:importFileFlg="importFileFlg"
+            v-model:problemList="problemList"
+            v-if="importFileFlg"
+            @updateFIleData="updateFIleData"
+        >
+            <template #contentBodyHead>
+                <div class="tuning-tip">
+                    <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
+                    <span class="tuning-tip-title">说明：导入相同名称的数据，会进行数据覆盖</span>
+                </div>
+                <div class="tuning-example"
+                    >导入前请先下载excel导入模板，
+                    <span
+                        @click="
+                            downloadFile(
+                                'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%BD%95%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+                            )
+                        "
+                        >下载模板
+                    </span>
+                </div>
+            </template>
+        </import-file-modal>
         <!-- 复制弹窗 -->
         <tips-modal
+            v-if="openCopyModel"
             :width="'400px'"
             class="tip-content-modal"
             :tipType="'success'"
@@ -145,9 +172,9 @@
             <template #contentBody>
                 <div class="copy-modal-content" style="margin-bottom: 16px">
                     <p>数据源</p>
-                    <p> 所属用户: {{ currentData.cityName }}</p>
-                    <p> 风机编号： {{ currentData.districtName }}</p>
-                    <p> 风机型号： {{ currentData.districtName }}</p>
+                    <p> 所属用户: {{ currentData.userName }}</p>
+                    <p> 风机编号： {{ currentData.deviceCode }}</p>
+                    <p> 风机型号： {{ currentData.deviceModel }}</p>
                 </div>
                 <div class="openTitle">复制到公共库编号及型号</div>
                 <a-form
@@ -201,14 +228,22 @@
         USER_EQUIPMENT_TABLE_LIST_CLOUMN,
         POWER_REGULATION,
     } from './windPowerEquipment';
-    import { getwindPowerList, delwindPower,copyUserWindData } from '@/api/modules/windPower.js';
+    import {
+        getwindPowerList,
+        delwindPower,
+        copyUserWindData,
+        importwindPower,
+    } from '@/api/modules/windPower.js';
     import dayjs from 'dayjs';
     import { message } from 'ant-design-vue';
     import { removeEmptyValues } from '@/utils/removeEmptyValues.js';
     import { exportData } from '@/utils/exportXlsx.js';
+    import { parseWTGXML, readFileAsText } from '@/utils/readWtgFile';
 
     const router = useRouter();
     const importFileFlg = ref(false);
+    // 上传文件报错
+    const problemList = ref([]);
     const windSource = ref(1); // 来源 1:公共数据 2:用户数据
     const getDeviceType = {
         1: '直驱',
@@ -233,6 +268,54 @@
     // 导入文件
     const importFile = () => {
         importFileFlg.value = true;
+    };
+    // 读取文件数据，
+    const handleFileUpload = async (file) => {
+        if (!file) return;
+        try {
+            const text = await readFileAsText(file);
+            const result = parseWTGXML(text);
+            sessionStorage.setItem('wtgFileResult', JSON.stringify(result));
+        } catch (error) {
+            message.error('文件解析失败');
+        }
+    };
+    // 获取上传文件
+    const updateFIleData = async (file) => {
+        if (file.fileType === 'wtg') {
+            await handleFileUpload(file.fileList[0].originFileObj);
+            router.push({
+                path: '/windEquipment/add',
+                query: {
+                    type: 'wtg',
+                },
+            });
+        } else {
+            // 上传文件
+            updateFile(file.fileList[0].originFileObj);
+        }
+    };
+    // 上传文件
+    const updateFile = async (val) => {
+        try {
+            let formData = new FormData();
+            formData.append('file', val);
+            let res = await importwindPower(formData);
+            if (res.code == 200) {
+                const failureNames = Object.keys(res.data.failureNames);
+                let flag =
+                    failureNames.length === 0 && res.data.failureNames.constructor === Object;
+                if (flag) {
+                    getTableData(equipmentListRef.value.searchKey);
+                    problemList.value = [];
+                    message.success('操作成功！');
+                    importFileFlg.value = false;
+                } else {
+                    problemList.value = res.data.failureNames;
+                    console.log('提交失败', problemList.value);
+                }
+            }
+        } catch (error) {}
     };
     const equipmentListRef = ref();
 
@@ -270,6 +353,11 @@
             deviceTowerBarrelId: '塔筒参数',
             deviceTowerBottomLoadId: '塔架底部荷载标准值',
             createTime: '创建时间',
+        });
+    };
+    const goPath = () => {
+        router.push({
+            path: '/windEquipment/add',
         });
     };
     // 搜索
@@ -373,26 +461,31 @@
     };
     // 拷贝文件
     const copyFile = (val) => {
+        console.log('拷贝文件', val);
+
         currentData.value = val;
         openCopyModel.value = true;
+        openCopyFormData.value.deviceCode = val.deviceCode;
+        openCopyFormData.value.deviceModel = val.deviceModel;
     };
     const handleChangeCopy = (val) => {
-        console.log('数据', val);
-        if(val) {
-            openFormCopyRef.value.validate()
-            .then(() => {
+        if (val) {
+            openFormCopyRef.value.validate().then(() => {
                 copyUserWindData({
                     deviceCode: openCopyFormData.value.deviceCode,
-                    deviceModel: openCopyFormData.value.deviceModel
+                    deviceModel: openCopyFormData.value.deviceModel,
                 }).then((res) => {
                     if (res && res.code == 200) {
                         message.success('复制成功');
                         handleSearch(equipmentListRef.value.searchKey);
                         openCopyModel.value = false;
                     }
-                })
-            })
+                });
+            });
         }
+    };
+    const downloadFile = (path) => {
+        path && window.open(path);
     };
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -461,6 +554,35 @@
                 }
                 margin: 10px 0;
             }
+        }
+    }
+    .tuning-tip {
+        display: flex;
+        padding: 8px 0 5px 0;
+        background: #fef1df;
+        border-radius: 4px;
+        margin-bottom: 20px;
+
+        .success {
+            color: #fe830f;
+            margin: 0 9px 0 12px;
+        }
+
+        .tuning-tip-title {
+            font-size: 14px;
+            color: #21263f;
+            line-height: 22px;
+        }
+    }
+    .tuning-example {
+        font-size: 14px;
+        color: #363b4d;
+        line-height: 12px;
+        margin-top: 20px;
+
+        span {
+            color: #036b64;
+            cursor: pointer;
         }
     }
 </style>

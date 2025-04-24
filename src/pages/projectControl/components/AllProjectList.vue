@@ -732,14 +732,13 @@
 
     // 替换所有报告
     const replaceAllFileFn = async () => {
-        console.log('替换所有的报告', currentSelectData.value);
         try {
             let res = await replaceReportFileAgain(currentSelectData.value.id);
             if (res.code == 200 && res.data) {
                 let data = {
                     id: currentSelectData.value.id,
                 };
-                message.success('报告替换完成');
+                message.success('报告生成中，请关注飞书消息报告生成通知');
                 downloadReportEvent(data);
                 isReplaceFinally.value = false;
             }

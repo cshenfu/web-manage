@@ -32,6 +32,6 @@ onActivated(() => {
 <style scoped lang='scss'>
 @import './currentPower.scss';
 .current-power-content {
-  margin-top: 16px;
+  // margin-top: 16px;
 }
 </style>

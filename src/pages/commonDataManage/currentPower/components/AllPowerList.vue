@@ -344,9 +344,6 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 @import '@/assets/css/tabs.scss';
 
-.user-list {
-    padding: 0 0px 52px 0;
-}
 
 .tuning-tip {
     display: flex;

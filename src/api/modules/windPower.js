@@ -21,3 +21,12 @@ export async function importwindPower(data) {
 export async function copyUserWindData(data){
     return await publicService.put('/admin-api/basic/device/copy', data);
 }
+// 创建风机
+export async function createWindDevice(data) {
+    return await publicService.post('/admin-api/basic/device/create',data)
+}
+
+// 更显设备
+export async function updateWindDevice(data) {
+    return publicService.put('/admin-api/basic/device/update',data)
+}

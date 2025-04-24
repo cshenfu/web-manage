@@ -1,25 +1,17 @@
 <template>
     <div class="import-file-modal">
-        <tips-modal
-            :width="'490px'"
-            :showCancel="false"
+        <a-modal
+            :width="width"
             title="导入文件"
             :tipType="'success'"
             class="tip-content-modal"
-            :okText="'确定上传数据'"
-            v-model:openTipsModal="openTipsImportFileModal"
-            @handleChangeFileModal="handleChangeClose"
+            :okText="'确定上传'"
+            v-model:open="open"
+            @ok="handleChangeClose"
         >
-            <template #customTitle>{{ tipTitle }}</template>
-            <template #contentBody>
-                <div class="tuning-tip">
-                    <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                    <span class="tuning-tip-title">{{ contentTip }}</span>
-                </div>
+            <slot name="contentBodyHead" v-if="$slots.contentBodyHead"></slot>
+            <slot name="contentBody">
                 <template v-if="!problemList.length">
-                    <div class="tuning-example"
-                        >导入前请先下载数据模版，<span @click="downloadFile('https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx')">下载模版</span></div
-                    >
                     <a-upload
                         class="content-add-upload"
                         name="file"
@@ -33,13 +25,10 @@
                     >
                         <div>
                             <iconpark-icon :size="30" name="shangchuanshuju"></iconpark-icon>
-                            <div style="margin-top: 8px"
-                                >目前支持 xlsx、xls格式，最多上传1个文件，文件最大500M</div
-                            >
+                            <div style="margin-top: 8px">{{ importFileMemo }}</div>
                         </div>
                     </a-upload>
                     <span v-show="isShowRequire" class="content-add-tip">请上传导入文件</span>
-                    <!-- <div class="tips-memo content-add-tip"> 说明：导入基于设备编号，相同设备编号会进行数据覆盖</div> -->
                     <ul v-if="fileList.length">
                         <li
                             v-for="(file, fileIndex) in fileList"
@@ -56,42 +45,70 @@
                         </li>
                     </ul>
                 </template>
-                <ul class="problem-list" v-if="problemList.length">
-                    <li v-for="(item, index) in problemList" :key="index">{{ item.problem }}</li>
+                <ul class="problem-list" v-if="computedProblemList.length">
+                    <li v-for="(item, index) in computedProblemList" :key="index">
+                        <a-popover overlay-class-name="name-popover-self name-popover-self-large">
+                            <template #content>
+                                {{ item.lines }}
+                            </template>
+                            <div class="ellipsis-text-name">{{ item.problem }}</div>
+                        </a-popover>
+                    </li>
                 </ul>
-            </template>
-        </tips-modal>
+            </slot>
+        </a-modal>
     </div>
 </template>
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
-
-    import { useRoute, useRouter } from 'vue-router';
-    import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
-    import { importwindPower } from '@/api/modules/windPower.js';
+
     const props = defineProps({
         importFileFlg: {
             type: Boolean,
             default: false,
         },
-    });
-    const emit = defineEmits(['update:importFileFlg']);
-    const openTipsImportFileModal = ref(props.importFileFlg);
-    watch(
-        () => props.importFileFlg,
-        (val) => {
-            openTipsImportFileModal.value = val;
+        width: {
+            type: String,
+            default: '500px',
         },
-    );
+        importFileMemo: {
+            type: String,
+        },
+        fileTypes: {
+            type: Array,
+        },
+        problemList: {
+            type: [Array, Object],
+            default: () => [] || {},
+        },
+    });
+    const emit = defineEmits(['update:importFileFlg', 'updateFIleData']);
+    const open = computed({
+        get() {
+            return props.importFileFlg;
+        },
+        set(value) {
+            emit('update:importFileFlg', value);
+        },
+    });
+    const computedProblemList = computed(() => {
+        if (Array.isArray(props.problemList) && props.problemList.length > 0) {
+            return props.problemList;
+        } else {
+            return showFileErrorInfo(props.problemList);
+        }
+    });
+    const fileType = ref('');
     const fileList = ref([]);
     const isShowRequire = ref(false);
     // 上传前拦截
     const beforeUpload = (file) => {
-        const type = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
-        console.log(file, type);
-        if (type == 'xlsx' || type == 'xls') {
+        fileType.value = file.name.substring(file.name.lastIndexOf('.') + 1).toLowerCase();
+        //  判断文件类型是否存在
+        const isHasFileFlag = props.fileTypes.includes(fileType.value);
+        if (isHasFileFlag) {
             if (file.size / 1024 / 1024 > 100000) {
                 message.error('文件最大限制为100M');
                 return false || Upload.LIST_IGNORE;
@@ -99,7 +116,8 @@
                 console.log(fileList);
             }
         } else {
-            message.error('请上传xlsx、xls格式文件');
+            let str = props.fileTypes.join('、');
+            message.error(`请上传${str}格式文件`);
             return false || Upload.LIST_IGNORE;
         }
         isShowRequire.value = false;
@@ -109,65 +127,42 @@
         fileList.value.splice(index, 1);
     };
     const handleChange = (info) => {
-        if (info.file.status == 'uploading') {
-            // fileList.value.push({
-            //     name: info.file.name,
-            //     file: info.file,
-            // });
-        }
     };
     // 自定义上传逻辑
     const customRequest = () => {
         console.log('自定义上传');
     };
-    const tipTitle = '导入数据';
-    const contentTip = ref('导入基于设备型号，相同设备型号会进行数据覆盖');
-    const problemList = ref([]); // 上传之后问题了列表
     const handleChangeClose = (val) => {
         if (val) {
             if (fileList.value.length > 0) {
-                console.log(fileList.value[0].originFileObj);
-                const formData = new FormData();
-                formData.append('file', fileList.value[0].originFileObj);
-                importwindPower(formData)
-                    .then((res) => {
-                        console.log(res);
-                        if (res.code == 200) {
-                            problemList.value = [];
-                            contentTip.value = '';
-                            fileList.value = [];
-                            message.success('操作成功！');
-                        } else {
-                            showFileErrorInfo();
-                        }
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                console.log(fileList.value[0]);
+                emit('updateFIleData', { fileList: fileList.value, fileType: fileType.value });
                 isShowRequire.value = false;
             } else {
                 isShowRequire.value = true;
                 return;
             }
-            console.log(fileList.value);
-            // emit('update:importFileFlg', false);
         } else {
             fileList.value = [];
             isShowRequire.value = false;
             emit('update:importFileFlg', false);
         }
     };
-    const showFileErrorInfo = () => {
-        fileList.value = [];
-        contentTip.value = '系统检测到以下数据有问题，请调整后重新上传';
-        problemList.value = [
-            {
-                name: '设备型号',
-                problem: '设备型号不能为空',
-                index: 0,
-            },
-        ];
-        console.log('problemList', problemList.value);
+    const showFileErrorInfo = (obj) => {
+        let countMap = {};
+        for (let key in obj) {
+            if (obj.hasOwnProperty(key)) {
+                let value = obj[key];
+                if (countMap[value]) {
+                    countMap[value].count++;
+                    countMap[value].lines.push(key);
+                } else {
+                    countMap[value] = { problem: value, count: 1, lines: [key] };
+                }
+            }
+        }
+        let result = Object.values(countMap);
+        return result;
     };
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -175,9 +170,6 @@
     onMounted(() => {
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
-    const downloadFile = (path) => {
-        path && window.open(path);
-    };
 
     defineExpose({});
 </script>
@@ -246,6 +238,8 @@
     }
 
     .problem-list {
+        max-height: 50vh;
+        overflow-y: auto;
         margin-top: 20px;
 
         li {
