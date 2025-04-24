@@ -516,7 +516,7 @@
                         path: '/windEquipment/list',
                     });
                 } else {
-                    message.warn(res.msg);
+                    // message.warn(res.msg);
                 }
             } catch (err) {
                 console.log('报错', err);

@@ -463,6 +463,7 @@
     };
     const chooseTabs = (val) => {
         windSource.value = val;
+        page.value.current = 1;
         getTableData(equipmentListRef.value.searchKey);
     };
     // 拷贝文件
