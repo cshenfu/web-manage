@@ -438,6 +438,13 @@
     // 编辑
     const editFile = (val) => {
         console.log('编辑', val);
+        router.push({
+            path: '/windEquipment/add',
+            query: {
+                id: val.id,
+                type: 'edit',
+            },
+        });
     };
     // 删除
     const deleteFile = (val) => {
