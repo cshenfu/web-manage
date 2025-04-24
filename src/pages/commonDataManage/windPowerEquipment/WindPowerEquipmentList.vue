@@ -129,7 +129,6 @@
             </template>
         </tips-modal>
         <!-- 导入数据 -->
-        <!-- 导入数据 -->
         <import-file-modal
             importFileMemo="目前支持excel、wtg格式导入"
             :fileTypes="['xlsx', 'xls', 'wtg']"

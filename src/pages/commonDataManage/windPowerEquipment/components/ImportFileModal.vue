@@ -7,7 +7,8 @@
             class="tip-content-modal"
             :okText="'确定上传'"
             v-model:open="open"
-            @ok="handleChangeClose"
+            @ok="handleChangeClose(true)"
+            @cancel="handleChangeClose(false)"
         >
             <slot name="contentBodyHead" v-if="$slots.contentBodyHead"></slot>
             <slot name="contentBody">
@@ -84,7 +85,7 @@
             default: () => [] || {},
         },
     });
-    const emit = defineEmits(['update:importFileFlg', 'updateFIleData']);
+    const emit = defineEmits(['update:importFileFlg', 'updateFIleData','update:problemList']);
     const open = computed({
         get() {
             return props.importFileFlg;
@@ -94,6 +95,8 @@
         },
     });
     const computedProblemList = computed(() => {
+        console.log('我就是看看',props.problemList);
+        
         if (Array.isArray(props.problemList) && props.problemList.length > 0) {
             return props.problemList;
         } else {
@@ -142,10 +145,12 @@
                 isShowRequire.value = true;
                 return;
             }
+            emit('update:problemList',[])
         } else {
             fileList.value = [];
             isShowRequire.value = false;
             emit('update:importFileFlg', false);
+            emit('update:problemList',[])
         }
     };
     const showFileErrorInfo = (obj) => {
