@@ -31,7 +31,7 @@
                                     >
                                         <span class="repalce-btn">替换</span>
                                     </a-upload>
-                                    <span class="replace-status repalce-btn" v-if="!listItem.isDoneReplace">已替换</span>
+                                    <span class="replace-status repalce-btn" v-if="!listItem.isDoneReplace && listItem.fileClassify !==0">已替换</span>
                                 </p>
                             </div>
                         </li>
