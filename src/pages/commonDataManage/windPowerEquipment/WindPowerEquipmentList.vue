@@ -125,7 +125,18 @@
             @handleChangeFileModal="handleChangeClose"
         >
             <template #contentBody>
-                <span class="modalTip">确定删除该设备信息么？</span>
+                <div v-if="!isDeleteSucessMemo">
+                    <p class="modalTip">确定删除该设备信息么？</p>
+                    <span class="modalTip-memo">设备编号：{{ currentData?.deviceCode }}</span>
+                    <span class="modalTip-memo">设备型号：{{ currentData?.deviceModel }}</span>
+                </div>
+                <div v-else>
+                    <p class="modalTip">存在项目草稿或计算中项目引用该机型，暂时无法删除</p>
+                    <span class="modalTip-memo">{{ isDeleteSucessMemo }}</span>
+                </div>
+            </template>
+            <template #footerSlot v-if="isDeleteSucessMemo">
+                <a-button type="primary" @click="() => handleChangeClose(fasle)"> 知道了</a-button>
             </template>
         </tips-modal>
         <!-- 导入数据 -->
@@ -241,6 +252,7 @@
 
     const router = useRouter();
     const importFileFlg = ref(false);
+    const isDeleteSucessMemo = ref('');
     // 上传文件报错
     const problemList = ref([]);
     const windSource = ref(1); // 来源 1:公共数据 2:用户数据
@@ -434,6 +446,7 @@
             confirmDelete();
         }
         openTipsPowerModal.value = !openTipsPowerModal.value;
+        isDeleteSucessMemo.value = '';
     };
     // 编辑
     const editFile = (val) => {
@@ -448,16 +461,18 @@
     };
     // 删除
     const deleteFile = (val) => {
-        console.log('删除', val);
         currentData.value = val;
         openTipsPowerModal.value = !openTipsPowerModal.value;
     };
     // 确认删除
     const confirmDelete = () => {
-        console.log('确认删除');
         delwindPower(currentData.value.id).then((res) => {
-            if (res.code == 200) {
+            if (res.code == 200 && res.data) {
                 message.success('操作成功！');
+                handleSearch(equipmentListRef.value.searchKey);
+                isDeleteSucessMemo.value = '';
+            } else {
+                isDeleteSucessMemo.value = res.data;
             }
         });
     };
