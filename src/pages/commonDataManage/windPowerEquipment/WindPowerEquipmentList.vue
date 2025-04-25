@@ -4,9 +4,9 @@
             <!-- <div class="btn-list-item" @click="exoprtFile()"><iconpark-icon name="daochu" size="12"
           class="add-icon"></iconpark-icon>
         导出适用wt6</div> -->
-            <div class="btn-list-item" @click="exoprtFile()"
+            <!-- <div class="btn-list-item" @click="exoprtFile()"
                 ><iconpark-icon name="daochu" size="12" class="add-icon"></iconpark-icon> 导出</div
-            >
+            > -->
             <div class="btn-list-item" @click="importFile()"
                 ><iconpark-icon name="daoru" size="12" class="add-icon"></iconpark-icon>
                 导入数据</div
@@ -110,6 +110,9 @@
                     </template>
                     <template v-if="windSource == 2">
                         <span class="operation-btn-item" @click.stop="copyFile(record)">复制</span>
+                        <span class="operation-btn-item" @click.stop="exportWtgFile(record)"
+                            >导出wtg</span
+                        >
                     </template>
                 </div>
             </template>
@@ -275,6 +278,10 @@
                 : [...USER_EQUIPMENT_TABLE_LIST_CLOUMN, ...EQUIPMENT_TABLE_LIST_CLOUMN];
         return arr;
     });
+    // 导出wtg文件
+    const exportWtgFile = (val) => {
+        console.log('导出wtg文件', val);
+    };
     const currentData = ref(null);
     // 导入文件
     const importFile = () => {

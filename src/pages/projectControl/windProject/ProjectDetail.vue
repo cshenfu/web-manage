@@ -1239,7 +1239,6 @@
     // 倾向使用风机
     const formatPreferDeviceCodes = (data) => {
         let str = '';
-        let type = data.flag ? '【用户库】' : '【平台库】';
         if (data.preferDeviceCodes && data.preferDeviceCodes.split(';').length > 0) {
             const datas = data.preferDeviceCodes.split(';');
             datas.forEach((item, itemIndex) => {
@@ -1251,7 +1250,7 @@
                     item.split(',')[1] +
                     (itemIndex == datas.length - 1 ? '' : '、');
             });
-            return type + str + '（手动填写）';
+            return str + '（手动填写）';
         } else {
             return '暂无';
         }

@@ -225,14 +225,14 @@
                 </ul>
             </div>
             <template v-if="devicePowerInfo">
-                <div class="toer-info">塔筒重量：{{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] ? devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] + 't'  : '暂无' }}</div>
-                <div class="toer-info" v-if="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] !== '0'">引用 {{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['refDeviceCode'] }}</div>
+                <div class="toer-info">塔筒重量：{{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]?.totalWeight ? devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['totalWeight'] + 't'  : '暂无' }}</div>
+                <!-- <div class="toer-info" v-if="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]&&devicePowerInfo.towerBarrelList[activeKeyTowerInfo].refDeviceCode !== '0'">引用 {{ devicePowerInfo.towerBarrelList[activeKeyTowerInfo]?.refDeviceCode }}</div> -->
                 <table-list
                     :isShowPage="false"
                     bordered
                     class="user-table"
                     :loading="loading"
-                    :tableData="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]['dataInfo']"
+                    :tableData="devicePowerInfo.towerBarrelList[activeKeyTowerInfo]?.dataInfo"
                     :tableColumn="TOWER_INFORMATION_TABLE_LIST_CLOUMN"
                 >
                 <template #barrelSeq="{record}">
@@ -264,7 +264,7 @@
                         </li>
                 </ul>
             </div>
-            <div class="toer-info" v-if="devicePowerInfo.towerBottomLoadList[activeKey]['refDeviceCode']">引用：{{ devicePowerInfo.towerBottomLoadList[activeKey]['refDeviceCode'] }}</div>
+            <!-- <div class="toer-info" v-if="devicePowerInfo.towerBottomLoadList[activeKey]&&devicePowerInfo.towerBottomLoadList[activeKey]?.refDeviceCode">引用：{{ devicePowerInfo.towerBottomLoadList[activeKey]?.refDeviceCode }}</div> -->
             <a-row class="self-table-list">
                 <a-col :span="3">
                     <div class="self-table-column has-bg">工况名称</div>
@@ -275,7 +275,7 @@
                     <div class="self-table-column has-bg">疲劳荷载工况(上限)</div>
                     <div class="self-table-column has-bg">疲劳荷载工况(下限)</div>
                 </a-col>
-                <template v-for="(m,mIndex) in towerBottomLoad(devicePowerInfo.towerBottomLoadList[activeKey]['dataInfo']) || []" :key="mIndex">
+                <template v-for="(m,mIndex) in towerBottomLoad(devicePowerInfo.towerBottomLoadList[activeKey]?.dataInfo) || []" :key="mIndex">
                     <a-col :span="3" class="list-item-content">
                         <div class="self-table-column">{{ m.name }}</div>
                         <div class="self-table-column">{{ m[1] }}</div>
@@ -714,7 +714,7 @@
         const formatArr = [];
         const nameArr = ['Fx或Fr(kN)','Fy(kN)','Fz(kN)','Mx或Mr(kNm)','My(kNm)','Mz(kNm)']
         const argumentArr = ['fxFr', 'fy', 'fz', 'mxMr', 'my', 'mz'];
-        data.length && data.map(ele => {
+        data && data.length && data.map(ele => {
             formatArr[ele.towerLoadType - 1] = ele;
         })
         const resultArr = [];
