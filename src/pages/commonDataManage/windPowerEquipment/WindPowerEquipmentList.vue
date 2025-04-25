@@ -110,7 +110,7 @@
                     </template>
                     <template v-if="windSource == 2">
                         <span class="operation-btn-item" @click.stop="copyFile(record)">复制</span>
-                        <span class="operation-btn-item" @click.stop="exportWtgFile(record)"
+                        <span class="operation-btn-item" @click.stop="exportWtgFileFn(record)"
                             >导出wtg</span
                         >
                     </template>
@@ -252,6 +252,8 @@
     import { removeEmptyValues } from '@/utils/removeEmptyValues.js';
     import { exportData } from '@/utils/exportXlsx.js';
     import { parseWTGXML, readFileAsText } from '@/utils/readWtgFile';
+    import { getEnvUrl } from '@/api/config';
+    import axios from 'axios';
 
     const router = useRouter();
     const importFileFlg = ref(false);
@@ -279,8 +281,25 @@
         return arr;
     });
     // 导出wtg文件
-    const exportWtgFile = (val) => {
+    const exportWtgFileFn = async (val) => {
         console.log('导出wtg文件', val);
+        // const envUrl = getEnvUrl();
+        // const url2 = envUrl.publicServiceUrl + `admin-api/basic/device/export-wtg/${val.id}`;
+        // const response = await axios({
+        //     method: 'get',
+        //     url: url2,
+        //     responseType: 'blob', // 非常重要，确保返回的是 Blob 类型 responseType 为 blob：这是关键一步，确保 Axios 将响应作为 Blob 对象处理，这样我们可以创建下载链接。
+        // });
+        
+        // const url = window.URL.createObjectURL(new Blob([response]));
+        // const link = document.createElement('a');
+        // link.href = url;
+        // link.setAttribute('download', 'downloaded-file.wtg'); //导出的格式一定要和接口返回的文件一致
+        // document.body.appendChild(link);
+        // link.click();
+        // window.URL.revokeObjectURL(url);
+        // document.body.removeChild(link);
+        console.log(response,'导出wtg文件3333', url);
     };
     const currentData = ref(null);
     // 导入文件
@@ -294,6 +313,8 @@
             const text = await readFileAsText(file);
             const result = parseWTGXML(text);
             sessionStorage.setItem('wtgFileResult', JSON.stringify(result));
+            console.log('解析数据',result);
+            
         } catch (error) {
             message.error('文件解析失败');
         }

@@ -370,9 +370,9 @@
     const isValid = (value) => {
         return (
             value !== '' &&
-            /^[1-9]\d{0,4}$|^0$/.test(value) &&
-            parseInt(value) >= 0 &&
-            parseInt(value) <= 100000
+            /^(?:[1-9]\d{0,4}(?:\.\d{1,5})?|0(?:\.\d{1,5})?)$/.test(value) &&
+            parseFloat(value) >= 0 &&
+            parseFloat(value) <= 100000
         );
     };
     // 验证ct
