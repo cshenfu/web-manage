@@ -139,7 +139,7 @@ const EQUIPMENT_TABLE_LIST_CLOUMN = [
     {
         title: '操作',
         scopedSlots: 'operation',
-        width: 100,
+        width: 120,
         fixed: 'right',
     },
 ];
