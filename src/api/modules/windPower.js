@@ -30,3 +30,8 @@ export async function createWindDevice(data) {
 export async function updateWindDevice(data) {
     return publicService.put('/admin-api/basic/device/update',data)
 }
+// 导出wtg文件
+export async function exportWtgFile(id) {
+    return publicService.get(`/admin-api/basic/device/export-wtg/${id}`)
+    
+}
