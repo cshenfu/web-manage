@@ -58,7 +58,7 @@ const EQUIPMENT_TABLE_LIST_CLOUMN = [
     {
         title: '轮毂高度(m)',
         width: 120,
-        dataIndex: 'hubHeight',
+        dataIndex: 'lowestHubHeight',
     },
     {
         title: '切入风速(m/s)',
