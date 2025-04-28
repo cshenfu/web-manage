@@ -881,10 +881,12 @@
                 if (soilPropertyRef.value.formatGetData().length && !soilPropertyRef.value.errorMsg) {
                     const soilPropertyData = soilPropertyRef.value.formatGetData();
                     const soilProperty = soilPropertyData.map((item) => {
-                        return {
+                        const objs = {
                             ...item,
                             geologyId: route.query.id,
                         };
+                        delete objs.id;
+                        return objs;
                     });
                     const params = {
                         affiliationCode: selectData.value.code[selectData.value.code.length - 1], // 所属区域code
