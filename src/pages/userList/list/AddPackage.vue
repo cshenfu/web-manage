@@ -54,12 +54,24 @@
                 label="包含功能"
                 :rules="[{ required: true, message: '请选择服务包含功能' }]"
             >
-                <a-checkbox-group
+                <p v-for="(item, index) in serviceListOptions" :key="index" class="service-list">
+                    <span>{{ item.label }}</span>
+                    <a-form-item-rest>
+                        <a-checkbox-group
+                            class="service-list-checkbox"
+                            v-model:value="formState.allFeature[index]"
+                            name="checkboxgroup"
+                            :options="item.value"
+                            @change="(e) => getFeatureValue(e, item.label)"
+                        />
+                    </a-form-item-rest>
+                </p>
+                <!-- <a-checkbox-group
                     v-model:value="formState.feature"
                     name="checkboxgroup"
                     :options="featureOptions"
                     @change="getFeatureValue"
-                />
+                /> -->
             </a-form-item>
             <a-row :gutter="64">
                 <a-col :span="12">
@@ -71,7 +83,7 @@
                         <a-select
                             ref="select"
                             placeholder="请选择服务类型"
-                            :getPopupContainer="trigger => trigger.parentNode"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                             v-model:value="formState.packageType"
                             style="width: 100%"
                             @change="changePackageType"
@@ -96,7 +108,7 @@
                             valueFormat="YYYY-MM-DD"
                             :locale="locale"
                             style="width: 100%"
-                            :getPopupContainer="trigger => trigger.parentNode"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
                         />
@@ -119,8 +131,12 @@
                     <template #addonAfter>次</template>
                 </a-input-number>
             </a-form-item>
-            <div class="form-item-title" v-if="formState.feature.length">购买信息</div>
-            <div class="form-item-list" v-for="(item, itemIndex) in formState.feature || []">
+            <div class="form-item-title" v-if="formState.feature.length">购买信息 </div>
+            <div
+                class="form-item-list"
+                v-if="formState.feature.length"
+                v-for="(item, itemIndex) in formState.feature || []"
+            >
                 <a-row>
                     <a-col :span="6">
                         <a-form-item
@@ -130,9 +146,8 @@
                             :rules="[{ required: true, trigger: 'blur', message: '请输入' }]"
                         >
                             <span class="custom-form-item-title">
-                                {{
-                                featureOptionsLabel(item)
-                            }}</span>
+                                {{ featureOptionsLabel(item) }}</span
+                            >
                             <a-input-number
                                 :controls="false"
                                 addon-after="次"
@@ -243,7 +258,7 @@
                 </ul>
                 <ul class="modal-package-ul" v-for="(item, itemIndex) in formState.feature || []">
                     <li>
-                        {{featureOptionsLabel(item) }}
+                        {{ featureOptionsLabel(item) }}
                     </li>
                     <li>
                         <template v-if="formatCurrentPackage(item)">
@@ -354,15 +369,26 @@
     @import './AddPackage.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
-    import { useRouter, useRoute} from 'vue-router';
+    import { reactive, ref, onMounted, computed } from 'vue';
+    import { useRouter, useRoute } from 'vue-router';
     import dayjs from 'dayjs';
     import 'dayjs/locale/zh-cn';
     import { Modal, message } from 'ant-design-vue';
     import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
     import UploadEle from '@/components/upload/Upload.vue';
     import TipsModal from './components/TipsModal.vue';
-    import { createPackage,packageComboCreate, packageDetail,packageList } from '@/api/modules/package';
+    import {
+        createPackage,
+        packageComboCreate,
+        packageDetail,
+        packageList,
+    } from '@/api/modules/package';
+    import {
+        SERVICE_TYPE_OPTIONS,
+        LIGHT_SERVICE_TYPE_OPTIONS,
+        GAUGE_SERVICE_TYPE_OPTIONS,
+    } from '../user';
+    import { memoize } from 'lodash';
     dayjs.locale('zh-cn');
     const router = useRouter();
     const route = useRoute();
@@ -422,6 +448,21 @@
         //     value: 7,
         // },
     ]);
+    // 包含功能列表
+    const serviceListOptions = {
+        wind: {
+            label: '风范AI',
+            value: [...SERVICE_TYPE_OPTIONS],
+        },
+        light: {
+            label: '光御AI',
+            value: [...LIGHT_SERVICE_TYPE_OPTIONS],
+        },
+        gauge: {
+            label: '气象精灵',
+            value: [...GAUGE_SERVICE_TYPE_OPTIONS],
+        },
+    };
     // 服务类型常量
     const packageTypeOptions = ref([
         {
@@ -434,10 +475,16 @@
         },
     ]);
     // 筛选出服务lable名称
-    const featureOptionsLabel = (type)=> {        
-        const result = featureOptions.filter((item)=>item.value ==type)
-        return result[0]['label']
-    }
+    const featureOptionsLabel = memoize((type) => {
+        for (const key in serviceListOptions) {
+            const option = serviceListOptions[key];
+            const result = option.value.find((item) => item.value === type);
+            if (result) {
+                return result['label'];
+            }
+        }
+        return '';
+    });
     onMounted(() => {
         if (sessionStorage.getItem('companyDetail')) {
             // 用户详情
@@ -445,17 +492,17 @@
         }
         if (route.query.id) {
             // 当前套餐信息
-            getAllPackage()
+            getAllPackage();
         }
         // errorPackage();
     });
     // 获取所有的套餐
-    
+
     const getAllPackage = async () => {
         try {
-            let res = await packageList(route.query.id)
-            if(res.data && res.data.length){
-                res.data.forEach(item => {
+            let res = await packageList(route.query.id);
+            if (res.data && res.data.length) {
+                res.data.forEach((item) => {
                     packageInfo.value.push(item);
                     currentPackageData.value.push({
                         type: item.itemType,
@@ -463,13 +510,12 @@
                         rangeDateEnd: dayjs(item.endTime).format('YYYY-MM-DD'),
                         count: item.residueNum,
                     });
-                })
+                });
             }
         } catch (error) {
-            console.log('出错了',error);
-            
+            console.log('出错了', error);
         }
-    }
+    };
     const getCurrentPackageDetail = async () => {
         packageInfo.value = [];
         currentPackageData.value = [];
@@ -532,6 +578,7 @@
     const formState = ref({
         feature: [],
         companyContactList: [],
+        allFeature: {},
     });
     const onFinish = (value) => {
         console.log(value);
@@ -563,28 +610,31 @@
         //     modalUlData.value = false;
         //     openTipsModal.value = true;
         // }
-        if(value == 1) {
+        if (value == 1) {
             let currentDate = dayjs();
             let endOfMonth = currentDate.add(1, 'month');
-            let endOfMonthInclusive = endOfMonth.subtract(1, 'day');            
-            formState.value.rangeDate = [currentDate.format('YYYY-MM-DD'), endOfMonthInclusive.format('YYYY-MM-DD')];
+            let endOfMonthInclusive = endOfMonth.subtract(1, 'day');
+            formState.value.rangeDate = [
+                currentDate.format('YYYY-MM-DD'),
+                endOfMonthInclusive.format('YYYY-MM-DD'),
+            ];
             formState.value.feature.length &&
-            formState.value.feature.forEach((ele, eleIndex) => {
-                formState.value.companyContactList[eleIndex] = {
-                    type: ele,
-                    price: 0,
-                    count:  1 ,
-                    isPresent: true,
-                };
-            });
-            formRef.value.validateFields()
-        }else {
-            formState.value.rangeDate =[]
+                formState.value.feature.forEach((ele, eleIndex) => {
+                    formState.value.companyContactList[eleIndex] = {
+                        type: ele,
+                        price: 0,
+                        count: 1,
+                        isPresent: true,
+                    };
+                });
+            formRef.value.validateFields();
+        } else {
+            formState.value.rangeDate = [];
             formState.value.feature.forEach((ele, eleIndex) => {
                 formState.value.companyContactList[eleIndex] = {
                     type: ele,
                     price: null,
-                    count:  null,
+                    count: null,
                     isPresent: false,
                 };
             });
@@ -602,7 +652,7 @@
         openTipsModal.value = true;
     };
     // 弹窗内容反馈
-    const handleChangeModal = async(value) => {
+    const handleChangeModal = async (value) => {
         console.log(value);
         console.log(formState.value.file);
         if (value) {
@@ -646,10 +696,10 @@
                     } else {
                         endTime = dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59');
                     }
-                    let attachment = {}
-                    if(formState.value.file && formState.value.file.length){
-                        attachment.filename = formState.value.file[0]['fileName']
-                        attachment.objectKey = formState.value.file[0]['filePath']
+                    let attachment = {};
+                    if (formState.value.file && formState.value.file.length) {
+                        attachment.filename = formState.value.file[0]['fileName'];
+                        attachment.objectKey = formState.value.file[0]['filePath'];
                     }
                     formatParams.push({
                         // attachment: {
@@ -673,8 +723,8 @@
                         remark: formState.value.remark ? formState.value.remark : '',
                         startTime: startTime,
                     });
-                    if(!formatParams[eleIndex].attachment?.objectKey){
-                        delete formatParams[eleIndex].attachment
+                    if (!formatParams[eleIndex].attachment?.objectKey) {
+                        delete formatParams[eleIndex].attachment;
                     }
                 });
                 // console.log(formatParams);
@@ -682,7 +732,7 @@
                 // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
                 // for (let index = 0; index < formatParams.length; index++) {
                 //     const element = formatParams[index];
-                //     const res = await createPackage(element); 
+                //     const res = await createPackage(element);
                 //     if (res.code === 200) {
                 //         const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
                 //         if (subIndex > -1) {
@@ -694,15 +744,15 @@
                 //             openTipsModal.value = false;
                 //             resetForm();
                 //         }
-                //     }   
+                //     }
                 // }
                 const res = await packageComboCreate(formatParams);
-                    if (res.code === 200) {
-                        message.success('服务添加成功', 3);
-                        // getAllPackage()
-                        openTipsModal.value = false;
-                        resetForm();
-                    }   
+                if (res.code === 200) {
+                    message.success('服务添加成功', 3);
+                    // getAllPackage()
+                    openTipsModal.value = false;
+                    resetForm();
+                }
             } else {
                 openTipsModal.value = false;
             }
@@ -713,15 +763,16 @@
     const getUploadFile = (value) => {
         formState.value.file = [value];
     };
-    const getFeatureValue = () => {
-        console.log(formState.value.feature);
+    const getFeatureValue = (e, type) => {
+        formState.value.feature = Object.values(formState.value.allFeature).flat();
+        console.log('选择数据', formState.value.feature);
         formState.value.feature.length &&
             formState.value.feature.forEach((ele, eleIndex) => {
                 formState.value.companyContactList[eleIndex] = {
                     type: ele,
-                    price: formState.value.packageType ==1 ? 0 : null,
-                    count: formState.value.packageType ==1 ? 1 : null,
-                    isPresent: formState.value.packageType ==1? true : false,
+                    price: formState.value.packageType == 1 ? 0 : null,
+                    count: formState.value.packageType == 1 ? 1 : null,
+                    isPresent: formState.value.packageType == 1 ? true : false,
                 };
             });
     };
@@ -767,6 +818,23 @@
             content: '*';
             float: left;
             line-height: 24px;
+        }
+    }
+    .service-list {
+        display: flex;
+        margin:0 10px 0 10px;
+        span {
+            flex: 0 0 80px;
+            margin-right: 10px;
+            display: inline-block;
+        }
+        .service-list-checkbox {
+            :deep(.ant-checkbox-group-item) {
+                margin-bottom: 10px;
+            }
+        }
+        &:first-child {
+            margin-top: 10px;
         }
     }
 </style>
