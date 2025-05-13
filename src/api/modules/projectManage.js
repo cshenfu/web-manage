@@ -43,6 +43,10 @@ export async function deleteProject(data) {
 export async function replaceReport(data) {
     return await publicService.post('/admin-api/wind/project/report/file/update', data,{__isModifyHeader:true});
 }
+// 重新生成报告
+export async function replaceReportFileAgain(projectId) {
+    return await publicService.get(`/admin-api/wind/project/report/generate/again/${projectId}`)
+}
 // 项目设备发电量审核列表
 export async function getReviseListPage (data) {
     return await publicService.get('/admin-api/wind/project/revise/list/page', data);

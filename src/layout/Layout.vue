@@ -244,7 +244,7 @@
     .ant-layout {
         background-color: #f5f6fa;
         height: 100vh;
-        overflow-y: auto;
+        overflow-y: hidden;
         .fix-top {
             position: fixed;
             top: 0;

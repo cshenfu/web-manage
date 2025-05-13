@@ -44,7 +44,12 @@ export async function responseInterceptor(response, val) {
             if(response.data.code ===9002){
                 return response.data;
             }else {
-                message.error(response.data.message || response.data.msg).then((r) => r);
+                // message.error(response.data.message || response.data.msg).then((r) => r);
+                if(response.data.message || response.data.msg) {
+                    message.error(response.data.message || response.data.msg).then((r) => r);
+                }else {
+                    return response.data;
+                }
             }
            
         }

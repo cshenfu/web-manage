@@ -47,7 +47,7 @@
                 v-if="devicePowerInfo?.structuralDiagramComponents"
                 :width="50"
                 :height="50"
-                :src="devicePowerInfo.structuralDiagramComponents"
+                :src="getImgUrl(devicePowerInfo.structuralDiagramComponents)"
             />
             <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
@@ -60,7 +60,7 @@
                 v-if="devicePowerInfo?.componentCharacteristicCurveDiagram"
                 :width="50"
                 :height="50"
-                :src="devicePowerInfo.componentCharacteristicCurveDiagram"
+                 :src="getImgUrl(devicePowerInfo.componentCharacteristicCurveDiagram)"
             />
             <p v-else>&nbsp;&nbsp;未上传数据</p>
         </div>
@@ -146,6 +146,7 @@
         WORKING_CONDITION_TABLE_LIST_CLOUMN
     } from './photovoltaicEquipment';
     import {getPvComponentDetail} from '@/api/modules/commonDataManage';
+    import {obsClientInfo} from '@/assets/js/static.js';
     const route = useRoute();
     const loading = ref(false);
     const devicePowerInfo = ref({
@@ -168,6 +169,12 @@
             getDetailInfo();     
         }
     });
+    // 图片路径拼接
+    const getImgUrl= (val)=>{
+        let cCompeleteUrl= val?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${val}` :''
+        return cCompeleteUrl
+    }
+    // 获取详情
     const getDetailInfo = () => {
         getPvComponentDetail(route.query.id).then(res => {
             if (res.code == 200) {
