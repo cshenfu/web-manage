@@ -34,6 +34,11 @@ const operationCenterData = [
         key: 'packageLightList',
       },
       {
+        title: '气象服务列表',
+        url: '/package/meteorological/list',
+        key: 'meteorologicalServiceList',
+      },
+      {
         title: '加密管理',
         url: '/encrypt/list',
         key: 'encryptList',

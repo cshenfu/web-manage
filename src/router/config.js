@@ -110,6 +110,17 @@ export const routes = [{
                         activeKey: 'packageLightList',
                     }
                 },
+                {
+                    path: '/package/meteorological/list',
+                    name: 'meteorologicalServiceList',
+                    component: () => import('@/pages/userList/packageList/meteorologicalServiceList.vue'),
+                    meta: {
+                        title: '气象服务列表',
+                        headerKey: 'operationCenterData',
+                        menuKey: 'user',
+                        activeKey: 'meteorologicalServiceList',
+                    }
+                },
             ]
         },
         // 加密管理
