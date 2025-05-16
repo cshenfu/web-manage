@@ -333,11 +333,7 @@
     import ObsClient from 'esdk-obs-browserjs';
     import { obsClientInfo } from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
-    import {
-        checkPdfEncryption,
-        checkDocxEncryption,
-        isExcelEncrypted,
-    } from '@/utils/checkFileIsEncryption';
+    import {FILE_MAP_TYPE} from '../projectList.js'
     import DownResourceManagement from './DownResourceManagement.vue';
     const props = defineProps({
         activeKey: {
@@ -345,19 +341,6 @@
             default: 1,
         },
     });
-    const fileMapType = {
-        0: {
-            'word报告': ['doc', 'docx'],
-            'PDF报告': ['pdf'],
-        },
-        3: ['xls', 'xlsx'],
-        4: {
-            '财务评价xlsx': ['xls', 'xlsx'],
-            '财务评价doc': ['doc', 'docx'],
-        },
-        5: ['doc', 'docx'],
-        6: ['pdf'],
-    };
     const loading = ref(false);
     const router = useRouter();
     const projectListRef = ref();
@@ -533,7 +516,7 @@
         } else {
             const formatJson = {};
             data.forEach((item) => {
-                item.fileSuffix = updateSuffix(item, fileMapType);
+                item.fileSuffix = updateSuffix(item, FILE_MAP_TYPE);
                 if (formatJson[item.fileClassify]) {
                     formatJson[item.fileClassify]['list'].push(item);
                 } else {
