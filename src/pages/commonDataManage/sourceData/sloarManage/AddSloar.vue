@@ -126,7 +126,7 @@
         sloarFormRef.value.resetFields();
         // powerEditor.value.editorRef.clear()
         router.push({
-            path: '/currentPower',
+            path: '/sourceData/sloarList',
         });
     };
     // 新增保存
