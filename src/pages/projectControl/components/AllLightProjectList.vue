@@ -230,7 +230,7 @@
             ref="modalRef"
             v-model:open="visibleUploadModal"
             :wrap-style="{ overflow: 'hidden' }"
-            width="800px"
+            width="500px"
             :footer="null"
         >
             <template #title>
@@ -238,7 +238,7 @@
             </template>
             <Upload
                 :defaultFiles="uploadGeoFiles"
-                :fileTypes="'dwg,.dxf'"
+                :fileTypes="'dwg,dxf'"
                 :fileSize="500"
                 :maxCount="1"
                 fileTypeMessage="目前支持 JPG、PNG、PDF格式"
