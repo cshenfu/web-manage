@@ -91,6 +91,7 @@ export function useObsUpload() {
                         Bucket: bucketname,
                         Key: objectname.value, // 路径+文件名
                         SourceFile: file,
+                        ACL: 'public-read',
                         ProgressCallback: function (transferredAmount, totalAmount, totalSeconds) {
                             // processSize.value =Math.floor((transferredAmount * 100.0) / totalAmount);
                             processSize.value = (transferredAmount * 100.0) / totalAmount;
