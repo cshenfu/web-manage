@@ -14,7 +14,7 @@
             :page="page"
             @changePage="changePage"
         >
-            <template #projectCode="{record}">
+            <template #projectCode="{ record }">
                 <a-popover overlay-class-name="name-popover-self">
                     <template #content>
                         {{ record.id }}
@@ -85,7 +85,13 @@
             </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
-                    <template v-if="record.projectStatus == 3 || record.projectStatus == 4 || record.projectStatus == 8">
+                    <template
+                        v-if="
+                            record.projectStatus == 3 ||
+                            record.projectStatus == 4 ||
+                            record.projectStatus == 8
+                        "
+                    >
                         <!-- <span class="operation-btn-item" @click.stop="terminate(record)">终止计算</span>
                         <span class="operation-btn-item" @click.stop="pauseFn(record)">暂停计算</span>
                         <span class="operation-btn-item" v-if="record.projectStatus == 3" @click.stop="changeSort(record)">调整队列</span> -->
@@ -98,12 +104,29 @@
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
                     <template v-if="record.projectStatus == 7 || record.projectStatus == 9">
-                        <span class="operation-btn-item" v-if="record.projectStatus == 7"  @click.stop="checkFile(record)">审核通过</span>
-                        <span class="operation-btn-item"  @click.stop="download(record, 1)">word下载</span>
-                        <span class="operation-btn-item"  @click.stop="download(record, 2)">PDF下载</span>
-                        <span class="operation-btn-item"  @click.stop="del(record)">项目删除</span>
+                        <span
+                            class="operation-btn-item"
+                            v-if="record.projectStatus == 7"
+                            @click.stop="checkFile(record)"
+                            >审核通过</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 1)"
+                            >word下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="download(record, 2)"
+                            >PDF下载</span
+                        >
+                        <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
-                    <span class="operation-btn-item" @click.stop="getRowData(record)">查看详情</span>
+                    <span class="operation-btn-item" @click.stop="getRowData(record)"
+                        >查看详情</span
+                    >
+                    <span
+                        v-if="record.itemType == 11"
+                        class="operation-btn-item"
+                        @click.stop="uploadGeoFile(record)"
+                        >上传地形图</span
+                    >
                 </div>
             </template>
         </table-list>
@@ -115,7 +138,7 @@
             :openTipsModal.sync="openTipsProjectModal"
             @handleChangeFileModal="handleChangeSortModal"
         >
-            <template #customTitle>{{tipTitle}}</template>
+            <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <a-form
                     :colon="false"
@@ -152,7 +175,9 @@
                     <template v-if="showContent">
                         <div class="tuning-tip">
                             <iconpark-icon name="jinggao" size="18" class="success"></iconpark-icon>
-                            <span class="tuning-tip-title">{{ `确定${tipModalContent}该项目计算么？` }}</span>
+                            <span class="tuning-tip-title">{{
+                                `确定${tipModalContent}该项目计算么？`
+                            }}</span>
                         </div>
                     </template>
                     <a-form-item
@@ -200,16 +225,54 @@
                 </ul>
             </div>
         </a-modal>
+        <!-- 上传地形图 -->
+        <a-modal
+            ref="modalRef"
+            v-model:open="visibleUploadModal"
+            :wrap-style="{ overflow: 'hidden' }"
+            width="800px"
+            :footer="null"
+        >
+            <template #title>
+                <div ref="modalTitleRef" style="width: 100%">地形图</div>
+            </template>
+            <Upload
+                :defaultFiles="uploadGeoFiles"
+                :fileTypes="'dwg,.dxf'"
+                :fileSize="500"
+                :maxCount="1"
+                fileTypeMessage="目前支持 JPG、PNG、PDF格式"
+                fileSizeMessage="文件最大50M"
+                @upFileList="getUploadGeoFile"
+                :isImmediatelyUpload="false"
+            >
+                <template #tip>
+                    <div class="tip"
+                        >DWG、DXF格式<br />
+                        上限1个，单个文件最大500M
+                    </div>
+                </template>
+            </Upload>
+        </a-modal>
     </div>
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed,createVNode} from 'vue';
+    import {
+        ref,
+        reactive,
+        toRefs,
+        onBeforeMount,
+        onMounted,
+        watch,
+        computed,
+        createVNode,
+    } from 'vue';
     import ProjectListSearchBar from './LightProjectListSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { LIGHT_TABLE_LIST_CLOUMN } from '../projectList.js';
-    import { message,Modal } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
@@ -219,10 +282,18 @@
         updateQueue,
         downloadReportFile,
     } from '@/api/modules/projectManage';
-    import {getLightProject,auditLightProject,deleteLightProject} from '@/api/modules/lightProject/project';
-    import {getCertificate} from '@/api/modules/public';
+    import {
+        getLightProject,
+        auditLightProject,
+        deleteLightProject,
+        uploadPvProjectGeoFile,
+    } from '@/api/modules/lightProject/project';
+    import { getCertificate } from '@/api/modules/public';
     import ObsClient from 'esdk-obs-browserjs';
-    import {obsClientInfo} from '@/assets/js/static';
+    import { obsClientInfo } from '@/assets/js/static';
+    import Upload from '@/components/upload/Upload.vue';
+    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    const obsUpload = useObsUpload();
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -234,6 +305,9 @@
     const router = useRouter();
     const lightProjectListRef = ref();
     const visibleDownloadModal = ref(false);
+    const visibleUploadModal = ref(false);
+    const uploadGeoFiles = ref([]);
+
     const downloadModalList = ref({});
     const page = ref({
         pageNo: 1,
@@ -255,7 +329,7 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName,itemType,projectCode,selectDraft} = { ...val };
+        let { node, companyName, projectName, itemType, projectCode, selectDraft } = { ...val };
         getLightProject({
             itemType,
             node,
@@ -296,13 +370,17 @@
         page.value.pageSize = val.pageSize;
         getTableData(lightProjectListRef.value.searchKey);
     };
-    const showContent = computed(()=> {
-        return tipModalType.value == 'terminate' || tipModalType.value == 'pause' || tipModalType.value =='del'
-    })
+    const showContent = computed(() => {
+        return (
+            tipModalType.value == 'terminate' ||
+            tipModalType.value == 'pause' ||
+            tipModalType.value == 'del'
+        );
+    });
     const openTipsProjectModal = ref(false);
-    const okText = ref("确定调整")
-    const tipModalContent = ref('')
-    const tipTitle= ref('')
+    const okText = ref('确定调整');
+    const tipModalContent = ref('');
+    const tipTitle = ref('');
     const changeSortFormRef = ref(null);
     const labelCol = {
         style: {
@@ -314,17 +392,17 @@
     const currentSelectData = ref(null);
     // 调整队列
     const changeSort = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'sortChange';
         tipTitle.value = '调整队列';
-        okText.value = '确定调整'
+        okText.value = '确定调整';
         openTipsProjectModal.value = !openTipsProjectModal.value;
     };
     // 暂停计算
     const stop = (val) => {
         console.log('暂停计算', val);
-    }
+    };
     // 重启计算
     const restart = (val) => {
         restartProject(val.id).then((res) => {
@@ -336,25 +414,24 @@
     };
     // 终止计算
     const terminate = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'terminate';
         tipModalContent.value = '终止';
         tipTitle.value = '终止计算';
-        okText.value = '确定终止'
+        okText.value = '确定终止';
         openTipsProjectModal.value = !openTipsProjectModal.value;
     };
     // 暂停计算
     const pauseFn = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'pause';
         tipModalContent.value = '暂停';
         tipTitle.value = '暂停计算';
-        okText.value = '确定暂停'
+        okText.value = '确定暂停';
         openTipsProjectModal.value = !openTipsProjectModal.value;
-        
-    }
+    };
     // word下载
     const download = (val, type) => {
         if (type == 1) {
@@ -388,8 +465,8 @@
         }
     };
     const downloadReportEvent = (val) => {
-        downloadReportFile(val.id).then(res => {
-        // downloadReportFile(158).then((res) => {
+        downloadReportFile(val.id).then((res) => {
+            // downloadReportFile(158).then((res) => {
             if (res.code == 200 && res.data.length) {
                 visibleDownloadModal.value = true;
                 downloadModalList.value = formatReportFiles(res.data);
@@ -405,91 +482,88 @@
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
             queueIndex: currentSelectData.value.sort,
-        })
-            .then((res) => {
-                if (res.code == 200) {
-                    message.success('调整队列成功！');
-                    getTableData(lightProjectListRef.value.searchKey);
-                }
-            })
+        }).then((res) => {
+            if (res.code == 200) {
+                message.success('调整队列成功！');
+                getTableData(lightProjectListRef.value.searchKey);
+            }
+        });
     };
     // 提交终止计算
     const submitTerminate = () => {
         stopProject({
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
-        })
-            .then((res) => {
-                if (res.code == 200) {
-                    getTableData(lightProjectListRef.value.searchKey);
-                }
-            })
+        }).then((res) => {
+            if (res.code == 200) {
+                getTableData(lightProjectListRef.value.searchKey);
+            }
+        });
     };
     // 提交暂停计算
-    const submitPauseFn = ()=> {
+    const submitPauseFn = () => {
         console.log('暂停计算');
-    }
+    };
     // 提交删除项目
-    const submitDelProject =()=> {
-        deleteLightProject(currentSelectData.value.id).then(res => {
+    const submitDelProject = () => {
+        deleteLightProject(currentSelectData.value.id).then((res) => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(lightProjectListRef.value.searchKey);
             }
-        })
-    }
+        });
+    };
     // 获取调整队列
     const handleChangeSortModal = (val) => {
         if (val) {
             changeSortFormRef.value
                 .validateFields()
                 .then(() => {
-                   switch (tipModalType.value) {
-                    case 'sortChange':
-                        submitSortChange();
-                        break;
-                    case 'terminate':
-                        submitTerminate();
-                        break;
-                    case 'pause':
-                        submitPauseFn();
-                        break;
-                    case 'del':
-                        submitDelProject()
-                        break;
-                   }
+                    switch (tipModalType.value) {
+                        case 'sortChange':
+                            submitSortChange();
+                            break;
+                        case 'terminate':
+                            submitTerminate();
+                            break;
+                        case 'pause':
+                            submitPauseFn();
+                            break;
+                        case 'del':
+                            submitDelProject();
+                            break;
+                    }
                     changeSortFormRef.value.resetFields();
                     openTipsProjectModal.value = !openTipsProjectModal.value;
                 })
                 .catch((error) => {
                     // console.log('错误', error);
-                })
+                });
         } else {
             openTipsProjectModal.value = !openTipsProjectModal.value;
             changeSortFormRef.value.resetFields();
         }
     };
     // 审核完成
-    const checkFile = async(record)=> {
+    const checkFile = async (record) => {
         try {
-            let res = await auditLightProject(record.id)
-            if(res.data) {
-                message.success('审核通过')
+            let res = await auditLightProject(record.id);
+            if (res.data) {
+                message.success('审核通过');
                 getTableData(lightProjectListRef.value.searchKey);
             }
-
-        }catch(err) {
+        } catch (err) {
             // console.log('----',err);
         }
-    }
+    };
     // 显示项目计算进度
     const showProjectProcess = (record) => {
         router.push({
             path: '/projectContro/progress',
         });
     };
-    const downLoadOrigin = async(path) => {
-        console.log('path',path);
+    const downLoadOrigin = async (path) => {
+        console.log('path', path);
         if (!path) {
             return;
         }
@@ -507,7 +581,7 @@
                     sk: res.data.secret,
                     securityToken: res.data.securityToken,
                     endPoint: obsClientInfo.endPoint,
-                }
+                };
                 obsClient = new ObsClient({
                     access_key_id: infos['ak'], // ak
                     secret_access_key: infos['sk'], // sk
@@ -516,12 +590,12 @@
                 });
                 console.log(obsClientInfo);
             }
-        })
-        let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
+        });
+        let url = await getFileUrl(decodeURIComponent(formatPath), obsClient);
         window.open(url);
-    }
+    };
     // 下载文件
-    const downLoadFile = async(path) => {
+    const downLoadFile = async (path) => {
         // const formatPath = path.split(':443/')[1].split('?')[0];
         // let obsClient = null;
         // await getCertificate().then((res) => {
@@ -543,54 +617,87 @@
         // })
         // let url = await getFileUrl(decodeURIComponent(formatPath),obsClient);
         window.open(path);
-    }
+    };
+    // 上传地形图显示弹窗
+    const uploadGeoFile = (row) => {
+        uploadGeoFiles.value = [];
+        currentSelectData.value = row;
+        visibleUploadModal.value = true;
+    };
     // 获取文件的url
-    const getFileUrl = async (filePath,obsClient) => {
+    const getFileUrl = async (filePath, obsClient) => {
         return new Promise((resolve, reject) => {
-            obsClient.getObject({
-                // Bucket:'whln',
-                Bucket:obsClientInfo.privateBucketname,
-                Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                SaveByType: 'file',
-            },
-            function (err, result) {
-                if (err) {
-                    console.error('Error-->' + err);
-                } else {
-                    // console.log('Status-->', result.InterfaceResult);
-                    if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                        resolve(result.InterfaceResult.Content.SignedUrl)
+            obsClient.getObject(
+                {
+                    // Bucket:'whln',
+                    Bucket: obsClientInfo.privateBucketname,
+                    Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
+                    SaveByType: 'file',
+                },
+                function (err, result) {
+                    if (err) {
+                        console.error('Error-->' + err);
                     } else {
                         // console.log('Status-->', result.InterfaceResult);
                         if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl)
+                            resolve(result.InterfaceResult.Content.SignedUrl);
                         } else {
+                            // console.log('Status-->', result.InterfaceResult);
+                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
+                                resolve(result.InterfaceResult.Content.SignedUrl);
+                            } else {
+                            }
                         }
                     }
-                }
-            },
-        )}).then((res) => {
-            return res
-        })
+                },
+            );
+        }).then((res) => {
+            return res;
+        });
+    };
+    // 获取上传完的地形图文件
+    const getUploadGeoFile = async (file) => {
+        console.log(file, '文件', file.file);
+        uploadGeoFiles.value = [file];
+        console.log(uploadGeoFiles.value);
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('projectId', currentSelectData.value['id']);
+        const result = await uploadPvProjectGeoFile(formData);
+        if (result.code == 200) {
+            message.success('上传成功');
+            cancelGeoFileModal();
+        } else {
+            message.error('上传失败');
+        }
+    };
+    const cancelGeoFileModal = () => {
+        uploadGeoFiles.value = [];
+        visibleUploadModal.value = false;
+    };
+    const submitGeoFileModal = async () => {
+        const formData = new FormData();
+        formData.append('file', uploadGeoFiles.value[0]);
+        formData.append('projectId', currentSelectData.value['id']);
     };
     // 预览数据
     const previewDataBtn = (record) => {
         sessionStorage.setItem('projectName', record.projectName);
         sessionStorage.setItem('projectID', record.id);
-        sessionStorage.setItem('currentProjectCapacity',record.currentProjectCapacity)
+        sessionStorage.setItem('currentProjectCapacity', record.currentProjectCapacity);
         router.push({
             path: '/projectContro/tdMapResult',
             id: record.id,
-        })
-    }
+        });
+    };
     // 删除项目
     const del = (val) => {
-        currentSelectData.value = {...val};
+        currentSelectData.value = { ...val };
         currentSelectData.value.reason = '';
         tipModalType.value = 'del';
         tipModalContent.value = '删除';
         tipTitle.value = '删除提示';
-        okText.value = '确定删除'
+        okText.value = '确定删除';
         openTipsProjectModal.value = !openTipsProjectModal.value;
         // Modal.confirm({
         //     title: '操作提示',
@@ -611,7 +718,7 @@
         //         console.log('Cancel');
         //     },
         // });
-    }
+    };
     onBeforeMount(() => {});
     onMounted(() => {
         getTableData(lightProjectListRef.value.searchKey);
@@ -732,12 +839,12 @@
                 border-right: 1px solid #ddd;
             }
             &:last-child {
-                    border: none;
-                }
+                border: none;
+            }
         }
     }
-    .flex-ul-title{
-        background-color: #F2F7F7;
+    .flex-ul-title {
+        background-color: #f2f7f7;
         font-weight: bold;
     }
     .flex-ul-content {
@@ -751,7 +858,7 @@
             border-top: none;
             li {
                 border-right: 1px solid #ddd;
-                
+
                 flex: 1;
                 &:nth-child(1) {
                     flex: none;
@@ -761,7 +868,6 @@
                 &:last-child {
                     border: none;
                 }
-                
             }
         }
     }
@@ -780,7 +886,7 @@
                 flex: none;
                 width: 100px;
             }
-            &.flex-link{
+            &.flex-link {
                 color: #036b64;
                 cursor: pointer;
             }
@@ -790,5 +896,8 @@
                 border-bottom: none;
             }
         }
+    }
+    .tip {
+        font-size: 12px;
     }
 </style>
