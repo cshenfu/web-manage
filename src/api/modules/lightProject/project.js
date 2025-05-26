@@ -15,3 +15,7 @@ export async function getLightProjectDetail(projectId) {
 export async function deleteLightProject(projectId) {
     return await publicService.del(`/admin-api/pv/project/delete/${projectId}`);
 }
+// 光伏项目建议书上传地形图文件
+export async function uploadPvProjectGeoFile(data) {
+    return await publicService.post('/admin-api/pv/project/proposal/topographic/file/upload', data, {__isModifyHeader:true});
+}
