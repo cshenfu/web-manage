@@ -212,11 +212,17 @@ const SERVICE_TYPE_OPTIONS = [
         value: 5,
     },
     { value: 2, label: 'AI找风资源' },
-    { value: 3, label: '风电项目建议书' },
+    { value: 3, label: '项目建议书' },
+    
 ]
 // 光御服务名称
 const LIGHT_SERVICE_TYPE_OPTIONS = [
     { value: 10, label: '一键光伏可研' },
+]
+// 气象精灵
+const GAUGE_SERVICE_TYPE_OPTIONS = [
+    { value: 100, label: 'ERA5数据下载' },
+    { value: 101, label: '气象精灵数据下载' },
 ]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {
@@ -303,5 +309,6 @@ export{
     PACKAGE_TAB_LISTS,
     PACKAGE_TABLE_LIST_CLOUMN,
     filterData,
-    LIGHT_SERVICE_TYPE_OPTIONS
+    LIGHT_SERVICE_TYPE_OPTIONS,
+    GAUGE_SERVICE_TYPE_OPTIONS
 }

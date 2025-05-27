@@ -69,6 +69,7 @@
     </table-list>
     <!--账号状态、服务状态、重置密码  -->
    <service-status-modal 
+        v-if="openTipsModal"
         :openTipsModal="openTipsModal"
         :tipTitle="tipTitle"
         :okText="okText"
@@ -76,7 +77,7 @@
         @getModalData="getModalData">
     </service-status-modal>
     <!-- 设备绑定 -->
-    <bind-device-modal v-model:openTipsManageModal='openTipsManageModal' :selectData="bindDeviceformState"></bind-device-modal>
+    <bind-device-modal v-if="openTipsManageModal" v-model:openTipsManageModal='openTipsManageModal' :selectData="bindDeviceformState"></bind-device-modal>
 
     </div>
   </template>

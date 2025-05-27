@@ -36,7 +36,7 @@
   import { ref, onBeforeMount, onMounted, watch, onUnmounted } from 'vue';
   import PackageListSearchBar from './PackageListSearchBar.vue';
   import TableList from '../../../../components/tableList/TableList.vue';
-  import {PACKAGE_TABLE_LIST_CLOUMN,SERVICE_TYPE_OPTIONS,LIGHT_SERVICE_TYPE_OPTIONS,PACKAGE_TYPE_OPTIONS,filterData} from '../../user'
+  import {PACKAGE_TABLE_LIST_CLOUMN,SERVICE_TYPE_OPTIONS,LIGHT_SERVICE_TYPE_OPTIONS,PACKAGE_TYPE_OPTIONS,GAUGE_SERVICE_TYPE_OPTIONS,filterData} from '../../user'
   import { message  } from 'ant-design-vue';
   import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
@@ -88,7 +88,7 @@
         data.dateTime = undefined
         let res = await getPackageList(data)
         if(res.code == 200) {
-            const options = props.componentType =='wind'?SERVICE_TYPE_OPTIONS: LIGHT_SERVICE_TYPE_OPTIONS
+            const options = props.componentType =='wind'?SERVICE_TYPE_OPTIONS:props.componentType =='light'? LIGHT_SERVICE_TYPE_OPTIONS:GAUGE_SERVICE_TYPE_OPTIONS
             dataList.value = res.data?.list.map((item,index)=> {
                return {
                     ...item,

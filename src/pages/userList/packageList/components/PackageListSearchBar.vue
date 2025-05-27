@@ -58,7 +58,7 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
     import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
     import { reactive,ref,onMounted } from 'vue';
-    import {PACKAGE_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS,LIGHT_SERVICE_TYPE_OPTIONS} from '../../user'
+    import {PACKAGE_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS,LIGHT_SERVICE_TYPE_OPTIONS,GAUGE_SERVICE_TYPE_OPTIONS} from '../../user'
     import { getProvince, } from '@/api/modules/public';
     import  {getCompanyPage} from '@/api/modules/user'
     import { useDebounceFn } from '@vueuse/core'
@@ -72,7 +72,7 @@
     // 服务类别
     const packageTypeOptions =  PACKAGE_TYPE_OPTIONS;
     // 服务名称
-    const serviceTypeOptions = props.componentType =='wind'? SERVICE_TYPE_OPTIONS :LIGHT_SERVICE_TYPE_OPTIONS;
+    const serviceTypeOptions =  props.componentType =='wind'?SERVICE_TYPE_OPTIONS:props.componentType =='light'? LIGHT_SERVICE_TYPE_OPTIONS:GAUGE_SERVICE_TYPE_OPTIONS
     // 用户列表
     const selectCompanyNameRef = ref(null)
     const searchKey = reactive({
@@ -80,7 +80,7 @@
         deadline:null,
         companyName: null,
         companyCode: '',
-        itemType: props.componentType =='wind'? 1 : 10
+        itemType: props.componentType =='wind'? 1 : props.componentType =='light'?10 :100
     });
     const dateFormat = 'YYYY-MM-DD';
     // 搜索
