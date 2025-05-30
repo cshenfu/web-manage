@@ -158,7 +158,7 @@ const INVERTER_TABLE_LIST_CLOUMN= [
     {
         title: '额定输出电压（V）',
         width: 120,
-        dataIndex: 'ratedInputVoltage',
+        dataIndex: 'ratedOutputVoltage',
     },   
     {
         title: '功率因数',

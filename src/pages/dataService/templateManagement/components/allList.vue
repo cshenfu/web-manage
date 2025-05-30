@@ -11,6 +11,7 @@
                 <li class="user-tabs-li" @click="chooseTabs(1)" :class="itemType == 1 ? 'active' : ''">风电一键可研</li>
                 <li class="user-tabs-li" @click="chooseTabs(3)" :class="itemType == 3 ? 'active' : ''">风电项目建议书</li>
                 <li class="user-tabs-li" @click="chooseTabs(10)" :class="itemType == 10 ? 'active' : ''">光伏一键可研</li>
+                <li class="user-tabs-li" @click="chooseTabs(11)" :class="itemType == 11 ? 'active' : ''">光伏项目建议书</li>
             </ul>
         </div>
         <searchBar

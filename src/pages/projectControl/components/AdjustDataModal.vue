@@ -197,7 +197,8 @@ import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed 
 import { message, Upload } from 'ant-design-vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import { exportExcel } from '@/utils/exportExcel';
-import { readExcelFile,isExcelEncrypted } from '@/utils/readExcel';
+import { readExcelFile } from '@/utils/readExcel';
+import {isExcelEncrypted} from '@/utils/checkFileIsEncryption';
 import { getPowerList,adjustPower } from '@/api/modules/autoResult.js';
 import { getReviseDetail,updateRevise} from '@/api/modules/projectManage';
 import {ADJUST_DATA_TABLE_LIST_CLOUMN,ADJUST_TYPE_OPTIONS,ADJUST_PROCESS_TABLE_LIST_CLOUMN} from '../projectList'

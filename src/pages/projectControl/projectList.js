@@ -500,6 +500,19 @@ const getTowerImg = async (path) => {
     }
     return result
 }
+const FILE_MAP_TYPE= {
+    0: {
+        'word报告': ['doc', 'docx'],
+        'PDF报告': ['pdf'],
+    },
+    3: ['xls', 'xlsx'],
+    4: {
+        '财务评价xlsx': ['xls', 'xlsx'],
+        '财务评价doc': ['doc', 'docx'],
+    },
+    5: ['doc', 'docx'],
+    6: ['pdf'],
+};
 export{
     PROJECT_TABLE_LIST_CLOUMN,
     getTowerImg,
@@ -511,5 +524,6 @@ export{
     LIGHTNODEDATA,
     WINDNODEDATA,
     QUEUE_MANAGE_LIST,
-    QUEUE_MANAGE_STATUS
+    QUEUE_MANAGE_STATUS,
+    FILE_MAP_TYPE
 }

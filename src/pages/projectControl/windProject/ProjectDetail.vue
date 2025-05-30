@@ -95,18 +95,15 @@
                             <a-col :span="24">
                                 <span>倾向使用风机</span>
                                 <!-- <p>金风 JF-903294 6.25MW、明阳 7MW（手动填写）</p> -->
-                                <p
-                                    v-html="
-                                        formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)
-                                    "
-                                ></p>
+                                <p v-html="formatPreferDeviceCodes(projectBaseInfo)"></p>
                             </a-col>
                             <a-col :span="24">
                                 <span>倾向轮毂高度</span>
                                 <p>
                                     {{
                                         projectBaseInfo.preferHubHeight
-                                            ? projectBaseInfo.preferHubHeight + projectBaseInfo.hubTypeStr
+                                            ? projectBaseInfo.preferHubHeight +
+                                              projectBaseInfo.hubTypeStr
                                             : '--'
                                     }}</p
                                 >
@@ -134,21 +131,32 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
-                                <template v-if="isBoosterStationPointFile" >
-                                    <div >{{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "【封闭区域】":'【中心点】'}}</div>
-                                        {{projectBaseInfo.userBoosterStationAreaPoint.length > 0? "封闭区域":'中心点'}}
-                                        （<p style="display: inline-block;" v-for="(item, index) in projectBuildCondition.boosterStationPointFile" :key="index">
-                                            <a
-                                                href="javascript:;"
-                                                style="display: inline-block;margin-right: 10px;"
-                                                @click="
-                                                    downLoadFile(
-                                                        item.objectKey,
-                                                    )
-                                                "
-                                                >点位{{index +1}}：{{ item.filename }}{{item.isBest == true ? '，最优' : '，非最优'  }}</a
-                                            >
-                                        </p>）                  
+                                <template v-if="isBoosterStationPointFile">
+                                    <div>{{
+                                        projectBaseInfo.userBoosterStationAreaPoint.length > 0
+                                            ? '【封闭区域】'
+                                            : '【中心点】'
+                                    }}</div>
+                                    {{
+                                        projectBaseInfo.userBoosterStationAreaPoint.length > 0
+                                            ? '封闭区域'
+                                            : '中心点'
+                                    }}
+                                    （<p
+                                        style="display: inline-block"
+                                        v-for="(
+                                            item, index
+                                        ) in projectBuildCondition.boosterStationPointFile"
+                                        :key="index"
+                                    >
+                                        <a
+                                            href="javascript:;"
+                                            style="display: inline-block; margin-right: 10px"
+                                            @click="downLoadFile(item.objectKey)"
+                                            >点位{{ index + 1 }}：{{ item.filename
+                                            }}{{ item.isBest == true ? '，最优' : '，非最优' }}</a
+                                        > </p
+                                    >）
                                 </template>
                                 <template v-else>
                                     <p
@@ -414,7 +422,7 @@
                             <a-col :span="24">
                                 <span>征地类型</span>
                                 <p>{{
-                                    projectBaseInfo.landAcquisitionType==1
+                                    projectBaseInfo.landAcquisitionType == 1
                                         ? '长期征地'
                                         : '永久征地'
                                 }}</p>
@@ -571,7 +579,7 @@
             min: 60,
             max: 80,
             type: '设备相关',
-            show: false // 只有储能系统为自建情况下才显示
+            show: false, // 只有储能系统为自建情况下才显示
         },
         {
             name: '项目资金比例',
@@ -622,7 +630,7 @@
             min: 1,
             max: 3,
             type: '发电上网',
-        },        
+        },
         {
             name: '限电比例',
             dataIndex: 'powerRationingRatio',
@@ -1005,7 +1013,7 @@
         // },
     ]);
     const computedRowSpan = (data, key) => {
-        console.log(data);
+        // console.log(data);
         const rowSpanData = Array(data.length).fill(1);
         let i = 0;
         while (i < data.length) {
@@ -1019,12 +1027,12 @@
         }
         return rowSpanData;
     };
-    const nameRowSpan = ref([])
+    const nameRowSpan = ref([]);
     nameRowSpan.value = computedRowSpan(
         dataSource.value.filter((ele) => ele.show == null || ele.show),
         'type',
     );
-    const isBoosterStationPointFile =ref(false)
+    const isBoosterStationPointFile = ref(false);
     // 表头常量
     const columns = ref([
         {
@@ -1085,9 +1093,9 @@
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
         itemTypeStr: '', //项目类型,
-        userBoosterStationAreaPoint :[], //封闭区域
+        userBoosterStationAreaPoint: [], //封闭区域
         hubTypeStr: '',
-        hubType:'',
+        hubType: '',
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1135,15 +1143,21 @@
                     res.data.projectBaseInfo,
                     {},
                 );
-                projectBaseInfo.value.hubTypeStr = projectBaseInfo.value.hubType? '【指定】':'【倾向】' 
+                projectBaseInfo.value.hubTypeStr = projectBaseInfo.value.hubType
+                    ? '【指定】'
+                    : '【倾向】';
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
                     res.data.projectBuildCondition,
                     {},
                 );
                 // 新增的升压站转换
-                projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value.userBoosterStationAreaPoint? JSON.parse(projectBaseInfo.value.userBoosterStationAreaPoint):[]
-                isBoosterStationPointFile.value = projectBuildCondition.value.boosterStationPointFile?.length > 0 ?true : false
+                projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value
+                    .userBoosterStationAreaPoint
+                    ? JSON.parse(projectBaseInfo.value.userBoosterStationAreaPoint)
+                    : [];
+                isBoosterStationPointFile.value =
+                    projectBuildCondition.value.boosterStationPointFile?.length > 0 ? true : false;
                 // 项目投资设置
                 for (let index = 0; index < dataSource.value.length; index++) {
                     const ele = dataSource.value[index];
@@ -1171,10 +1185,10 @@
                             m.obsPath = path;
                         });
                     });
-                    nameRowSpan.value = computedRowSpan(
-                        dataSource.value.filter((ele) => ele.show == null || ele.show),
-                        'type',
-                    );
+                nameRowSpan.value = computedRowSpan(
+                    dataSource.value.filter((ele) => ele.show == null || ele.show),
+                    'type',
+                );
                 console.log('数据呢', projectBuildCondition.value.terrainFiles);
             }
         });
@@ -1225,16 +1239,17 @@
     // 倾向使用风机
     const formatPreferDeviceCodes = (data) => {
         let str = '';
-        if (data && data.split(';').length > 0) {
-            const datas = data.split(';');
+        if (data.preferDeviceCodes && data.preferDeviceCodes.split(';').length > 0) {
+            const datas = data.preferDeviceCodes.split(';');
             datas.forEach((item, itemIndex) => {
+                let dataTypeStr = item.split(',')[2] == 1 ? '【平台库】' : '【用户库】';
                 str +=
+                    dataTypeStr +
                     item.split(',')[0] +
                     ' ' +
                     item.split(',')[1] +
                     (itemIndex == datas.length - 1 ? '' : '、');
             });
-            console.log(str);
             return str + '（手动填写）';
         } else {
             return '暂无';

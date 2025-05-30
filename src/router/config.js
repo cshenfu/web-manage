@@ -866,6 +866,18 @@ export const routes = [{
                         menuKey: 'equipmentManage',
                         activeKey: 'windTurbineData',
                     },
+                },
+                {
+                    path: '/windEquipment/add',
+                    name: 'windEquipmentAdd',
+                    component: () => import('@/pages/commonDataManage/windPowerEquipment/addWindDevice.vue'),
+                    meta: {
+                        title: '新增设备',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'equipmentManage',
+                        activeKey: 'windTurbineData',
+                    },
                 }
             ]
         },

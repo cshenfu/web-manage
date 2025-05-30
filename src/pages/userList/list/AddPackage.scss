@@ -185,3 +185,25 @@ $primary-color: #036B64;
         }
     }
 }
+
+.flex-column{
+    display: flex;
+    flex-direction: column;
+    padding-left: 12px;
+    width: 100%;
+    p{
+        margin: 16px 0 12px 0;
+        position: relative;
+        text-indent: 12px;
+        &::before{
+            content: '';
+            width: 8px;
+            height: 2px;
+            border-radius: 2px;
+            background: #036B64;
+            position: absolute;
+            top: 9px;
+            left: 0;
+        }
+    }
+}

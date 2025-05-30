@@ -114,6 +114,10 @@ const projectTypeData = [
         label: '一键光伏可研',
         value: 10,
     },
+    {
+        label: '光伏项目建议书',
+        value: 11,
+    },
 ]
 const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
