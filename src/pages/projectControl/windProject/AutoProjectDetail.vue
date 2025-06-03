@@ -2,193 +2,228 @@
     <div class="project-detail-component">
         <Information :dataInfo="currentProject || {}" :showMore="false"></Information>
         <div class="detail-component">
-            <h4 class="content-title">
-                <img src="@/assets/img/user/detail-title.png" alt="" />
-                项目基本信息
-            </h4>
-            <div class="content-body">
-                <a-row>
-                    <a-col :span="8">
-                        <span>项目编号</span>
-                        <p>{{ projectBaseInfo.projectCode || '--' }}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目名称</span>
-                        <p style="padding-right: 24px">{{ projectBaseInfo.projectName || '--' }}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>状态</span>
-                        <p>{{ projectBaseInfo.projectStatusStr || '--' }}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目区域</span>
-                        <p>
-                            <span style="color: #363b4d">{{
-                                projectBaseInfo.provinceName ? projectBaseInfo.provinceName : '--'
-                            }}</span>
-                            <span style="color: #363b4d" v-if="projectBaseInfo.cityName">{{
-                                '/' + projectBaseInfo.cityName
-                            }}</span>
-                            <span style="color: #363b4d" v-if="projectBaseInfo.districtName">{{
-                                '/' + projectBaseInfo.districtName
-                            }}</span>
-                        </p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>规划总容量</span>
-                        <template v-if="projectBaseInfo.capacityMode == 1">
-                            <p v-if="projectBaseInfo.spareDeviceNum">
-                                {{
-                                    `${projectBaseInfo.currentProjectCapacity}(备选${projectBaseInfo.spareDeviceNum}台)`
-                                }}
-                            </p>
-                            <p v-else>{{ projectBaseInfo.currentProjectCapacity || '--' }}</p>
-                        </template>
-                        <p v-else>--</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目类型</span>
-                        <p>{{ projectBaseInfo.itemTypeStr || '--' }}</p>
-                    </a-col>
-                </a-row>
-                <a-row>
-                    <a-col :span="24">
-                        <span>场区坐标</span>
-                        <template v-if="projectBuildCondition.coordinateFile?.objectKey">
-                            <p
-                                ><a
-                                    href="javascript:;"
-                                    @click="
-                                        downLoadFile(projectBuildCondition.coordinateFile.objectKey)
+            <a-tabs v-model:activeKey="activeKey">
+                <a-tab-pane :key="1" tab="基本信息">
+                    <h4 class="content-title">
+                        <img src="@/assets/img/user/detail-title.png" alt="" />
+                        项目基本信息
+                    </h4>
+                    <div class="content-body">
+                        <a-row>
+                            <a-col :span="8">
+                                <span>项目编号</span>
+                                <p>{{ projectBaseInfo.projectCode || '--' }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目名称</span>
+                                <p style="padding-right: 24px">{{
+                                    projectBaseInfo.projectName || '--'
+                                }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>状态</span>
+                                <p>{{ projectBaseInfo.projectStatusStr || '--' }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目区域</span>
+                                <p>
+                                    <span style="color: #363b4d">{{
+                                        projectBaseInfo.provinceName
+                                            ? projectBaseInfo.provinceName
+                                            : '--'
+                                    }}</span>
+                                    <span style="color: #363b4d" v-if="projectBaseInfo.cityName">{{
+                                        '/' + projectBaseInfo.cityName
+                                    }}</span>
+                                    <span
+                                        style="color: #363b4d"
+                                        v-if="projectBaseInfo.districtName"
+                                        >{{ '/' + projectBaseInfo.districtName }}</span
+                                    >
+                                </p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>规划总容量</span>
+                                <template v-if="projectBaseInfo.capacityMode == 1">
+                                    <p v-if="projectBaseInfo.spareDeviceNum">
+                                        {{
+                                            `${projectBaseInfo.currentProjectCapacity}(备选${projectBaseInfo.spareDeviceNum}台)`
+                                        }}
+                                    </p>
+                                    <p v-else>{{
+                                        projectBaseInfo.currentProjectCapacity || '--'
+                                    }}</p>
+                                </template>
+                                <p v-else>--</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目类型</span>
+                                <p>{{ projectBaseInfo.itemTypeStr || '--' }}</p>
+                            </a-col>
+                        </a-row>
+                        <a-row>
+                            <a-col :span="24">
+                                <span>场区坐标</span>
+                                <template v-if="projectBuildCondition.coordinateFile?.objectKey">
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition.coordinateFile.objectKey,
+                                                )
+                                            "
+                                            >{{ projectBuildCondition.coordinateFile.filename }}</a
+                                        >
+                                    </p>
+                                </template>
+                                <p v-html="formatCoordinate(projectBaseInfo.coordinate)" v-else></p>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>倾向使用风机</span>
+                                <p
+                                    v-html="
+                                        formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)
                                     "
-                                    >{{ projectBuildCondition.coordinateFile.filename }}</a
+                                ></p>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>倾向轮毂高度</span>
+                                <p>
+                                    {{
+                                        projectBaseInfo.preferHubHeight
+                                            ? projectBaseInfo.preferHubHeight
+                                            : '--'
+                                    }}</p
                                 >
-                            </p>
-                        </template>
-                        <p v-html="formatCoordinate(projectBaseInfo.coordinate)" v-else></p>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>倾向使用风机</span>
-                        <p v-html="formatPreferDeviceCodes(projectBaseInfo.preferDeviceCodes)"></p>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>倾向轮毂高度</span>
-                        <p>
-                            {{
-                                projectBaseInfo.preferHubHeight
-                                    ? projectBaseInfo.preferHubHeight
-                                    : '--'
-                            }}</p
-                        >
-                    </a-col>
-                    <a-col :span="24">
-                        <span>风机点位坐标</span>
-                        <template v-if="projectBuildCondition.windTurbineFile?.objectKey">
-                            <p
-                                ><a
-                                    href="javascript:;"
-                                    @click="
-                                        downLoadFile(
-                                            projectBuildCondition.windTurbineFile.objectKey,
-                                        )
-                                    "
-                                    >{{ projectBuildCondition.windTurbineFile.filename }}</a
-                                >
-                            </p>
-                        </template>
-                        <p v-html="formatCoordinate(projectBaseInfo.devicePoints)" v-else></p>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>测风塔数据</span>
-                        <div class="file-list">
-                            <template
-                                v-if="
-                                    projectBuildCondition.windTowerDataFiles &&
-                                    projectBuildCondition.windTowerDataFiles.length
-                                "
-                            >
-                                <div v-for="item in projectBuildCondition.windTowerDataFiles">
-                                    <h4 @click="downLoadFile(item.objectKey)">{{
-                                        item.filename
-                                    }}</h4>
-                                    <div class="file-list-imgs">
-                                        <a-image
-                                            style="width: 50px; height: 50px; font-size: 12px"
-                                            v-for="(m, childIndex) in item.attachments"
-                                            :src="m.obsPath"
-                                            :key="childIndex"
-                                        ></a-image>
-                                    </div>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>风机点位坐标</span>
+                                <template v-if="projectBuildCondition.windTurbineFile?.objectKey">
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition.windTurbineFile.objectKey,
+                                                )
+                                            "
+                                            >{{ projectBuildCondition.windTurbineFile.filename }}</a
+                                        >
+                                    </p>
+                                </template>
+                                <p
+                                    v-html="formatCoordinate(projectBaseInfo.devicePoints)"
+                                    v-else
+                                ></p>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>测风塔数据</span>
+                                <div class="file-list">
+                                    <template
+                                        v-if="
+                                            projectBuildCondition.windTowerDataFiles &&
+                                            projectBuildCondition.windTowerDataFiles.length
+                                        "
+                                    >
+                                        <div
+                                            v-for="item in projectBuildCondition.windTowerDataFiles"
+                                        >
+                                            <h4 @click="downLoadFile(item.objectKey)">{{
+                                                item.filename
+                                            }}</h4>
+                                            <div class="file-list-imgs">
+                                                <a-image
+                                                    style="
+                                                        width: 50px;
+                                                        height: 50px;
+                                                        font-size: 12px;
+                                                    "
+                                                    v-for="(m, childIndex) in item.attachments"
+                                                    :src="m.obsPath"
+                                                    :key="childIndex"
+                                                ></a-image>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <p>未上传数据</p>
+                                    </template>
                                 </div>
-                            </template>
-                            <template v-else>
-                                <p>未上传数据</p>
-                            </template>
-                        </div>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>地形图</span>
-                        <template v-if="projectBuildCondition.topographicMapFile?.objectKey">
-                            <p
-                                ><a
-                                    href="javascript:;"
-                                    @click="
-                                        downLoadFile(
-                                            projectBuildCondition.topographicMapFile.objectKey,
-                                        )
+                            </a-col>
+                            <a-col :span="24">
+                                <span>地形图</span>
+                                <template
+                                    v-if="projectBuildCondition.topographicMapFile?.objectKey"
+                                >
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition.topographicMapFile
+                                                        .objectKey,
+                                                )
+                                            "
+                                            >{{
+                                                projectBuildCondition.topographicMapFile.filename
+                                            }}</a
+                                        >
+                                    </p>
+                                </template>
+                                <template v-else>
+                                    <p>未上传数据</p>
+                                </template>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>避让区域</span>
+                                <template
+                                    v-if="
+                                        projectBuildCondition.avoidAreasFiles &&
+                                        projectBuildCondition.avoidAreasFiles.length
                                     "
-                                    >{{ projectBuildCondition.topographicMapFile.filename }}</a
                                 >
-                            </p>
-                        </template>
-                        <template v-else>
-                            <p>未上传数据</p>
-                        </template>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>避让区域</span>
-                        <template
-                            v-if="
-                                projectBuildCondition.avoidAreasFiles &&
-                                projectBuildCondition.avoidAreasFiles.length
-                            "
-                        >
-                            <p>
-                                <span
-                                    class="area-name"
-                                    v-for="item in projectBuildCondition.avoidAreasFiles"
-                                    @click="downLoadFile(item.objectKey)"
-                                    >{{ item.filename }}</span
+                                    <p>
+                                        <span
+                                            class="area-name"
+                                            v-for="item in projectBuildCondition.avoidAreasFiles"
+                                            @click="downLoadFile(item.objectKey)"
+                                            >{{ item.filename }}</span
+                                        >
+                                    </p>
+                                </template>
+                                <template v-else>
+                                    <p>未上传数据</p>
+                                </template>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>可布机区域</span>
+                                <template
+                                    v-if="
+                                        projectBuildCondition.canDeployableAreaFiles &&
+                                        projectBuildCondition.canDeployableAreaFiles.length
+                                    "
                                 >
-                            </p>
-                        </template>
-                        <template v-else>
-                            <p>未上传数据</p>
-                        </template>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>可布机区域</span>
-                        <template
-                            v-if="
-                                projectBuildCondition.canDeployableAreaFiles &&
-                                projectBuildCondition.canDeployableAreaFiles.length
-                            "
-                        >
-                            <p>
-                                <span
-                                    class="area-name"
-                                    v-for="item in projectBuildCondition.canDeployableAreaFiles"
-                                    @click="downLoadFile(item.objectKey)"
-                                    >{{ item.filename }}</span
-                                >
-                            </p>
-                        </template>
-                        <template v-else>
-                            <p>未上传数据</p>
-                        </template>
-                    </a-col>
-                </a-row>
-            </div>
+                                    <p>
+                                        <span
+                                            class="area-name"
+                                            v-for="item in projectBuildCondition.canDeployableAreaFiles"
+                                            @click="downLoadFile(item.objectKey)"
+                                            >{{ item.filename }}</span
+                                        >
+                                    </p>
+                                </template>
+                                <template v-else>
+                                    <p>未上传数据</p>
+                                </template>
+                            </a-col>
+                        </a-row>
+                    </div>
+                </a-tab-pane>
+                <a-tab-pane :key="2" tab="计算设置">
+                <calculation-settings :activeModel="activeModel"></calculation-settings>
+            </a-tab-pane>
+            </a-tabs>
             <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
@@ -204,7 +239,7 @@
     import { reactive, ref, onMounted } from 'vue';
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
-    import EditTable from '../components/editTable/EditTable.vue';
+    import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
@@ -220,6 +255,10 @@
         6: '计算终止',
         7: '计算完成',
     };
+    // 卡片选中状态
+    const activeKey = ref(1);
+    // 模型切换
+    const activeModel =ref(null)
     // 项目基本信息
     const projectBaseInfo = ref({
         projectCode: '',
@@ -265,6 +304,7 @@
         getProjectDetail(route.query.id).then((res) => {
             console.log(res);
             if (res.code == 200) {
+                activeModel.value = res.data.model;
                 currentProject.value = res.data.companyDetailInfo;
                 projectBaseInfo.value = Object.assign(
                     projectBaseInfo.value,

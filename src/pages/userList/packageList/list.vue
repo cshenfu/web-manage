@@ -1,13 +1,13 @@
 <template>
     <div class="user-list-content">
       <div class="add-btn" @click="goPath"><iconpark-icon name="xinzeng" size="12" class="add-icon"></iconpark-icon> 新增用户</div>
-      <div class="user-tabs">
+      <!-- <div class="user-tabs">
           <ul class="user-tabs-ul">
               <li class="user-tabs-li":key="item.value" v-for="(item,index) in PACKAGE_TAB_LISTS" @click="chooseTabs(item.value)" :class="activeKey== item.value?'active':''">{{ item.label }}</li>
           </ul>
-      </div>
+      </div> -->
       <div class="user-content">
-          <all-package-list :activeKey="activeKey" :componentType="'wind'"></all-package-list>
+          <all-package-list  :componentType="'wind'"></all-package-list>
       </div>
     </div>
   </template>

@@ -24,20 +24,20 @@ const operationCenterData = [
         key: 'userList',
       },
       {
-        title: '风电服务列表',
+        title: '服务列表',
         url: '/package/list',
         key: 'packageList',
       },
-      {
-        title: '光御服务列表',
-        url: '/package/light/list',
-        key: 'packageLightList',
-      },
-      {
-        title: '气象服务列表',
-        url: '/package/meteorological/list',
-        key: 'meteorologicalServiceList',
-      },
+      // {
+      //   title: '光御服务列表',
+      //   url: '/package/light/list',
+      //   key: 'packageLightList',
+      // },
+      // {
+      //   title: '气象服务列表',
+      //   url: '/package/meteorological/list',
+      //   key: 'meteorologicalServiceList',
+      // },
       {
         title: '加密管理',
         url: '/encrypt/list',
@@ -47,39 +47,57 @@ const operationCenterData = [
     ]
   },
   {
-    title: '风电项目',
+    title: '天机项目',
     icon: 'fengdian-fe869311',
     key: 'project',
     children: [
       {
-        title: '项目列表',
+        title: '风电项目列表',
         url: '/projectContro/list',
         key: 'projectList',
       },
       {
-        title: '待审核列表',
+        title: '风电待审核列表',
         url: '/projectControl/pendingList',
         key: 'pendingReviewList',
       },
       {
-        title: '队列管理',
+        title: '风电队列管理',
         url: '/projectControl/queue',
         key: 'queueManagment',
       },
-    ],
-  },
-  {
-    title: '光伏项目',
-    icon: 'guangfu-fe86931c',
-    key: 'lightProject',
-    children: [
       {
-        title: '项目列表',
+        title: '光伏项目列表',
         url: '/projectControl/light/list',
         key: 'lightProjectControList',
       },
     ],
   },
+  {
+    title: '天同项目',
+    icon: 'fengdian-fe869311',
+    key: 'tianTongProject',
+    children: [
+      {
+        title: '风电工具项目',
+        url: '/tt/windUntils/list',
+        key: 'windUntilsProject',
+        
+      }
+    ]
+  },
+  // {
+  //   title: '光伏项目',
+  //   icon: 'guangfu-fe86931c',
+  //   key: 'lightProject',
+  //   children: [
+  //     {
+  //       title: '项目列表',
+  //       url: '/projectControl/light/list',
+  //       key: 'lightProjectControList',
+  //     },
+  //   ],
+  // },
   {
     title: '线索管理',
     icon: 'xiansuoguanli',

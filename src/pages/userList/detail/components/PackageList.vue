@@ -146,7 +146,9 @@ watch(
             } else {
                 tableColumn.value = USAGE_RECORD_TABLE_LIST_CLOUMN;
             }
-            initData();
+            if(props.itemType) {
+                initData();
+            }
         },
         {
             deep: true,

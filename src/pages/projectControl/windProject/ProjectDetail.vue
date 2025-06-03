@@ -482,6 +482,9 @@
                         :dataSource="dataSource.filter((ele) => ele.show == null || ele.show)"
                     ></EditTable>
                 </a-tab-pane>
+                <a-tab-pane :key="4" tab="计算设置">
+                    <calculation-settings :activeModel="activeModel"></calculation-settings>
+                </a-tab-pane>
             </a-tabs>
 
             <!-- <ProjectLog></ProjectLog> -->
@@ -496,6 +499,7 @@
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
     import EditTable from '../components/editTable/EditTable.vue';
+    import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
@@ -1033,6 +1037,8 @@
         'type',
     );
     const isBoosterStationPointFile = ref(false);
+    // 计算设置模式
+    const activeModel = ref(null)
     // 表头常量
     const columns = ref([
         {
@@ -1136,6 +1142,7 @@
         getProjectDetail(route.query.id).then((res) => {
             console.log(res);
             if (res.code == 200 && res.data) {
+                activeModel.value = res.data.model;
                 const projectDetail = res.data.projectInvestmentSetup || {};
                 currentProject.value = res.data.companyDetailInfo;
                 projectBaseInfo.value = Object.assign(

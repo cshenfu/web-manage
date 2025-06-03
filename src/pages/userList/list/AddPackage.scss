@@ -110,8 +110,8 @@ $primary-color: #036B64;
     margin-top: 10px;
     padding: 24px;
     background: #ffffff;
-    height: calc(100vh - 260px);
-    overflow-y: auto;
+    // height: calc(100vh - 260px);
+    // overflow-y: auto;
     overflow-x: hidden;
 
     .content-title {

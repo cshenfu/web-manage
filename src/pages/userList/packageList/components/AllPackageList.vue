@@ -68,14 +68,22 @@
     // 按钮操作
     const currentClickData = ref({});
     // 搜索
-    const handleSearch = (val) => {
+    const handleSearch = (val) => {        
         page.value.pageNo = 1;
-        getTableData(val)
+        let data = {
+            ...val.searchKey,
+            listType:val.otherObj.listType
+        }
+        getTableData(data)
     }
     // 重置
     const resetSearch = (val) => {
         page.value.pageSize = 10;
-        handleSearch(val);
+        let data = {
+            ...val.searchKey,
+            listType:val.otherObj.listType
+        }
+        getTableData(data)
     }
     // 获取表格数据
     const getTableData = async(val) => {
@@ -83,7 +91,6 @@
             ...val,
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
-            listType: props.activeKey,
         }
         data.dateTime = undefined
         let res = await getPackageList(data)
@@ -110,7 +117,12 @@
     const changePage =(val)=>{
         page.value.pageNo = val.page;
         page.value.pageSize = val.pageSize;
-        getTableData(userListRef.value.searchKey)
+        // getTableData(userListRef.value.searchKey)
+        let data =  {
+            ...userListRef.value.searchKey,
+            listType:userListRef.value.searchKey.listType
+        }
+        getTableData(data)
     }
     // 续约套餐
     const goJumpPackage = (row) => {
@@ -124,7 +136,6 @@
     onBeforeMount(() => {
     });
     onMounted(() => {
-        getTableData(userListRef.value.searchKey)
     });
     onUnmounted(() => {
     });

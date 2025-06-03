@@ -54,18 +54,25 @@
                 label="包含功能"
                 :rules="[{ required: true, message: '请选择服务包含功能' }]"
             >
-                <p v-for="(item, index) in serviceListOptions" :key="index" class="service-list">
-                    <span>{{ item.label }}</span>
-                    <a-form-item-rest>
-                        <a-checkbox-group
-                            class="service-list-checkbox"
-                            v-model:value="formState.allFeature[index]"
-                            name="checkboxgroup"
-                            :options="item.value"
-                            @change="(e) => getFeatureValue(e, item.label)"
-                        />
-                    </a-form-item-rest>
-                </p>
+                <div
+                    v-for="(item, pIndex) in serviceListOptions"
+                    :key="pIndex"
+                    class="service-list-all"
+                >
+                    <p class="first-label">{{ item.label }}</p>
+                    <p v-for="(m, index) in item.children" :key="index" class="service-list">
+                        <span>{{ m.label }}</span>
+                        <a-form-item-rest>
+                            <a-checkbox-group
+                                class="service-list-checkbox"
+                                v-model:value="formState.allFeature[m.value]"
+                                name="checkboxgroup"
+                                :options="m.children"
+                                @change="(e) => getFeatureValue(e, m.label)"
+                            />
+                        </a-form-item-rest>
+                    </p>
+                </div>
                 <!-- <a-checkbox-group
                     v-model:value="formState.feature"
                     name="checkboxgroup"
@@ -387,6 +394,7 @@
         SERVICE_TYPE_OPTIONS,
         LIGHT_SERVICE_TYPE_OPTIONS,
         GAUGE_SERVICE_TYPE_OPTIONS,
+        ALL_SERVICE_TYPE_OPTIONS,
     } from '../user';
     import { memoize } from 'lodash';
     dayjs.locale('zh-cn');
@@ -449,20 +457,22 @@
         // },
     ]);
     // 包含功能列表
-    const serviceListOptions = {
-        wind: {
-            label: '风范AI',
-            value: [...SERVICE_TYPE_OPTIONS],
-        },
-        light: {
-            label: '光御AI',
-            value: [...LIGHT_SERVICE_TYPE_OPTIONS],
-        },
-        gauge: {
-            label: '气象精灵',
-            value: [...GAUGE_SERVICE_TYPE_OPTIONS],
-        },
-    };
+    // const serviceListOptions = {
+    //     wind: {
+    //         label: '风范AI',
+    //         value: [...SERVICE_TYPE_OPTIONS],
+    //     },
+    //     light: {
+    //         label: '光御AI',
+    //         value: [...LIGHT_SERVICE_TYPE_OPTIONS],
+    //     },
+    //     gauge: {
+    //         label: '气象精灵',
+    //         value: [...GAUGE_SERVICE_TYPE_OPTIONS],
+    //     },
+    // };
+    //
+    const serviceListOptions = [...ALL_SERVICE_TYPE_OPTIONS];
     // 服务类型常量
     const packageTypeOptions = ref([
         {
@@ -475,16 +485,39 @@
         },
     ]);
     // 筛选出服务lable名称
+    // const featureOptionsLabel = memoize((type) => {
+    //     for (const key in serviceListOptions) {
+    //         const option = serviceListOptions[key];
+    //         const result = option.value.find((item) => item.value === type);
+    //         if (result) {
+    //             return result['label'];
+    //         }
+    //     }
+    //     return '';
+    // });
+    // 筛选出服务label名称
     const featureOptionsLabel = memoize((type) => {
-        for (const key in serviceListOptions) {
-            const option = serviceListOptions[key];
-            const result = option.value.find((item) => item.value === type);
-            if (result) {
-                return result['label'];
+        // 递归查找标签名称
+        const findLabel = (options, targetType) => {
+            for (const option of options) {
+                // 如果当前选项有value且匹配目标值
+                if (option.value !== undefined && option.value === targetType) {
+                    return option.label;
+                }
+                // 如果当前选项有children，递归查找
+                if (option.children && option.children.length > 0) {
+                    const foundLabel = findLabel(option.children, targetType);
+                    if (foundLabel) {
+                        return foundLabel;
+                    }
+                }
             }
-        }
-        return '';
+            return '';
+        };
+
+        return findLabel(ALL_SERVICE_TYPE_OPTIONS, type);
     });
+
     onMounted(() => {
         if (sessionStorage.getItem('companyDetail')) {
             // 用户详情
@@ -514,38 +547,6 @@
             }
         } catch (error) {
             console.log('出错了', error);
-        }
-    };
-    const getCurrentPackageDetail = async () => {
-        packageInfo.value = [];
-        currentPackageData.value = [];
-        packageTypeOptions.value = [
-            {
-                label: '按次付费',
-                value: 2,
-            },
-            {
-                label: '试用服务',
-                value: 1,
-            },
-        ];
-        for (let index = 0; index < featureOptions.length; index++) {
-            const element = featureOptions[index];
-            const res = await packageDetail({
-                itemType: element.value,
-                companyId: route.query.id,
-            });
-            if (res.code == 200) {
-                if (res.data) {
-                    packageInfo.value.push(res.data);
-                    currentPackageData.value.push({
-                        type: res.data.itemType,
-                        rangeDateStart: dayjs(res.data.startTime).format('YYYY-MM-DD'),
-                        rangeDateEnd: dayjs(res.data.endTime).format('YYYY-MM-DD'),
-                        count: res.data.residueNum,
-                    });
-                }
-            }
         }
     };
     const currentPackageData = ref([
@@ -702,16 +703,6 @@
                         attachment.objectKey = formState.value.file[0]['filePath'];
                     }
                     formatParams.push({
-                        // attachment: {
-                        //     filename:
-                        //         formState.value.file && formState.value.file.length
-                        //             ? formState.value.file[0]['fileName']
-                        //             : '',
-                        //     objectKey:
-                        //         formState.value.file && formState.value.file.length
-                        //             ? formState.value.file[0]['filePath']
-                        //             : '',
-                        // },
                         attachment: attachment,
                         companyId: route.query.id,
                         endTime: endTime,
@@ -727,25 +718,6 @@
                         delete formatParams[eleIndex].attachment;
                     }
                 });
-                // console.log(formatParams);
-                // debugger;
-                // 第一期只有风电一键可研服务，后期有多个服务时需要后端调整接口入参
-                // for (let index = 0; index < formatParams.length; index++) {
-                //     const element = formatParams[index];
-                //     const res = await createPackage(element);
-                //     if (res.code === 200) {
-                //         const subIndex = featureOptions.findIndex(item => item.value === element.itemType);
-                //         if (subIndex > -1) {
-                //             message.success( featureOptions[subIndex]['label'] + '服务添加成功', 5);
-                //         }
-                //         if (index === formatParams.length - 1) {
-                //             // getCurrentPackageDetail();
-                //             getAllPackage()
-                //             openTipsModal.value = false;
-                //             resetForm();
-                //         }
-                //     }
-                // }
                 const res = await packageComboCreate(formatParams);
                 if (res.code === 200) {
                     message.success('服务添加成功', 3);
@@ -820,21 +792,31 @@
             line-height: 24px;
         }
     }
-    .service-list {
-        display: flex;
-        margin:0 10px 0 10px;
-        span {
-            flex: 0 0 80px;
-            margin-right: 10px;
-            display: inline-block;
+    .service-list-all {
+        padding-left: 15px;
+        margin: 10px 0;
+        .first-label {
+            width: 100%;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
         }
-        .service-list-checkbox {
-            :deep(.ant-checkbox-group-item) {
-                margin-bottom: 10px;
+        .service-list {
+            display: flex;
+            margin: 0 10px 0 10px;
+            span {
+                flex: 0 0 80px;
+                margin-right: 10px;
+                display: inline-block;
             }
-        }
-        &:first-child {
-            margin-top: 10px;
+            .service-list-checkbox {
+                :deep(.ant-checkbox-group-item) {
+                    margin-bottom: 10px;
+                }
+            }
+            &:first-child {
+                margin-top: 10px;
+            }
         }
     }
 </style>

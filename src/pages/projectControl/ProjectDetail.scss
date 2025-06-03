@@ -1,13 +1,13 @@
-$primary-color: #036B64;
+$primary-color: #036b64;
 
 .project-detail-component {
     // height: calc(100vh - 105px);
     // overflow-y: auto;
     padding-bottom: 24px;
-    .area-name{
+    .area-name {
         margin-right: 10px;
         cursor: pointer;
-        color: #036B64 !important;
+        color: #036b64 !important;
         font-weight: 500;
         margin-bottom: 0 !important;
     }
@@ -17,7 +17,7 @@ $primary-color: #036B64;
         margin-top: 10px;
 
         .content-title {
-            color: #3D435D;
+            color: #3d435d;
             display: flex;
             align-items: center;
             margin-bottom: 20px;
@@ -40,7 +40,7 @@ $primary-color: #036B64;
 
         .content-body {
             padding: 20px 24px;
-            background: #F2F7F7;
+            background: #f2f7f7;
             margin-bottom: 24px;
 
             &:last-child {
@@ -49,12 +49,12 @@ $primary-color: #036B64;
 
             span {
                 display: inline-block;
-                color: #7C8294;
+                color: #7c8294;
                 margin-bottom: 16px;
             }
 
             p {
-                color: #363B4D;
+                color: #363b4d;
                 font-weight: 500;
                 margin-bottom: 24px;
 
@@ -67,7 +67,7 @@ $primary-color: #036B64;
                 &.file-list {
                     display: flex;
 
-                    >div {
+                    > div {
                         margin-right: 16px;
 
                         h4 {
@@ -78,7 +78,7 @@ $primary-color: #036B64;
                     }
                     .file-list-imgs {
                         margin-bottom: 14px;
-                        :deep(.ant-image ) {
+                        :deep(.ant-image) {
                             margin-right: 10px;
                         }
                     }
@@ -88,7 +88,7 @@ $primary-color: #036B64;
                         height: 56px;
                         float: left;
                         margin-right: 16px;
-                        background-color: #363B4D;
+                        background-color: #363b4d;
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -99,8 +99,6 @@ $primary-color: #036B64;
                         }
                     }
                 }
-
-
             }
         }
     }

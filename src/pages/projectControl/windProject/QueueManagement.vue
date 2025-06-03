@@ -12,7 +12,13 @@
                 class="user-tabs-li"
                 @click="chooseTabs(1)"
                 :class="activeKey == 1 ? 'active' : ''"
-                >流程发电量
+                >流程发电量A1.0
+            </li>
+            <li
+                class="user-tabs-li"
+                @click="chooseTabs(5)"
+                :class="activeKey == 5 ? 'active' : ''"
+                >流程发电量H1.0
             </li>
             <li
                 class="user-tabs-li"
