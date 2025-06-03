@@ -33,7 +33,8 @@
                 <a-col :span="8">
                     <span>功率调节类型</span>
                     <p v-if="devicePowerInfo">
-                        {{devicePowerInfo.powerType}}
+                        <!-- {{devicePowerInfo.powerType}} -->
+                        {{ getPowerStr(devicePowerInfo.powerType) }}
                     </p>
                 </a-col>
             </a-row>
@@ -62,8 +63,8 @@
             <img src="../../../../assets/img/user/detail-title.png" alt="" />
             功率曲线（功率P/kW）
         </h4>
-        <template v-if="devicePowerInfo">
-            <a-row class="self-table-list">
+        <template v-if="devicePowerInfo?.powerThrustCurveList">
+            <a-row class="self-table-list" v-if="devicePowerInfo?.powerThrustCurveList.length > 0">
                 <a-col :span="2">
                     <div class="self-table-column has-bg">风速</div>
                     <div class="self-table-column has-bg">功率KW</div>
@@ -75,6 +76,7 @@
                     <div class="self-table-column">{{ item.thrust }}</div>
                 </a-col>
             </a-row>
+            <div v-else class="empty-title"> 暂无录入数据</div>
         </template>
         <a-row>
             <a-col :span="9">
@@ -310,6 +312,7 @@
         TEMPERATURE_TABLE_LIST_CLOUMN,
         WEIGHT_INFORMATION_TABLE_LIST_CLOUMN,
         TOWER_INFORMATION_TABLE_LIST_CLOUMN,
+        POWER_REGULATION,
     } from '../windPowerEquipment';
     import {getwindPowerDetail} from '@/api/modules/windPower.js';
     const route = useRoute();
@@ -730,6 +733,11 @@
         // 塔架荷载类型 1-正常运行载荷工况 2-极端载荷工况 3-多遇地震工况 4-罕遇地震工况 5-疲劳载荷工况（上限） 6-疲劳荷载工况（下限）
         return resultArr;
     }
+    
+    const getPowerStr = (val) => {
+        let str = POWER_REGULATION.filter((n) => n.value == val);
+        return str.length ? str[0]['label'] : '--';
+    };
 
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -849,6 +857,10 @@
                 }
             }
         }
+        .empty-title {
+                color: #7C8294;
+                margin-left: 10px;
+            }
         .toer-info{
             margin-bottom: 12px;
         }
