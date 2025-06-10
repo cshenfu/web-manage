@@ -483,7 +483,7 @@
                     ></EditTable>
                 </a-tab-pane>
                 <a-tab-pane :key="4" tab="计算设置">
-                    <calculation-settings :activeModel="activeModel"></calculation-settings>
+                    <calculation-settings :activeModel="projectBaseInfo.runPowerWay"></calculation-settings>
                 </a-tab-pane>
             </a-tabs>
 
@@ -1037,8 +1037,6 @@
         'type',
     );
     const isBoosterStationPointFile = ref(false);
-    // 计算设置模式
-    const activeModel = ref(null)
     // 表头常量
     const columns = ref([
         {
@@ -1102,6 +1100,7 @@
         userBoosterStationAreaPoint: [], //封闭区域
         hubTypeStr: '',
         hubType: '',
+        runPowerWay: 1, // 模型切换
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1142,7 +1141,6 @@
         getProjectDetail(route.query.id).then((res) => {
             console.log(res);
             if (res.code == 200 && res.data) {
-                activeModel.value = res.data.model;
                 const projectDetail = res.data.projectInvestmentSetup || {};
                 currentProject.value = res.data.companyDetailInfo;
                 projectBaseInfo.value = Object.assign(
@@ -1196,7 +1194,6 @@
                     dataSource.value.filter((ele) => ele.show == null || ele.show),
                     'type',
                 );
-                console.log('数据呢', projectBuildCondition.value.terrainFiles);
             }
         });
     };

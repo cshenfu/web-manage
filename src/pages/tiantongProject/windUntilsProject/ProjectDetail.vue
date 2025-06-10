@@ -19,6 +19,7 @@
                             </a-col>
                             <a-col :span="8">
                                 <span>状态</span>
+                                <!-- Todo -->
                                 <p>{{ projectBaseInfo.projectStatusStr || '--' }}</p>
                             </a-col>
                             <a-col :span="8">
@@ -57,8 +58,8 @@
                                         <div
                                             v-for="item in projectBuildCondition.windTowerDataFiles"
                                         >
-                                            <h4 @click="downLoadFile(item.objectKey)">{{
-                                                item.filename
+                                            <h4 @click="downLoadFile(item.filePath)">{{
+                                                item.fileName
                                             }}</h4>
                                             <div class="file-list-imgs">
                                                 <a-image
@@ -67,8 +68,8 @@
                                                         height: 50px;
                                                         font-size: 12px;
                                                     "
-                                                    v-for="(m, childIndex) in item.attachments"
-                                                    :src="m.obsPath"
+                                                    v-for="(m, childIndex) in item.children"
+                                                    :src="m"
                                                     :key="childIndex"
                                                 ></a-image>
                                             </div>
@@ -83,37 +84,45 @@
                                 <span>推算轮毂高度</span>
                                 <p>
                                     {{
-                                        projectBaseInfo.preferHubHeight
-                                            ? projectBaseInfo.preferHubHeight +
-                                              projectBaseInfo.hubTypeStr
+                                        projectBuildCondition.preferHubHeight
+                                            ? projectBuildCondition.preferHubHeight
                                             : '--'
                                     }}</p
                                 >
                             </a-col>
                             <a-col :span="24">
                                 <span>气象数据</span>
-                                <template
-                                    v-if="projectBuildCondition.weatherStationDataFile?.objectKey"
-                                >
-                                    <p
-                                        ><a
-                                            href="javascript:;"
-                                            @click="
-                                                downLoadFile(
-                                                    projectBuildCondition.weatherStationDataFile
-                                                        .objectKey,
-                                                )
-                                            "
-                                            >{{
-                                                projectBuildCondition.weatherStationDataFile
-                                                    .filename
-                                            }}</a
+                                <div class="file-list">
+                                    <template
+                                        v-if="
+                                            projectBuildCondition.weatherStationDataFile &&
+                                            projectBuildCondition.weatherStationDataFile.length
+                                        "
+                                    >
+                                        <div
+                                            v-for="item in projectBuildCondition.weatherStationDataFile"
                                         >
-                                    </p>
-                                </template>
-                                <template v-else>
-                                    <p>未上传数据</p>
-                                </template>
+                                            <h4 @click="downLoadFile(item.filePath)">{{
+                                                item.fileName
+                                            }}</h4>
+                                            <div class="file-list-imgs">
+                                                <a-image
+                                                    style="
+                                                        width: 50px;
+                                                        height: 50px;
+                                                        font-size: 12px;
+                                                    "
+                                                    v-for="(m, childIndex) in item.children"
+                                                    :src="m"
+                                                    :key="childIndex"
+                                                ></a-image>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <p>未上传数据</p>
+                                    </template>
+                                </div>
                             </a-col>
                         </a-row>
                     </div>
@@ -126,11 +135,12 @@
     @import './ProjectDetail.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted } from 'vue';
+    import { reactive, ref, onMounted, nextTick } from 'vue';
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
-    import { getProjectDetail } from '@/api/modules/projectManage';
+    import { getWindToolsDetail } from '@/api/modules/tiantong/windUntilsProject';
     import { getTempDownloadUrl } from '@/api/modules/public';
+    import { getCompanyDetail } from '@/api/modules/user';
     import { getTowerImg } from './projectList';
     const route = useRoute();
     const activeKey = ref('1');
@@ -152,46 +162,74 @@
     });
     const projectBuildCondition = ref({
         windTowerDataFiles: [], // 测风塔数据
-        weatherStationDataFile: '', // 气象站相关数据
+        weatherStationDataFile:[], // 气象站相关数据
+        preferHubHeight: '',
     });
     // 当前项目
     const currentProject = ref();
-    onMounted(() => {
-        if (sessionStorage.getItem('currentProject')) {
-            currentProject.value = JSON.parse(sessionStorage.getItem('currentProject'));
-        }
+    onMounted(async () => {
         if (route.query.id) {
+            await getCompanyDetailData();
             getDetailInfo();
         }
     });
+    // 获取用户信息
+    const getCompanyDetailData = async () => {
+        await getCompanyDetail(route.query.userId)
+            .then(async (res) => {
+                if (res.code === 200) {
+                    currentProject.value = res.data;
+                }
+            })
+            .catch((err) => {});
+    };
+    // 项目进本信息
     const getDetailInfo = () => {
-        getProjectDetail(route.query.id).then((res) => {
-            console.log(res);
+        let data = {
+            itemType: route.query.itemType,
+            projectId: route.query.id,
+        };
+        getWindToolsDetail(data).then((res) => {
             if (res.code == 200 && res.data) {
-                currentProject.value = res.data.companyDetailInfo;
                 projectBaseInfo.value = Object.assign(
                     projectBaseInfo.value,
-                    res.data.projectBaseInfo,
+                    res.data.ttProjectVO,
                     {},
                 );
-                projectBaseInfo.value.hubTypeStr = projectBaseInfo.value.hubType
-                    ? '【指定】'
-                    : '【倾向】';
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
-                    res.data.projectBuildCondition,
+                    res.data.windProjectVO,
                     {},
                 );
-                projectBuildCondition.value.windTowerDataFiles &&
-                    projectBuildCondition.value.windTowerDataFiles.forEach((item) => {
-                        item.attachments.forEach(async (m) => {
-                            let path = await getTowerImg(m.objectKey);
-                            m.obsPath = path;
-                        });
-                    });
-                console.log('数据呢', projectBuildCondition.value.terrainFiles);
+                // 测风塔数据
+                let towerFile = res.data.windProjectVO.cftFileList.filter(
+                    (m) =>  m.fileType === 1,
+                );
+                let towerFileImg = JSON.parse(towerFile && towerFile[0]['filePath']);
+                updateFilePaths(towerFileImg).then((updatedData) => {
+                    projectBuildCondition.value.windTowerDataFiles = updatedData;
+                });
+                // 气象数据
+                let temp = res.data.windProjectVO.cftFileList.filter((m) => m.fileType === 2);
+                let weatherTemFileImg = JSON.parse(temp && temp[0]['filePath']);
+                updateFilePaths(weatherTemFileImg).then((updatedData) => {
+                    projectBuildCondition.value.weatherStationDataFile = updatedData;
+                });
+                console.log('数据呢', projectBuildCondition.value);
             }
         });
+    };
+    // 处理短路径图片
+    const updateFilePaths = async (data) => {
+        for (let item of data) {
+            if (item.children && item.children.length > 0) {
+                for (let i = 0; i < item.children.length; i++) {
+                    const newPath = await getTowerImg(item.children[i]);
+                    item.children[i] = newPath;
+                }
+            }
+        }
+        return data;
     };
     // 下载文件
     const downLoadFile = async (path) => {

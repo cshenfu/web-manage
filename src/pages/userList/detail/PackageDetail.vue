@@ -71,7 +71,7 @@
     import PackageList from './components/PackageList.vue';
     import { getCompanyServiceDetail } from '@/api/modules/user';
     import { packageList } from '@/api/modules/package';
-    import { SERVICE_TYPE_OPTIONS, ALL_SERVICE_TYPE_OPTIONS } from '../user';
+    import { ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static'
     // 选中平台
     const platformTabs = ref([]);
     const platformTabIndex = ref(null);

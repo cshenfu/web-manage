@@ -103,12 +103,9 @@
     import { reactive, ref, onMounted, computed } from 'vue';
     import {
         PACKAGE_TYPE_OPTIONS,
-        SERVICE_TYPE_OPTIONS,
-        LIGHT_SERVICE_TYPE_OPTIONS,
-        GAUGE_SERVICE_TYPE_OPTIONS,
         PACKAGE_TAB_LISTS,
-        ALL_SERVICE_TYPE_OPTIONS,
     } from '../../user';
+        import { ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static'
     import { getProvince } from '@/api/modules/public';
     import { getCompanyPage } from '@/api/modules/user';
     import { useDebounceFn } from '@vueuse/core';
@@ -223,6 +220,7 @@
     defineExpose({
         searchKey,
         listType: listType.value,
+        tabListsComputed,
     });
     onMounted(async () => {
         platformTabIndex.value = platformTabs.value[0]['value'];

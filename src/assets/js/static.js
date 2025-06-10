@@ -427,10 +427,64 @@ const obsClientInfo = {
 console.log(process.env.NODE_ENV, '----环境')
 
 
+// 所有的套餐服务
+const ALL_SERVICE_TYPE_OPTIONS = [
+  {
+      label:'天机平台',
+      value: 'tianJiPlatform',
+      children:[
+          {
+              label:'风范AI',
+              value:'wind',
+              children: [
+                  { value: 1, label: '一键风电可研（集中式）' },
+                  { value: 4, label: '一键风电可研（分散式）' },
+                  { value: 5, label: '一键风电可研（基地项目）' },
+                  { value: 2, label: 'AI找风资源' },
+                  { value: 3, label: '项目建议书' },
+              ]
+          },
+          {
+              label: '光御AI',
+              value:'light',
+              children: [
+                  { value: 10, label: '一键光伏可研' },
+                  { value: 11, label: '项目建议书' },
+              ]
+          }
+      ]
+  },
+  {
+      label:'天同平台',
+      value:'tiantongPlatform',
+      children:[
+          {
+              label: '风电工具',
+              value:'windUntils',
+              children: [
+                  { value: 101, label: '测风塔分析' },
+
+              ]
+          },
+          {
+              label: '气象精灵',
+              value:'weather',
+              children: [
+                  { value: 120, label: 'ERA5数据下载' },
+                  { value: 121, label: '气象精灵数据下载' },
+
+              ]
+          }
+      ]
+  }
+
+
+]
 export {
     fileIconList,
     menumData,
     headMenuData,
     obsClientInfo,
-    tdKey
+    tdKey,
+    ALL_SERVICE_TYPE_OPTIONS
 }

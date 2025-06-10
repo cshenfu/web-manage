@@ -199,86 +199,6 @@ const BIND_TYPE_OPTIONS= [
     { value: 1, label: '未绑定' },
     { value: 2, label: '已绑定' },
 ]
-// 服务名称
-const SERVICE_TYPE_OPTIONS = [
-    {
-        label: '一键风电可研（集中式）',
-        value: 1,
-    },
-    {
-        label: '一键风电可研（分散式）',
-        value: 4,
-    },
-    {
-        label: '一键风电可研（基地项目）',
-        value: 5,
-    },
-    { value: 2, label: 'AI找风资源' },
-    { value: 3, label: '项目建议书' },
-    
-]
-// 光御服务名称
-const LIGHT_SERVICE_TYPE_OPTIONS = [
-    { value: 10, label: '一键光伏可研' },
-]
-// 气象精灵
-const GAUGE_SERVICE_TYPE_OPTIONS = [
-    { value: 100, label: 'ERA5数据下载' },
-    { value: 101, label: '气象精灵数据下载' },
-]
-// 所有的套餐服务
-const ALL_SERVICE_TYPE_OPTIONS = [
-    {
-        label:'天机平台',
-        value: 'tianJiPlatform',
-        children:[
-            {
-                label:'风范AI',
-                value:'wind',
-                children: [
-                    { value: 1, label: '一键风电可研（集中式）' },
-                    { value: 4, label: '一键风电可研（分散式）' },
-                    { value: 5, label: '一键风电可研（基地项目）' },
-                    { value: 2, label: 'AI找风资源' },
-                    { value: 3, label: '项目建议书' },
-                ]
-            },
-            {
-                label: '光御AI',
-                value:'light',
-                children: [
-                    { value: 10, label: '一键光伏可研' },
-                    { value: 11, label: '项目建议书' },
-                ]
-            }
-        ]
-    },
-    {
-        label:'天同平台',
-        value:'tiantongPlatform',
-        children:[
-            {
-                label: '风电工具',
-                value:'windUntils',
-                children: [
-                    { value: 101, label: '测风塔分析' },
-
-                ]
-            },
-            {
-                label: '气象精灵',
-                value:'weather',
-                children: [
-                    { value: 120, label: 'ERA5数据下载' },
-                    { value: 121, label: '气象精灵数据下载' },
-
-                ]
-            }
-        ]
-    }
-
-
-]
 // 根据传入的key与数据源，筛选出对应的数据
 const filterData = (key, data) => {
     let result  = data.filter(item => item.value == key)
@@ -360,11 +280,7 @@ export{
     USE_TYPE_OPTIONS,
     USER_STATUS_OPTIONS,
     BIND_TYPE_OPTIONS,
-    SERVICE_TYPE_OPTIONS,
     PACKAGE_TAB_LISTS,
     PACKAGE_TABLE_LIST_CLOUMN,
     filterData,
-    LIGHT_SERVICE_TYPE_OPTIONS,
-    GAUGE_SERVICE_TYPE_OPTIONS,
-    ALL_SERVICE_TYPE_OPTIONS
 }

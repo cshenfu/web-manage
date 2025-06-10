@@ -1,7 +1,7 @@
 <template>
     <div>
       <router-view v-slot="{ Component }">
-        <keep-alive :include="[]">
+        <keep-alive :include="['WindUntilsProjectList']">
           <component :is="Component" />
         </keep-alive>
       </router-view>

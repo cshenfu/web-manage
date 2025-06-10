@@ -390,12 +390,7 @@
         packageDetail,
         packageList,
     } from '@/api/modules/package';
-    import {
-        SERVICE_TYPE_OPTIONS,
-        LIGHT_SERVICE_TYPE_OPTIONS,
-        GAUGE_SERVICE_TYPE_OPTIONS,
-        ALL_SERVICE_TYPE_OPTIONS,
-    } from '../user';
+    import { ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static'
     import { memoize } from 'lodash';
     dayjs.locale('zh-cn');
     const router = useRouter();
@@ -457,21 +452,6 @@
         // },
     ]);
     // 包含功能列表
-    // const serviceListOptions = {
-    //     wind: {
-    //         label: '风范AI',
-    //         value: [...SERVICE_TYPE_OPTIONS],
-    //     },
-    //     light: {
-    //         label: '光御AI',
-    //         value: [...LIGHT_SERVICE_TYPE_OPTIONS],
-    //     },
-    //     gauge: {
-    //         label: '气象精灵',
-    //         value: [...GAUGE_SERVICE_TYPE_OPTIONS],
-    //     },
-    // };
-    //
     const serviceListOptions = [...ALL_SERVICE_TYPE_OPTIONS];
     // 服务类型常量
     const packageTypeOptions = ref([

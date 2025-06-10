@@ -9,7 +9,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+    import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import {changeModel} from '@/api/modules/projectManage'
 import { message } from 'ant-design-vue';
@@ -35,10 +35,11 @@ import { message } from 'ant-design-vue';
 
         }
     }
+    watch(() => props.activeModel, (val) => {
+        model.value = val;
+    })
     onBeforeMount(() => {
-        if (props.activeModel) {
-            model.value = props.activeModel;
-        }
+
     });
     onMounted(() => {});
 </script>

@@ -82,15 +82,6 @@
                     }}
                 </div>
             </template>
-            <template #finishTime="{ record }">
-                <div
-                    >{{
-                        record.finishTime
-                            ? dayjs(record.finishTime).format('YYYY-MM-DD HH:mm:ss')
-                            : '--'
-                    }}
-                </div>
-            </template>
             <template #operation="{ record }">
                 <div class="operation-btn">
                     <template
@@ -214,11 +205,10 @@
     import { useRouter } from 'vue-router';
     import dayjs from 'dayjs';
     import {
-        getProjectList,
-        stopProject,
-        deleteProject,
-    } from '@/api/modules/projectManage';
-    import { FILE_MAP_TYPE } from '../projectList.js';
+        getWindToolsList,
+        stopWindProject,
+        deletTTProject,
+    } from '@/api/modules/tiantong/windUntilsProject';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -245,10 +235,9 @@
     };
     // 获取表格数据
     const getTableData = (val) => {
-        let { node, companyName, projectName, itemType, projectCode, isShowDel } = { ...val };
-        getProjectList({
+        let { companyName, projectName, itemType, projectCode, isShowDel } = { ...val };
+        getWindToolsList({
             itemType,
-            node,
             companyName,
             projectName,
             projectCode,
@@ -266,8 +255,6 @@
     watch(
         () => props.activeKey,
         (val, oldVal) => {
-            console.log('哈哈哈哈', props.activeKey);
-
             page.value.pageNo = 1;
             getTableData(projectListRef.value.searchKey);
         },
@@ -276,11 +263,13 @@
     // 表格
     const getRowData = (row) => {
         sessionStorage.setItem('currentProject', JSON.stringify(row));
-        let path ='/tt/windUntils/detail';
+        let path = '/tt/windUntils/detail';
         router.push({
             path: path,
             query: {
                 id: row.id,
+                itemType: row.itemType,
+                userId: row.userId,
             },
         });
     };
@@ -291,10 +280,7 @@
         getTableData(projectListRef.value.searchKey);
     };
     const showContent = computed(() => {
-        return (
-            tipModalType.value == 'terminate' ||
-            tipModalType.value == 'del'
-        );
+        return tipModalType.value == 'terminate' || tipModalType.value == 'del';
     });
     const openTipsProjectModal = ref(false);
     const okText = ref('确定调整');
@@ -319,7 +305,7 @@
         okText.value = '确定终止';
         openTipsProjectModal.value = !openTipsProjectModal.value;
     };
-    
+
     // 获取调整队列
     const handleChangeSortModal = (val) => {
         if (val) {
@@ -348,7 +334,7 @@
 
     // 提交终止计算
     const submitTerminate = () => {
-        stopProject({
+        stopWindProject({
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
         }).then((res) => {
@@ -363,7 +349,7 @@
             projectId: currentSelectData.value.id,
             reason: currentSelectData.value.reason,
         };
-        deleteProject(data).then((res) => {
+        deletTTProject(data).then((res) => {
             if (res.code == 200) {
                 message.success('删除成功');
                 getTableData(projectListRef.value.searchKey);
@@ -399,9 +385,7 @@
     };
 
     onBeforeMount(() => {});
-    onMounted(() => {
-        // getTableData(projectListRef.value.searchKey);
-    });
+    onMounted(() => {});
     onActivated(() => {
         getTableData(projectListRef.value.searchKey);
     });

@@ -35,11 +35,6 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         dataIndex: 'projectName',
     },
     {
-        title: '计算节点',
-        width: 100,
-        scopedSlots: 'projectNode',
-    },
-    {
         title: '状态',
         width:110,
         scopedSlots: 'projectStatus',
@@ -68,11 +63,6 @@ const PROJECT_TABLE_LIST_CLOUMN= [
         title: '创建时间',
         width:146,
         scopedSlots: 'createTime',
-    },
-    {
-        title: '完成时间',
-        width:146,
-        scopedSlots: 'finishTime',
     },
     {
         title: '操作',
@@ -152,118 +142,6 @@ const QUEUE_MANAGE_STATUS = [
         classNames: ''
     }
 ]
-const WINDNODEDATA = [
-    {
-        label: '中尺度数据获取',
-        value: '1',
-    },
-    {
-        label: '百科数据生成',
-        value: '2',
-    },
-    {
-        label: '中尺度数据解析',
-        value: '3',
-    },
-    {
-        label: '测风塔数据插补订正',
-        value: '4',
-    },
-    {
-        label: '地勘报告数据解析',
-        value: '5',
-    },
-    {
-        label: '地质数据核对',
-        value: '6',
-    },
-    {
-        label: '流场模拟计算',
-        value: '7',
-    },
-    {
-        label: '发电量计算',
-        value: '8',
-    },    
-    {
-        label: '道路自动设计',
-        value: '9',
-    },
-    {
-        label: '线路自动设计',
-        value: '10',
-    },    
-    {
-        label: '风机基础智能设计',
-        value: '11',
-    },
-    {
-        label: '技术经济智能概算',
-        value: '12',
-    },
-    {
-        label: '财务智能评价',
-        value: '13',
-    },
-    {
-        label: '测风塔数据分析',
-        value: '14',
-    },
-    {
-        label: '文档生成',
-        value: '15',
-    }
-]
-const LIGHTNODEDATA = [
-    {
-        label: '地址数据解析',
-        value: '1',
-    },
-    {
-        label: '数据库气候数据解析',
-        value: '2',
-    },
-    {
-        label: 'solargis数据解析',
-        value: '3',
-    },
-    {
-        label: 'Meteonorm数据解析',
-        value: '4',
-    },
-    {
-        label: 'NASA数据解析',
-        value: '5',
-    },
-    {
-        label: '发电量计算',
-        value: '8',
-    },    
-    {
-        label: '升压站选址',
-        value: '9',
-    },
-    {
-        label: '道路线路设计',
-        value: '10',
-    },    
-    {
-        label: '土建基础设计',
-        value: '11',
-    },
-    {
-        label: '技经智能概算',
-        value: '12',
-    },
-    {
-        label: '财务智能评价',
-        value: '13',
-    },
-    {
-        label: '文档生成',
-        value: '15',
-    }
-]
 // 回显图片接口
 const getTowerImg = async (path) => {
     let result =''
@@ -295,8 +173,6 @@ export{
     PROJECT_TABLE_LIST_CLOUMN,
     getTowerImg,
     ADJUST_TYPE_OPTIONS,
-    LIGHTNODEDATA,
-    WINDNODEDATA,
     QUEUE_MANAGE_LIST,
     QUEUE_MANAGE_STATUS,
     FILE_MAP_TYPE

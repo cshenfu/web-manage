@@ -291,7 +291,7 @@ export const routes = [{
             children: [
                 {
                     path: '/tt/windUntils/list',
-                    component: () => import('@/pages/tiantongProject/windUntilsProject/ProjectList.vue'),
+                    component: () => import('@/pages/tiantongProject/windUntilsProject/WindUntilsProjectList.vue'),
                     meta: {
                         title: '项目列表',
                         showBreadcrumb: true,
