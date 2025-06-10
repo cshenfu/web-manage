@@ -75,3 +75,7 @@ export async function topUpQueue(data) {
 export async function deleteTask(data) {
     return await publicService.get(`/admin-api/basic/queue/admin/removeAppLock/${data.reverseAppCode}/${data.projectId}`);
 }
+// 模型切换
+export async function changeModel(data) {
+    return await publicService.put(`/admin-api/wind/project/model-change/${data.projectId}/${data.model}`)
+}

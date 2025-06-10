@@ -52,7 +52,8 @@
 import SearchBar from '@/components/searchBar/SearchBar'
 import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
 import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
-import { ref,reactive } from 'vue'
+import { ref,reactive } from 'vue';
+import {ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static';
 const emit = defineEmits(['handleSearch','resetSearch'])
 const computedNodeData = [
     {
@@ -109,16 +110,7 @@ const computedNodeData = [
         value: '15',
     }
 ]
-const projectTypeData = [
-    {
-        label: '一键光伏可研',
-        value: 10,
-    },
-    {
-        label: '光伏项目建议书',
-        value: 11,
-    },
-]
+const projectTypeData = [...ALL_SERVICE_TYPE_OPTIONS[0]['children'][1]['children']]
 const selectCompanyNameRef = ref(null)
 const searchKey = reactive({
     node: null,

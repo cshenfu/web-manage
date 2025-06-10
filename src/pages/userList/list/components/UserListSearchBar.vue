@@ -143,7 +143,7 @@
     import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
     import SelectSearchAgentName from '@/components/selectSearch/SelectSearchAgentName.vue';
     import { reactive,ref,onMounted } from 'vue';
-    import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,BIND_TYPE_OPTIONS,SERVICE_TYPE_OPTIONS} from '../../user'
+    import {STOP_USER_STATUS_OPTIONS,COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,BIND_TYPE_OPTIONS,} from '../../user'
     import { getProvince, } from '@/api/modules/public';
     import {getAllAgentList} from '@/api/modules/agentManagement/agentList.js'
     const emit = defineEmits(['handleSearch', 'resetSearch']);

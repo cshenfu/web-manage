@@ -73,7 +73,8 @@
 import SearchBar from '@/components/searchBar/SearchBar'
 import SelectSearch from '@/components/selectSearch/SelectSearch.vue';
 import SelectSearchCompanyName from '@/components/selectSearch/SelectSearchCompayName.vue';
-import{WINDNODEDATA,LIGHTNODEDATA}  from '../projectList'
+import{WINDNODEDATA,LIGHTNODEDATA}  from '../projectList';
+import {ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static';
 import { computed, onMounted } from 'vue';
 import { ref,reactive } from 'vue'
 const props = defineProps({
@@ -86,28 +87,7 @@ const emit = defineEmits(['handleSearch','resetSearch'])
 const computedNodeData = computed(()=>{
     return props.componentType=='wind'?WINDNODEDATA :LIGHTNODEDATA
 })
-const projectTypeData = [
-    {
-        label: '一键风电可研（集中式）',
-        value: 1,
-    },
-    {
-        label: '一键风电可研（分散式）',
-        value: 4,
-    },
-    {
-        label: '一键风电可研（基地项目）',
-        value: 5,
-    },
-    {
-        label: 'AI找风资源',
-        value: 2,
-    },
-    {
-        label: '项目建议书',
-        value: 3,
-    },
-]
+const projectTypeData = [...ALL_SERVICE_TYPE_OPTIONS[0]['children'][0]['children']]
 const showDelData = [
     {
         label:'未删除',

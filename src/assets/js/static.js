@@ -24,15 +24,20 @@ const operationCenterData = [
         key: 'userList',
       },
       {
-        title: '风电服务列表',
+        title: '服务列表',
         url: '/package/list',
         key: 'packageList',
       },
-      {
-        title: '光御服务列表',
-        url: '/package/light/list',
-        key: 'packageLightList',
-      },
+      // {
+      //   title: '光御服务列表',
+      //   url: '/package/light/list',
+      //   key: 'packageLightList',
+      // },
+      // {
+      //   title: '气象服务列表',
+      //   url: '/package/meteorological/list',
+      //   key: 'meteorologicalServiceList',
+      // },
       {
         title: '加密管理',
         url: '/encrypt/list',
@@ -42,39 +47,57 @@ const operationCenterData = [
     ]
   },
   {
-    title: '风电项目',
+    title: '天机项目',
     icon: 'fengdian-fe869311',
     key: 'project',
     children: [
       {
-        title: '项目列表',
+        title: '风电项目列表',
         url: '/projectContro/list',
         key: 'projectList',
       },
       {
-        title: '待审核列表',
+        title: '风电待审核列表',
         url: '/projectControl/pendingList',
         key: 'pendingReviewList',
       },
       {
-        title: '队列管理',
+        title: '风电队列管理',
         url: '/projectControl/queue',
         key: 'queueManagment',
       },
-    ],
-  },
-  {
-    title: '光伏项目',
-    icon: 'guangfu-fe86931c',
-    key: 'lightProject',
-    children: [
       {
-        title: '项目列表',
+        title: '光伏项目列表',
         url: '/projectControl/light/list',
         key: 'lightProjectControList',
       },
     ],
   },
+  {
+    title: '天同项目',
+    icon: 'fengdian-fe869311',
+    key: 'tianTongProject',
+    children: [
+      {
+        title: '风电工具项目',
+        url: '/tt/windUntils/list',
+        key: 'windUntilsProject',
+        
+      }
+    ]
+  },
+  // {
+  //   title: '光伏项目',
+  //   icon: 'guangfu-fe86931c',
+  //   key: 'lightProject',
+  //   children: [
+  //     {
+  //       title: '项目列表',
+  //       url: '/projectControl/light/list',
+  //       key: 'lightProjectControList',
+  //     },
+  //   ],
+  // },
   {
     title: '线索管理',
     icon: 'xiansuoguanli',
@@ -404,10 +427,64 @@ const obsClientInfo = {
 console.log(process.env.NODE_ENV, '----环境')
 
 
+// 所有的套餐服务
+const ALL_SERVICE_TYPE_OPTIONS = [
+  {
+      label:'天机平台',
+      value: 'tianJiPlatform',
+      children:[
+          {
+              label:'风范AI',
+              value:'wind',
+              children: [
+                  { value: 1, label: '一键风电可研（集中式）' },
+                  { value: 4, label: '一键风电可研（分散式）' },
+                  { value: 5, label: '一键风电可研（基地项目）' },
+                  { value: 2, label: 'AI找风资源' },
+                  { value: 3, label: '项目建议书' },
+              ]
+          },
+          {
+              label: '光御AI',
+              value:'light',
+              children: [
+                  { value: 10, label: '一键光伏可研' },
+                  { value: 11, label: '项目建议书' },
+              ]
+          }
+      ]
+  },
+  {
+      label:'天同平台',
+      value:'tiantongPlatform',
+      children:[
+          {
+              label: '风电工具',
+              value:'windUntils',
+              children: [
+                  { value: 101, label: '测风塔分析' },
+
+              ]
+          },
+          {
+              label: '气象精灵',
+              value:'weather',
+              children: [
+                  { value: 120, label: 'ERA5数据下载' },
+                  { value: 121, label: '气象精灵数据下载' },
+
+              ]
+          }
+      ]
+  }
+
+
+]
 export {
     fileIconList,
     menumData,
     headMenuData,
     obsClientInfo,
-    tdKey
+    tdKey,
+    ALL_SERVICE_TYPE_OPTIONS
 }

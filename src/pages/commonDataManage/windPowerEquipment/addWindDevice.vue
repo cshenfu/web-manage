@@ -460,7 +460,6 @@
     // 表单提交成功
     const onFinish = async (values) => {
         let flag = await checkDataRequried();
-        console.log('我就是看看标志', flag);
 
         if (flag) {
             console.log('Success:', values);
