@@ -203,14 +203,14 @@
                 );
                 // 测风塔数据
                 let towerFile = res.data.windProjectVO.cftFileList.filter(
-                    (m) =>  m.fileType === 1,
+                    (m) =>  m.fileType === 3,
                 );
                 let towerFileImg = JSON.parse(towerFile && towerFile[0]['filePath']);
                 updateFilePaths(towerFileImg).then((updatedData) => {
                     projectBuildCondition.value.windTowerDataFiles = updatedData;
                 });
                 // 气象数据
-                let temp = res.data.windProjectVO.cftFileList.filter((m) => m.fileType === 2);
+                let temp = res.data.windProjectVO.cftFileList.filter((m) => m.fileType === 7);
                 let weatherTemFileImg = JSON.parse(temp && temp[0]['filePath']);
                 updateFilePaths(weatherTemFileImg).then((updatedData) => {
                     projectBuildCondition.value.weatherStationDataFile = updatedData;
