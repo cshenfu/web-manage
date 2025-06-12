@@ -483,7 +483,7 @@
                     ></EditTable>
                 </a-tab-pane>
                 <a-tab-pane :key="4" tab="计算设置">
-                    <calculation-settings :activeModel="projectBaseInfo.runPowerWay"></calculation-settings>
+                    <calculation-settings :activeModel="projectBaseInfo.powerRunWay"></calculation-settings>
                 </a-tab-pane>
             </a-tabs>
 
@@ -1100,7 +1100,7 @@
         userBoosterStationAreaPoint: [], //封闭区域
         hubTypeStr: '',
         hubType: '',
-        runPowerWay: 1, // 模型切换
+        powerRunWay: 1, // 模型切换
     });
     // 项目建设条件
     const projectBuildCondition = ref({
