@@ -1100,7 +1100,7 @@
         userBoosterStationAreaPoint: [], //封闭区域
         hubTypeStr: '',
         hubType: '',
-        powerRunWay: 1, // 模型切换
+        powerRunWay: null, // 模型切换
     });
     // 项目建设条件
     const projectBuildCondition = ref({

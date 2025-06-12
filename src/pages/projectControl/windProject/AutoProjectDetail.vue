@@ -276,7 +276,7 @@
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
         itemTypeStr: '', //项目类型
-        powerRunWay: 1, // 模型类型
+        powerRunWay: null, // 模型类型
     });
     // 项目建设条件
     const projectBuildCondition = ref({
