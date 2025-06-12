@@ -39,7 +39,7 @@ import { message } from 'ant-design-vue';
         model.value = val;
     })
     onBeforeMount(() => {
-
+        model.value = props.activeModel;
     });
     onMounted(() => {});
 </script>
