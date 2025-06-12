@@ -221,7 +221,7 @@
                     </div>
                 </a-tab-pane>
                 <a-tab-pane :key="2" tab="计算设置">
-                <calculation-settings :activeModel="projectBaseInfo.runPowerWay"></calculation-settings>
+                <calculation-settings :activeModel="projectBaseInfo.powerRunWay"></calculation-settings>
             </a-tab-pane>
             </a-tabs>
             <!-- <h4 class="content-title">
@@ -276,7 +276,7 @@
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
         itemTypeStr: '', //项目类型
-        runPowerWay: 1, // 模型类型
+        powerRunWay: 1, // 模型类型
     });
     // 项目建设条件
     const projectBuildCondition = ref({
