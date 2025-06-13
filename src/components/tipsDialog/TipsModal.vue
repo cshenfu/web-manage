@@ -112,6 +112,12 @@
                 line-height: 26px;
                 margin: 16px 0 0 16px;
             }
+            .modalTip-memo {
+                margin: 5px 16px;
+                font-size: 12px;
+                display: block;
+                color: #7c8294;
+            }
         }
     }
     .tips-modal {
