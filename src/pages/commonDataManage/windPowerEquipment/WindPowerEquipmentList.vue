@@ -281,6 +281,7 @@
                 : [...USER_EQUIPMENT_TABLE_LIST_CLOUMN, ...EQUIPMENT_TABLE_LIST_CLOUMN];
         return arr;
     });
+    const currentData = ref(null)
     // 导出wtg文件
     const exportWtgFileFn = async (val) => {
         try {
