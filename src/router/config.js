@@ -310,7 +310,18 @@ export const routes = [{
                         menuKey: 'tianTongProject',
                         activeKey: 'windUntilsProject',       
                     },
-                }
+                },
+                {
+                    path: '/tt/windUntils/result',
+                    component: () => import('@/pages/tiantongProject/windUntilsProject/WindProjectResult.vue'),
+                    meta: {
+                        title: '项目结果',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'tianTongProject',
+                        activeKey: 'windUntilsProject',  
+                    },
+                },
 
             ]
         },
