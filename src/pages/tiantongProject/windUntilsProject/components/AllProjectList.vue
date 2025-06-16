@@ -39,7 +39,6 @@
                 <div class="status-tag" v-if="record.projectStatus == 1">草稿</div>
                 <div
                     class="status-tag has-bind-icon"
-                    @click.stop="showProjectProcess(record)"
                     v-if="record.projectStatus == 4"
                     >计算中</div
                 >
@@ -365,11 +364,10 @@
     // 预览数据
     const previewDataBtn = (record) => {
         // Todo需要更改
+        sessionStorage.setItem('projectId', record.id);
         sessionStorage.setItem('projectName', record.projectName);
-        sessionStorage.setItem('projectID', record.id);
-        sessionStorage.setItem('currentProjectCapacity', record.currentProjectCapacity);
         router.push({
-            path: '/projectContro/tdMapResult',
+            path: '/tt/windUntils/result',
             id: record.id,
         });
     };
