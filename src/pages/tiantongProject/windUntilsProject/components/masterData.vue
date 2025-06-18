@@ -21,8 +21,7 @@
 </template>
 <script setup>
     import { message } from 'ant-design-vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    const obsUpload = useObsUpload();
+    import { getTempDownloadUrl } from '@/api/modules/public';
     const props = defineProps({
         masterData: {
             type: Array,
@@ -33,13 +32,23 @@
     const handleDownload = async(item) => {
         console.log(item.data, '下载链接');
         if (item.data) {
-            item &&
-                        obsUpload.getFileUrl(item.data).then((res) => {
-                            window.open(res);
-                        });
+            console.log('哈哈哈哈',item);
+            
+            downLoadFile(item.data)
         } else {
             message.error('暂无生成报告');
         }
+    };
+    
+    const downLoadFile = async (path) => {
+        let data = `objectKey=${path}`;
+        try {
+            let res = await getTempDownloadUrl(data);
+            if (res.code === 200 && res.data) {
+                window.open(res.data, '_blank');
+            }
+        } catch (err) {}
+
     };
 </script>
 <style scoped lang="scss">
