@@ -250,6 +250,29 @@
             <a-row :gutter="24">
                 <a-col :span="8">
                     <a-form-item
+                        label="发电机额定功率"
+                        name="generatorRating"
+                        :rules="[
+                            {
+                                required: false,
+                                trigger: 'blur',
+                            },
+                        ]"
+                    >
+                        <a-input-number
+                            style="width: 100%"
+                            v-model:value="formState.generatorRating"
+                            placeholder="请输入"
+                            :min="0.5"
+                            :max="1.3"
+                            :precision="1"
+                            addon-after="kW"
+                        >
+                        </a-input-number>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="8">
+                    <a-form-item
                         label="空气密度"
                         name="airDensity"
                         :rules="[
@@ -448,6 +471,7 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
+        generatorRating:'',// 发电机额定功率
         airDensity: '', //空气密度
     });
     // 功率曲线

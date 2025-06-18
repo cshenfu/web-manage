@@ -20,6 +20,7 @@
                             v-model:value="item.hubHeight"
                             placeholder="请选择"
                             :options="heightOptions"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </li>
@@ -31,6 +32,7 @@
                             v-model:value="item.num"
                             placeholder="请选择"
                             :options="getTowerNum(item)"
+                            :getPopupContainer="(trigger) => trigger.parentNode"
                         >
                         </a-select>
                     </li>
@@ -54,10 +56,7 @@
                         >
                     </template>
                     <template #bodyCell="{ column, record, index }">
-                        <div
-                            class="cell-wrapper"
-                            :style="{ height: errorState.visible ? '50px' : 'auto' }"
-                        >
+                        <div class="cell-wrapper" :style="{ height: 'auto' }">
                             <a-input
                                 v-if="column.formTypes === 'input'"
                                 :placeholder="column.placeholder"
@@ -176,32 +175,6 @@
             disabled: false,
         },
     ]);
-    const TOWER_NUMBER = [
-        {
-            label: '5节',
-            value: 5,
-        },
-        {
-            label: '6节',
-            value: 6,
-        },
-        {
-            label: '7节',
-            value: 7,
-        },
-        {
-            label: '8节',
-            value: 8,
-        },
-        {
-            label: '9节',
-            value: 9,
-        },
-        {
-            label: '10节',
-            value: 10,
-        },
-    ];
     // 计算塔筒节数
     const getTowerNum = (e) => {
         let towerNum = e.hubHeight <= 140 ? 10 : 60;
@@ -233,8 +206,6 @@
     const isWindWeight = ref(0);
     // 选择是否有数据
     const changeIsWindWeight = (e) => {
-        console.log('选择', e);
-
         if (!e.target.value) {
             formState.value = [
                 {
@@ -250,7 +221,6 @@
     };
     // 高度调整逻辑
     const changHeight = (e, index) => {
-        console.log('我就是看看', e);
         updateColumns(formState.value[index]);
         updateHeightOptions();
     };
@@ -261,7 +231,6 @@
     };
     // 删除数据
     const deleteData = (parentIndex) => {
-        console.log('删除数据', parentIndex);
         formState.value.splice(parentIndex, 1);
         updateHeightOptions(); // 删除后更新选项状态
     };
@@ -313,16 +282,6 @@
         if (!isWindWeight.value) return errors;
         formState.value.forEach((parentItem, parentIndex) => {
             const valName = `风机${parentIndex + 1}`;
-            // 校验父级必填字段：hubHeight
-            if (!parentItem.hubHeight) {
-                errors.push({
-                    title: '轮毂高度缺失',
-                    location: valName,
-                    description: '未填写轮毂高度',
-                    expected: '轮毂高度为必填项',
-                    field: 'hubHeight',
-                });
-            }
 
             // 校验子级表格数据 dataInfo
             parentItem.dataInfo.forEach((childItem, childIndex) => {
@@ -703,9 +662,7 @@
                                 expected: '必须为有效数字',
                                 field: 'thickness',
                             });
-                        } else if (thickness <= 10 || thickness >= 1000) {
-                            console.log('就是这里', sectionName);
-
+                        } else if (thickness < 10 || thickness > 1000) {
                             errors.push({
                                 title: '壁厚超出范围',
                                 location: sectionName,
@@ -730,36 +687,42 @@
     const validateMaterialDistribution = (val, valIndex, errors) => {
         const valName = `风机${valIndex + 1}`;
         const materials = val.dataInfo.map((section) => section.material);
-
-        // 查找材料变化点
-        let changePoint = -1;
+        // 1. 查找所有材料变化点
+        const changePoints = [];
         for (let i = 1; i < materials.length; i++) {
             if (materials[i] !== materials[i - 1]) {
-                // 如果已经找到变化点，再次变化就是错误
-                if (changePoint !== -1) {
-                    errors.push({
-                        title: '材料分布错误',
-                        location: `${valName} - 第${i + 1}节`,
-                        description: `材料从 ${materials[i - 1]} 变为 ${materials[i]}`,
-                        expected: '只允许一次材料变化（Q355→C80 或 C80→Q355）',
-                        field: 'material',
-                    });
-                    return;
-                }
-                changePoint = i;
+                changePoints.push(i);
             }
         }
 
-        // 检查变化点后的材料一致性
-        if (changePoint !== -1) {
-            const expectedMaterial = materials[changePoint];
-            for (let i = changePoint; i < materials.length; i++) {
+        // 2. 检查变化次数（只允许一个变化点）
+        if (changePoints.length > 1) {
+            // 报告所有多余的变化点（第一个变化点除外）
+            changePoints.slice(1).forEach((changeIndex) => {
+                errors.push({
+                    title: '材料分布错误',
+                    location: `${valName} - 第${changeIndex + 1}节`,
+                    description: `材料从 ${materials[changeIndex - 1]} 变为 ${materials[changeIndex]}`,
+                    expected: '只允许一次材料变化（Q355→C80 或 C80→Q355）',
+                    field: 'material',
+                });
+            });
+        }
+
+        // 3. 检查变化点后的材料一致性
+        if (changePoints.length > 0) {
+            const firstChangePoint = changePoints[0];
+            const expectedMaterial = materials[firstChangePoint];
+
+            // 检查从第一个变化点开始的所有节段
+            for (let i = firstChangePoint; i < materials.length; i++) {
                 if (materials[i] !== expectedMaterial) {
                     errors.push({
                         title: '材料分布不一致',
                         location: `${valName} - 第${i + 1}节`,
                         description: `应为 ${expectedMaterial}，实际为 ${materials[i]}`,
                         expected: '变化后所有节段材料必须相同',
+                        field: 'material',
                     });
                 }
             }
