@@ -319,7 +319,7 @@
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight :filedsData ="REQUIRED_FIELDS" :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -354,6 +354,7 @@
         GENERATOR_TYPE,
         LOAD_TYPE_MAP,
         ICEOPTIONS,
+        REQUIRED_FIELDS
     } from './windPowerEquipment';
     import PowerCurve from './components/PowerCurve.vue';
     import {
@@ -641,8 +642,6 @@
     };
     // 解析wtg文件格式内容,并且赋值
     const getWtgFileData = (val) => {
-        console.log('数据呢3333333', val);
-
         formState.value.deviceModel = val.description || val.Description;
         formState.value.airDensity = val.performance.airDensity || val.performance.AirDensity;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;
