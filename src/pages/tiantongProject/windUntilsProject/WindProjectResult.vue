@@ -502,4 +502,7 @@
             text-align: center;
         }
     }
+    .group-button{
+        color:#000
+    }
 </style>
