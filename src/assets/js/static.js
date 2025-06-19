@@ -480,11 +480,14 @@ const ALL_SERVICE_TYPE_OPTIONS = [
 
 
 ]
+  // pdfview插件配置文件
+  const pdfViewConfigurationPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
 export {
     fileIconList,
     menumData,
     headMenuData,
     obsClientInfo,
     tdKey,
-    ALL_SERVICE_TYPE_OPTIONS
+    ALL_SERVICE_TYPE_OPTIONS,
+    pdfViewConfigurationPath
 }

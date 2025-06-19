@@ -1376,4 +1376,12 @@ export const routes = [{
             title: 'AI找风资源项目地图结果页',
         },
     },
+    {
+        path: '/pdfPreview',
+        name: 'pdfPreview',
+        component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
+        meta: {
+            title: '项目预览',
+        },
+    },
 ];
