@@ -290,6 +290,7 @@
             parentItem.dataInfo.forEach((childItem, childIndex) => {
                 const sectionName = `${valName} - 第${childIndex + 1}节`;
 
+
                 Object.entries(childItem).forEach(([key, value]) => {
                     const column = parentItem.columns.find((c) => c.dataIndex === key);
                     const isRequired = column?.required !== false;
@@ -523,7 +524,6 @@
             }
         }
         if (partent.hubHeight <= 140) {
-            console.log(column.dataIndex, '我就是看看ssssss');
             if (column.dataIndex == 'thickness' || column.dataIndex == 'material') {
                 return true;
             }
@@ -572,9 +572,24 @@
 
             // 校验塔筒节数据
             val.dataInfo.forEach((row, rowIndex) => {
-                console.log('数据呢row', row);
-
                 const sectionName = `${valName} - ${`第${rowIndex + 1}节`}`;
+                // 校验重量
+                if (
+                    rowIndex ==0&&
+                    (row.weight === undefined ||
+                    row.weight === null ||
+                    row.weight === '')
+                ) {
+                    const column = val.columns.find((c) => c.dataIndex === 'weight');
+                    errors.push({
+                        title: '字段未填写',
+                        location: sectionName,
+                        description: `${column?.title} 为空`,
+                        expected: `请输入${column?.title}`,
+                        field: 'weight',
+                    });
+                }
+
                 // 轮毂高度 >140m 时的校验
                 if (isHighTower) {
                     // 校验材料必填
@@ -587,15 +602,6 @@
                             field: 'material',
                         });
                     }
-                    // // 校验材料类型
-                    // else if (row.material !== 'Q355' && row.material !== 'C80') {
-                    //     errors.push({
-                    //         title: '材料类型无效',
-                    //         location: sectionName,
-                    //         description: `材料类型: ${row.material}`,
-                    //         expected: '只允许使用 Q355 或 C80',
-                    //     });
-                    // }
 
                     const thicknessRaw = row.thickness;
 
