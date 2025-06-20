@@ -58,6 +58,7 @@
                     <template #bodyCell="{ column, record, index }">
                         <div class="cell-wrapper" :style="{ height: 'auto' }">
                             <a-input
+                                :disabled="changeDisabled(column, record, index, item, parentIndex)"
                                 v-if="column.formTypes === 'input'"
                                 :placeholder="column.placeholder"
                                 v-model:value="record[column.dataIndex]"
@@ -67,7 +68,9 @@
                                 }"
                             />
                             <a-select
-                                style="width: 120px"
+                                :disabled="changeDisabled(column, record, index, item, parentIndex)"
+                                style="width: 130px"
+                                :placeholder="column.placeholder"
                                 v-if="column.formTypes === 'select'"
                                 :status="
                                     hasError(parentIndex, index, column.dataIndex) ? 'error' : ''
@@ -334,79 +337,6 @@
         return err?.expected || '该字段有误';
     };
 
-    // const validateFormState = () => {
-    //     let errors = [];
-    //     if (!isWindWeight.value) return errors;
-    //     formState.value.forEach((parentItem, parentIndex) => {
-    //         if (!parentItem.hubHeight) {
-    //             errors.push({ type: 'PARENT', index: parentIndex });
-    //         }
-    //         // 验证子级dataInfo
-    //         parentItem.dataInfo.forEach((childItem, childIndex) => {
-    //             const emptyFields = Object.entries(childItem)
-    //                 .filter(([key]) => {
-    //                     const column = parentItem.columns.find((c) => c.dataIndex === key);
-    //                     return column?.required !== false;
-    //                 })
-    //                 .filter(([_, value]) => !value && value !== 0)
-    //                 .map(([key]) => key);
-    //             if (emptyFields.length > 0) {
-    //                 errors.push({
-    //                     type: 'CHILD',
-    //                     parentIndex,
-    //                     childIndex,
-    //                     fields: emptyFields,
-    //                 });
-
-    //                 console.log('报错了',errors);
-
-    //             }
-    //         });
-    //     });
-    //     if (errors.length > 0) {
-    //         errorState.value = {
-    //             visible: true,
-    //             errors: errors,
-    //         };
-    //     } else {
-    //         // 校验材料
-    //         if (props.windType === 'weight') {
-    //             errors = validateTowerForm();
-    //             console.log('材料错误',errors);
-
-    //             if (errors.length > 0) {
-    //                 errorState.value = {
-    //                     visible: true,
-    //                     errors: errors,
-    //                 };
-    //             } else {
-    //                 errorState.value = {
-    //                     visible: false,
-    //                     errors: [],
-    //                 };
-    //             }
-    //         } else {
-    //             errorState.value = {
-    //                 visible: false,
-    //                 errors: [],
-    //             };
-    //         }
-    //     }
-    //     console.log('组件内', errors);
-
-    //     return errors;
-    // };
-    // 页面提示错误
-    // const hasError = (parentIdx, childIdx, field) => {
-    //     return errorState.value.errors.some(
-    //         (err) =>
-    //             err.type === 'CHILD' &&
-    //             err.parentIndex === parentIdx &&
-    //             err.childIndex === childIdx &&
-    //             err.fields.includes(field),
-    //     );
-    // };
-
     // 粘贴
     const handlePaste = (event, parentIndex, startRowIndex, startColKey) => {
         event.preventDefault();
@@ -498,8 +428,8 @@
             newItem.material = 'Q355';
             newItem.thickness = 33;
         } else {
-            newItem.material = null;
-            newItem.thickness = null;
+            newItem.material = undefined;
+            newItem.thickness = undefined;
         }
 
         return newItem;
@@ -578,6 +508,28 @@
         isWindWeight.value = val.length > 0 ? 1 : 0;
         updateHeightOptions();
     };
+    // 初始化是否禁用
+    const changeDisabled = (column, record, index, partent, parentIndex) => {
+        // console.log(partent,parentIndex,'我就是看看', column.dataIndex, record, index);
+        if (column.dataIndex == 'weight' && index !== 0) {
+            return true;
+        }
+        if (partent.hubHeight > 140) {
+            if (
+                (column.dataIndex == 'thickness' && index == 0) ||
+                (column.dataIndex == 'material' && index == 0)
+            ) {
+                return true;
+            }
+        }
+        if (partent.hubHeight <= 140) {
+            console.log(column.dataIndex, '我就是看看ssssss');
+            if (column.dataIndex == 'thickness' || column.dataIndex == 'material') {
+                return true;
+            }
+        }
+        return false;
+    };
     // 初始化列配置
     const initColumns = () => {
         formState.value.forEach((val) => {
@@ -596,11 +548,14 @@
     const updateColumns = (val) => {
         const isHighTower = val.hubHeight > 140;
         val.columns.forEach((col) => {
-            if (props.filedsData.includes(col.dataIndex)) {
+            const matchedField = props.filedsData.find((item) => item.filed === col.dataIndex);
+            if (matchedField) {
                 col.required = isHighTower;
+                // col.formTypes = isHighTower ? matchedField.type : 'fixedName';
             }
         });
     };
+
     // 其他校验规则
     const validateTowerForm = () => {
         // 重置错误状态

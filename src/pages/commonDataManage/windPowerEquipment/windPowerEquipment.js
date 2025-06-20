@@ -408,8 +408,16 @@ const TOWER_MATERIAL = [
 ]
 // 动态校验规则的字段数组
 const REQUIRED_FIELDS = [
-    'thickness',
-    'material'
+    {
+        filed:'material', 
+        type: 'select'
+    },
+    {
+        filed:'thickness', 
+        type: 'input'
+    },
+
+    
   ];
 // 新增风机重量
 const WIND_WEIGHT = [
@@ -436,12 +444,12 @@ const WIND_WEIGHT = [
         required: false,
         formTypes: 'select',
         options: [...TOWER_MATERIAL],
-        width: 150,
+        width: 170,
     },
     {
         title: '塔筒壁厚度（mm）',
         dataIndex: 'thickness',
-        placeholder: '请选择塔筒材料',
+        placeholder: '请输入塔筒壁厚度',
         required: false,
         formTypes: 'input',
         width: 200,
