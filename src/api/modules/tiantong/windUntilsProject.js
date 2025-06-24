@@ -13,7 +13,7 @@ export async function deletTTProject(data) {
 }
 // 风电项目工具终止
 export async function stopWindProject(data) {
-    return publicService.get(`/admin-api/tt/project/ttProjectStop)`,data)
+    return publicService.get(`/admin-api/tt/project/ttProjectStop`,data)
 }
 // 预览获取项目详情
 export async function getProjectPreviewDetail(projectId) {
