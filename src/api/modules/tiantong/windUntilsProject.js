@@ -17,5 +17,5 @@ export async function stopWindProject(data) {
 }
 // 预览获取项目详情
 export async function getProjectPreviewDetail(projectId) {
-    return await publicService.get('/admin-api/tt/project/detail/' + projectId);
+    return await publicService.get('/admin-api/tt/project/cft/detail/' + projectId);
 }
