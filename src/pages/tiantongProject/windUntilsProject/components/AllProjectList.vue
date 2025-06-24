@@ -90,7 +90,8 @@
                             record.projectStatus == 5
                         "
                     >
-                        <span class="operation-btn-item" @click.stop="terminate(record)"
+                    <!-- 测风塔项目没有终止操作 -->
+                        <span v-if="record.itemType !== 101" class="operation-btn-item" @click.stop="terminate(record)"
                             >终止计算</span
                         >
                         <span class="operation-btn-item" @click.stop="getRowData(record)"
@@ -348,6 +349,8 @@
             projectId: currentSelectData.value.id,
             delReason: currentSelectData.value.reason,
         };
+        console.log('data', data);
+        // return false;
         deletTTProject(data).then((res) => {
             if (res.code == 200) {
                 message.success('删除成功');
