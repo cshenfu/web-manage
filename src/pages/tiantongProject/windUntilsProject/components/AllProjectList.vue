@@ -346,7 +346,7 @@
     const submitDelProject = () => {
         let data = {
             projectId: currentSelectData.value.id,
-            reason: currentSelectData.value.reason,
+            delReason: currentSelectData.value.reason,
         };
         deletTTProject(data).then((res) => {
             if (res.code == 200) {
