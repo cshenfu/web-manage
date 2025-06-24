@@ -9,7 +9,7 @@ export async function getWindToolsDetail(data) {
 }
 // 风电项目工具删除
 export async function deletTTProject(projectId) {
-    return publicService.get(`/admin-api/tt/project/deleteTTProject/${projectId})`)
+    return publicService.get(`/admin-api/tt/project/deleteTTProject`,projectId)
 }
 // 风电项目工具终止
 export async function stopWindProject(data) {
