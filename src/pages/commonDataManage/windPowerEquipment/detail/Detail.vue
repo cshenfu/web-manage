@@ -48,13 +48,25 @@
                 <a-col :span="8">
                     <span>最大工作电流</span>
                     <p>
-                        {{devicePowerInfo?.maxElectricity}}
+                        {{devicePowerInfo?.maxElectricity?devicePowerInfo?.maxElectricity:'--'}}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>单价</span>
                     <p>
-                        {{devicePowerInfo?.powerUnitPrice}}
+                        {{devicePowerInfo?.powerUnitPrice?devicePowerInfo?.powerUnitPrice:'--'}}
+                    </p>
+                </a-col>
+                <a-col :span="8">
+                    <span>发电机额定功率（kW）</span>
+                    <p>
+                        {{devicePowerInfo?.generatorRating?devicePowerInfo?.generatorRating:'--'}}
+                    </p>
+                </a-col>
+                <a-col :span="8">
+                    <span>空气密度（kg/m³）</span>
+                    <p>
+                        {{devicePowerInfo?.airDensity?devicePowerInfo?.airDensity:'--'}}
                     </p>
                 </a-col>
             </a-row>

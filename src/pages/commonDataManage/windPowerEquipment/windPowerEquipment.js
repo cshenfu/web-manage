@@ -229,7 +229,15 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         dataIndex: 'weight',
     },
     {
-        title: '轮机/塔筒高度(m)',
+        title: '塔筒材料',
+        dataIndex: 'material',
+    },
+    {
+        title: '塔筒壁厚度（mm）',
+        dataIndex: 'thickness',
+    },
+    {
+        title: '塔筒高度(m)',
         dataIndex: 'barrelHeight',
     },
     {
@@ -237,16 +245,20 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         dataIndex: 'centerPosition',
     },
     {
-        title: '重心处外径(m)',
-        dataIndex: 'outsideDiameter',
+        title: '底外径(m)',
+        dataIndex: 'dxMm',
     },
+    // {
+    //     title: '重心处外径(m)',
+    //     dataIndex: 'outsideDiameter',
+    // },
+    // {
+    //     title: '重心处内径(m)',
+    //     dataIndex: 'insideDiameter',
+    // },
     {
-        title: '重心处内径(m)',
-        dataIndex: 'insideDiameter',
-    },
-    {
-        title: '弹性模量E(N/m2)',
-        dataIndex: 'elasticModulus',
+        title: '顶外径(m)',
+        dataIndex: 'dsMm',
     },
 ];
 const PROJECT_DETAIL_LOG = [
@@ -398,27 +410,25 @@ const GENERATOR_TYPE = [
 // 塔筒材料
 const TOWER_MATERIAL = [
     {
-        label:'Q355',
-        value:'Q355',
+        label: 'Q355',
+        value: 'Q355',
     },
     {
-        label:'C80',
-        value:'C80',
-    }
-]
+        label: 'C80',
+        value: 'C80',
+    },
+];
 // 动态校验规则的字段数组
 const REQUIRED_FIELDS = [
     {
-        filed:'material', 
-        type: 'select'
+        filed: 'material',
+        type: 'select',
     },
     {
-        filed:'thickness', 
-        type: 'input'
+        filed: 'thickness',
+        type: 'input',
     },
-
-    
-  ];
+];
 // 新增风机重量
 const WIND_WEIGHT = [
     {
@@ -426,7 +436,7 @@ const WIND_WEIGHT = [
         dataIndex: 'barrelSeq',
         width: 200,
         required: false,
-        formTypes:'fixedName',
+        formTypes: 'fixedName',
     },
     {
         title: '重量(kg)',
@@ -434,7 +444,7 @@ const WIND_WEIGHT = [
         // placeholder: '请输入重量(kg)',
         placeholder: '系统自动计算',
         required: false,
-        formTypes:'input',
+        formTypes: 'input',
         width: 150,
     },
     {
@@ -472,7 +482,7 @@ const WIND_WEIGHT = [
     },
     {
         title: '底外径(m)',
-        dataIndex: 'dxMm', 
+        dataIndex: 'dxMm',
         placeholder: '请输入重心处外径(m)',
         required: true,
         formTypes: 'input',
@@ -480,7 +490,7 @@ const WIND_WEIGHT = [
     },
     {
         title: '顶外径(m)',
-        dataIndex: 'dsMm', 
+        dataIndex: 'dsMm',
         placeholder: '请输入重心处内径(m)',
         required: true,
         formTypes: 'input',
@@ -589,5 +599,5 @@ export {
     LOAD_COLUMN,
     LOAD_TYPE_MAP,
     ICEOPTIONS,
-    REQUIRED_FIELDS
+    REQUIRED_FIELDS,
 };
