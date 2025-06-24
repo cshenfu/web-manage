@@ -8,8 +8,8 @@ export async function getWindToolsDetail(data) {
     return publicService.get('/admin-api/tt/project/get',data)
 }
 // 风电项目工具删除
-export async function deletTTProject(projectId) {
-    return publicService.get(`/admin-api/tt/project/deleteTTProject`,projectId)
+export async function deletTTProject(data) {
+    return publicService.get(`/admin-api/tt/project/deleteTTProject`, data)
 }
 // 风电项目工具终止
 export async function stopWindProject(data) {
@@ -17,5 +17,5 @@ export async function stopWindProject(data) {
 }
 // 预览获取项目详情
 export async function getProjectPreviewDetail(projectId) {
-    return await publicService.get('/admin-api/tt/project/detail/' + projectId);
+    return await publicService.get('/admin-api/tt/project/cft/detail/' + projectId);
 }
