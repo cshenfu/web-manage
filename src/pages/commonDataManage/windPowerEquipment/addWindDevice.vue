@@ -251,7 +251,7 @@
                 <a-col :span="8">
                     <a-form-item
                         label="发电机额定功率"
-                        name="generatorRating"
+                        name="ratedPowerOfGenerator"
                         :rules="[
                             {
                                 required: false,
@@ -261,11 +261,8 @@
                     >
                         <a-input-number
                             style="width: 100%"
-                            v-model:value="formState.generatorRating"
+                            v-model:value="formState.ratedPowerOfGenerator"
                             placeholder="请输入"
-                            :min="0.5"
-                            :max="1.3"
-                            :precision="1"
                             addon-after="kW"
                         >
                         </a-input-number>
@@ -471,8 +468,9 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
-        generatorRating:'',// 发电机额定功率
+        ratedPowerOfGenerator:'',// 发电机额定功率
         airDensity: '', //空气密度
+        deviceCode:''
     });
     // 功率曲线
     const powerCurveRef = ref(null);
@@ -531,6 +529,9 @@
                             : [],
                 };
                 console.log('数据提交', data);
+                if(!route.query.id) {
+                   delete data.deviceCode
+                }
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);

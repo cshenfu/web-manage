@@ -177,6 +177,27 @@
             value: 160,
             disabled: false,
         },
+        {
+            label: '165m',
+            value: 165,
+            disabled: false,
+        },
+        {
+            label: '170m',
+            value: 170,
+            disabled: false,
+        },
+        {
+            label: '175m',
+            value: 175,
+            disabled: false,
+        },
+        {
+            label: '180m',
+            value: 180,
+            disabled: false,
+        },
+        
     ]);
     // 计算塔筒节数
     const getTowerNum = (e) => {
@@ -224,8 +245,12 @@
     };
     // 高度调整逻辑
     const changHeight = (e, index) => {
+        // 调整必填项
         updateColumns(formState.value[index]);
+        // 更新可用的高度
         updateHeightOptions();
+        // 初始化材料跟塔筒厚度
+        restWeightData(index)
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
@@ -289,7 +314,6 @@
             // 校验子级表格数据 dataInfo
             parentItem.dataInfo.forEach((childItem, childIndex) => {
                 const sectionName = `${valName} - 第${childIndex + 1}节`;
-
 
                 Object.entries(childItem).forEach(([key, value]) => {
                     const column = parentItem.columns.find((c) => c.dataIndex === key);
@@ -416,6 +440,17 @@
             message.error('粘贴失败: ' + error.message);
         }
     };
+    // 重置各种数据
+    const restWeightData = (index)=> {
+        if(props.windType ==='weight') {
+            formState.value[index].dataInfo.forEach((m,index)=> {
+                if( formState.value[index]['hubHeight'] <= 140 ||(index == 0)) {
+                    m.material = 'Q355';
+                    m.tmm = 33;
+                }
+            })
+        }
+    }
     // 创建创建新的数据项
     const createNewDataItem = (index, currentData) => {
         // 使用对象扩展而不是JSON解析，性能更好
@@ -425,12 +460,12 @@
         newItem.barrelSeq = index === 0 ? '风机机舱+叶轮' : `${index}节`;
 
         // 根据轮毂高度设置材质和厚度
-        if (currentData.hubHeight <= 140) {
+        if (currentData.hubHeight <= 140 || (index ==0)) {
             newItem.material = 'Q355';
-            newItem.thickness = 33;
+            newItem.tmm = 33;
         } else {
             newItem.material = undefined;
-            newItem.thickness = undefined;
+            newItem.tmm = undefined;
         }
 
         return newItem;
@@ -505,7 +540,24 @@
                 dataInfo: [],
             },
         ];
+        if(val && val.length > 0) {
+            val.forEach((m)=> {
+                m.columns = JSON.parse(JSON.stringify(props.columns));
+                // 兼容之前的数据格式
+                m.dataInfo.forEach((n)=> {
+                    // n.material = n.material? n.material :'Q355';
+                    // n.tmm = n.tmm? n.tmm :'33';
+                })
+            })
+        }
         formState.value = val && val.length > 0 ? val : [...obj];
+        // 针对每一项增加columns
+        formState.value.forEach((m) => {
+            // 根据轮毂高度更新必填状态
+            if (props.filedsData.length) {
+                updateColumns(m);
+            }
+        });
         isWindWeight.value = val.length > 0 ? 1 : 0;
         updateHeightOptions();
     };
@@ -517,14 +569,14 @@
         }
         if (partent.hubHeight > 140) {
             if (
-                (column.dataIndex == 'thickness' && index == 0) ||
+                (column.dataIndex == 'tmm' && index == 0) ||
                 (column.dataIndex == 'material' && index == 0)
             ) {
                 return true;
             }
         }
         if (partent.hubHeight <= 140) {
-            if (column.dataIndex == 'thickness' || column.dataIndex == 'material') {
+            if (column.dataIndex == 'tmm' || column.dataIndex == 'material') {
                 return true;
             }
         }
@@ -551,7 +603,6 @@
             const matchedField = props.filedsData.find((item) => item.filed === col.dataIndex);
             if (matchedField) {
                 col.required = isHighTower;
-                // col.formTypes = isHighTower ? matchedField.type : 'fixedName';
             }
         });
     };
@@ -575,10 +626,8 @@
                 const sectionName = `${valName} - ${`第${rowIndex + 1}节`}`;
                 // 校验重量
                 if (
-                    rowIndex ==0&&
-                    (row.weight === undefined ||
-                    row.weight === null ||
-                    row.weight === '')
+                    rowIndex == 0 &&
+                    (row.weight === undefined || row.weight === null || row.weight === '')
                 ) {
                     const column = val.columns.find((c) => c.dataIndex === 'weight');
                     errors.push({
@@ -603,38 +652,39 @@
                         });
                     }
 
-                    const thicknessRaw = row.thickness;
+                    const tmmRaw = row.tmm;
 
-                    if (!thicknessRaw && thicknessRaw !== 0) {
+                    if (!tmmRaw && tmmRaw !== 0) {
                         errors.push({
                             title: '壁厚缺失',
                             location: sectionName,
                             description: '未填写塔筒壁厚',
                             expected: '轮毂高度 >140m 时必须填写壁厚',
-                            field: 'thickness',
+                            field: 'tmm',
                         });
                     } else {
-                        const thickness = parseFloat(thicknessRaw);
-                        if (isNaN(thickness)) {
+                        const tmm = parseFloat(tmmRaw);
+                        if (isNaN(tmm)) {
                             errors.push({
                                 title: '壁厚格式错误',
                                 location: sectionName,
-                                description: `壁厚值: ${thicknessRaw}`,
+                                description: `壁厚值: ${tmmRaw}`,
                                 expected: '必须为有效数字',
-                                field: 'thickness',
+                                field: 'tmm',
                             });
-                        } else if (thickness < 10 || thickness > 1000) {
+                        } else if (tmm < 10 || tmm > 1000) {
                             errors.push({
                                 title: '壁厚超出范围',
                                 location: sectionName,
-                                description: `壁厚值: ${thickness} mm`,
+                                description: `壁厚值: ${tmm} mm`,
                                 expected: '壁厚必须在 10mm 到 1000mm 之间',
-                                field: 'thickness',
+                                field: 'tmm',
                             });
                         }
                     }
                 }
             });
+            console.log('我就是看看', valIndex);
 
             // 材料分布校验（仅对轮毂高度 >140m 的风机）
             if (isHighTower && val.dataInfo.length > 0) {
@@ -647,7 +697,10 @@
     // 校验材料分布规则
     const validateMaterialDistribution = (val, valIndex, errors) => {
         const valName = `风机${valIndex + 1}`;
-        const materials = val.dataInfo.map((section) => section.material);
+        // 获取从第二项开始的数据
+        const slicedData = val.dataInfo.slice(1); 
+        const materials = slicedData.map((section) => section.material);
+        // const materials = val.dataInfo.map((section) => section.material);
         // 1. 查找所有材料变化点
         const changePoints = [];
         for (let i = 1; i < materials.length; i++) {

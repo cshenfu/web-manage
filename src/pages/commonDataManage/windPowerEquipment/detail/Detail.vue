@@ -60,7 +60,7 @@
                 <a-col :span="8">
                     <span>发电机额定功率（kW）</span>
                     <p>
-                        {{devicePowerInfo?.generatorRating?devicePowerInfo?.generatorRating:'--'}}
+                        {{devicePowerInfo?.ratedPowerOfGenerator?devicePowerInfo?.ratedPowerOfGenerator:'--'}}
                     </p>
                 </a-col>
                 <a-col :span="8">
@@ -302,13 +302,13 @@
                 </template>
             </a-row>
         </div>
-        <div class="impeller-content">
+        <!-- <div class="impeller-content">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
                 主要日志
             </h4>
             <LogEle></LogEle>
-        </div>
+        </div> -->
     </div>
 </template>
 

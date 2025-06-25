@@ -234,7 +234,7 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
     },
     {
         title: '塔筒壁厚度（mm）',
-        dataIndex: 'thickness',
+        dataIndex: 'tmm',
     },
     {
         title: '塔筒高度(m)',
@@ -425,7 +425,7 @@ const REQUIRED_FIELDS = [
         type: 'select',
     },
     {
-        filed: 'thickness',
+        filed: 'tmm',
         type: 'input',
     },
 ];
@@ -458,7 +458,7 @@ const WIND_WEIGHT = [
     },
     {
         title: '塔筒壁厚度（mm）',
-        dataIndex: 'thickness',
+        dataIndex: 'tmm',
         placeholder: '请输入塔筒壁厚度',
         required: false,
         formTypes: 'input',
