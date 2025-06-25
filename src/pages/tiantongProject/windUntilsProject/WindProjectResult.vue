@@ -145,10 +145,11 @@
                             }, {});
                         };
                         const newKeys = arrayToObjectKeys(keys);
+                        const dataIndexSpecialFields = ['combinedWindShear', 'hubHeightAvgWindSpeed', 'hubHeightAirDensity'];
                         res.data.cftList.map((ele, eleIndex) => {
                             keys.map((key) => {
                                 newKeys[key] =
-                                    newKeys[key] +
+                                    newKeys[key] + (dataIndexSpecialFields.includes(key) ? ele['windTowerSeq'] + '：' : '') + 
                                     ele[key] +
                                     (eleIndex == res.data.cftList.length - 1 ? '' : '<br/><br/>');
                                 if (key == 'hubHeight') {
@@ -320,18 +321,19 @@
     }
     .tdmap-result-template {
         position: relative;
+        overflow: hidden;
         :deep(.ant-tabs .ant-tabs-tab) {
             &:hover {
                 color: #fff;
             }
         }
         .tdmap-result-map {
-            height: calc(100vh - 50px);
+            height: calc(100vh - 102px);
 
         }
         .result-content-header {
             position: absolute;
-            top: 50px;
+            top: 0px;
             left: 0;
             right: 0;
             padding: 24px 32px;
