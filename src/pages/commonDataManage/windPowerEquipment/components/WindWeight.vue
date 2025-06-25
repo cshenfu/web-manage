@@ -167,7 +167,6 @@
             value: 180,
             disabled: false,
         },
-        
     ]);
     // 计算塔筒节数
     const getTowerNum = (e) => {
@@ -220,7 +219,7 @@
         // 更新可用的高度
         updateHeightOptions();
         // 初始化材料跟塔筒厚度
-        restWeightData(index)
+        restWeightData(index);
     };
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
@@ -411,16 +410,18 @@
         }
     };
     // 重置各种数据
-    const restWeightData = (index)=> {
-        if(props.windType ==='weight') {
-            formState.value[index].dataInfo.forEach((m,index)=> {
-                if( formState.value[index]['hubHeight'] <= 140 ||(index == 0)) {
+    const restWeightData = (index) => {
+        if (props.windType === 'weight') {
+            console.log('数据呢', formState.value[index]);
+
+            formState.value[index].dataInfo.forEach((m, cIndex) => {
+                if (formState.value[index]['hubHeight'] <= 140 || cIndex == 0) {
                     m.material = 'Q355';
                     m.tmm = 33;
                 }
-            })
+            });
         }
-    }
+    };
     // 创建创建新的数据项
     const createNewDataItem = (index, currentData) => {
         // 使用对象扩展而不是JSON解析，性能更好
@@ -430,7 +431,7 @@
         newItem.barrelSeq = index === 0 ? '风机机舱+叶轮' : `${index}节`;
 
         // 根据轮毂高度设置材质和厚度
-        if (currentData.hubHeight <= 140 || (index ==0)) {
+        if (currentData.hubHeight <= 140 || index == 0) {
             newItem.material = 'Q355';
             newItem.tmm = 33;
         } else {
@@ -510,15 +511,15 @@
                 dataInfo: [],
             },
         ];
-        if(val && val.length > 0) {
-            val.forEach((m)=> {
+        if (val && val.length > 0) {
+            val.forEach((m) => {
                 m.columns = JSON.parse(JSON.stringify(props.columns));
                 // 兼容之前的数据格式
-                m.dataInfo.forEach((n)=> {
+                m.dataInfo.forEach((n) => {
                     // n.material = n.material? n.material :'Q355';
                     // n.tmm = n.tmm? n.tmm :'33';
-                })
-            })
+                });
+            });
         }
         formState.value = val && val.length > 0 ? val : [...obj];
         // 针对每一项增加columns
@@ -668,9 +669,25 @@
     const validateMaterialDistribution = (val, valIndex, errors) => {
         const valName = `风机${valIndex + 1}`;
         // 获取从第二项开始的数据
-        const slicedData = val.dataInfo.slice(1); 
+        const slicedData = val.dataInfo.slice(1);
         const materials = slicedData.map((section) => section.material);
         // const materials = val.dataInfo.map((section) => section.material);
+        // 校验是否全是Q355或者是C80
+        const isAllQ355 = materials.every((material) => material === 'Q355');
+        const isAllC80 = materials.every((material) => material === 'C80');
+        if (isAllQ355 || isAllC80) {
+            for (let i = 1; i <= materials.length; i++) {
+                errors.push({
+                    title: '材料分布错误',
+                    location: `${valName} - 第${i+1 }节`,
+                    description: `材料分布不符合要求`,
+                    expected: '只允许材料变化（Q355→C80 或 C80→Q355）',
+                    field: 'material',
+                });
+            }
+            return;
+        }
+
         // 1. 查找所有材料变化点
         const changePoints = [];
         for (let i = 1; i < materials.length; i++) {
