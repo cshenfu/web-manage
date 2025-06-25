@@ -78,6 +78,10 @@
                                 <p >{{ projectBaseInfo.preferPvModule?.length > 0 ? projectBaseInfo.preferPvModule :'无' }}</p>
                             </a-col>
                             <a-col :span="24">
+                                <span>倾向使用逆变器</span>
+                                <p >{{ projectBaseInfo.preferTendInverter?.length > 0 ? projectBaseInfo.preferTendInverter :'无' }}</p>
+                            </a-col>
+                            <a-col :span="24">
                                 <span>升压站坐标</span>
                                 <p
                                     v-html="
@@ -816,6 +820,7 @@
                     {},
                 );
                 projectBaseInfo.value.preferPvModule = JSON.parse(projectBaseInfo.value.preferPvModule)
+                projectBaseInfo.value.preferTendInverter = JSON.parse(projectBaseInfo.value.preferTendInverter)
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
                     res.data.projectBuildCondition,

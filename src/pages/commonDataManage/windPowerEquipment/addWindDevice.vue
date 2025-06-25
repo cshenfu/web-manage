@@ -250,6 +250,26 @@
             <a-row :gutter="24">
                 <a-col :span="8">
                     <a-form-item
+                        label="发电机额定功率"
+                        name="ratedPowerOfGenerator"
+                        :rules="[
+                            {
+                                required: false,
+                                trigger: 'blur',
+                            },
+                        ]"
+                    >
+                        <a-input-number
+                            style="width: 100%"
+                            v-model:value="formState.ratedPowerOfGenerator"
+                            placeholder="请输入"
+                            addon-after="kW"
+                        >
+                        </a-input-number>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="8">
+                    <a-form-item
                         label="空气密度"
                         name="airDensity"
                         :rules="[
@@ -319,7 +339,7 @@
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight :filedsData ="REQUIRED_FIELDS" :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -354,6 +374,7 @@
         GENERATOR_TYPE,
         LOAD_TYPE_MAP,
         ICEOPTIONS,
+        REQUIRED_FIELDS
     } from './windPowerEquipment';
     import PowerCurve from './components/PowerCurve.vue';
     import {
@@ -447,7 +468,9 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
+        ratedPowerOfGenerator:'',// 发电机额定功率
         airDensity: '', //空气密度
+        deviceCode:''
     });
     // 功率曲线
     const powerCurveRef = ref(null);
@@ -505,6 +528,9 @@
                             : [],
                 };
                 console.log('数据提交', data);
+                if(!route.query.id) {
+                   delete data.deviceCode
+                }
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -640,8 +666,6 @@
     };
     // 解析wtg文件格式内容,并且赋值
     const getWtgFileData = (val) => {
-        console.log('数据呢3333333', val);
-
         formState.value.deviceModel = val.description || val.Description;
         formState.value.airDensity = val.performance.airDensity || val.performance.AirDensity;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;

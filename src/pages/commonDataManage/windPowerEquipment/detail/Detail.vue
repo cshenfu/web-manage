@@ -48,13 +48,25 @@
                 <a-col :span="8">
                     <span>最大工作电流</span>
                     <p>
-                        {{devicePowerInfo?.maxElectricity}}
+                        {{devicePowerInfo?.maxElectricity?devicePowerInfo?.maxElectricity:'--'}}
                     </p>
                 </a-col>
                 <a-col :span="8">
                     <span>单价</span>
                     <p>
-                        {{devicePowerInfo?.powerUnitPrice}}
+                        {{devicePowerInfo?.powerUnitPrice?devicePowerInfo?.powerUnitPrice:'--'}}
+                    </p>
+                </a-col>
+                <a-col :span="8">
+                    <span>发电机额定功率（kW）</span>
+                    <p>
+                        {{devicePowerInfo?.ratedPowerOfGenerator?devicePowerInfo?.ratedPowerOfGenerator:'--'}}
+                    </p>
+                </a-col>
+                <a-col :span="8">
+                    <span>空气密度（kg/m³）</span>
+                    <p>
+                        {{devicePowerInfo?.airDensity?devicePowerInfo?.airDensity:'--'}}
                     </p>
                 </a-col>
             </a-row>
@@ -290,13 +302,13 @@
                 </template>
             </a-row>
         </div>
-        <div class="impeller-content">
+        <!-- <div class="impeller-content">
             <h4 class="content-title">
                 <img src="../../../../assets/img/user/detail-title.png" alt="" />
                 主要日志
             </h4>
             <LogEle></LogEle>
-        </div>
+        </div> -->
     </div>
 </template>
 
