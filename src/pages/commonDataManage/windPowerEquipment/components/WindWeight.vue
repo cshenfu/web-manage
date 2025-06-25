@@ -158,38 +158,8 @@
             disabled: false,
         },
         {
-            label: '145m',
-            value: 145,
-            disabled: false,
-        },
-        {
-            label: '150m',
-            value: 150,
-            disabled: false,
-        },
-        {
-            label: '155m',
-            value: 155,
-            disabled: false,
-        },
-        {
             label: '160m',
             value: 160,
-            disabled: false,
-        },
-        {
-            label: '165m',
-            value: 165,
-            disabled: false,
-        },
-        {
-            label: '170m',
-            value: 170,
-            disabled: false,
-        },
-        {
-            label: '175m',
-            value: 175,
             disabled: false,
         },
         {
