@@ -331,7 +331,8 @@
         }
         .result-content-header {
             position: absolute;
-            top: 50px;
+            // top: 50px;
+            top: 0px;
             left: 0;
             right: 0;
             padding: 24px 32px;
