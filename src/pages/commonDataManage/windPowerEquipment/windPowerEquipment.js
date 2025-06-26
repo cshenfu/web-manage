@@ -441,7 +441,7 @@ const WIND_WEIGHT = [
     {
         title: '重量(kg)',
         dataIndex: 'weight',
-        // placeholder: '请输入重量(kg)',
+        placeholderRequired: '请输入重量(kg)',
         placeholder: '系统自动计算',
         required: false,
         formTypes: 'input',

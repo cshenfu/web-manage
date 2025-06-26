@@ -60,7 +60,7 @@
                             <a-input
                                 :disabled="changeDisabled(column, record, index, item, parentIndex)"
                                 v-if="column.formTypes === 'input'"
-                                :placeholder="column.placeholder"
+                                :placeholder="column.placeholderRequired&&index==0?column.placeholderRequired:column.placeholder"
                                 v-model:value="record[column.dataIndex]"
                                 @paste="handlePaste($event, parentIndex, index, column.dataIndex)"
                                 :class="{
