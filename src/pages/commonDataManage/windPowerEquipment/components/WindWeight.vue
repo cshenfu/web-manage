@@ -329,7 +329,6 @@
     const getFieldErrorMessage = (parentIdx, childIdx, field) => {
         const valName = `风机${parentIdx + 1}`;
         const sectionName = `${valName} - 第${childIdx + 1}节`;
-        console.log(sectionName, '展示错误', parentIdx, childIdx, field);
 
         const err = errorState.value.errors.find(
             (e) => e.location === sectionName && e.field === field,
@@ -418,7 +417,7 @@
     // 重置各种数据
     const restWeightData = (index) => {
         if (props.windType === 'weight') {
-            console.log('数据呢', formState.value[index]);
+            // console.log('数据呢', formState.value[index]);
 
             formState.value[index].dataInfo.forEach((m, cIndex) => {
                 if (formState.value[index]['hubHeight'] <= 140 || cIndex == 0) {
@@ -504,7 +503,7 @@
                 fillLoadData(dataInfoIndex);
             }
 
-            console.log('formState:', formState.value);
+            // console.log('formState:', formState.value);
         } catch (error) {
             console.error('填充数据时出错:', error);
         }
@@ -662,7 +661,6 @@
                     }
                 }
             });
-            console.log('我就是看看', valIndex);
 
             // 材料分布校验（仅对轮毂高度 >140m 的风机）
             if (isHighTower && val.dataInfo.length > 0) {
@@ -734,7 +732,6 @@
         } else {
             // 编辑；编辑时更新数据
         }
-        console.log(formState.value, 'dataIndexObject:', dataIndexObject.value);
     });
     // 暴露给父组件
     defineExpose({ formState, validateFormState, updateData });
