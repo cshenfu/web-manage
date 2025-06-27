@@ -60,7 +60,11 @@
                             <a-input
                                 :disabled="changeDisabled(column, record, index, item, parentIndex)"
                                 v-if="column.formTypes === 'input'"
-                                :placeholder="column.placeholderRequired&&index==0?column.placeholderRequired:column.placeholder"
+                                :placeholder="
+                                    column.placeholderRequired && index == 0
+                                        ? column.placeholderRequired
+                                        : column.placeholder
+                                "
                                 v-model:value="record[column.dataIndex]"
                                 @paste="handlePaste($event, parentIndex, index, column.dataIndex)"
                                 :class="{
@@ -325,6 +329,8 @@
     const getFieldErrorMessage = (parentIdx, childIdx, field) => {
         const valName = `风机${parentIdx + 1}`;
         const sectionName = `${valName} - 第${childIdx + 1}节`;
+        console.log(sectionName, '展示错误', parentIdx, childIdx, field);
+
         const err = errorState.value.errors.find(
             (e) => e.location === sectionName && e.field === field,
         );
@@ -460,7 +466,6 @@
             formState.value[dataInfoIndex].dataInfo.push(newItem);
             formState.value[dataInfoIndex].columns = JSON.parse(JSON.stringify(props.columns));
         }
-        
     };
     // 填充重量数据
     const fillWeightData = (dataInfoIndex) => {
@@ -670,67 +675,54 @@
     // 校验材料分布规则
     const validateMaterialDistribution = (val, valIndex, errors) => {
         const valName = `风机${valIndex + 1}`;
-        // 获取从第二项开始的数据
-        const slicedData = val.dataInfo.slice(1);
-        const materials = slicedData.map((section) => section.material);
-        // const materials = val.dataInfo.map((section) => section.material);
-        // 校验是否全是Q355或者是C80
-        const isAllQ355 = materials.every((material) => material === 'Q355');
-        const isAllC80 = materials.every((material) => material === 'C80');
-        if (isAllQ355 || isAllC80) {
-            for (let i = 1; i <= materials.length; i++) {
+        const dataList = val.dataInfo;
+
+        if (dataList.length <= 1) return;
+
+        // 从第二节开始
+        const sectionMaterials = dataList.slice(1).map((item) => item.material);
+
+        // 1. 如果全部一致，全部报错
+        const uniqueMaterials = [...new Set(sectionMaterials)];
+        if (uniqueMaterials.length === 1) {
+            sectionMaterials.forEach((mat, i) => {
                 errors.push({
                     title: '材料分布错误',
-                    location: `${valName} - 第${i+1 }节`,
-                    description: `材料分布不符合要求`,
-                    expected: '材料变化需满足（Q355→C80 或 C80→Q355）',
-                    field: 'material',
-                });
-            }
-            return;
-        }
-
-        // 1. 查找所有材料变化点
-        const changePoints = [];        
-        for (let i = 1; i < materials.length; i++) {
-            if (materials[i] !== materials[i - 1]) {
-                changePoints.push(i);
-            }
-        }
-
-        // 2. 检查变化次数（只允许一个变化点）
-        if (changePoints.length > 1) {
-            // 报告所有多余的变化点（第一个变化点除外）
-            changePoints.slice(1).forEach((changeIndex) => {
-                errors.push({
-                    title: '材料分布错误',
-                    location: `${valName} - 第${changeIndex + 2}节`,
-                    description: `材料从 ${materials[changeIndex - 1]} 变为 ${materials[changeIndex]}`,
-                    expected: '只允许一次材料变化（Q355→C80 或 C80→Q355）',
+                    location: `${valName} - 第${i + 2}节`,
+                    description: `全部使用相同材料 ${mat}`,
+                    expected: '需包含一次材料变化（Q355→C80 或 C80→Q355）',
                     field: 'material',
                 });
             });
+            return;
         }
 
-        // 3. 检查变化点后的材料一致性
-        if (changePoints.length > 0) {
-            const firstChangePoint = changePoints[0];
-            const expectedMaterial = materials[firstChangePoint];
+        // 2. 找出第一个变化点
+        let firstChangeIdx = -1;
+        for (let i = 1; i < sectionMaterials.length; i++) {
+            if (sectionMaterials[i] !== sectionMaterials[i - 1]) {
+                firstChangeIdx = i;
+                break;
+            }
+        }
+        if (firstChangeIdx === -1) return;
 
-            // 检查从第一个变化点开始的所有节段
-            for (let i = firstChangePoint; i < materials.length; i++) {
-                if (materials[i] !== expectedMaterial) {
-                    errors.push({
-                        title: '材料分布不一致',
-                        location: `${valName} - 第${i + 2}节`,
-                        description: `应为 ${expectedMaterial}，实际为 ${materials[i]}`,
-                        expected: '变化后所有节段材料必须相同',
-                        field: 'material',
-                    });
-                }
+        // 3. 设定从首次变化之后，材料应为 sectionMaterials[firstChangeIdx]
+        const expectedMaterial = sectionMaterials[firstChangeIdx];
+
+        for (let i = firstChangeIdx; i < sectionMaterials.length; i++) {
+            if (sectionMaterials[i] !== expectedMaterial) {
+                errors.push({
+                    title: '变化后材料不一致',
+                    location: `${valName} - 第${i + 2}节`,
+                    description: `应为 ${expectedMaterial}，实际为 ${sectionMaterials[i]}`,
+                    expected: '材料变化后所有节段应保持一致',
+                    field: 'material',
+                });
             }
         }
     };
+
     onBeforeMount(() => {
         initColumns();
     });
