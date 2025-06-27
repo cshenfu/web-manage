@@ -458,7 +458,9 @@
             const newItem = { ...dataIndexObject.value };
             newItem.towerLoadType = keArr[i];
             formState.value[dataInfoIndex].dataInfo.push(newItem);
+            formState.value[dataInfoIndex].columns = JSON.parse(JSON.stringify(props.columns));
         }
+        
     };
     // 填充重量数据
     const fillWeightData = (dataInfoIndex) => {
