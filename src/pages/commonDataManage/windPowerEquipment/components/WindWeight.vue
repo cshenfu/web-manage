@@ -683,7 +683,7 @@
                     title: '材料分布错误',
                     location: `${valName} - 第${i+1 }节`,
                     description: `材料分布不符合要求`,
-                    expected: '只允许材料变化（Q355→C80 或 C80→Q355）',
+                    expected: '材料变化需满足（Q355→C80 或 C80→Q355）',
                     field: 'material',
                 });
             }
