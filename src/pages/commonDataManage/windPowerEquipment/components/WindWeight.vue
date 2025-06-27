@@ -691,7 +691,7 @@
         }
 
         // 1. 查找所有材料变化点
-        const changePoints = [];
+        const changePoints = [];        
         for (let i = 1; i < materials.length; i++) {
             if (materials[i] !== materials[i - 1]) {
                 changePoints.push(i);
@@ -704,7 +704,7 @@
             changePoints.slice(1).forEach((changeIndex) => {
                 errors.push({
                     title: '材料分布错误',
-                    location: `${valName} - 第${changeIndex + 1}节`,
+                    location: `${valName} - 第${changeIndex + 2}节`,
                     description: `材料从 ${materials[changeIndex - 1]} 变为 ${materials[changeIndex]}`,
                     expected: '只允许一次材料变化（Q355→C80 或 C80→Q355）',
                     field: 'material',
@@ -722,7 +722,7 @@
                 if (materials[i] !== expectedMaterial) {
                     errors.push({
                         title: '材料分布不一致',
-                        location: `${valName} - 第${i + 1}节`,
+                        location: `${valName} - 第${i + 2}节`,
                         description: `应为 ${expectedMaterial}，实际为 ${materials[i]}`,
                         expected: '变化后所有节段材料必须相同',
                         field: 'material',
