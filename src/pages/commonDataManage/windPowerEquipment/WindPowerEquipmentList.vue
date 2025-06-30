@@ -274,7 +274,6 @@
         deviceModel: '',
         deviceCode: '',
     });
-    const currentData = ref(null)
     const computedColumn = computed(() => {
         let arr =
             windSource.value == 1
