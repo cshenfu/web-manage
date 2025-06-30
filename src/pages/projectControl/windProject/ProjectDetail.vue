@@ -1020,7 +1020,7 @@
     const hunTower = {
         name: '混塔塔筒单价',
         dataIndex: 'mixTowerBarrelUnitPrice  ',
-        unit: '元/t',
+        unit: '元/kW',
         default: 800,
         price: null,
         min: 800,
