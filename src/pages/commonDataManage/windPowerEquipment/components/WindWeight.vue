@@ -522,8 +522,8 @@
                 m.columns = JSON.parse(JSON.stringify(props.columns));
                 // 兼容之前的数据格式
                 m.dataInfo.forEach((n) => {
-                    // n.material = n.material? n.material :'Q355';
-                    // n.tmm = n.tmm? n.tmm :'33';
+                    n.material = n.material? n.material :'Q355';
+                    n.tmm = n.tmm? n.tmm :'33';
                 });
             });
         }
@@ -531,7 +531,7 @@
         // 针对每一项增加columns
         formState.value.forEach((m) => {
             // 根据轮毂高度更新必填状态
-            if (props.filedsData.length) {
+            if (props.filedsData.length && (val && val.length > 0)) {
                 updateColumns(m);
             }
         });
