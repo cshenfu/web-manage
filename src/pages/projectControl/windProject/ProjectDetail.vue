@@ -482,6 +482,9 @@
                         :dataSource="dataSource.filter((ele) => ele.show == null || ele.show)"
                     ></EditTable>
                 </a-tab-pane>
+                <a-tab-pane :key="4" tab="计算设置">
+                    <calculation-settings :activeModel="projectBaseInfo.powerRunWay"></calculation-settings>
+                </a-tab-pane>
             </a-tabs>
 
             <!-- <ProjectLog></ProjectLog> -->
@@ -496,6 +499,7 @@
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
     import EditTable from '../components/editTable/EditTable.vue';
+    import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
@@ -1096,6 +1100,7 @@
         userBoosterStationAreaPoint: [], //封闭区域
         hubTypeStr: '',
         hubType: '',
+        powerRunWay: null, // 模型切换
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -1189,7 +1194,6 @@
                     dataSource.value.filter((ele) => ele.show == null || ele.show),
                     'type',
                 );
-                console.log('数据呢', projectBuildCondition.value.terrainFiles);
             }
         });
     };

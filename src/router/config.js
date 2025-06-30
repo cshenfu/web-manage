@@ -93,23 +93,12 @@ export const routes = [{
                     name: 'packageList',
                     component: () => import('@/pages/userList/packageList/list.vue'),
                     meta: {
-                        title: '风电服务列表',
+                        title: '服务列表',
                         headerKey: 'operationCenterData',
                         menuKey: 'user',
                         activeKey: 'packageList',
                     }
-                },
-                {
-                    path: '/package/light/list',
-                    name: 'packageLightList',
-                    component: () => import('@/pages/userList/packageList/lightList.vue'),
-                    meta: {
-                        title: '光御服务列表',
-                        headerKey: 'operationCenterData',
-                        menuKey: 'user',
-                        activeKey: 'packageLightList',
-                    }
-                },
+                }
             ]
         },
         // 加密管理
@@ -178,7 +167,7 @@ export const routes = [{
                     name: 'projectDetail',
                     component: () => import('@/pages/projectControl/windProject/ProjectDetail.vue'),
                     meta: {
-                        title: '项目详情',
+                        title: '风电项目详情',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
@@ -237,7 +226,7 @@ export const routes = [{
                     path: '/projectControl/pendingList',
                     component: () => import('@/pages/projectControl/windProject/PendingReviewList.vue'),
                     meta: {
-                        title: '待审核列表',
+                        title: '风电待审核列表',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
@@ -249,7 +238,7 @@ export const routes = [{
                     path: '/projectControl/queue',
                     component: () => import('@/pages/projectControl/windProject/QueueManagement.vue'),
                     meta: {
-                        title: '队列管理列表',
+                        title: '风电队列管理列表',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
                         menuKey: 'project',
@@ -272,7 +261,7 @@ export const routes = [{
                         title: '光伏项目列表',
                         showBreadcrumb: false,
                         headerKey: 'operationCenterData',
-                        menuKey: 'lightProject',
+                        menuKey: 'project',
                         activeKey: 'lightProjectControList',
                     },
                 }, 
@@ -281,13 +270,59 @@ export const routes = [{
                     name: 'LightProjectDetail',
                     component: () => import('@/pages/projectControl/lightProject/LightProjectDetail.vue'),
                     meta: {
-                        title: '项目详情',
+                        title: '光伏项目详情',
                         showBreadcrumb: true,
                         headerKey: 'operationCenterData',
-                        menuKey: 'lightProject',
+                        menuKey: 'project',
                         activeKey: 'lightProjectControList',
                     },
                 }, 
+            ]
+        },
+        {
+            path: 'tt',
+            name: 'tiantongProjectIndex',
+            component: () => import('@/pages/tiantongProject/Index.vue'),
+            redirect: '/tt/windUntils/list',
+            meta: {
+                title: '风电工具项目',
+                showBreadcrumb: true,
+            },
+            children: [
+                {
+                    path: '/tt/windUntils/list',
+                    component: () => import('@/pages/tiantongProject/windUntilsProject/WindUntilsProjectList.vue'),
+                    meta: {
+                        title: '项目列表',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'tianTongProject',
+                        activeKey: 'windUntilsProject',       
+                    },
+                },
+                {
+                    path: '/tt/windUntils/detail',
+                    component: () => import('@/pages/tiantongProject/windUntilsProject/ProjectDetail.vue'),
+                    meta: {
+                        title: '项目详情',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'tianTongProject',
+                        activeKey: 'windUntilsProject',       
+                    },
+                },
+                {
+                    path: '/tt/windUntils/result',
+                    component: () => import('@/pages/tiantongProject/windUntilsProject/WindProjectResult.vue'),
+                    meta: {
+                        title: '项目结果',
+                        showBreadcrumb: true,
+                        headerKey: 'operationCenterData',
+                        menuKey: 'tianTongProject',
+                        activeKey: 'windUntilsProject',  
+                    },
+                },
+
             ]
         },
         // 线索管理
@@ -1339,6 +1374,14 @@ export const routes = [{
         component: () => import('@/pages/projectControl/projectResult/TdMapResult.vue'),
         meta: {
             title: 'AI找风资源项目地图结果页',
+        },
+    },
+    {
+        path: '/pdfPreview',
+        name: 'pdfPreview',
+        component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
+        meta: {
+            title: '项目预览',
         },
     },
 ];
