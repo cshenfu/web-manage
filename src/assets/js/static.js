@@ -75,7 +75,7 @@ const operationCenterData = [
   },
   {
     title: '天同项目',
-    icon: 'fengdian-fe869311',
+    icon: 'fenxi',
     key: 'tianTongProject',
     children: [
       {

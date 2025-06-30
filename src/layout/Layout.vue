@@ -81,7 +81,9 @@
                         >
                             <div class="ant-dropdown-link" @click.prevent>
                                 <span class="name">{{ username }}</span>
-                                <iconpark-icon :name="!isShowDropdown?'sanjiaoxiala' :'sanjiaoshouqi'"></iconpark-icon>
+                                <iconpark-icon
+                                    :name="!isShowDropdown ? 'sanjiaoxiala' : 'sanjiaoshouqi'"
+                                ></iconpark-icon>
                             </div>
                             <template #overlay>
                                 <a-menu class="account-management system-wrap">
@@ -124,7 +126,7 @@
     import useLoginStore from '@/pinia/modules/login';
     import { storeToRefs } from 'pinia';
     import { routes } from '@/router/config';
-    import { useWindowSize } from '@vueuse/core'
+    import { useWindowSize } from '@vueuse/core';
     const username = ref('');
     const headerIndex = ref(headMenuData[0]['key']);
     const getRootSubmenuKeys = (data) => {
@@ -197,8 +199,8 @@
         state.rootSubmenuKeys = getRootSubmenuKeys(navData.value);
         state.openKeys = result ? [result.meta.menuKey] : [];
         state.selectedKeys[0] = result ? route.meta.activeKey : [];
-        if(route.meta.activeKey) {
-            sessionStorage.setItem('leftMenuActiveKey',route.meta.activeKey)
+        if (route.meta.activeKey) {
+            sessionStorage.setItem('leftMenuActiveKey', route.meta.activeKey);
         }
         return result;
     };
@@ -215,16 +217,18 @@
                 }
             }
         }
-    }
+    };
     const loginBgLeft = ref(0);
     const handleResize = () => {
         if (window.innerWidth < 1400) {
             loginBgLeft.value = window.innerWidth - 1400;
         }
     };
-    onMounted( async () => {
-        username.value = sessionStorage.getItem('username') ? sessionStorage.getItem('username') : '';
-        await changeDataRoute(route.path)
+    onMounted(async () => {
+        username.value = sessionStorage.getItem('username')
+            ? sessionStorage.getItem('username')
+            : '';
+        await changeDataRoute(route.path);
         // window.addEventListener('resize', handleResize);
     });
     onBeforeUnmount(() => {
@@ -241,6 +245,9 @@
 </script>
 
 <style lang="scss" scoped>
+    .icon-color {
+        color: #ffffff !important;
+    }
     .ant-layout {
         background-color: #f5f6fa;
         height: 100vh;
@@ -347,6 +354,7 @@
             margin-right: 9px;
         }
     }
+
     .header-title {
         font-weight: bold;
     }
@@ -359,10 +367,10 @@
         .name {
             max-width: 155px;
             padding-right: 5px;
-            overflow: hidden;  
-            display: -webkit-box;  
-            -webkit-line-clamp: 1;  
-            -webkit-box-orient: vertical;  
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
             text-overflow: ellipsis;
             cursor: pointer;
             padding-right: 5px;
