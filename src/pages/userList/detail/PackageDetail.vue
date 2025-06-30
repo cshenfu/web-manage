@@ -14,15 +14,13 @@
                 </li>
                 <li class="package-header-li">
                     <span>子平台</span>
-                    <template v-for="(item, pIndex) in platformTabs" :key="pIndex">
-                        <p
-                            v-for="(m, index) in item.children"
-                            :key="index"
-                            :class="platformChildTabIndex == m.value ? 'tab-active' : ''"
-                            @click="choosePlatformTab(m.value, 'childPlatform')"
-                            >{{ m.label }}</p
-                        >
-                    </template>
+                    <p
+                        v-for="(m, index) in platformChildrenComputed"
+                        :key="index"
+                        :class="platformChildTabIndex == m.value ? 'tab-active' : ''"
+                        @click="choosePlatformTab(m.value, 'childPlatform')"
+                        >{{ m.label }}</p
+                    >
                 </li>
             </ul>
             <!-- Todo -->
@@ -71,7 +69,7 @@
     import PackageList from './components/PackageList.vue';
     import { getCompanyServiceDetail } from '@/api/modules/user';
     import { packageList } from '@/api/modules/package';
-    import { ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static'
+    import { ALL_SERVICE_TYPE_OPTIONS } from '@/assets/js/static';
     // 选中平台
     const platformTabs = ref([]);
     const platformTabIndex = ref(null);
@@ -97,14 +95,14 @@
             tabIndex.value = firstItem[0]['children'][0]['children'][0]['value'];
         } else {
             platformChildTabIndex.value = val;
-            let arr = []
+            let arr = [];
             arr = platformTabs.value
                 .filter((m) => m.value === platformTabIndex.value)[0]
                 ['children'].filter((n) => n.value === platformChildTabIndex.value);
-            tabIndex.value =arr[0].children[0]['value']
-            
+            console.log(arr, '我就是看看', platformTabIndex.value);
+            tabIndex.value = arr[0].children[0]['value'];
         }
-        initData()
+        initData();
     };
     // 动态计算服务列表
     const tabListsComputed = computed(() => {
@@ -113,9 +111,20 @@
             arr = platformTabs.value
                 .filter((m) => m.value === platformTabIndex.value)[0]
                 ['children'].filter((n) => n.value === platformChildTabIndex.value);
+            console.log(arr, '我就是看看', platformTabIndex.value);
+
             return arr[0].children;
         } else {
             return arr;
+        }
+    });
+    // 动态计算子平台
+    const platformChildrenComputed = computed(() => {
+        if (platformTabIndex.value) {
+            let arr = platformTabs.value.filter((m) => m.value === platformTabIndex.value);
+            return arr[0]['children'];
+        } else {
+            return [];
         }
     });
     const router = useRouter();
@@ -240,7 +249,7 @@
         padding: 24px 0;
         .package-header-ul {
             // padding-left: 30px;
-            margin:0  20px 20px 30px ;
+            margin: 0 20px 20px 30px;
             border-bottom: 1px solid #ccc;
             .package-header-li {
                 display: flex;
