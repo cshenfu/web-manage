@@ -371,7 +371,7 @@
     import { ref, reactive, onMounted, onBeforeUnmount, defineAsyncComponent, watch, h } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Spin } from 'ant-design-vue';
-    // import WindWeight from './components/WindWeight.vue';
+    import WindWeight from './components/WindWeight.vue';
     import LoadingComponent from './components/LoadingComponent'
     import {
         WIND_WEIGHT,
@@ -389,14 +389,14 @@
         updateWindDevice,
     } from '@/api/modules/windPower.js';
     // 异步加载组件
-    const WindWeight = defineAsyncComponent({
-        loader: () => {
-            return import('./components/WindWeight.vue')
-        },
-        delay: 0,  
-        loadingComponent:LoadingComponent,
-        timeout: 10000,
-    });
+    // const WindWeight = defineAsyncComponent({
+    //     loader: () => {
+    //         return import('./components/WindWeight.vue')
+    //     },
+    //     delay: 0,  
+    //     loadingComponent:LoadingComponent,
+    //     timeout: 10000,
+    // });
     const route = useRoute();
     const router = useRouter();
     // 校验密度
