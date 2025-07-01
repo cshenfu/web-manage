@@ -11,6 +11,8 @@ const data = reactive({})
 onBeforeMount(() => {
 })
 onMounted(() => {
+    console.log('加载',);
+    
 })
 
 </script>
