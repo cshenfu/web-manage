@@ -502,7 +502,6 @@
         let flag = await checkDataRequried();
 
         if (flag) {
-            console.log('Success:', values);
             let powerThrustCurveList = powerCurveRef.value.dynamicColumns.map((m) => {
                 return {
                     ...convertValuesToNumbers(m),
@@ -544,7 +543,6 @@
                             ? towerBottomLoadList
                             : [],
                 };
-                console.log('数据提交', data);
                 if (!route.query.id) {
                     delete data.deviceCode;
                 }
@@ -575,21 +573,12 @@
                 windWeightRef.value.validateFormState(),
                 loadColumnRef.value.validateFormState(),
             ]);
-            console.log('判断----', curveValid);
-
             const result =
                 formValid &&
                 !curveValid.errors.length &&
                 !curveValid.visible &&
                 !windWeightValid.length &&
                 !loadColumnValid.length;
-
-            console.log('完整校验结果', {
-                formValid,
-                curveErrors: curveValid.errors,
-                finalResult: result,
-            });
-
             return result;
         } catch (error) {
             console.error('全局验证异常:', error);
@@ -637,8 +626,6 @@
                     { ...formState.value },
                 );
                 formState.value.id = res.data.id;
-                console.log('数据呢', formState.value);
-
                 // 功率曲线数据
                 if (res.data.powerThrustCurveList) {
                     let powerThrustCurveList = res.data.powerThrustCurveList;
@@ -659,7 +646,6 @@
                                 info.barrelSeq === 0 ? '风机机舱+叶轮' : `${info.barrelSeq}节`,
                         })),
                     }));
-                    // windWeightRef.value.updateData(weightData);
                     // 如果组件已加载，立即更新
                     if (windWeightRef.value) {
                         windWeightRef.value.updateData(pendingWeightData.value);
@@ -678,8 +664,6 @@
                             };
                         }),
                     }));
-
-                    // loadColumnRef.value.updateData(towerBottomLoadList);
                     // 如果组件已加载，立即更新
                     if (loadColumnRef.value) {
                         loadColumnRef.value.updateData(pendingLoadData.value);
@@ -755,7 +739,6 @@
     // 初始化
     onMounted(() => {
         if (route.query.type === 'wtg' && sessionStorage.getItem('wtgFileResult')) {
-            console.log('缓存中的数据', sessionStorage.getItem('wtgFileResult'));
             getWtgFileData(JSON.parse(sessionStorage.getItem('wtgFileResult')));
         }
         if (route.query.id) {
