@@ -345,6 +345,19 @@
                 windType="weight"
                 ref="windWeightRef"
             ></wind-weight>
+            <!-- <Suspense>
+                <template #default>
+                    <wind-weight
+                        :filedsData="REQUIRED_FIELDS"
+                        :columns="WIND_WEIGHT"
+                        windType="weight"
+                        ref="windWeightRef"
+                    />
+                </template>
+                <template #fallback>
+                    <LoadingComponent />
+                </template>
+            </Suspense> -->
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -353,6 +366,14 @@
                 塔筒荷载
             </h4>
             <wind-weight :columns="LOAD_COLUMN" windType="load" ref="loadColumnRef"></wind-weight>
+            <!-- <Suspense>
+                <template #default>
+                    <wind-weight :columns="LOAD_COLUMN" windType="load" ref="loadColumnRef" />
+                </template>
+                <template #fallback>
+                    <LoadingComponent />
+                </template>
+            </Suspense> -->
         </div>
         <a-row>
             <a-col :span="24" style="text-align: center">
@@ -368,11 +389,11 @@
 </template>
 
 <script setup>
-    import { ref, reactive, onMounted, onBeforeUnmount, defineAsyncComponent, watch, h } from 'vue';
+    import { ref, reactive, onMounted, onBeforeUnmount, defineAsyncComponent, watch, onBeforeMount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Spin } from 'ant-design-vue';
     // import WindWeight from './components/WindWeight.vue';
-    import LoadingComponent from './components/LoadingComponent'
+    import LoadingComponent from './components/LoadingComponent';
     import {
         WIND_WEIGHT,
         LOAD_COLUMN,
@@ -391,11 +412,20 @@
     // 异步加载组件
     const WindWeight = defineAsyncComponent({
         loader: () => {
-            return import('./components/WindWeight.vue')
+            return import('./components/WindWeight.vue');
         },
-        delay: 0,  
-        loadingComponent:LoadingComponent,
+        delay: 0,
+        loadingComponent: LoadingComponent,
         timeout: 10000,
+        suspensible: false,
+        onError(error, retry, fail, attempts) {
+            console.error('组件加载错误:', error);
+            if (attempts <= 3) {
+                retry();
+            } else {
+                fail();
+            }
+        },
     });
     const route = useRoute();
     const router = useRouter();
@@ -735,14 +765,16 @@
             pendingLoadData.value = null;
         }
     });
+    onBeforeMount(() => {
+        if (route.query.id) {
+            getDetailData();
+        }
+    });
 
     // 初始化
     onMounted(() => {
         if (route.query.type === 'wtg' && sessionStorage.getItem('wtgFileResult')) {
             getWtgFileData(JSON.parse(sessionStorage.getItem('wtgFileResult')));
-        }
-        if (route.query.id) {
-            getDetailData();
         }
     });
     onBeforeUnmount(() => {
