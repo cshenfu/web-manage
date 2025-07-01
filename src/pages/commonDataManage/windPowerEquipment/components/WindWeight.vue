@@ -44,6 +44,7 @@
                     @click="deleteData(parentIndex)"
                 ></iconpark-icon>
                 <a-table
+                    v-memo="[item.dataInfo.length, item.columns.length]"
                     :dataSource="item.dataInfo"
                     :columns="item.columns"
                     bordered
@@ -522,8 +523,8 @@
                 m.columns = JSON.parse(JSON.stringify(props.columns));
                 // 兼容之前的数据格式
                 m.dataInfo.forEach((n) => {
-                    n.material = n.material? n.material :'Q355';
-                    n.tmm = n.tmm? n.tmm :'33';
+                    n.material = n.material ? n.material : 'Q355';
+                    n.tmm = n.tmm ? n.tmm : '33';
                 });
             });
         }
@@ -531,7 +532,7 @@
         // 针对每一项增加columns
         formState.value.forEach((m) => {
             // 根据轮毂高度更新必填状态
-            if (props.filedsData.length && (val && val.length > 0)) {
+            if (props.filedsData.length && val && val.length > 0) {
                 updateColumns(m);
             }
         });
@@ -568,10 +569,11 @@
                 updateColumns(val);
             }
         });
-        dataIndexObject.value = props.columns.reduce((acc, column) => {
-            acc[column.dataIndex] = '';
-            return acc;
-        }, {});
+        // dataIndexObject.value = props.columns.reduce((acc, column) => {
+        //     acc[column.dataIndex] = '';
+        //     return acc;
+        // }, {});
+        dataIndexObject.value = Object.fromEntries(props.columns.map((col) => [col.dataIndex, '']));
     };
     // 根据formState.value中的轮毂高度，如果大于140时，formState.value中对应项中的columns字段中的部分值需要更改成必填的
     const updateColumns = (val) => {
