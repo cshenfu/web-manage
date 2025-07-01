@@ -389,7 +389,15 @@
 </template>
 
 <script setup>
-    import { ref, reactive, onMounted, onBeforeUnmount, defineAsyncComponent, watch, onBeforeMount } from 'vue';
+    import {
+        ref,
+        reactive,
+        onMounted,
+        onBeforeUnmount,
+        defineAsyncComponent,
+        watch,
+        onBeforeMount,
+    } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Spin } from 'ant-design-vue';
     // import WindWeight from './components/WindWeight.vue';
@@ -409,14 +417,29 @@
         getwindPowerDetail,
         updateWindDevice,
     } from '@/api/modules/windPower.js';
+    import { nextTick } from 'vue';
+
+    function withTimeout(promise, ms) {
+        return Promise.race([
+            promise,
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error(`加载超时 (${ms}ms)`)), ms),
+            ),
+        ]);
+    }
     // 异步加载组件
     const WindWeight = defineAsyncComponent({
-        loader: () => {
-            return import('./components/WindWeight.vue');
-        },
+        // loader: () => {
+        //     return import('./components/WindWeight.vue');
+        // },
+        loader: () =>
+            withTimeout(
+                import('./components/WindWeight.vue'),
+                10000, // 自己控制 10s 超时
+            ),
         delay: 0,
         loadingComponent: LoadingComponent,
-        timeout: 10000,
+        // timeout: 10000,
         suspensible: false,
         onError(error, retry, fail, attempts) {
             console.error('组件加载错误:', error);
@@ -645,17 +668,16 @@
         try {
             const res = await getwindPowerDetail(route.query.id);
             if (res.code === 200 && res.data) {
-                // 基础字段映射
-                formState.value = Object.keys(formState.value).reduce(
-                    (acc, key) => {
-                        if (res.data.hasOwnProperty(key)) {
-                            acc[key] = res.data[key];
-                        }
-                        return acc;
-                    },
-                    { ...formState.value },
-                );
+                // 使用Object.keys遍历formState.value的属性
+                Object.keys(formState.value).forEach((key) => {
+                    // 如果res.data中存在该属性，则更新formState.value中对应的属性
+                    if (res.data.hasOwnProperty(key)) {
+                        formState.value[key] = res.data[key];
+                    }
+                });
+                // 单独设置id属性
                 formState.value.id = res.data.id;
+
                 // 功率曲线数据
                 if (res.data.powerThrustCurveList) {
                     let powerThrustCurveList = res.data.powerThrustCurveList;
@@ -678,8 +700,10 @@
                     }));
                     // 如果组件已加载，立即更新
                     if (windWeightRef.value) {
-                        windWeightRef.value.updateData(pendingWeightData.value);
-                        pendingWeightData.value = null;
+                        nextTick(() => {
+                            windWeightRef.value.updateData(pendingWeightData.value);
+                            pendingWeightData.value = null;
+                        });
                     }
                 }
 
@@ -696,8 +720,10 @@
                     }));
                     // 如果组件已加载，立即更新
                     if (loadColumnRef.value) {
-                        loadColumnRef.value.updateData(pendingLoadData.value);
-                        pendingLoadData.value = null;
+                        nextTick(() => {
+                            loadColumnRef.value.updateData(pendingLoadData.value);
+                            pendingLoadData.value = null;
+                        });
                     }
                 }
             }
