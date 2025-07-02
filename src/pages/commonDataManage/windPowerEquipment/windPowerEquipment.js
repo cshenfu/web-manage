@@ -434,7 +434,7 @@ const WIND_WEIGHT = [
     {
         title: '节数',
         dataIndex: 'barrelSeq',
-        width: 200,
+        width: 130,
         required: false,
         formTypes: 'fixedName',
     },
@@ -445,7 +445,7 @@ const WIND_WEIGHT = [
         placeholder: '系统自动计算',
         required: false,
         formTypes: 'input',
-        width: 150,
+        width: 160,
     },
     {
         title: '塔筒材料',
