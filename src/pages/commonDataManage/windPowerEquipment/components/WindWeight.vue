@@ -7,7 +7,6 @@
                 :options="windWeightOptions"
             />
             <span @click="addWeight">+添加轮毂高度</span>
-            <!-- <span @click="addWeight">+添加轮毂高度</span> -->
         </div>
         <template v-if="isWindWeight">
             <div class="add-wind-table" v-for="(item, parentIndex) in formState" :key="parentIndex">
@@ -44,11 +43,10 @@
                     @click="deleteData(parentIndex)"
                 ></iconpark-icon>
                 <a-table
-                    v-memo="[item.dataInfo.length, item.columns.length]"
+                    v-memo="[item.hubHeight, item.num, item.dataInfo.length]"
                     :dataSource="item.dataInfo"
                     :columns="item.columns"
                     bordered
-                    size="small"
                     :pagination="false"
                 >
                     <template #headerCell="{ column }">
@@ -88,7 +86,6 @@
                                 v-if="hasError(parentIndex, index, column.dataIndex)"
                                 class="error-tip"
                             >
-                                <!-- {{ column.placeholder || '该字段必填' }} -->
                                 {{ getFieldErrorMessage(parentIndex, index, column.dataIndex) }}
                             </div>
                             <span v-if="column.formTypes === 'fixedName'">{{
@@ -104,23 +101,25 @@
 </template>
 
 <script setup>
-    import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-    import { useRoute, useRouter } from 'vue-router';
+    import { ref, computed, onMounted, defineExpose, shallowRef, nextTick, onUpdated,onBeforeMount } from 'vue';
+    import { useRoute } from 'vue-router';
     import { message } from 'ant-design-vue';
-    import { options } from 'less';
+
     const props = defineProps({
         columns: {
             type: Array,
-            default: [],
+            default: () => [],
         },
         windType: {
             type: String,
         },
         filedsData: {
             type: Array,
-            default: [],
+            default: () => [],
         },
     });
+
+    // 静态数据，不需要响应式
     const windWeightOptions = [
         {
             label: '暂无',
@@ -131,6 +130,8 @@
             value: 1,
         },
     ];
+
+    const isWindWeight = ref(0);
     const heightOptions = ref([
         {
             label: '115m',
@@ -173,6 +174,17 @@
             disabled: false,
         },
     ]);
+
+    // 使用shallowRef减少响应式开销
+    const formState = shallowRef([
+        {
+            hubHeight: 115,
+            num: 5,
+            dataInfo: [],
+            columns: [],
+        },
+    ]);
+
     // 计算塔筒节数
     const getTowerNum = (e) => {
         let towerNum = e.hubHeight <= 140 ? 10 : 60;
@@ -185,25 +197,22 @@
         }
         return arr;
     };
-    // 表格字段合集
-    const dataIndexObject = ref({});
-    const formState = ref([
-        {
-            hubHeight: 115,
-            num: 5,
-            dataInfo: [],
-            columns: [],
-        },
-    ]);
+
     // 校验数据是否完整
     const errorState = ref({
         visible: false,
         errors: [],
     });
 
-    const isWindWeight = ref(0);
+    // 表格字段合集
+    let dataIndexObject = {};
+    
+    // 优化：批量更新标志
+    const batchUpdate = ref(false);
+
     // 选择是否有数据
     const changeIsWindWeight = (e) => {
+        batchUpdate.value = true;
         if (!e.target.value) {
             formState.value = [
                 {
@@ -216,38 +225,64 @@
         } else {
             fillData();
         }
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     // 高度调整逻辑
     const changHeight = (e, index) => {
+        batchUpdate.value = true;
         // 调整必填项
         updateColumns(formState.value[index]);
         // 更新可用的高度
         updateHeightOptions();
         // 初始化材料跟塔筒厚度
         restWeightData(index);
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     // 改变塔筒
     const changeTowerNum = (e, options, index) => {
-        console.log(index, '塔筒节数', e);
+        batchUpdate.value = true;
         fillData(index);
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     // 删除数据
     const deleteData = (parentIndex) => {
+        batchUpdate.value = true;
         formState.value.splice(parentIndex, 1);
         updateHeightOptions(); // 删除后更新选项状态
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     const route = useRoute();
+
     // 增加数据
     const addWeight = () => {
         if (!isWindWeight.value) return;
+        
+        batchUpdate.value = true;
         // 前置验证
         errorState.value = {
             visible: false,
             errors: [],
         };
         validateFormState();
-        if (errorState.value.errors.length > 0) return;
+        if (errorState.value.errors.length > 0) {
+            batchUpdate.value = false;
+            return;
+        }
+        
         updateHeightOptions();
+        
         // 获取所有已选的高度值
         const selectedLevels = new Set(formState.value.map((item) => item.hubHeight));
 
@@ -255,8 +290,10 @@
         const availableHeights = heightOptions.value
             .filter((opt) => !selectedLevels.has(opt.value))
             .map((opt) => opt.value);
+            
         if (availableHeights.length === 0) {
             message.warning('所有可选高度均已添加');
+            batchUpdate.value = false;
             return;
         }
 
@@ -265,11 +302,18 @@
             hubHeight: availableHeights[0],
             num: 5,
             dataInfo: [],
-            columns: [],
+            columns: JSON.parse(JSON.stringify(props.columns)),
         });
-        initColumns();
+        
+        // 初始化列配置
+        updateColumns(formState.value[formState.value.length - 1]);
         fillData();
+        
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     // 校验是否还有可用的高度
     const updateHeightOptions = () => {
         const selectedHeights = new Set(formState.value.map((item) => item.hubHeight));
@@ -278,10 +322,12 @@
             disabled: selectedHeights.has(opt.value),
         }));
     };
+
     // 校验每一项数据的每一项是否填写以及必填逻辑
     const validateFormState = () => {
         let errors = [];
         if (!isWindWeight.value) return errors;
+        
         formState.value.forEach((parentItem, parentIndex) => {
             const valName = `风机${parentIndex + 1}`;
 
@@ -319,14 +365,15 @@
         };
         return errors;
     };
+
     const hasError = (parentIdx, childIdx, field) => {
         const valName = `风机${parentIdx + 1}`;
         const sectionName = `${valName} - 第${childIdx + 1}节`;
-        let result = errorState.value.errors.some(
+        return errorState.value.errors.some(
             (err) => err.location === sectionName && err.field === field,
         );
-        return result;
     };
+
     const getFieldErrorMessage = (parentIdx, childIdx, field) => {
         const valName = `风机${parentIdx + 1}`;
         const sectionName = `${valName} - 第${childIdx + 1}节`;
@@ -341,6 +388,7 @@
     const handlePaste = (event, parentIndex, startRowIndex, startColKey) => {
         event.preventDefault();
         try {
+            batchUpdate.value = true;
             const clipboardData = event.clipboardData || window.clipboardData;
             const pastedData = clipboardData.getData('text');
 
@@ -353,6 +401,7 @@
             // 空内容校验
             if (rows.length === 0 || rows[0].length === 0) {
                 message.warning('粘贴内容为空');
+                batchUpdate.value = false;
                 return;
             }
 
@@ -364,6 +413,7 @@
             // 列起始位置校验
             if (startColIndex === -1) {
                 message.error('当前列不可编辑');
+                batchUpdate.value = false;
                 return;
             }
 
@@ -372,6 +422,7 @@
             const isConsistent = rows.every((row) => row.length === expectedColCount);
             if (!isConsistent) {
                 message.error('粘贴数据的列数不一致');
+                batchUpdate.value = false;
                 return;
             }
 
@@ -379,6 +430,7 @@
             const availableCols = colKeys.length - startColIndex;
             if (expectedColCount > availableCols) {
                 message.error(`超出可粘贴列数限制，最大允许 ${availableCols} 列`);
+                batchUpdate.value = false;
                 return;
             }
 
@@ -386,8 +438,10 @@
             const maxAllowedRows = 100; // 根据需求配置
             if (rows.length > maxAllowedRows) {
                 message.error(`超过最大允许粘贴行数（${maxAllowedRows}）`);
+                batchUpdate.value = false;
                 return;
             }
+            
             const existingRowCount = formState.value[parentIndex].dataInfo.length;
             const endRowIndex = startRowIndex + rows.length - 1;
             if (endRowIndex >= existingRowCount) {
@@ -396,6 +450,7 @@
                 );
                 rows.length = existingRowCount - startRowIndex;
             }
+            
             rows.forEach((row, rowOffset) => {
                 const currentRowIndex = startRowIndex + rowOffset;
                 if (currentRowIndex < existingRowCount) {
@@ -409,17 +464,20 @@
                     });
                 }
             });
+            
+            nextTick(() => {
+                batchUpdate.value = false;
+            });
         } catch (error) {
             console.log('粘贴报错', error);
-
             message.error('粘贴失败: ' + error.message);
+            batchUpdate.value = false;
         }
     };
+
     // 重置各种数据
     const restWeightData = (index) => {
         if (props.windType === 'weight') {
-            // console.log('数据呢', formState.value[index]);
-
             formState.value[index].dataInfo.forEach((m, cIndex) => {
                 if (formState.value[index]['hubHeight'] <= 140 || cIndex == 0) {
                     m.material = 'Q355';
@@ -428,10 +486,11 @@
             });
         }
     };
+
     // 创建创建新的数据项
     const createNewDataItem = (index, currentData) => {
         // 使用对象扩展而不是JSON解析，性能更好
-        const newItem = { ...dataIndexObject.value };
+        const newItem = { ...dataIndexObject };
 
         // 设置桶序列号
         newItem.barrelSeq = index === 0 ? '风机机舱+叶轮' : `${index}节`;
@@ -447,6 +506,7 @@
 
         return newItem;
     };
+
     // 填充荷载数据
     const fillLoadData = (dataInfoIndex) => {
         const keArr = {
@@ -461,12 +521,12 @@
 
         // 创建4种荷载工况
         for (let i = 0; i < 4; i++) {
-            const newItem = { ...dataIndexObject.value };
+            const newItem = { ...dataIndexObject };
             newItem.towerLoadType = keArr[i];
             formState.value[dataInfoIndex].dataInfo.push(newItem);
-            formState.value[dataInfoIndex].columns = JSON.parse(JSON.stringify(props.columns));
         }
     };
+
     // 填充重量数据
     const fillWeightData = (dataInfoIndex) => {
         const currentData = formState.value[dataInfoIndex];
@@ -474,6 +534,7 @@
         const requiredItems = currentData.num + 1;
         const currentItems = currentData.dataInfo.length;
         const diff = requiredItems - currentItems;
+        
         if (currentItems === 0) {
             for (let i = 0; i <= currentData.num; i++) {
                 currentData.dataInfo.push(createNewDataItem(i, currentData));
@@ -493,6 +554,7 @@
             currentData.dataInfo.splice(currentData.num + 1, -diff);
         }
     };
+
     // 填充数据
     const fillData = (index) => {
         try {
@@ -503,21 +565,25 @@
             } else {
                 fillLoadData(dataInfoIndex);
             }
-
-            // console.log('formState:', formState.value);
         } catch (error) {
             console.error('填充数据时出错:', error);
         }
     };
+
     // 更新数据
     const updateData = (val) => {
+        batchUpdate.value = true;
+        isWindWeight.value = val.length > 0 ? 1 : 0;
+        
         let obj = [
             {
                 hubHeight: 115,
                 num: 5,
                 dataInfo: [],
+                columns: JSON.parse(JSON.stringify(props.columns)),
             },
         ];
+        
         if (val && val.length > 0) {
             val.forEach((m) => {
                 m.columns = JSON.parse(JSON.stringify(props.columns));
@@ -526,25 +592,28 @@
                     n.material = n.material ? n.material : 'Q355';
                     n.tmm = n.tmm ? n.tmm : '33';
                 });
+                
+                // 根据轮毂高度更新必填状态
+                if (props.filedsData.length) {
+                    updateColumns(m);
+                }
             });
         }
+        
         formState.value = val && val.length > 0 ? val : [...obj];
-        // 针对每一项增加columns
-        formState.value.forEach((m) => {
-            // 根据轮毂高度更新必填状态
-            if (props.filedsData.length && val && val.length > 0) {
-                updateColumns(m);
-            }
-        });
-        isWindWeight.value = val.length > 0 ? 1 : 0;
         updateHeightOptions();
+        
+        nextTick(() => {
+            batchUpdate.value = false;
+        });
     };
+
     // 初始化是否禁用
     const changeDisabled = (column, record, index, partent, parentIndex) => {
-        // console.log(partent,parentIndex,'我就是看看', column.dataIndex, record, index);
         if (column.dataIndex == 'weight' && index !== 0) {
             return true;
         }
+        
         if (partent.hubHeight > 140) {
             if (
                 (column.dataIndex == 'tmm' && index == 0) ||
@@ -553,28 +622,16 @@
                 return true;
             }
         }
+        
         if (partent.hubHeight <= 140) {
             if (column.dataIndex == 'tmm' || column.dataIndex == 'material') {
                 return true;
             }
         }
+        
         return false;
     };
-    // 初始化列配置
-    const initColumns = () => {
-        formState.value.forEach((val) => {
-            val.columns = JSON.parse(JSON.stringify(props.columns));
-            // 根据轮毂高度更新必填状态
-            if (props.filedsData.length) {
-                updateColumns(val);
-            }
-        });
-        // dataIndexObject.value = props.columns.reduce((acc, column) => {
-        //     acc[column.dataIndex] = '';
-        //     return acc;
-        // }, {});
-        dataIndexObject.value = Object.fromEntries(props.columns.map((col) => [col.dataIndex, '']));
-    };
+
     // 根据formState.value中的轮毂高度，如果大于140时，formState.value中对应项中的columns字段中的部分值需要更改成必填的
     const updateColumns = (val) => {
         const isHighTower = val.hubHeight > 140;
@@ -669,6 +726,7 @@
                 validateMaterialDistribution(val, valIndex, errors);
             }
         });
+        
         return errors;
     };
 
@@ -722,11 +780,25 @@
             }
         }
     };
+    onBeforeMount(()=>{
+        console.time('我的计时器');
+    })
+    onUpdated(()=> {
+        console.timeEnd('我的计时器');
+    })
 
-    onBeforeMount(() => {
-        initColumns();
-    });
     onMounted(() => {
+        // 初始化列配置
+        if (props.columns.length) {
+            dataIndexObject = Object.fromEntries(props.columns.map((col) => [col.dataIndex, '']));
+            
+            // 初始化formState的列配置
+            formState.value.forEach((item) => {
+                item.columns = JSON.parse(JSON.stringify(props.columns));
+                updateColumns(item);
+            });
+        }
+        
         if (!route.query.type) {
             if (isWindWeight.value) {
                 fillData();
@@ -735,6 +807,7 @@
             // 编辑；编辑时更新数据
         }
     });
+
     // 暴露给父组件
     defineExpose({ formState, validateFormState, updateData });
 </script>
@@ -787,7 +860,6 @@
         }
         .cell-wrapper {
             position: relative;
-            // height: 50px;
         }
         .error-input {
             border-color: #ff4d4f !important;
@@ -797,9 +869,6 @@
             font-size: 12px;
             line-height: 12px;
             margin-top: 5px;
-            // position: absolute;
-            // bottom: -18px;
-            // left: 0;
         }
     }
-</style>
+</style>    
