@@ -183,7 +183,6 @@
     import TipsModal from '../list/components/TipsModal.vue';
     import ServiceStatusModal from '../list/components/ServiceStatusModal.vue';
     import {getCompanyDetail,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user';
-    import { useObsUpload } from '../../../components/obsClient/obsUpload';
     import BindDeviceModal from '../list/components/BindDeviceModal.vue';
     import BindManagersModal from '../list/components/BindManagersModal.vue';
     import {filterData,COMPANY_TYPE_OPTIONS} from '../user'

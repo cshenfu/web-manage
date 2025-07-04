@@ -62,13 +62,13 @@
     import { message, Upload } from 'ant-design-vue';
     import mitt from '@/utils/eventBus';
     import { addWindTower } from '@/api/modules/commonDataManage';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/index';
     const props = defineProps({
         openModal: { type: Boolean, default: false },
     });
     const emit = defineEmits(['update:openModal', 'uploadList']);
     const openTipsGeologyModal = ref(props.openModal);
-    let obsUpload = useObsUpload();
+    let obsUpload = useOssUpload();
     watch(
         () => props.openModal,
         (nl, ol) => {

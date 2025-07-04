@@ -16,7 +16,10 @@
                         label="试用产品"
                         :rules="[{ required: true, trigger: 'change', message: '请选择试用产品' }]"
                     >
-                       <a-checkbox-group v-model:value="formState.infoType"  :options="TRIAL_PRODUCT_OPTIONS" />
+                        <a-checkbox-group
+                            v-model:value="formState.infoType"
+                            :options="TRIAL_PRODUCT_OPTIONS"
+                        />
                     </a-form-item>
                     <a-form-item
                         :name="`infoSource`"
@@ -47,7 +50,14 @@
                     </a-form-item>
                     <a-form-item name="logo" label="营业执照">
                         <div class="flex-horizontal">
-                            <uploadImg ref="uploadImgEle" :maxFileLength="1"></uploadImg>
+                            <uploadImg ref="uploadImgEle" :isImgOrPdf="true" :maxFileLength="1" :fileType="'.png,.jpg,.jpge,.pdf'">
+                                <template #selfContent>
+                                    <div>
+                                        <iconpark-icon size="26" name="shangchuan"></iconpark-icon>
+                                        <p class="shangchuanDsc">点击上传</p>
+                                    </div>
+                                </template>
+                            </uploadImg>
                             <span class="illustrate"
                                 >说明：支持JPG、PNG、PDF类型，上限1个，文件最大50M</span
                             >
@@ -65,11 +75,7 @@
                             :options="NATURE_DATA"
                         />
                     </a-form-item>
-                    <a-form-item
-                        :name="`agentName`"
-                        label="代理方"
-
-                    >
+                    <a-form-item :name="`agentName`" label="代理方">
                         <a-input
                             disabled
                             v-model:value="formState['agentName']"
@@ -129,7 +135,11 @@
                         </a-input-group>
                     </a-form-item>
 
-                    <a-form-item :name="`companyProfile`" label="客户简介" :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]">
+                    <a-form-item
+                        :name="`companyProfile`"
+                        label="客户简介"
+                        :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]"
+                    >
                         <a-textarea
                             :autoSize="false"
                             :maxlength="1000"
@@ -143,12 +153,7 @@
             </a-row>
             <a-row>
                 <a-col :span="18" :offset="2" style="text-align: center">
-                    <a-button
-                        class="form-button"
-                        @click="handleReset"
-                    >
-                        取消
-                    </a-button>
+                    <a-button class="form-button" @click="handleReset"> 取消 </a-button>
                     <a-button
                         class="form-button form-button-submit"
                         type="primary"
@@ -163,15 +168,15 @@
     </div>
 </template>
 <script setup>
-    import { useRoute,useRouter } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import { onMounted, onBeforeMount, onUnmounted } from 'vue';
     import { reactive, ref } from 'vue';
-    import uploadImg from './components/uploadImg/uploadImg.vue';
-    import { createPotentialUser,getCustomerPotentialById,updateClue } from '@/api/modules/clue';
+    import uploadImg from '@/components/uploadImg/uploadImg.vue';
+    import { createPotentialUser, getCustomerPotentialById, updateClue } from '@/api/modules/clue';
     import { message } from 'ant-design-vue';
-    import {NATURE_DATA,TRIAL_PRODUCT_OPTIONS,INFO_SOURCE_DATA} from './clue'
+    import { NATURE_DATA, TRIAL_PRODUCT_OPTIONS, INFO_SOURCE_DATA } from './clue';
     const route = useRoute();
-    const router = useRouter()
+    const router = useRouter();
     const uploadImgEle = ref();
     const isMobileKey = ref(false);
     onBeforeMount(async () => {
@@ -351,8 +356,8 @@
             customerPost: '',
         },
         companyProfile: '', // 公司简介
-        agentName:'', // 代理方
-        agentRelaId:'', // 代理方id
+        agentName: '', // 代理方
+        agentRelaId: '', // 代理方id
     });
     const onFinish = async (values) => {
         // console.log(uploadImgEle.value.fileList);
@@ -363,7 +368,6 @@
     // 提交数据
     const submitData = async () => {
         // message.success(`恭喜您，已成功提交我们会尽快联系您！`);
-        const regex = /:443\/(.*?)\?/;
         // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         const matchResult = uploadImgEle.value.getData()[0]['filePath'];
         let {
@@ -378,7 +382,7 @@
             infoSource,
             infoType,
             agentRelaId,
-        } = { ...formState.value,...formState.value.systemContact, ...formState.value.infos,};
+        } = { ...formState.value, ...formState.value.systemContact, ...formState.value.infos };
         let data = {
             companyName,
             enterpriseNature,
@@ -390,23 +394,22 @@
             companyProfile,
             infoSource,
             businessLicensePath: matchResult,
-            infoType:infoType.length > 1? infoType.join(','): infoType[0],
-            agentRelaId
+            infoType: infoType.length > 1 ? infoType.join(',') : infoType[0],
+            agentRelaId,
+        };
+        data.infoType = infoType.join(',');
+        if (route.query.id) {
+            (data.potentialId = route.query.id), delete data.agentName;
         }
-        data.infoType = infoType.join(',') ;
-        if(route.query.id) {
-            data.potentialId = route.query.id,
-            delete data.agentName
-        }
-        console.log('-提交数据',data);
+        console.log('-提交数据', data);
         try {
-            let msg = route.query.id ? '编辑线索成功' :'新增线索成功'
-            const res = route.query.id? await updateClue(data) : await createPotentialUser(data);
+            let msg = route.query.id ? '编辑线索成功' : '新增线索成功';
+            const res = route.query.id ? await updateClue(data) : await createPotentialUser(data);
             if (res.code === 200) {
                 router.push({
-                    path: '/clue/list'
-                })
-                message.success(msg)
+                    path: '/clue/list',
+                });
+                message.success(msg);
                 // Modal.success({
                 //     title: '恭喜您，已成功提交',
                 //     content: h('div', {}, [h('p', '我们会尽快联系您！')]),
@@ -420,44 +423,45 @@
     const validateContent = (e, type) => {
         formRef.value.validateFields([`${type}`]);
     };
-    const handleReset =()=> {
+    const handleReset = () => {
         router.push({
-            path:'/clue/list'
-        })
-    }
+            path: '/clue/list',
+        });
+    };
     // 获取详情
-    const getClueDetail = async()=> {
+    const getClueDetail = async () => {
         let params = {
-            potentialId: route.query.id
-        }
+            potentialId: route.query.id,
+        };
         try {
-            let res = await getCustomerPotentialById(params)
-            if(res.data) {
-                formState.value = {...res.data}
-                formState.value.infoType = res.data.infoType?`${res.data.infoType}`.split(',').map(Number):[]
-                let {phoneNum,customerName,  customerDept,customerPost,} = res.data
+            let res = await getCustomerPotentialById(params);
+            if (res.data) {
+                formState.value = { ...res.data };
+                formState.value.infoType = res.data.infoType
+                    ? `${res.data.infoType}`.split(',').map(Number)
+                    : [];
+                let { phoneNum, customerName, customerDept, customerPost } = res.data;
                 formState.value.systemContact = {
-                    phoneNum,customerName
-                }
-                formState.value.infos= {customerDept,customerPost}
+                    phoneNum,
+                    customerName,
+                };
+                formState.value.infos = { customerDept, customerPost };
                 uploadImgEle.value.updateFileData([res.data.businessLicensePath]);
             }
-        } catch(err) {
-
-        }
-    }
+        } catch (err) {}
+    };
     onBeforeMount(() => {
-        if(route.query.id) {
-            getClueDetail()
+        if (route.query.id) {
+            getClueDetail();
         }
-    })
+    });
 </script>
 <style lang="scss" scoped>
     .formCom-component {
         width: 100%;
         height: 100vh;
         background-color: #fff;
-        padding:24px 36px ;
+        padding: 24px 36px;
         // display: flex;
         // justify-content: center;
         :deep(input) {
@@ -486,11 +490,10 @@
     }
 
     .form-button-submit {
-        background: #036B64;
+        background: #036b64;
         color: #fff;
         margin: 0 16px;
         border: none;
-
     }
     .flex-horizontal {
         display: flex;
@@ -499,5 +502,22 @@
             font-size: 14px;
             color: #7c8294;
         }
+        .shangchuanDsc {
+            color: #7c8294;
+            font-size: 13px;
+            margin: 0;
+            line-height: 0.9;
+        }
+    }
+    :deep(.ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select) {
+        width: 86px;
+        height: 86px;
+        margin: 0;
+        border-radius: 4px;
+        background-color: #fff;
+    }
+    :deep(.ant-upload-wrapper.ant-upload-picture-card-wrapper) {
+        width: auto;
+        margin-right: 12px;
     }
 </style>

@@ -242,8 +242,7 @@
     import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { getCertificate, getTempDownloadUrl } from '@/api/modules/public';
+    import { getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
     const route = useRoute();
     // 项目状态常量

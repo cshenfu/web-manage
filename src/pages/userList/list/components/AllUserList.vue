@@ -380,7 +380,7 @@
         getTableData(userListRef.value.searchKey)
     });
     onActivated(() => {
-        // getTableData(userListRef.value.searchKey)
+        getTableData(userListRef.value.searchKey)
         console.log('用户列表onActivated');
         
     })

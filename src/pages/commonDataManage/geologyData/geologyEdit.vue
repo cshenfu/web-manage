@@ -52,7 +52,11 @@
                         v-if="formState.suitRange == 2"
                         style="margin-top: -20px"
                         :rules="[
-                            { required: true, message: '请上传拐点坐标文件附件', trigger: ['blur'] },
+                            {
+                                required: true,
+                                message: '请上传拐点坐标文件附件',
+                                trigger: ['blur'],
+                            },
                         ]"
                     >
                         <p class="tip-download"
@@ -429,7 +433,8 @@
                     </a-row>
                     <h4 class="content-title require-item">
                         <img src="@/assets/img/user/detail-title.png" alt="" />
-                        <span>场地条件信息（${3.1}${3.1.1}）${场区区域范围}
+                        <span
+                            >场地条件信息（${3.1}${3.1.1}）${场区区域范围}
                             改为${project_township_areas} ${风电场地形类型}改为
                             ${project_farm_terrain}
                             ${场区海拔高度}改为${project_field_elevation_range}
@@ -511,11 +516,11 @@
     import ckeditor from '@/components/editor/Editor.vue';
     import SoilProperty from './components/soilProperty.vue';
     import { createGeology, getGeologyDetail, updateGeology } from '@/api/modules/geology.js';
-    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/index';
     import { message } from 'ant-design-vue';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
     import { editorFormatPath, editorFormatFullPath } from '@/utils/editorFormatPath';
-    const obsUpload = useObsUpload();
+    const obsUpload = useOssUpload();
     const route = useRoute();
     const router = useRouter();
     const pointLocationRef = ref(null);
@@ -626,19 +631,26 @@
                     //     // 省数据没有addressCode情况
                     //     linkageRef.value.echo([res.data.affiliationCode]);
                     // }
-                    if(res.data.addressCode){
-                        let { provinceCode, provinceName, cityCode, cityName, districtCode, districtName } = res.data?.addressCode || {};
+                    if (res.data.addressCode) {
+                        let {
+                            provinceCode,
+                            provinceName,
+                            cityCode,
+                            cityName,
+                            districtCode,
+                            districtName,
+                        } = res.data?.addressCode || {};
                         let provinceObj = {
-                            'areaCode': provinceCode,
-                            'areaName': provinceName,
+                            areaCode: provinceCode,
+                            areaName: provinceName,
                         };
                         let cityObj = {
-                            'areaCode': cityCode,
-                            'areaName': cityName,
+                            areaCode: cityCode,
+                            areaName: cityName,
                         };
                         let districtObj = {
-                            'areaCode': districtCode,
-                            'areaName': districtName,
+                            areaCode: districtCode,
+                            areaName: districtName,
                         };
 
                         let linkAreaCode;
@@ -658,12 +670,12 @@
                         nextTick(() => {
                             getSelectAddress({
                                 data: linkAreaCode,
-                                type: res.data.areaLevel - 1
-                            })
-                        })
+                                type: res.data.areaLevel - 1,
+                            });
+                        });
                         console.log(linkAreaCode);
                     }
-                    
+
                     // 回显数据
                     const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况
@@ -709,39 +721,19 @@
                     if (formState.value.handleKeyword == 0) {
                         formState.value.handleKeyword = null;
                     }
-                    // 富文本内容处理
-                    editorFormatFullPath(
-                        res.data.regionalGeologyConditionEvaluation
-                            ? res.data.regionalGeologyConditionEvaluation
-                            : '',
-                    ).then((result) => {
-                        formState.value.regionalGeologyConditionEvaluation = result;
-                    });
-                    editorFormatFullPath(
-                        res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '',
-                    ).then((result) => {
-                        formState.value.regionalGeologyInfo = result;
-                    });
-                    editorFormatFullPath(
-                        res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '',
-                    ).then((result) => {
-                        formState.value.regionalHydrologyInfo = result;
-                    });
-                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then(
-                        (result) => {
-                            formState.value.conclusion = result;
-                        },
-                    );
-                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then(
-                        (result) => {
-                            formState.value.evaluation = result;
-                        },
-                    );
-                    editorFormatFullPath(
-                        res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '',
-                    ).then((result) => {
-                        formState.value.bearingStratumInfo = result;
-                    });
+                    formState.value.regionalGeologyConditionEvaluation = res.data
+                        .regionalGeologyConditionEvaluation
+                        ? res.data.regionalGeologyConditionEvaluation
+                        : '';
+                    formState.value.regionalGeologyInfo = res.data.regionalGeologyInfo
+                        ? res.data.regionalGeologyInfo
+                        : '';
+                    formState.value.regionalHydrologyInfo = res.data.regionalHydrologyInfo
+                        ? res.data.regionalHydrologyInfo
+                        : '';
+                    formState.value.conclusion = res.data.conclusion ? res.data.conclusion : '';
+                    formState.value.evaluation = res.data.evaluation ? res.data.evaluation : '';
+                    formState.value.bearingStratumInfo =  res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '';
 
                     // console.log(formState.value);
                 }
@@ -878,7 +870,10 @@
         currentPowerFormRef.value
             .validateFields()
             .then((values) => {
-                if (soilPropertyRef.value.formatGetData().length && !soilPropertyRef.value.errorMsg) {
+                if (
+                    soilPropertyRef.value.formatGetData().length &&
+                    !soilPropertyRef.value.errorMsg
+                ) {
                     const soilPropertyData = soilPropertyRef.value.formatGetData();
                     const soilProperty = soilPropertyData.map((item) => {
                         const objs = {
@@ -909,7 +904,9 @@
                         epa: formState.value.epa, // 场址地震动峰值加速度 epa
                         geologyCode: route.query.id ? formState.value.geologyCode : '', // 地质数据标号
                         geologyFileCondition: JSON.stringify(filesData),
-                        geologyRockSoilsReq: JSON.stringify(route.query.id ? soilProperty : soilPropertyRef.value.formatGetData()), // 岩土层特征表格数据
+                        geologyRockSoilsReq: JSON.stringify(
+                            route.query.id ? soilProperty : soilPropertyRef.value.formatGetData(),
+                        ), // 岩土层特征表格数据
                         groundwaterDepth: formState.value.groundwaterDepth, // 地下水埋深
                         floodWaterLevel:
                             formState.value.floodWaterLevel || formState.value.floodWaterLevel == 0
@@ -919,7 +916,9 @@
                             formState.value.permafrostDepth || formState.value.permafrostDepth == 0
                                 ? formState.value.permafrostDepth
                                 : '', // 冻土深度
-                        handleKeyword: formState.value.handleKeyword ? formState.value.handleKeyword : 0, // 地基处理关键字
+                        handleKeyword: formState.value.handleKeyword
+                            ? formState.value.handleKeyword
+                            : 0, // 地基处理关键字
                         ld: formState.value.ld, // 场址地震基本烈
                         id: route.query.id ? route.query.id : '', // 主键id
                         locations:
@@ -939,7 +938,12 @@
                         regionalHydrologyInfo: formState.value.regionalHydrologyInfo, // 区域水文情况
                         siteClassification: formState.value.siteClassification, // 场地类别
                         source: formState.value.source ? formState.value.source : 1, // 数据来源 1后台数据2用户数据(运营端新增的只能是后台数据)
-                        status: route.query.sourceType == 2 ? (route.query.status == 4 ? 5 : route.query.status) : 2, // 数据状态 1系统解析2已经核对 5待核对(列表过来的核对操作需要改状态为5，编辑操作需要改状态为2)
+                        status:
+                            route.query.sourceType == 2
+                                ? route.query.status == 4
+                                    ? 5
+                                    : route.query.status
+                                : 2, // 数据状态 1系统解析2已经核对 5待核对(列表过来的核对操作需要改状态为5，编辑操作需要改状态为2)
                         suitRange: formState.value.suitRange, // 范围指定 1全域通用 2拐点坐标
                         tg: formState.value.tg, // 地��动反应��特征周期
                         waterSoilErosion: formState.value.waterSoilErosion, // 水土腐蚀 0,1,2,3
@@ -954,7 +958,7 @@
                                 resetForm();
                                 geologyRockSoilRespList.value = [{}];
                                 if (route.query.status == 4) {
-                                    sessionStorage.setItem('reGetListData', true); 
+                                    sessionStorage.setItem('reGetListData', true);
                                 }
                                 router.push({
                                     path: '/geology/list',
@@ -974,7 +978,7 @@
                             .catch((e) => {});
                     }
                 } else {
-                    message.error('请完整输入岩土层厚度及承载力特征')
+                    message.error('请完整输入岩土层厚度及承载力特征');
                 }
             })
             .catch((e) => {

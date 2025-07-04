@@ -10,6 +10,7 @@
     margin-right: 12px;
 }
 .flex-horizontal{
+    position: relative;
     .file-components{
         display: flex;
         flex: 1;
@@ -44,6 +45,36 @@
                     display: block;
                 }
             }
+        }
+    }
+}
+.filePDF{
+    position: absolute;
+    bottom: 0px;
+    width: 170px;
+    display: flex;
+    align-items: center;
+    .close-file-item{
+        width: 14px;
+        height: 14px;
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        background: #fff;
+        border-radius: 100%;
+        display: none;
+        cursor: pointer;
+    }
+    span{
+        display: inline-block;
+        width: 150px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    &:hover{
+        .close-file-item{
+            display: block;
         }
     }
 }

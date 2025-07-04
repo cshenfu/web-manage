@@ -717,7 +717,6 @@
     };
     // 提交数据
     const submitData = async()=> {
-        const regex = /:443\/(.*?)\?/;
         // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         console.log('我就是看看',uploadImgEle.value.getData());
         let logo = uploadImgEle.value.getData()

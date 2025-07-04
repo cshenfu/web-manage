@@ -134,7 +134,7 @@
     import { message } from 'ant-design-vue';
     import { ref, onMounted, nextTick } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
-    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/index';
     import fileGroup from './components/geographyComponents/fileGroup.vue';
     import mitt from '@/utils/eventBus';
     import {
@@ -146,7 +146,7 @@
     } from '@/api/modules/geology.js';
     import { downLoadFile } from '../commonData';
     const geologyFile = ref(null);
-    const obsUpload = useObsUpload();
+    const obsUpload = useOssUpload();
     const acceptFileTypes = ref('.shp,.shx,.prj,.dbf,.xml,.sbx,.cpg,.sbn');
     // 高程ref
     const elevationFileGroupRef = ref(null);

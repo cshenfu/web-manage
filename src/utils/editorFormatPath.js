@@ -1,5 +1,5 @@
-import {useObsUpload} from '../components/obsClient/obsUpload';
-let obsUpload = useObsUpload();
+import { useOssUpload } from '@/components/ossClient/index';
+let obsUpload = useOssUpload();
 const editorFormatPath = (innerHtmls) => {
     // 富文本里面图片长路经转短路径
     if (!innerHtmls) {

@@ -313,7 +313,7 @@
     import { GEOLOGY_TABLE_LIST_CLOUMN } from './components/tableList.js';
     import { message, Upload } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
-    import { useObsUpload } from '../../../components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/index';
     import {
         submitFileGeology,
         getGeologyDetail,
