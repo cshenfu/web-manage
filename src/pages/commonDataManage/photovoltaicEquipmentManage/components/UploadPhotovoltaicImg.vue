@@ -53,7 +53,7 @@
     import uploadImg from '@/components/uploadImg/uploadImg.vue';
     import {uploadPvComponentImg,getPvComponentDetail} from '@/api/modules/commonDataManage'
     import {regexObsPath} from '@/utils/regular'
-    import {obsClientInfo} from '@/assets/js/static.js';
+    import {ossClientInfo} from '@/assets/js/static.js';
     const props = defineProps({
         upLoadImgFlg: {
             type: Boolean,
@@ -141,8 +141,8 @@
             let res  = await getPvComponentDetail(props.chooseDataId)
             if(res.code == 200){
                 let cCompeleteUrl,sCompeleteUrl
-                cCompeleteUrl = res.data.componentCharacteristicCurveDiagram?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${res.data.componentCharacteristicCurveDiagram}` :''
-                sCompeleteUrl = res.data.structuralDiagramComponents?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${res.data.structuralDiagramComponents}` :''
+                cCompeleteUrl = res.data.componentCharacteristicCurveDiagram?`https://${ossClientInfo.bucketname}.${ossClientInfo.endPointShort}${res.data.componentCharacteristicCurveDiagram}` :''
+                sCompeleteUrl = res.data.structuralDiagramComponents?`https://${ossClientInfo.bucketname}.${ossClientInfo.endPointShort}${res.data.structuralDiagramComponents}` :''
                 if(cCompeleteUrl){
 
                     uploadPhotovoltaicImg.value.updateFileData([cCompeleteUrl]);

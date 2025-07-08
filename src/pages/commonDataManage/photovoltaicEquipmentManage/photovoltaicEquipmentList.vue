@@ -63,7 +63,7 @@ import UploadPhotovoltaicImg from './components/UploadPhotovoltaicImg.vue';
 import {getPvComponentList,deletePvComponent} from '@/api/modules/commonDataManage'
 import { message, Upload } from 'ant-design-vue';
 import {getTempDownloadUrl} from '@/api/modules/public';
-import {obsClientInfo} from '@/assets/js/static.js';
+import {ossClientInfo} from '@/assets/js/static.js';
 import dayjs from 'dayjs';
 const router = useRouter();
 const route = useRoute();
@@ -113,8 +113,8 @@ const getTableData = async(val)=> {
         if(res.code ==200 && res.data.list?.length ) {
             dataList.value = res.data?.list.map((item,index)=> {
                 let cCompeleteUrl,sCompeleteUrl
-                cCompeleteUrl = item.componentCharacteristicCurveDiagram?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.componentCharacteristicCurveDiagram}` :''
-                sCompeleteUrl = item.structuralDiagramComponents?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${item.structuralDiagramComponents}` :''
+                cCompeleteUrl = item.componentCharacteristicCurveDiagram?`https://${ossClientInfo.bucketname}.${ossClientInfo.endPointShort}${item.componentCharacteristicCurveDiagram}` :''
+                sCompeleteUrl = item.structuralDiagramComponents?`https://${ossClientInfo.bucketname}.${ossClientInfo.endPointShort}${item.structuralDiagramComponents}` :''
                return {
                     ...item,
                     'createTime':item.createTime?dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') : '--',

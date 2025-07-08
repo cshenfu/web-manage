@@ -289,7 +289,6 @@
         uploadPvProjectGeoFile,
     } from '@/api/modules/lightProject/project';
     import { getTempDownloadUrl } from '@/api/modules/public';
-    import { obsClientInfo } from '@/assets/js/static';
     import Upload from '@/components/upload/Upload.vue';
     const props = defineProps({
         activeKey: {

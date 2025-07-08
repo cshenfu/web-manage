@@ -146,7 +146,7 @@
         WORKING_CONDITION_TABLE_LIST_CLOUMN
     } from './photovoltaicEquipment';
     import {getPvComponentDetail} from '@/api/modules/commonDataManage';
-    import {obsClientInfo} from '@/assets/js/static.js';
+    import {ossClientInfo} from '@/assets/js/static.js';
     const route = useRoute();
     const loading = ref(false);
     const devicePowerInfo = ref({
@@ -171,7 +171,7 @@
     });
     // 图片路径拼接
     const getImgUrl= (val)=>{
-        let cCompeleteUrl= val?`https://${obsClientInfo.bucketname}.${obsClientInfo.endPointShort}${val}` :''
+        let cCompeleteUrl= val?`https://${ossClientInfo.bucketname}.${ossClientInfo.endPointShort}${val}` :''
         return cCompeleteUrl
     }
     // 获取详情
