@@ -221,8 +221,10 @@
                     </div>
                 </a-tab-pane>
                 <a-tab-pane :key="2" tab="计算设置">
-                <calculation-settings :activeModel="projectBaseInfo.powerRunWay"></calculation-settings>
-            </a-tab-pane>
+                    <calculation-settings
+                        :activeModel="projectBaseInfo.powerRunWay"
+                    ></calculation-settings>
+                </a-tab-pane>
             </a-tabs>
             <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
@@ -377,7 +379,13 @@
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
-                window.open(res.data, '_blank');
+                // window.open(res.data, '_blank');
+                const link = document.createElement('a');
+                link.href = res.data;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
         } catch (err) {}
     };

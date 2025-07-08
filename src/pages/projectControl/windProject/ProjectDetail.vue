@@ -483,7 +483,9 @@
                     ></EditTable>
                 </a-tab-pane>
                 <a-tab-pane :key="4" tab="计算设置">
-                    <calculation-settings :activeModel="projectBaseInfo.powerRunWay"></calculation-settings>
+                    <calculation-settings
+                        :activeModel="projectBaseInfo.powerRunWay"
+                    ></calculation-settings>
                 </a-tab-pane>
             </a-tabs>
 
@@ -502,7 +504,7 @@
     import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
-    import {  getTempDownloadUrl } from '@/api/modules/public';
+    import { getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
     const route = useRoute();
     const activeKey = ref('1');
@@ -1261,7 +1263,14 @@
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
-                window.open(res.data, '_blank');
+                // window.open(res.data, '_blank');
+                // / 使用以下代码强制下载
+                const link = document.createElement('a');
+                link.href = res.data;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
         } catch (err) {}
     };

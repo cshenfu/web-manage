@@ -5,60 +5,93 @@
             <a-tabs v-model:activeKey="activeKey">
                 <a-tab-pane key="1" tab="项目基本信息">
                     <div class="content-body">
-                <a-row>
-                    <a-col :span="8">
-                        <span>项目编号</span>
-                        <p>{{projectBaseInfo.projectCode || '--'}}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目名称</span>
-                        <p style="padding-right: 24px;">{{projectBaseInfo.projectName || '--'}}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>状态</span>
-                        <p>{{projectBaseInfo.projectStatusStr || '--'}}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目区域</span>
-                        <p>
-                            <span style="color: #363b4d;">{{projectBaseInfo.provinceName ? projectBaseInfo.provinceName : '--'}}</span>
-                            <span style="color: #363b4d;" v-if="projectBaseInfo.cityName">{{'/' + projectBaseInfo.cityName}}</span>
-                            <span style="color: #363b4d;" v-if="projectBaseInfo.districtName">{{'/' + projectBaseInfo.districtName}}</span>
-                        </p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>规划总容量/本期容量</span>
-                        <p>{{(projectBaseInfo.totalProjectCapacity || '--') + ' / ' +( projectBaseInfo.currentProjectCapacity || '--')}}</p>
-                    </a-col>
-                    <a-col :span="8">
-                        <span>项目类型</span>
-                        <p>{{projectBaseInfo.itemTypeStr || '--'}}</p>
-                    </a-col>
-                </a-row>
-                <a-row>
-                    <a-col :span="24">
-                        <span>场区地形</span>
-                        <p>--</p>
-                        <!-- <p>山地</p> -->
-                        <div class="file-list">
-                            <div class="file-list-imgs">
-                                <a-image style="width: 50px;height:50px;font-size: 12px;" v-for="(m,childIndex) in projectBuildCondition.terrainFiles" :src="m.obsPath" :key="childIndex"></a-image>
-                            </div>
-                        </div>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>场区坐标</span>
-                        <template v-if="projectBuildCondition.coordinateFile?.objectKey">
-                            <p><a href="javascript:;" @click="downLoadFile(projectBuildCondition.coordinateFile.objectKey)">{{ projectBuildCondition.coordinateFile.filename }}</a> </p>
-                        </template>
-                        <p v-html="formatCoordinate( projectBaseInfo.coordinate )" v-else></p>
-                    </a-col>
-                    <a-col :span="24">
-                        <span>储能系统</span>
-                        <p>{{ projectBaseInfo.energyStorageSystem || '暂无' }}</p>
-                    </a-col>
-                </a-row>
-            </div>
+                        <a-row>
+                            <a-col :span="8">
+                                <span>项目编号</span>
+                                <p>{{ projectBaseInfo.projectCode || '--' }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目名称</span>
+                                <p style="padding-right: 24px">{{
+                                    projectBaseInfo.projectName || '--'
+                                }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>状态</span>
+                                <p>{{ projectBaseInfo.projectStatusStr || '--' }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目区域</span>
+                                <p>
+                                    <span style="color: #363b4d">{{
+                                        projectBaseInfo.provinceName
+                                            ? projectBaseInfo.provinceName
+                                            : '--'
+                                    }}</span>
+                                    <span style="color: #363b4d" v-if="projectBaseInfo.cityName">{{
+                                        '/' + projectBaseInfo.cityName
+                                    }}</span>
+                                    <span
+                                        style="color: #363b4d"
+                                        v-if="projectBaseInfo.districtName"
+                                        >{{ '/' + projectBaseInfo.districtName }}</span
+                                    >
+                                </p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>规划总容量/本期容量</span>
+                                <p>{{
+                                    (projectBaseInfo.totalProjectCapacity || '--') +
+                                    ' / ' +
+                                    (projectBaseInfo.currentProjectCapacity || '--')
+                                }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>项目类型</span>
+                                <p>{{ projectBaseInfo.itemTypeStr || '--' }}</p>
+                            </a-col>
+                        </a-row>
+                        <a-row>
+                            <a-col :span="24">
+                                <span>场区地形</span>
+                                <p>--</p>
+                                <!-- <p>山地</p> -->
+                                <div class="file-list">
+                                    <div class="file-list-imgs">
+                                        <a-image
+                                            style="width: 50px; height: 50px; font-size: 12px"
+                                            v-for="(
+                                                m, childIndex
+                                            ) in projectBuildCondition.terrainFiles"
+                                            :src="m.obsPath"
+                                            :key="childIndex"
+                                        ></a-image>
+                                    </div>
+                                </div>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>场区坐标</span>
+                                <template v-if="projectBuildCondition.coordinateFile?.objectKey">
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition.coordinateFile.objectKey,
+                                                )
+                                            "
+                                            >{{ projectBuildCondition.coordinateFile.filename }}</a
+                                        >
+                                    </p>
+                                </template>
+                                <p v-html="formatCoordinate(projectBaseInfo.coordinate)" v-else></p>
+                            </a-col>
+                            <a-col :span="24">
+                                <span>储能系统</span>
+                                <p>{{ projectBaseInfo.energyStorageSystem || '暂无' }}</p>
+                            </a-col>
+                        </a-row>
+                    </div>
                 </a-tab-pane>
                 <a-tab-pane key="2" tab="项目投资设置" force-render>
                     <EditTable :columns="columns" :dataSource="dataSource"></EditTable>
@@ -73,7 +106,7 @@
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 项目投资设置
             </h4> -->
-            
+
             <!-- <h4 class="content-title">
                 <img src="../../assets/img/user/detail-title.png" alt="" />
                 主要操作日志
@@ -87,13 +120,13 @@
 </style>
 <script setup>
     import { reactive, ref, onMounted } from 'vue';
-    import {useRoute} from 'vue-router';
+    import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
     import EditTable from '../components/editTable/EditTable.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
-    import {getTempDownloadUrl} from '@/api/modules/public';
-    import {getTowerImg} from '../projectList'
+    import { getTempDownloadUrl } from '@/api/modules/public';
+    import { getTowerImg } from '../projectList';
     const route = useRoute();
     const activeKey = ref('1');
 
@@ -212,7 +245,7 @@
             unit: '%',
             default: 5,
             price: null,
-        }
+        },
     ]);
     // 表头常量
     const columns = reactive([
@@ -254,62 +287,68 @@
         preferDeviceCodes: '', // 倾向使用风机
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
-        itemTypeStr:'' //项目类型
-    })
+        itemTypeStr: '', //项目类型
+    });
     // 项目建设条件
     const projectBuildCondition = ref({
         terrainFiles: [], // 地形现场图片
-        coordinateFile:[], // 场区坐标
-
-    })
+        coordinateFile: [], // 场区坐标
+    });
     // 当前项目
     const currentProject = ref();
     // 操作日志数据
-    const operationLogs = ref([])
+    const operationLogs = ref([]);
     onMounted(() => {
-        if (sessionStorage.getItem('currentProject')){
-            currentProject.value = JSON.parse(sessionStorage.getItem('currentProject'))
+        if (sessionStorage.getItem('currentProject')) {
+            currentProject.value = JSON.parse(sessionStorage.getItem('currentProject'));
         }
-        if(route.query.id) {
+        if (route.query.id) {
             getDetailInfo();
         }
-    })
+    });
     // 根据字段名称查找对应的index
     const getIndex = (dataIndex) => {
         const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
         return index;
     };
     const getDetailInfo = () => {
-        getProjectDetail(
-                route.query.id
-            ).then((res) => {
-                // console.log(res);
-                if (res.code == 200) {
-                    currentProject.value = res.data.companyDetailInfo;
-                    projectBaseInfo.value = Object.assign(projectBaseInfo.value, res.data.projectBaseInfo, {})
-                    projectBuildCondition.value = Object.assign(projectBuildCondition.value, res.data.projectBuildCondition, {})
-                    // 项目投资设置
-                    dataSource.value.map(ele => {
-                        let result = res.data.projectInvestmentSetup[ele.dataIndex]
-                        ele.price = result || result== 0 ? result : 0;
-                    })
-                    operationLogs.value = res.data.operationLogs;
+        getProjectDetail(route.query.id).then((res) => {
+            // console.log(res);
+            if (res.code == 200) {
+                currentProject.value = res.data.companyDetailInfo;
+                projectBaseInfo.value = Object.assign(
+                    projectBaseInfo.value,
+                    res.data.projectBaseInfo,
+                    {},
+                );
+                projectBuildCondition.value = Object.assign(
+                    projectBuildCondition.value,
+                    res.data.projectBuildCondition,
+                    {},
+                );
+                // 项目投资设置
+                dataSource.value.map((ele) => {
+                    let result = res.data.projectInvestmentSetup[ele.dataIndex];
+                    ele.price = result || result == 0 ? result : 0;
+                });
+                operationLogs.value = res.data.operationLogs;
 
-                    projectBuildCondition.value.terrainFiles && projectBuildCondition.value.terrainFiles.forEach(async(item) => {
-                            let path = await getTowerImg(item.objectKey)
-                            item.obsPath = path
-                    })
-                    projectBuildCondition.value.windTowerDataFiles && projectBuildCondition.value.windTowerDataFiles.forEach(item => {
-                        item.attachments.forEach(async(m) => {
-                            let path = await getTowerImg(m.objectKey)
-                            m.obsPath = path
-                        })
-                    })
-                    // console.log('数据呢',projectBuildCondition.value.terrainFiles);
-
-                }
-            })
-    }
+                projectBuildCondition.value.terrainFiles &&
+                    projectBuildCondition.value.terrainFiles.forEach(async (item) => {
+                        let path = await getTowerImg(item.objectKey);
+                        item.obsPath = path;
+                    });
+                projectBuildCondition.value.windTowerDataFiles &&
+                    projectBuildCondition.value.windTowerDataFiles.forEach((item) => {
+                        item.attachments.forEach(async (m) => {
+                            let path = await getTowerImg(m.objectKey);
+                            m.obsPath = path;
+                        });
+                    });
+                // console.log('数据呢',projectBuildCondition.value.terrainFiles);
+            }
+        });
+    };
     // 场区坐标、风机坐标格式转换
     const formatCoordinate = (data) => {
         if (data && JSON.parse(data).length > 0) {
@@ -318,34 +357,41 @@
             JSON.parse(data).forEach((item) => {
                 if (item.regionCode && !regionCode[item.regionCode]) {
                     regionCode[item.regionCode] = 1;
-                    let lastIndex = str.lastIndexOf('、');  
-                    if (lastIndex !== -1) {  
-                        str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;  
-                    }  
-                    str += '<span style="display:block;margin: 10px 0">第 '+ item.regionCode + ' 场区</span>'
+                    let lastIndex = str.lastIndexOf('、');
+                    if (lastIndex !== -1) {
+                        str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;
+                    }
+                    str +=
+                        '<span style="display:block;margin: 10px 0">第 ' +
+                        item.regionCode +
+                        ' 场区</span>';
                 }
-                str += `${item.longitude}，${item.latitude}、`
-            })
-            let lastIndex = str.lastIndexOf('、');  
-            if (lastIndex !== -1) {  
-                str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;  
-            }  
+                str += `${item.longitude}，${item.latitude}、`;
+            });
+            let lastIndex = str.lastIndexOf('、');
+            if (lastIndex !== -1) {
+                str = lastIndex === str.length - 1 ? str.slice(0, -1) : str;
+            }
             return str;
         } else {
-            return '暂无'
+            return '暂无';
         }
-    }
+    };
     // 下载文件
-    const downLoadFile = async(path) => {
-        let data = `objectKey=${path}`
+    const downLoadFile = async (path) => {
+        let data = `objectKey=${path}`;
         // console.log('下载文件',data);
         try {
-            let res = await getTempDownloadUrl(data)
-            if(res.code ===200 && res.data) {
-                window.open(res.data,'_blank')
+            let res = await getTempDownloadUrl(data);
+            if (res.code === 200 && res.data) {
+                // window.open(res.data,'_blank')
+                const link = document.createElement('a');
+                link.href = res.data;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
-        }catch(err) {
-
-        }
-    }
+        } catch (err) {}
+    };
 </script>

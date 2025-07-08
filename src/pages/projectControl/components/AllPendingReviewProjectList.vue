@@ -326,11 +326,7 @@
     };
     // word下载
     const download = (val, type) => {
-        if (type == 1) {
-            val.reportObjectKey && window.open(val.reportObjectKey);
-        } else if (type == 2) {
-            val.pdfReportObjectKey && window.open(val.pdfReportObjectKey);
-        } else if (type == 3) {
+      if (type == 3) {
             // 资源下载显示弹窗
             currentSelectData.value = val;
             downloadReportEvent(val);
