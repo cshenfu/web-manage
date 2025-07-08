@@ -460,13 +460,7 @@
     // 下载
     const downFilePath = (val) => {
         if (!val) return;
-        // window.open(val)
-        const link = document.createElement('a');
-        link.href =val;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        window.open(val)
     };
     onBeforeMount(() => {
         initDetail();

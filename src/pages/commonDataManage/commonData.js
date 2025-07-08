@@ -137,26 +137,14 @@ const changeEditorUrl = (type, obj) => {
 // 下载文件
 const downLoadFile = async (path) => {
     if (path.startsWith('https://')) {
-        // window.open(path);
-        const link = document.createElement('a');
-        link.href = res.data;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        window.open(path);
         return;
     }
     let data = `objectKey=${path}`;
     try {
         let res = await getTempDownloadUrl(data);
         if (res.code === 200 && res.data) {
-            // window.open(res.data, '_blank');
-            const link = document.createElement('a');
-            link.href = res.data;
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            window.open(res.data, '_blank');
         }
     } catch (err) {}
 };
