@@ -567,7 +567,13 @@
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
-                window.open(res.data, '_blank');
+                // window.open(res.data, '_blank');
+                const link = document.createElement('a');
+                link.href = res.data;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
         } catch (err) {}
     };

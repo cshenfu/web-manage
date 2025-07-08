@@ -71,15 +71,27 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>主要山体植被</span>
-                                <p>{{ projectBaseInfo.surfaceVegetationStr?projectBaseInfo.surfaceVegetationStr :'无' }}</p>
+                                <p>{{
+                                    projectBaseInfo.surfaceVegetationStr
+                                        ? projectBaseInfo.surfaceVegetationStr
+                                        : '无'
+                                }}</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>倾向使用光伏组件</span>
-                                <p >{{ projectBaseInfo.preferPvModule?.length > 0 ? projectBaseInfo.preferPvModule :'无' }}</p>
+                                <p>{{
+                                    projectBaseInfo.preferPvModule?.length > 0
+                                        ? projectBaseInfo.preferPvModule
+                                        : '无'
+                                }}</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>倾向使用逆变器</span>
-                                <p >{{ projectBaseInfo.preferTendInverter?.length > 0 ? projectBaseInfo.preferTendInverter :'无' }}</p>
+                                <p>{{
+                                    projectBaseInfo.preferTendInverter?.length > 0
+                                        ? projectBaseInfo.preferTendInverter
+                                        : '无'
+                                }}</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>升压站坐标</span>
@@ -94,7 +106,13 @@
                             </a-col>
                             <a-col :span="24">
                                 <span>地形现场照片</span>
-                                <div class="file-list" v-if="projectBuildCondition.terrainFiles&&projectBuildCondition.terrainFiles.length > 0">
+                                <div
+                                    class="file-list"
+                                    v-if="
+                                        projectBuildCondition.terrainFiles &&
+                                        projectBuildCondition.terrainFiles.length > 0
+                                    "
+                                >
                                     <div class="file-list-imgs">
                                         <a-image
                                             style="width: 50px; height: 50px; font-size: 12px"
@@ -112,7 +130,7 @@
                             </a-col>
                         </a-row>
                     </div>
-                    </a-tab-pane>
+                </a-tab-pane>
                 <a-tab-pane key="2" tab="项目建设条件" force-render>
                     <div class="content-body">
                         <a-row>
@@ -353,7 +371,7 @@
                             </a-col>
                         </a-row>
                     </div>
-                    </a-tab-pane>
+                </a-tab-pane>
                 <a-tab-pane key="3" tab="项目投资设置">
                     <EditTable :columns="columns" :dataSource="dataSource">
                         <!-- <template #name="{record}">
@@ -375,18 +393,16 @@
     @import '../ProjectDetail.scss';
 </style>
 <script setup>
-    import { reactive, ref, onMounted,computed} from 'vue';
+    import { reactive, ref, onMounted, computed } from 'vue';
     import { useRoute } from 'vue-router';
     import Information from '../../userList/detail/components/Information.vue';
     import EditTable from '../components/editTable/EditTable.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getLightProjectDetail } from '@/api/modules/lightProject/project';
-    import {getTempDownloadUrl } from '@/api/modules/public';
+    import { getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
     const route = useRoute();
-    const tableData = ref([
-
-    ]);
+    const tableData = ref([]);
     const activeKey = ref('1');
     const computedRowSpan = (data, key) => {
         const rowSpanData = Array(data.length).fill(1);
@@ -404,7 +420,7 @@
 
         return rowSpanData;
     };
-    const rangYear = ref(1)
+    const rangYear = ref(1);
     const warrantyOutFixX1Y1 = () => {
         return `修理费（质保期外${rangYear.value + 1}-${
             Math.ceil((25 - rangYear.value) / 2) + rangYear.value
@@ -817,8 +833,12 @@
                     res.data.info,
                     {},
                 );
-                projectBaseInfo.value.preferPvModule = JSON.parse(projectBaseInfo.value.preferPvModule)
-                projectBaseInfo.value.preferTendInverter = JSON.parse(projectBaseInfo.value.preferTendInverter)
+                projectBaseInfo.value.preferPvModule = JSON.parse(
+                    projectBaseInfo.value.preferPvModule,
+                );
+                projectBaseInfo.value.preferTendInverter = JSON.parse(
+                    projectBaseInfo.value.preferTendInverter,
+                );
                 projectBuildCondition.value = Object.assign(
                     projectBuildCondition.value,
                     res.data.projectBuildCondition,
@@ -831,21 +851,21 @@
                         item.obsPath = path;
                     });
 
-                rangYear.value = res.data.projectInvestmentSetup?.deviceWarranty
+                rangYear.value = res.data.projectInvestmentSetup?.deviceWarranty;
                 // 项目投资设置
                 dataSource.value.forEach((ele) => {
-                    if(ele.dataIndex == 'warrantyOutFixX1Y1'){
-                        ele.name = warrantyOutFixX1Y1()
+                    if (ele.dataIndex == 'warrantyOutFixX1Y1') {
+                        ele.name = warrantyOutFixX1Y1();
                     }
-                    if(ele.dataIndex == 'warrantyOutFixX2X25'){
-                        ele.name = warrantyOutFixX1Y1()
+                    if (ele.dataIndex == 'warrantyOutFixX2X25') {
+                        ele.name = warrantyOutFixX1Y1();
                     }
-                    if(res.data.projectInvestmentSetup) {
+                    if (res.data.projectInvestmentSetup) {
                         ele.price = res.data.projectInvestmentSetup[ele.dataIndex];
                     }
                 });
                 // console.log(dataSource.value,'--数据呢---',rangYear.value);
-                
+
                 operationLogs.value = res.data.operationLogs;
                 // console.log('数据呢', projectBuildCondition.value);
             }
@@ -901,7 +921,13 @@
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
-                window.open(res.data, '_blank');
+                // window.open(res.data, '_blank');
+                const link = document.createElement('a');
+                link.href = res.data;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
         } catch (err) {}
     };
