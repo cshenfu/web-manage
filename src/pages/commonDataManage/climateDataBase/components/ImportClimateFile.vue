@@ -222,13 +222,7 @@ const  baseStaticFn = async(params,type)=> {
 }
 // 下载模版
 const downTemplate = ()=> {
-    // window.open(templateUrl[dataType.value])
-    const link = document.createElement('a');
-            link.href = templateUrl[dataType.value];
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+    window.open(templateUrl[dataType.value])
 }
 onBeforeMount(() => {
 });
