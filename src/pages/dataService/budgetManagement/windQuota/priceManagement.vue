@@ -11,7 +11,36 @@
             ref="treeListRef"
             :customFieldNames="fieldNames"
             @getChooseSelectKey="getChooseSelectKey"
-        ></tree-list>
+        >
+            <!-- 自定义右键菜单 -->
+            <template #contextMenu="{ dataRef }">
+                <a-menu class="context-menu" :style="contextMenuStyle">
+                    <template v-if="dataRef.level === 1">
+                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
+                            添加子类
+                        </a-menu-item>
+                    </template>
+                    <template v-else>
+                        <a-menu-item key="edit" @click="handleMenuClick('edit', dataRef)">
+                            编辑名称
+                        </a-menu-item>
+                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
+                            添加子类
+                        </a-menu-item>
+                        <a-menu-item key="addFixed" @click="handleMenuClick('addFixed', dataRef)">
+                            添加单价
+                        </a-menu-item>
+                        <a-menu-item
+                            key="delete"
+                            danger
+                            @click="handleMenuClick('delete', dataRef)"
+                        >
+                            删除
+                        </a-menu-item>
+                    </template>
+                </a-menu>
+            </template>
+        </tree-list>
         <div class="right-content">
             <budget-list-search-bar
                 ref="budgetSearchRef"
@@ -77,6 +106,8 @@
         PRICE_BASE_INFO,
         TEMPLATE_LINK,
         INV_LISTHEADER,
+        buildNodeMap,
+        getParentHierarchyOptimized,
     } from '../budget';
     import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
     import ImportFileModal from '../components/ImportFileModal.vue';
@@ -109,6 +140,34 @@
     const leftSelect = ref({}); // 左侧选中的数
     const cloumnFlag = ref(''); // 右侧表格计算标志
     const refreshKey = ref(0); // 假刷新
+    // 右键菜单相关
+    const contextMenuStyle = ref({
+        left: '0px',
+        top: '0px',
+    });
+    // 处理菜单点击
+    const handleMenuClick = (key, dataRef) => {
+        console.log('我就是看看', key, 'dataRef', dataRef);
+
+        switch (key) {
+            case 'edit':
+                const data = [...dataSource.value]
+                let nodeMap= buildNodeMap(data); // 构建映射
+                let hhh = getParentHierarchyOptimized(nodeMap, dataRef.id);
+                console.log('我就是看看-----', hhh);
+                message.info(`编辑节点: ${dataRef.title}`);
+                break;
+            case 'addChild':
+                message.info(`添加子类到: ${dataRef.title}`);
+                break;
+            case 'addFixed':
+                message.info(`添加定额到: ${dataRef.title}`);
+                break;
+            case 'delete':
+                message.info(`删除节点: ${dataRef.title}`);
+                break;
+        }
+    };
     // 表头模块配置
     const HEADER_MODULES = {
         base: GENERAL_TABLE_HEADER,

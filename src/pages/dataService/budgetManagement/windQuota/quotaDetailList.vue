@@ -11,7 +11,35 @@
             ref="treeListRef"
             @getChooseSelectKey="getChooseSelectKey"
             :customFieldNames="fieldNames"
-        ></tree-list>
+        >
+            <template #contextMenu="{ dataRef }">
+                <a-menu class="context-menu" :style="contextMenuStyle">
+                    <template v-if="dataRef.level === 1">
+                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
+                            添加子类
+                        </a-menu-item>
+                    </template>
+                    <template v-else>
+                        <a-menu-item key="edit" @click="handleMenuClick('edit', dataRef)">
+                            编辑名称
+                        </a-menu-item>
+                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
+                            添加子类
+                        </a-menu-item>
+                        <a-menu-item key="addFixed" @click="handleMenuClick('addFixed', dataRef)">
+                            添加定额
+                        </a-menu-item>
+                        <a-menu-item
+                            key="delete"
+                            danger
+                            @click="handleMenuClick('delete', dataRef)"
+                        >
+                            删除
+                        </a-menu-item>
+                    </template>
+                </a-menu>
+            </template>
+        </tree-list>
         <div class="right-content">
             <budget-list-search-bar
                 ref="budgetSearchRef"
@@ -73,7 +101,12 @@
     import { useRoute, useRouter } from 'vue-router';
     import TreeList from '../components/TreeList.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import { QUOTA_DETAIL_CLOUMN, QUOTA_BASE_INFO, QUOTA_LIST_HEADER,TEMPLATE_LINK } from '../budget';
+    import {
+        QUOTA_DETAIL_CLOUMN,
+        QUOTA_BASE_INFO,
+        QUOTA_LIST_HEADER,
+        TEMPLATE_LINK,
+    } from '../budget';
     import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
     import ImportFileModal from '../components/ImportFileModal.vue';
     import CheckBaseInfo from '../components/CheckBaseInfo.vue';
@@ -107,6 +140,30 @@
         pageSize: 10,
         total: 0,
     });
+    // 右键菜单相关
+    const contextMenuStyle = ref({
+        left: '0px',
+        top: '0px',
+    });
+    // 处理菜单点击
+    const handleMenuClick = (key, dataRef) => {
+        console.log('我就是看看', key, 'dataRef', dataRef);
+
+        switch (key) {
+            case 'edit':
+                message.info(`编辑节点: ${dataRef.title}`);
+                break;
+            case 'addChild':
+                message.info(`添加子类到: ${dataRef.title}`);
+                break;
+            case 'addFixed':
+                message.info(`添加定额到: ${dataRef.title}`);
+                break;
+            case 'delete':
+                message.info(`删除节点: ${dataRef.title}`);
+                break;
+        }
+    };
     const getChooseSelectKey = (val) => {
         console.log('获取选中的值', val);
         leftSelect.value = { ...val };

@@ -189,7 +189,7 @@
                     res = await getHailList(params)
                     break;
             }
-            if(res.data.list?.length  > 0) {
+            if(res.data?.list?.length  > 0) {
                 tableData.value = res.data.list
                 page.value.total = res.data.total
             }else {
