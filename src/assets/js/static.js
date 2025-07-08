@@ -466,8 +466,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
     },
 ];
 // pdfview插件配置文件
-const pdfViewConfigurationPath =
-    `https://whln-prod-public.${ossClientInfo.endPointShort}/configuration/viewer.properties`;
+const pdfViewConfigurationPath = `https://whln-prod-public.${ossClientInfo.endPointShort}/configuration/viewer.properties`;
 export {
     fileIconList,
     menumData,

@@ -282,23 +282,20 @@
                 : [...USER_EQUIPMENT_TABLE_LIST_CLOUMN, ...EQUIPMENT_TABLE_LIST_CLOUMN];
         return arr;
     });
-    const currentData = ref(null)
+    const currentData = ref(null);
     // 导出wtg文件
     const exportWtgFileFn = async (val) => {
         try {
             let res = await exportWtgFile(val.id);
-            const url = window.URL.createObjectURL(
-                new Blob([res]),
-            );
+            const url = window.URL.createObjectURL(new Blob([res]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `${val.deviceModel}.wtg`); 
+            link.setAttribute('download', `${val.deviceModel}.wtg`);
             document.body.appendChild(link);
             link.click();
             window.URL.revokeObjectURL(url);
             document.body.removeChild(link);
-        } catch (err) {
-        }
+        } catch (err) {}
     };
     // 导入文件
     const importFile = () => {

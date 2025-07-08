@@ -65,7 +65,7 @@
                                 href="javascript:;"
                                 @click.stop="
                                     downLoadFile(
-                                        `https://whln.${ossClientInfo.endPointShort}/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx`
+                                       `https://whln.${ossClientInfo.endPointShort}/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx`
                                     )
                                 "
                                 >下载导入模板.xlsx</a
