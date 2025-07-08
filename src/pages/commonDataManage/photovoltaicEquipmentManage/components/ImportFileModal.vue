@@ -75,16 +75,17 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 
     import { useRoute, useRouter } from 'vue-router';
-    import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
+    import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import { message, Upload } from 'ant-design-vue';
     import { importModuleDevice } from '@/api/modules/commonDataManage.js';
+    import { ossClientInfo } from '@/assets/js/static';
     const props = defineProps({
         importFileFlg: {
             type: Boolean,
             default: false,
         },
     });
-    const emits = defineEmits(['updateList','update:importFileFlg']);
+    const emits = defineEmits(['updateList', 'update:importFileFlg']);
     const openTipsImportFileModal = ref(props.importFileFlg);
     watch(
         () => props.importFileFlg,
@@ -114,7 +115,7 @@
     // 删除文件
     const delFile = (index) => {
         fileList.value.splice(index, 1);
-        problemList.value = []
+        problemList.value = [];
     };
     const handleChange = (info) => {
         if (info.file.status == 'uploading') {
@@ -138,17 +139,19 @@
                 formData.append('file', fileList.value[0].originFileObj);
                 importModuleDevice(formData)
                     .then((res) => {
-                        if(res.code ==200){
-                            const failureNames = Object.keys(res.data.failureNames)
-                            let flag = failureNames.length === 0 && res.data.failureNames.constructor === Object;
+                        if (res.code == 200) {
+                            const failureNames = Object.keys(res.data.failureNames);
+                            let flag =
+                                failureNames.length === 0 &&
+                                res.data.failureNames.constructor === Object;
                             if (flag) {
                                 problemList.value = [];
                                 fileList.value = [];
                                 message.success('操作成功！');
                                 emits('updateList');
-                                emits('update:importFileFlg',false);
+                                emits('update:importFileFlg', false);
                             } else {
-                                problemList.value = showFileErrorInfo(res.data.failureNames)
+                                problemList.value = showFileErrorInfo(res.data.failureNames);
                             }
                         }
                     })
@@ -165,7 +168,7 @@
             fileList.value = [];
             isShowRequire.value = false;
             emits('updateList');
-            emits('update:importFileFlg',false);
+            emits('update:importFileFlg', false);
         }
     };
     const showFileErrorInfo = (obj) => {
@@ -182,7 +185,7 @@
             }
         }
         let result = Object.values(countMap);
-        return result
+        return result;
     };
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
@@ -191,7 +194,9 @@
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     const downloadFile = (path) => {
-        let url = path?path:'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E5%85%89%E4%BC%8F%E7%BB%84%E4%BB%B6%E6%A8%A1%E7%89%88.xlsx'
+        let url = path
+            ? path
+            : `https://whln-prod-public.${ossClientInfo.endPointShort}/template/%E5%85%89%E4%BC%8F%E7%BB%84%E4%BB%B6%E6%A8%A1%E7%89%88.xlsx`;
         url && window.open(url);
     };
 
@@ -274,7 +279,7 @@
             font-size: 12px;
             color: #363b4d;
             line-height: 14px;
-            cursor: pointer
+            cursor: pointer;
         }
     }
 </style>

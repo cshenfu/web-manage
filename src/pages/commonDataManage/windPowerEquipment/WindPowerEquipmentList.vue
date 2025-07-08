@@ -161,7 +161,7 @@
                     <span
                         @click="
                             downloadFile(
-                                'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%BD%95%E5%85%A5%E6%A8%A1%E6%9D%BF-2025-05-26.xlsx',
+                                `https://whln-prod-public.${ossClientInfo.endPointShort}/template/%E9%A3%8E%E6%9C%BA%E8%AE%BE%E5%A4%87%E5%BD%95%E5%85%A5%E6%A8%A1%E6%9D%BF-2025-05-26.xlsx`
                             )
                         "
                         >下载模板
@@ -236,6 +236,7 @@
     import WindPowerEquipmentListSearchBar from './components/WindPowerEquipmentListSearchBar.vue';
     import TableList from '../../../components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
+    import { ossClientInfo } from '@/assets/js/static';
     import {
         EQUIPMENT_TABLE_LIST_CLOUMN,
         USER_EQUIPMENT_TABLE_LIST_CLOUMN,

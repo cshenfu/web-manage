@@ -48,6 +48,7 @@ import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import { message, Upload } from 'ant-design-vue';
 import mitt from '@/utils/eventBus';
 import  {importClimateData} from '@/api/modules/commonDataManage'
+import { ossClientInfo } from '@/assets/js/static';
 import {
     batchImportDryRain,
     batchImportTemperature,
@@ -72,15 +73,15 @@ watch(() => props.importFileFlg, (val) => {
 const dataType = ref(1);
 const plainOptions = PLAIN_OPTIONS;
 const templateUrl = {
-    1: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雷暴模版.xlsx',
-    2: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-酸雨模版.xlsx',
-    3: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-温度模版.xlsx',
-    4: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-风压模版.xlsx',
-    5: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-雪压模版.xlsx',
-    6: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-降水量模版.xlsx',
-    7: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-沙尘模版.xlsx',
-    8: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-风速模版.xlsx',
-    9: 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/template/气候数据-冰雹模版.xlsx',
+    1: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-雷暴模版.xlsx`,
+    2: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-酸雨模版.xlsx`,
+    3: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-温度模版.xlsx`,
+    4: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-风压模版.xlsx`,
+    5: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-雪压模版.xlsx`,
+    6: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-降水量模版.xlsx`,
+    7: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-沙尘模版.xlsx`,
+    8: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-风速模版.xlsx`,
+    9: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/气候数据-冰雹模版.xlsx`,
 }
 const fileList = ref([]);
 const isShowRequire = ref(false);

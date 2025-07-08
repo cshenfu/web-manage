@@ -406,23 +406,8 @@ const menumData = {
     dataServiceData,
     systemSettingsData,
 };
-// const obsClientInfo = {
-//   'ak': 'YGSPIDOSBOOSQOT8HKBV',
-//   'sk': 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx',
-//   'bucketname': 'henry-test1',
-//   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
-// }
 // 天地图Key
 const tdKey = '429657aadca28e2e467243852a0b388d';
-const obsClientInfo = {
-    ak: 'WOGGKSOY0GZHUPNQIRFI',
-    sk: 'DqvvV3kRrrK6aESxZQWabO45ufXuOkdz7B3iYB2W',
-    bucketname: process.env.NODE_ENV == 'production' ? 'whln-prod-public' : 'whln-public',
-    privateBucketname: process.env.NODE_ENV == 'production' ? 'whln-prod-private' : 'whln',
-    // 'bucketname': 'whln-public',
-    endPoint: 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    endPointShort: 'obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-};
 console.log(process.env.NODE_ENV, '----环境');
 
 // 阿里云--地址
@@ -431,6 +416,7 @@ const ossClientInfo = {
     bucketname: process.env.NODE_ENV == 'production' ? 'whln-prod-public' : 'whln-test-public',
     privateBucketname:
         process.env.NODE_ENV == 'production' ? 'whln-prod-private' : 'whln-test-private',
+    endPointShort: 'oss-cn-beijing.aliyuncs.com',
 };
 // 所有的套餐服务
 const ALL_SERVICE_TYPE_OPTIONS = [
@@ -481,12 +467,11 @@ const ALL_SERVICE_TYPE_OPTIONS = [
 ];
 // pdfview插件配置文件
 const pdfViewConfigurationPath =
-    'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
+    `https://whln-prod-public.${ossClientInfo.endPointShort}/configuration/viewer.properties`;
 export {
     fileIconList,
     menumData,
     headMenuData,
-    obsClientInfo,
     tdKey,
     ALL_SERVICE_TYPE_OPTIONS,
     pdfViewConfigurationPath,

@@ -56,7 +56,6 @@
 
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
-    import { obsClientInfo } from '@/assets/js/static.js';
     const loginFormRef = ref(null);
     /**
      * 登录信息
@@ -109,24 +108,6 @@
                     sessionStorage.setItem('refreshToken', data.data.refreshToken)
                     sessionStorage.setItem('userId', data.data.userId)
                     sessionStorage.setItem('username', loginForm.username)
-                    getCertificate().then(res => {
-                        if (res && res.code == 200) {
-                            // const infos = {
-                            //         ak: res.data.access,
-                            //         sk: res.data.secret,
-                            //         securityToken: res.data.securityToken,
-                            //         endPoint: obsClientInfo.endPoint,
-                            //         expiresAt: res.data.expiresAt
-                            //     };
-                                const infos = {
-                                    ak: obsClientInfo.ak,
-                                    sk: obsClientInfo.sk,
-                                    securityToken: '',
-                                    endPoint: obsClientInfo.endPoint
-                                };
-                            sessionStorage.setItem('obsInfo', JSON.stringify(infos));
-                        }
-                    })
                     router.push({
                         path: '/',
                     });

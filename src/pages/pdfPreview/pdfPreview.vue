@@ -3,7 +3,6 @@
     // import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
-    import {  pdfViewConfigurationPath } from '@/assets/js/static.js';
     import { getTempDownloadUrl } from '@/api/modules/public';
     const props = reactive({
         width: '100%',
