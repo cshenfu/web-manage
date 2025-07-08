@@ -31,7 +31,7 @@
     import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
     import { Boot } from '@wangeditor/editor';
     import { ref, shallowRef, onMounted, onBeforeUnmount, watch, nextTick, reactive } from 'vue';
-    import { useOssUpload } from '../../components/ossClient/index';
+    import { useOssUpload } from '@/components/ossClient/index';
 
     const props = defineProps({
         id: {
