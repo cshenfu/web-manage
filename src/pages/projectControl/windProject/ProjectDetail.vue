@@ -1279,14 +1279,14 @@
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
-                // window.open(res.data, '_blank');
+                window.open(res.data, '_blank');
                 // / 使用以下代码强制下载
-                const link = document.createElement('a');
-                link.href = res.data;
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                // const link = document.createElement('a');
+                // link.href = res.data;
+                // link.style.display = 'none';
+                // document.body.appendChild(link);
+                // link.click();
+                // document.body.removeChild(link);
             }
         } catch (err) {}
     };
