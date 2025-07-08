@@ -13,11 +13,12 @@
                             <a-dropdown :trigger="['contextmenu']">
                                 <span>{{ title }}</span>
                                 <template #overlay>
-                                    <a-menu
+                                    <slot name="contextMenu" :dataRef="dataRef"></slot>
+                                    <!-- <a-menu
                                         class="context-menu"
                                         :style="contextMenuStyle"
                                     >
-                                        <template v-if="dataRef.level === 0">
+                                        <template v-if="dataRef.level === 1">
                                             <a-menu-item
                                                 key="addChild"
                                                 @click="handleMenuClick('addChild', dataRef)"
@@ -52,7 +53,7 @@
                                                 删除
                                             </a-menu-item>
                                         </template>
-                                    </a-menu>
+                                    </a-menu> -->
                                 </template>
                             </a-dropdown>
                         </template>
