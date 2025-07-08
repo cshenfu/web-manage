@@ -233,6 +233,45 @@ const TEMPLATE_LINK = {
         quota: `https://whln-prod-public.${ossClientInfo.endPointShort}/template/%E5%AE%9A%E9%A2%9D%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx`,
     },
 };
+/**
+ * 预处理树形数据，构建id到节点的映射（优化查询性能）
+ * @param {Array} treeData - 原始树形数据
+ * @returns {Map} - key为节点id，value为节点对象的Map
+ */
+const  buildNodeMap = (treeData)=> {
+    const nodeMap = new Map();
+    // 递归遍历所有节点，存入Map
+    function traverse(nodes) {
+      if (!nodes || !Array.isArray(nodes)) return;
+      for (const node of nodes) {
+        nodeMap.set(node.id, node); 
+        traverse(node.children); 
+      }
+    }
+    traverse(treeData);
+    return nodeMap;
+  }
+  
+  /**
+   * 根据选中的id和预处理的nodeMap，快速获取所有父级层级关系
+   * @param {Map} nodeMap - 预处理的id→节点映射
+   * @param {number} selectedId - 选中的节点id
+   * @returns {Array} - 从根节点到选中节点的父级数组（按层级从高到低）
+   */
+const  getParentHierarchyOptimized=(nodeMap, selectedId)=> {
+    const hierarchy = [];
+    let currentNode = nodeMap.get(selectedId);
+
+    if (!currentNode) return hierarchy;
+    while (currentNode) {
+      hierarchy.unshift({ 
+        ...currentNode
+      });
+      currentNode = currentNode.parentId !== null ? nodeMap.get(currentNode.parentId) : null;
+    }
+  
+    return hierarchy;
+  }
 export {
     WIND_BUDGET_HEADER,
     PERSON_PRICE_TABLE_HEADER,
@@ -246,4 +285,6 @@ export {
     TEMPLATE_LINK,
     COMMON_PRICE_HEADER,
     QUOTA_LIST_HEADER,
+    buildNodeMap,
+    getParentHierarchyOptimized
 };

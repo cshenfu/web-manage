@@ -106,6 +106,8 @@
         PRICE_BASE_INFO,
         TEMPLATE_LINK,
         INV_LISTHEADER,
+        buildNodeMap,
+        getParentHierarchyOptimized,
     } from '../budget';
     import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
     import ImportFileModal from '../components/ImportFileModal.vue';
@@ -149,6 +151,10 @@
 
         switch (key) {
             case 'edit':
+                const data = [...dataSource.value]
+                let nodeMap= buildNodeMap(data); // 构建映射
+                let hhh = getParentHierarchyOptimized(nodeMap, dataRef.id);
+                console.log('我就是看看-----', hhh);
                 message.info(`编辑节点: ${dataRef.title}`);
                 break;
             case 'addChild':
