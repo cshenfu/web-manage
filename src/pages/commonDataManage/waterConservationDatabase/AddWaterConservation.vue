@@ -145,10 +145,9 @@
     import Ckeditor from '@/components/editor/Editor.vue';
     import { addGrid, checkPointsExcel,getGridDetail,updateGrid } from '@/api/modules/commonDataManage';
     import { message } from 'ant-design-vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import {processRichText,changeEditorUrl} from '../commonData'
+    import { useOssUpload } from '@/components/ossClient/index';
     const waterConservationLink = ref(null)
-    const obsUpload = useObsUpload();
+    const obsUpload = useOssUpload();
     const route = useRoute();
 
     const router = useRouter();
@@ -238,8 +237,6 @@
         waterConservationFormRef.value
             .validate()
             .then(async () => {
-                // Todo 处理富文本数据
-                let handleData = changeEditorUrl(needHandleField, formState);
                 let data = {
                     rangeType: selectData.value.code.length, // 选择地址范围
                     status: 2,
@@ -251,7 +248,6 @@
                     parentId: selectData.value.code.length >=2 ?selectData.value.code[selectData.value.code.length - 2]:0,
                     powerGridCurrentFiles: []
                 };
-                const regex = /:443\/(.*?)\?/;
                 if(data.suitRange == 2) {
                     data.powerGridCurrentFiles.push(...formState.rangeFile)
                 }
@@ -304,16 +300,6 @@
     const checkRequire = (vla, name) => {
         waterConservationFormRef.value.validateFields([name]);
     };
-    // 转化富文本中的url
-    // const changeEditorUrl = () => {
-    //     let data = {...formState};
-    //     needHandleField.forEach((item) => {
-    //        if(formState[item]){
-    //         data[item] = processRichText(formState[item]);
-    //        }
-    //     });
-    //     return data
-    // };
     // 初始化详情
     const initDetail = async () => {
         const res = await getGridDetail(route.query.id)

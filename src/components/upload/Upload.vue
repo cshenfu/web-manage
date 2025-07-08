@@ -101,7 +101,7 @@
     } from 'vue';
     import { message, Upload } from 'ant-design-vue';
     import { fileIconList } from '@/assets/js/static.js';
-    import { useObsUpload } from '../obsClient/obsUpload';
+    import {useOssUpload} from '../ossClient/index'
     const props = defineProps({
         multiple: {
             type: Boolean,
@@ -231,7 +231,7 @@
         //     console.log(pair[0] + ', ' + pair[1]);
         // }
         if (props.isImmediatelyUpload) {
-            let obsUpload = useObsUpload();
+            let obsUpload = useOssUpload();
             processSelf.value = obsUpload.processSize;
             fileList.value.forEach((item) => {
                 console.log(item);

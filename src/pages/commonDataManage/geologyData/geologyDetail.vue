@@ -15,12 +15,12 @@
                     <p>
                         <template v-if="params.addressCode">
                             {{ params.addressCode.provinceName }}
-                            <template v-if="params.addressCode.cityName"> / {{
-                                params.addressCode.cityName
-                            }}</template>
-                            <template v-if="params.addressCode.districtName"> / {{
-                                params.addressCode.districtName
-                            }}</template>
+                            <template v-if="params.addressCode.cityName">
+                                / {{ params.addressCode.cityName }}</template
+                            >
+                            <template v-if="params.addressCode.districtName">
+                                / {{ params.addressCode.districtName }}</template
+                            >
                         </template>
                         <template v-else>
                             {{ params.affiliationCodeName }}
@@ -69,13 +69,13 @@
                 <a-col :span="24">
                     <span>地形图</span>
                     <p>
-                        <template v-if=" filterFile(1, params.geologyFileRespList).length > 0">
+                        <template v-if="filterFile(1, params.geologyFileRespList).length > 0">
                             <a
-                            @click="goJump(item.filePath)"
-                            href="javascript:;"
-                            v-for="item in filterFile(1, params.geologyFileRespList)"
-                            >{{ item.fileName }}</a
-                        >
+                                @click="goJump(item.filePath)"
+                                href="javascript:;"
+                                v-for="item in filterFile(1, params.geologyFileRespList)"
+                                >{{ item.fileName }}</a
+                            >
                         </template>
                         <span v-else>--</span>
                     </p>
@@ -85,13 +85,13 @@
                 <a-col :span="24">
                     <span>粗糙度</span>
                     <p>
-                        <template v-if=" filterFile(2, params.geologyFileRespList).length > 0">
+                        <template v-if="filterFile(2, params.geologyFileRespList).length > 0">
                             <a
-                            @click="goJump(item.filePath)"
-                            href="javascript:;"
-                            v-for="item in filterFile(2, params.geologyFileRespList)"
-                            >{{ item.fileName }}</a
-                        >
+                                @click="goJump(item.filePath)"
+                                href="javascript:;"
+                                v-for="item in filterFile(2, params.geologyFileRespList)"
+                                >{{ item.fileName }}</a
+                            >
                         </template>
                         <span v-else>--</span>
                     </p>
@@ -149,7 +149,8 @@
                             : params.waterSoilErosion == 1
                               ? '弱腐蚀'
                               : params.waterSoilErosion == 2
-                              ? '强腐蚀' : ''
+                                ? '强腐蚀'
+                                : ''
                     }}</p>
                 </a-col>
                 <a-col :span="8">
@@ -158,23 +159,23 @@
                 </a-col>
                 <a-col :span="8">
                     <span>地下水埋深(m)</span>
-                    <p>{{ params.groundwaterDepth? params.groundwaterDepth: '--' }}</p>
+                    <p>{{ params.groundwaterDepth ? params.groundwaterDepth : '--' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>冻土深度(m)</span>
-                    <p>{{ params.permafrostDepth?params.permafrostDepth:'--' }}</p>
+                    <p>{{ params.permafrostDepth ? params.permafrostDepth : '--' }}</p>
                 </a-col>
                 <a-col :span="8">
                     <span>洪水水位(m)</span>
-                    <p>{{ params.floodWaterLevel?params.floodWaterLevel: '--' }}</p>
+                    <p>{{ params.floodWaterLevel ? params.floodWaterLevel : '--' }}</p>
                 </a-col>
                 <a-col :span="24">
                     <span>持力层描述</span>
-                    <div style="line-height: 1.8;" v-html="params.bearingStratumInfo"></div>
+                    <div style="line-height: 1.8" v-html="params.bearingStratumInfo"></div>
                 </a-col>
             </a-row>
         </div>
-      
+
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             场地条件信息
@@ -207,20 +208,12 @@
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             结论
         </h4>
-        <editorEle
-            :dataHtml="params.conclusion"
-            class="text-field"
-            :readOnly="true"
-        ></editorEle>
+        <editorEle :dataHtml="params.conclusion" class="text-field" :readOnly="true"></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             评价
         </h4>
-        <editorEle
-            :dataHtml="params.evaluation"
-            class="text-field"
-            :readOnly="true"
-        ></editorEle>
+        <editorEle :dataHtml="params.evaluation" class="text-field" :readOnly="true"></editorEle>
         <h4 class="content-title">
             <img src="../../../assets/img/user/detail-title.png" alt="" />
             主要日志
@@ -236,7 +229,7 @@
     import { useRoute } from 'vue-router';
     import { getGeologyDetail } from '@/api/modules/geology.js';
     import { editorFormatPath, editorFormatFullPath } from '@/utils/editorFormatPath';
-    import {downLoadFile} from '../commonData';
+    import { downLoadFile } from '../commonData';
     const route = useRoute();
     const params = ref({
         affiliationCodeName: '', // 所属区域name
@@ -288,7 +281,7 @@
         10: 'Ⅹ',
         11: 'Ⅺ',
         12: 'Ⅻ',
-    }
+    };
     onMounted(() => {
         onInitGeologyDetail();
     });
@@ -298,7 +291,7 @@
             getGeologyDetail(route.query.id).then((res) => {
                 if (res.code == 200) {
                     // 回显数据
-                    const originResData = {...res.data};
+                    const originResData = { ...res.data };
                     // 处理富文本字段后台返回null，前端会报错情况
                     originResData.regionalGeologyConditionEvaluation = '';
                     originResData.regionalGeologyInfo = '';
@@ -308,34 +301,24 @@
                     originResData.bearingStratumInfo = '';
 
                     params.value = Object.assign(params.value, originResData);
-                    // 富文本内容处理
-                    editorFormatFullPath(res.data.regionalGeologyConditionEvaluation ? res.data.regionalGeologyConditionEvaluation : '').then(
-                        (result) => {
-                            params.value.regionalGeologyConditionEvaluation = result;
-                        },
-                    );
-                    editorFormatFullPath(res.data.regionalGeologyInfo ? res.data.regionalGeologyInfo : '').then((result) => {
-                        params.value.regionalGeologyInfo = result;
-                    });
-                    editorFormatFullPath(res.data.regionalHydrologyInfo ? res.data.regionalHydrologyInfo : '').then((result) => {
-                        params.value.regionalHydrologyInfo = result;
-                    });
-                    // editorFormatFullPath(res.data.conclusionEvaluation ? res.data.conclusionEvaluation : '').then((result) => {
-                    //     params.value.conclusionEvaluation = result;
-                    // });
-                    editorFormatFullPath(res.data.conclusion ? res.data.conclusion : '').then((result) => {
-                        params.value.conclusion = result;
-                    });
-                    editorFormatFullPath(res.data.evaluation ? res.data.evaluation : '').then((result) => {
-                        params.value.evaluation = result;
-                    });
-                    editorFormatFullPath(res.data.bearingStratumInfo ? res.data.bearingStratumInfo : '').then((result) => {
-                        params.value.bearingStratumInfo = result;
-                    });
-                    
+                    params.value.regionalGeologyConditionEvaluation = res.data
+                        .regionalGeologyConditionEvaluation
+                        ? res.data.regionalGeologyConditionEvaluation
+                        : '';
+                    params.value.regionalGeologyInfo = res.data.regionalGeologyInfo
+                        ? res.data.regionalGeologyInfo
+                        : '';
+                    params.value.regionalHydrologyInfo = res.data.regionalHydrologyInfo
+                        ? res.data.regionalHydrologyInfo
+                        : '';
+                    params.value.conclusion = res.data.conclusion ? res.data.conclusion : '';
+                    params.value.evaluation = res.data.evaluation ? res.data.evaluation : '';
+                    params.value.bearingStratumInfo = res.data.bearingStratumInfo
+                        ? res.data.bearingStratumInfo
+                        : '';
                 }
             });
-            console.log('数据详情',params.value);
+            console.log('数据详情', params.value);
         }
     };
     // 过滤文件
@@ -345,7 +328,7 @@
     };
     // 跳转链接
     const goJump = (path) => {
-        if(path) downLoadFile(path)
+        if (path) downLoadFile(path);
     };
 </script>
 <style scoped lang="scss">

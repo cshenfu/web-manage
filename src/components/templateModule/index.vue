@@ -31,7 +31,7 @@
     import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
     import { Boot } from '@wangeditor/editor';
     import { ref, shallowRef, onMounted, onBeforeUnmount, watch, nextTick, reactive } from 'vue';
-    import { useObsUpLoadFile } from '../../components/obsClient/obsUpload';
+    import { useOssUpload } from '../../components/ossClient/index';
 
     const props = defineProps({
         id: {
@@ -167,7 +167,7 @@
 
     const uploadImage = async (file) => {
         return new Promise(async (resolve, reject) => {
-            let aa = useObsUpLoadFile();
+            let aa = useOssUpload();
             await aa.uploadFile(file);
             resolve(aa.urlPath.value);
         });

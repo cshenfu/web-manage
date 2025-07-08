@@ -54,9 +54,6 @@
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import { getCertificate } from '@/api/modules/public';
-    import ObsClient from 'esdk-obs-browserjs';
-    import { obsClientInfo } from '@/assets/js/static';
     import { message, Result, Upload } from 'ant-design-vue';
     import {
         checkPdfEncryption,
@@ -129,57 +126,7 @@
     };
     // 下载文件
     const downLoadFile = async (path) => {
-        const formatPath = path.split(':443/')[1].split('?')[0];
-        let obsClient = null;
-        await getCertificate().then((res) => {
-            if (res && res.data) {
-                const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
-                    endPoint: obsClientInfo.endPoint,
-                };
-                obsClient = new ObsClient({
-                    access_key_id: infos['ak'], // ak
-                    secret_access_key: infos['sk'], // sk
-                    security_token: infos['securityToken'],
-                    server: infos['endPoint'], // endPoint
-                });
-                // console.log(obsClientInfo);
-            }
-        });
-        let url = await getFileUrl(decodeURIComponent(formatPath), obsClient);
-        window.open(url);
-    };
-    // 获取文件的url
-    const getFileUrl = async (filePath, obsClient) => {
-        return new Promise((resolve, reject) => {
-            obsClient.getObject(
-                {
-                    Bucket: obsClientInfo.privateBucketname,
-                    Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                    SaveByType: 'file',
-                },
-                function (err, result) {
-                    if (err) {
-                        console.error('Error-->' + err);
-                    } else {
-                        console.log('Status-->', result.InterfaceResult);
-                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl);
-                        } else {
-                            console.log('Status-->', result.InterfaceResult);
-                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                                resolve(result.InterfaceResult.Content.SignedUrl);
-                            } else {
-                            }
-                        }
-                    }
-                },
-            );
-        }).then((res) => {
-            return res;
-        });
+        window.open(path);
     };
     // 替换所有报告
     const replaceAllFile= ()=> {

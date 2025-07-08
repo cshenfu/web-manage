@@ -606,8 +606,6 @@
         // console.log(uploadImgEle.value.fileList);
         // console.log('Received values of form: ', values);
         // console.log('formState: ', formState);
-        const regex = /:443\/(.*?)\?/;
-        const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
         let [provinceCode, cityCode, districtCode] = [...formState.value.address.areaCode];
         let {
             accountManagerName,
@@ -638,7 +636,6 @@
             parentId,
             companyName,
             companyProfile,
-            logo: (matchResult && matchResult[1]) || '',
             useType,
             systemContact,
         };

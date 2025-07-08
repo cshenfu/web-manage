@@ -502,12 +502,8 @@
     import CalculationSettings from '../components/CalculationSettings.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getProjectDetail } from '@/api/modules/projectManage';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { getCertificate, getTempDownloadUrl } from '@/api/modules/public';
+    import {  getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
-    import ObsClient from 'esdk-obs-browserjs';
-    import { obsClientInfo } from '@/assets/js/static';
-    let obsUpload = useObsUpload();
     const route = useRoute();
     const activeKey = ref('1');
 
@@ -1278,63 +1274,11 @@
     // 下载文件
     const downLoadFile = async (path) => {
         let data = `objectKey=${path}`;
-        console.log('下载文件', data);
         try {
             let res = await getTempDownloadUrl(data);
             if (res.code === 200 && res.data) {
                 window.open(res.data, '_blank');
             }
         } catch (err) {}
-        // let obsClient
-        // await getCertificate().then((res) => {
-        //     if (res && res.data) {
-        //         const infos = {
-        //             ak: res.data.access,
-        //             sk: res.data.secret,
-        //             securityToken: res.data.securityToken,
-        //             endPoint: obsClientInfo.endPoint,
-        //         }
-        //         obsClient = new ObsClient({
-        //             access_key_id: infos['ak'], // ak
-        //             secret_access_key: infos['sk'], // sk
-        //             security_token: infos['securityToken'],
-        //             server: infos['endPoint'], // endPoint
-        //         });
-        //         console.log(obsClientInfo);
-        //     }
-        // })
-        // let url = await getFileUrl(decodeURIComponent(path),obsClient);
-        // window.open(url);
-    };
-    // 获取文件的url
-    const getFileUrl = async (filePath, obsClient) => {
-        return new Promise((resolve, reject) => {
-            obsClient.getObject(
-                {
-                    // Bucket:'whln',
-                    Bucket: obsClientInfo.privateBucketname,
-                    Key: filePath ? `${filePath}` : objectname.value, // 路径+文件名
-                    SaveByType: 'file',
-                },
-                function (err, result) {
-                    if (err) {
-                        console.error('Error-->' + err);
-                    } else {
-                        console.log('Status-->', result.InterfaceResult);
-                        if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                            resolve(result.InterfaceResult.Content.SignedUrl);
-                        } else {
-                            console.log('Status-->', result.InterfaceResult);
-                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                                resolve(result.InterfaceResult.Content.SignedUrl);
-                            } else {
-                            }
-                        }
-                    }
-                },
-            );
-        }).then((res) => {
-            return res;
-        });
     };
 </script>

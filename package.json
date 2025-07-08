@@ -22,6 +22,7 @@
     "@icon-park/vue-next": "^1.4.2",
     "@vueuse/core": "^10.7.2",
     "@wangeditor/editor-for-vue": "^5.1.12",
+    "ali-oss": "^6.23.0",
     "ant-design-vue": "^4.0.7",
     "axios": "^1.6.1",
     "dayjs": "^1.11.10",

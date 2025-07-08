@@ -329,9 +329,6 @@
         replaceReport,
         replaceReportFileAgain,
     } from '@/api/modules/projectManage';
-    import { getCertificate } from '@/api/modules/public';
-    import ObsClient from 'esdk-obs-browserjs';
-    import { obsClientInfo } from '@/assets/js/static';
     import AdjustDataModal from './AdjustDataModal.vue';
     import {FILE_MAP_TYPE} from '../projectList.js'
     import DownResourceManagement from './DownResourceManagement.vue';

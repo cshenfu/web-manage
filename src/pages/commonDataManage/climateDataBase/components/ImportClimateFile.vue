@@ -47,7 +47,7 @@ import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '../../../../components/tipsDialog/TipsModal.vue';
 import { message, Upload } from 'ant-design-vue';
 import mitt from '@/utils/eventBus';
-import  {useObsUpload } from '@/components/obsClient/obsUpload'
+import { useOssUpload } from '../../components/ossClient/index';
 import  {importClimateData} from '@/api/modules/commonDataManage'
 import {
     batchImportDryRain,

@@ -381,10 +381,8 @@
     import EditTable from '../components/editTable/EditTable.vue';
     import ProjectLog from '../components/Log/Log.vue';
     import { getLightProjectDetail } from '@/api/modules/lightProject/project';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { getCertificate, getTempDownloadUrl } from '@/api/modules/public';
+    import {getTempDownloadUrl } from '@/api/modules/public';
     import { getTowerImg } from '../projectList';
-    let obsUpload = useObsUpload();
     const route = useRoute();
     const tableData = ref([
 

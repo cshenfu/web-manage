@@ -80,10 +80,9 @@
     import Ckeditor from '@/components/editor/Editor.vue';
     import { addSolarEnergy,getSolarEnergyDetail,updateSolarEnergy } from '@/api/modules/sourceData/sloarManage';
     import { message } from 'ant-design-vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import {processRichText,changeEditorUrl} from '../../commonData'
+    import { useOssUpload } from '@/components/ossClient/index';
     const currentPowerLink = ref(null)
-    const obsUpload = useObsUpload();
+    const obsUpload = useOssUpload();
     const route = useRoute();
 
     const router = useRouter();
@@ -147,7 +146,6 @@
                 }else {
                     data.affiliationCode = selectData.value.code[selectData.value.code.length - 1]
                 }
-                const regex = /:443\/(.*?)\?/;
                 if( formState.filePath&&formState.filePath.length) {
                     data.img.fileName = formState.filePath[0]['fileName']
                     data.img.filePath = formState.filePath[0]['filePath']
