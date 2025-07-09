@@ -238,40 +238,105 @@ const TEMPLATE_LINK = {
  * @param {Array} treeData - 原始树形数据
  * @returns {Map} - key为节点id，value为节点对象的Map
  */
-const  buildNodeMap = (treeData)=> {
+const buildNodeMap = (treeData) => {
     const nodeMap = new Map();
     // 递归遍历所有节点，存入Map
     function traverse(nodes) {
-      if (!nodes || !Array.isArray(nodes)) return;
-      for (const node of nodes) {
-        nodeMap.set(node.id, node); 
-        traverse(node.children); 
-      }
+        if (!nodes || !Array.isArray(nodes)) return;
+        for (const node of nodes) {
+            nodeMap.set(node.id, node);
+            traverse(node.children);
+        }
     }
     traverse(treeData);
     return nodeMap;
-  }
-  
-  /**
-   * 根据选中的id和预处理的nodeMap，快速获取所有父级层级关系
-   * @param {Map} nodeMap - 预处理的id→节点映射
-   * @param {number} selectedId - 选中的节点id
-   * @returns {Array} - 从根节点到选中节点的父级数组（按层级从高到低）
-   */
-const  getParentHierarchyOptimized=(nodeMap, selectedId)=> {
+};
+
+/**
+ * 根据选中的id和预处理的nodeMap，快速获取所有父级层级关系
+ * @param {Map} nodeMap - 预处理的id→节点映射
+ * @param {number} selectedId - 选中的节点id
+ * @returns {Array} - 从根节点到选中节点的父级数组（按层级从高到低）
+ */
+const getParentHierarchyOptimized = (nodeMap, selectedId) => {
     const hierarchy = [];
     let currentNode = nodeMap.get(selectedId);
 
     if (!currentNode) return hierarchy;
     while (currentNode) {
-      hierarchy.unshift({ 
-        ...currentNode
-      });
-      currentNode = currentNode.parentId !== null ? nodeMap.get(currentNode.parentId) : null;
+        hierarchy.unshift({
+            ...currentNode,
+        });
+        currentNode = currentNode.parentId !== null ? nodeMap.get(currentNode.parentId) : null;
     }
-  
+
     return hierarchy;
-  }
+};
+// 单位
+const UNIT_OPTIONS = [
+    { label: 'm', value: 'm' },
+    { label: 'm²', value: 'm²' },
+    { label: 'm³', value: 'm³' },
+    { label: '台班', value: '台班' },
+    { label: '台', value: '台' },
+    { label: '工日', value: '工日' },
+    { label: '工时', value: '工时' },
+    { label: 't', value: 't' },
+    { label: 'kg', value: 'kg' },
+    { label: 'kWh', value: 'kWh' },
+    { label: '件', value: '件' },
+    { label: '副', value: '副' },
+    { label: '张', value: '张' },
+    { label: '元', value: '元' },
+];
+
+// 新增人工单价
+const LABOR_UNIT_PRICE = [
+    {
+        title: '编号',
+        dataIndex: 'code',
+        placeholder: '请输入编号',
+        required: true,
+        formTypes: 'input',
+        width: 120,
+    },
+
+    {
+        title: '名称',
+        dataIndex: 'name',
+        placeholder: '请输入名称',
+        required: true,
+        formTypes: 'input',
+        width: 120,
+    },
+    {
+        title: '型号',
+        dataIndex: 'model',
+        placeholder: '请输入型号',
+        required: true,
+        formTypes: 'input',
+        width: 120,
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+        placeholder: '请选择单位',
+        required: true,
+        formTypes: 'select',
+        options: [...UNIT_OPTIONS],
+        width: 120,
+    },
+    {
+        title: '单价（元）',
+        dataIndex: 'price',
+        placeholder: '请输入单价',
+        required: true,
+        formTypes: 'input',
+        width: 120,
+    },
+
+];
+
 export {
     WIND_BUDGET_HEADER,
     PERSON_PRICE_TABLE_HEADER,
@@ -286,5 +351,6 @@ export {
     COMMON_PRICE_HEADER,
     QUOTA_LIST_HEADER,
     buildNodeMap,
-    getParentHierarchyOptimized
+    getParentHierarchyOptimized,
+    LABOR_UNIT_PRICE
 };

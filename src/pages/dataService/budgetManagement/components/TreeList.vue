@@ -8,6 +8,7 @@
                     :tree-data="normalizedData" 
                     :defaultExpandedKeys="defaultExpandedKeys"
                     @expand="expandTree"
+                    @rightClick="rightClick"
                     @select="onSelect">
                         <template #title="{ title, dataRef }">
                             <a-dropdown :trigger="['contextmenu']">
@@ -120,7 +121,9 @@
     //  需要其他的值时候，就传e,
       emits('getChooseSelectKey',e)
     };
-
+    // 右击
+    const rightClick =(e)=> {        
+    }
     // 右键菜单相关
     const contextMenuStyle = ref({
         left: '0px',
@@ -202,16 +205,6 @@
         padding: 0 4px;
     }
 
-    .context-menu {
-        border: 1px solid #e8e8e8;
-        // background: #fff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        border-radius: 4px;
-    }
-
-    .context-menu :deep(*) {
-        user-select: none;
-    }
 
     /* 防止文本选中 */
     .node-title {

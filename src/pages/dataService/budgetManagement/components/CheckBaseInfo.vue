@@ -1,54 +1,66 @@
 <template>
-    <div class="quota-detail">
-        <div class="header">
-            <div class="title">
-                <span class="code">{{ quotaData?.parentUnitPriceCode }}</span>
-                <span class="name">{{ quotaData?.parentUnitPriceName }}</span>
-            </div>
-            <a-tabs v-model:activeKey="activeTab" @change="emit('tab-change', $event)">
-                <!-- 动态渲染清单标签 -->
-                <a-tab-pane
-                    v-if="visibleTabs.some((t) => t.key === 'list')"
-                    key="list"
-                    tab="清单信息"
-                >
-                    <slot name="list-tab" />
-                </a-tab-pane>
+    <a-drawer
+        v-model:open="open"
+        :width="900"
+        class="custom-class"
+        root-class-name="root-class-name"
+        :root-style="{ color: 'blue' }"
+        style="color: red"
+        title="信息详情"
+        placement="right"
+        @after-open-change="afterOpenChange"
+    >
+        <div class="quota-detail">
+            <div class="header">
+                <div class="title">
+                    <span class="code">{{ quotaData?.parentUnitPriceCode }}</span>
+                    <span class="name">{{ quotaData?.parentUnitPriceName }}</span>
+                </div>
+                <a-tabs v-model:activeKey="activeTab" @change="emit('tab-change', $event)">
+                    <!-- 动态渲染清单标签 -->
+                    <a-tab-pane
+                        v-if="visibleTabs.some((t) => t.key === 'list')"
+                        key="list"
+                        tab="清单信息"
+                    >
+                        <slot name="list-tab" />
+                    </a-tab-pane>
 
-                <!-- 固定基本信息标签 -->
-                <a-tab-pane key="basic" tab="基本信息">
-                    <slot name="basic-tab" />
-                </a-tab-pane>
-            </a-tabs>
+                    <!-- 固定基本信息标签 -->
+                    <a-tab-pane key="basic" tab="基本信息">
+                        <slot name="basic-tab" />
+                    </a-tab-pane>
+                </a-tabs>
+            </div>
+            <!--清单信息  -->
+            <table-list
+                v-if="activeTab == 'list'"
+                class="user-table"
+                :loading="loading"
+                :tableData="tableData"
+                :tableColumn="tableColumn"
+                :isShowPage="false"
+            >
+            </table-list>
+            <template bordered size="small" v-if="activeTab == 'basic'">
+                <a-descriptions>
+                    <a-descriptions-item
+                        v-for="(item, index) in descriptionItems"
+                        :key="index"
+                        :label="item.label"
+                        :span="getItemSpan(item)"
+                    >
+                        <template v-if="item.isLongText">
+                            <div class="long-text">{{ formatContent(item) }}</div>
+                        </template>
+                        <template v-else>
+                            {{ formatContent(item) }}
+                        </template>
+                    </a-descriptions-item>
+                </a-descriptions>
+            </template>
         </div>
-        <!--清单信息  -->
-        <table-list
-            v-if="activeTab == 'list'"
-            class="user-table"
-            :loading="loading"
-            :tableData="tableData"
-            :tableColumn="tableColumn"
-            :isShowPage="false"
-        >
-        </table-list>
-        <template bordered size="small" v-if="activeTab == 'basic'">
-            <a-descriptions>
-                <a-descriptions-item
-                    v-for="(item, index) in descriptionItems"
-                    :key="index"
-                    :label="item.label"
-                    :span="getItemSpan(item)"
-                >
-                    <template v-if="item.isLongText">
-                        <div class="long-text">{{ formatContent(item) }}</div>
-                    </template>
-                    <template v-else>
-                        {{ formatContent(item) }}
-                    </template>
-                </a-descriptions-item>
-            </a-descriptions>
-        </template>
-    </div>
+    </a-drawer>
 </template>
 
 <script setup>
@@ -84,6 +96,7 @@
     });
     const emit = defineEmits(['tab-change']);
     const loading = ref(false);
+    const open = ref(true);
     // 当前激活的标签页
     const activeTab = ref(props.initialTab);
     // 标签页配置
@@ -145,9 +158,9 @@
 
 <style scoped lang="scss">
     .quota-detail {
-        margin: 60px 0;
-        background: #fff;
-        border-top: 1px solid #ccc;
+        // margin: 60px 0;
+        // background: #fff;
+        // border-top: 1px solid #ccc;
     }
 
     .header {
