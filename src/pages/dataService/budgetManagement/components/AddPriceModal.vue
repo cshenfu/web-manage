@@ -1,7 +1,7 @@
 <template>
     <div class="import-file-modal">
-        <tips-modal :width="'900px'" :showCancel="false" title="导入文件" :tipType="'success'" class="tip-content-modal"
-            :okText="'保存'" v-model:openTipsModal="openTipsImportFileModal" @handleChangeFileModal="handleChangeClose">
+        <tips-modal :width="'900px'" title="新增数据" :tipType="'success'" :okText="'保存'"
+            v-model:openTipsModal="openTipsImportFileModal" @handleChangeFileModal="handleChangeClose">
             <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <div class="adjust-data-content">
@@ -32,7 +32,11 @@
                         </template>
                         <template #bodyCell="{ column, record, index }">
                             <div class="cell-wrapper" :style="{ height: 'auto' }">
-                                <a-input :disabled="!column.required" v-if="column.formTypes === 'input'"
+                                <a-input :maxlength="column.maxlength" :disabled="column.isdisabled" v-if="column.formTypes === 'input'"
+                                    :placeholder="column.placeholder" v-model:value="record[column.dataIndex]" :class="{
+                                        'error-input': hasError(index, column.dataIndex),
+                                    }" />
+                                <a-input-number style="width: 130px" :min="column.min" :precision="column.precision"  :disabled="column.isdisabled" v-if="column.formTypes === 'inputNumber'"
                                     :placeholder="column.placeholder" v-model:value="record[column.dataIndex]" :class="{
                                         'error-input': hasError(index, column.dataIndex),
                                     }" />
@@ -69,6 +73,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
+import {ADD_CODE_OPTIONS} from '../budget'
 const props = defineProps({
     addPriceFlg: {
         type: Boolean,
@@ -89,16 +94,7 @@ const props = defineProps({
     },
 });
 const emits = defineEmits(['update:addPriceFlg']);
-const ADD_CODE_OPTIONS = [
-    {
-        label: '自动生成',
-        value: 1,
-    },
-    {
-        label: '手动填写',
-        value: 2,
-    },
-];
+
 const columnOperation = {
     title: '',
     width: 50,
@@ -134,7 +130,7 @@ const changeColumns = (val) => {
     if ((props.noRequiredArr && props.noRequiredArr.length > 0)) {
         addColumns.value.forEach((item) => {
             if (props.noRequiredArr.includes(item.dataIndex)) {
-                item.required = val == 1 ? false : true;
+                item.isdisabled = val == 1 ? true : false;
             }
 
         })
@@ -192,7 +188,7 @@ const handleAdd = () => {
     // if (!(errorState.value.errors.length > 0)) {
     //     addPriceData.value.dataInfo.push(dataIndexObject)
     // }
-    addPriceData.value.dataInfo.push({...dataIndexObject})
+    addPriceData.value.dataInfo.push({ ...dataIndexObject })
     let isHasOperation = addColumns.value.filter((item) => item.dataIndex === 'operationDelete');
     if (!isHasOperation.length) {
         addColumns.value.push(columnOperation);
@@ -201,7 +197,7 @@ const handleAdd = () => {
 const onDelete = (index) => {
     addPriceData.value.dataInfo.splice(index, 1);
     // 删除最后一项
-    if ( addPriceData.value.dataInfo.length === 1) {
+    if (addPriceData.value.dataInfo.length === 1) {
         addColumns.value.pop();
     }
 };
@@ -222,7 +218,7 @@ onBeforeMount(() => {
     addPriceData.value.selectPricetName = props.selectPricetName;
     addColumns.value = [...props.columns];
     dataIndexObject = Object.fromEntries(props.columns.map((col) => [col.dataIndex, null]));
-    addPriceData.value.dataInfo.push({...dataIndexObject})
+    addPriceData.value.dataInfo.push({ ...dataIndexObject })
 });
 onMounted(() => {
     // 初始化表格的表头
@@ -396,6 +392,9 @@ onMounted(() => {
 }
 
 .add-table {
+
+    overflow: hidden;
+
     :deep(.editable-add-btn) {
         cursor: pointer;
         float: right;
@@ -409,5 +408,10 @@ onMounted(() => {
             margin-right: 5px;
         }
     }
+
+    .del-cell {
+        cursor: pointer;
+    }
+
 }
 </style>
