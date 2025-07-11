@@ -1014,6 +1014,17 @@
         //     max: 10000,
         // },
     ]);
+    // 倾向轮毂高度>140m时，dataSource中删掉塔筒单价，替换混塔塔筒单价
+    const hunTower = {
+        name: '混塔塔筒单价',
+        dataIndex: 'mixTowerBarrelUnitPrice  ',
+        unit: '元/kW',
+        default: 800,
+        price: null,
+        min: 800,
+        max: 1200,
+        type: '设备相关',
+    };
     const computedRowSpan = (data, key) => {
         // console.log(data);
         const rowSpanData = Array(data.length).fill(1);
@@ -1154,6 +1165,11 @@
                     res.data.projectBuildCondition,
                     {},
                 );
+                // 大于140m，
+                
+                if (projectBaseInfo.value.preferHubHeight > 140) {
+                    dataSource.value.splice(1, 1, hunTower);
+                }
                 // 新增的升压站转换
                 projectBaseInfo.value.userBoosterStationAreaPoint = projectBaseInfo.value
                     .userBoosterStationAreaPoint

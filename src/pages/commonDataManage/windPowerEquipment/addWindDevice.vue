@@ -250,6 +250,26 @@
             <a-row :gutter="24">
                 <a-col :span="8">
                     <a-form-item
+                        label="发电机额定功率"
+                        name="ratedPowerOfGenerator"
+                        :rules="[
+                            {
+                                required: false,
+                                trigger: 'blur',
+                            },
+                        ]"
+                    >
+                        <a-input-number
+                            style="width: 100%"
+                            v-model:value="formState.ratedPowerOfGenerator"
+                            placeholder="请输入"
+                            addon-after="kW"
+                        >
+                        </a-input-number>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="8">
+                    <a-form-item
                         label="空气密度"
                         name="airDensity"
                         :rules="[
@@ -319,7 +339,25 @@
                 <img src="@/assets/img/user/detail-title.png" alt="" />
                 风机相关重量
             </h4>
-            <wind-weight :columns="WIND_WEIGHT" windType="weight" ref="windWeightRef"></wind-weight>
+            <wind-weight
+                :filedsData="REQUIRED_FIELDS"
+                :columns="WIND_WEIGHT"
+                windType="weight"
+                ref="windWeightRef"
+            ></wind-weight>
+            <!-- <Suspense>
+                <template #default>
+                    <wind-weight
+                        :filedsData="REQUIRED_FIELDS"
+                        :columns="WIND_WEIGHT"
+                        windType="weight"
+                        ref="windWeightRef"
+                    />
+                </template>
+                <template #fallback>
+                    <LoadingComponent />
+                </template>
+            </Suspense> -->
         </div>
         <!--  塔筒荷载-->
         <div class="add-wind-weight">
@@ -328,6 +366,14 @@
                 塔筒荷载
             </h4>
             <wind-weight :columns="LOAD_COLUMN" windType="load" ref="loadColumnRef"></wind-weight>
+            <!-- <Suspense>
+                <template #default>
+                    <wind-weight :columns="LOAD_COLUMN" windType="load" ref="loadColumnRef" />
+                </template>
+                <template #fallback>
+                    <LoadingComponent />
+                </template>
+            </Suspense> -->
         </div>
         <a-row>
             <a-col :span="24" style="text-align: center">
@@ -343,10 +389,19 @@
 </template>
 
 <script setup>
-    import { ref, reactive, onMounted, onBeforeUnmount, onUnmounted } from 'vue';
+    import {
+        ref,
+        reactive,
+        onMounted,
+        onBeforeUnmount,
+        defineAsyncComponent,
+        watch,
+        onBeforeMount,
+    } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import { message } from 'ant-design-vue';
-    import WindWeight from './components/WindWeight.vue';
+    import { message, Spin } from 'ant-design-vue';
+    // import WindWeight from './components/WindWeight.vue';
+    import LoadingComponent from './components/LoadingComponent';
     import {
         WIND_WEIGHT,
         LOAD_COLUMN,
@@ -354,6 +409,7 @@
         GENERATOR_TYPE,
         LOAD_TYPE_MAP,
         ICEOPTIONS,
+        REQUIRED_FIELDS,
     } from './windPowerEquipment';
     import PowerCurve from './components/PowerCurve.vue';
     import {
@@ -361,7 +417,39 @@
         getwindPowerDetail,
         updateWindDevice,
     } from '@/api/modules/windPower.js';
+    import { nextTick } from 'vue';
 
+    function withTimeout(promise, ms) {
+        return Promise.race([
+            promise,
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error(`加载超时 (${ms}ms)`)), ms),
+            ),
+        ]);
+    }
+    // 异步加载组件
+    const WindWeight = defineAsyncComponent({
+        // loader: () => {
+        //     return import('./components/WindWeight.vue');
+        // },
+        loader: () =>
+            withTimeout(
+                import('./components/WindWeight.vue'),
+                10000, // 自己控制 10s 超时
+            ),
+        delay: 0,
+        loadingComponent: LoadingComponent,
+        // timeout: 10000,
+        suspensible: false,
+        onError(error, retry, fail, attempts) {
+            console.error('组件加载错误:', error);
+            if (attempts <= 3) {
+                retry();
+            } else {
+                fail();
+            }
+        },
+    });
     const route = useRoute();
     const router = useRouter();
     // 校验密度
@@ -447,7 +535,9 @@
         maxLiveEnvTemperature: 50,
         minOperateTemperature: -30,
         maxOperateTemperature: 40,
+        ratedPowerOfGenerator: '', // 发电机额定功率
         airDensity: '', //空气密度
+        deviceCode: '',
     });
     // 功率曲线
     const powerCurveRef = ref(null);
@@ -455,6 +545,9 @@
     const windWeightRef = ref(null);
     // 塔筒载荷
     const loadColumnRef = ref(null);
+    // 存储待加载的数据
+    const pendingWeightData = ref(null);
+    const pendingLoadData = ref(null);
 
     const isColumnOrVertical = ref('vertical');
     // 表单提交成功
@@ -462,7 +555,6 @@
         let flag = await checkDataRequried();
 
         if (flag) {
-            console.log('Success:', values);
             let powerThrustCurveList = powerCurveRef.value.dynamicColumns.map((m) => {
                 return {
                     ...convertValuesToNumbers(m),
@@ -504,7 +596,9 @@
                             ? towerBottomLoadList
                             : [],
                 };
-                console.log('数据提交', data);
+                if (!route.query.id) {
+                    delete data.deviceCode;
+                }
                 let res = !route.query.id
                     ? await createWindDevice(data)
                     : await updateWindDevice(data);
@@ -532,21 +626,12 @@
                 windWeightRef.value.validateFormState(),
                 loadColumnRef.value.validateFormState(),
             ]);
-            console.log('判断----', curveValid);
-
             const result =
                 formValid &&
                 !curveValid.errors.length &&
                 !curveValid.visible &&
                 !windWeightValid.length &&
                 !loadColumnValid.length;
-
-            console.log('完整校验结果', {
-                formValid,
-                curveErrors: curveValid.errors,
-                finalResult: result,
-            });
-
             return result;
         } catch (error) {
             console.error('全局验证异常:', error);
@@ -583,18 +668,15 @@
         try {
             const res = await getwindPowerDetail(route.query.id);
             if (res.code === 200 && res.data) {
-                // 基础字段映射
-                formState.value = Object.keys(formState.value).reduce(
-                    (acc, key) => {
-                        if (res.data.hasOwnProperty(key)) {
-                            acc[key] = res.data[key];
-                        }
-                        return acc;
-                    },
-                    { ...formState.value },
-                );
+                // 使用Object.keys遍历formState.value的属性
+                Object.keys(formState.value).forEach((key) => {
+                    // 如果res.data中存在该属性，则更新formState.value中对应的属性
+                    if (res.data.hasOwnProperty(key)) {
+                        formState.value[key] = res.data[key];
+                    }
+                });
+                // 单独设置id属性
                 formState.value.id = res.data.id;
-                console.log('数据呢', formState.value);
 
                 // 功率曲线数据
                 if (res.data.powerThrustCurveList) {
@@ -607,7 +689,7 @@
 
                 // 风机重量数据
                 if (res.data.towerBarrelList) {
-                    let weightData = res.data.towerBarrelList.map((barrel) => ({
+                    pendingWeightData.value = res.data.towerBarrelList.map((barrel) => ({
                         num: barrel.dataInfo.length - 1,
                         hubHeight: barrel.hubHeight,
                         dataInfo: barrel.dataInfo.map((info) => ({
@@ -616,12 +698,18 @@
                                 info.barrelSeq === 0 ? '风机机舱+叶轮' : `${info.barrelSeq}节`,
                         })),
                     }));
-                    windWeightRef.value.updateData(weightData);
+                    // 如果组件已加载，立即更新
+                    if (windWeightRef.value) {
+                        nextTick(() => {
+                            windWeightRef.value.updateData(pendingWeightData.value);
+                            pendingWeightData.value = null;
+                        });
+                    }
                 }
 
                 // 塔筒荷载数据
                 if (res.data.towerBottomLoadList) {
-                    let towerBottomLoadList = res.data.towerBottomLoadList.map((load) => ({
+                    pendingLoadData.value = res.data.towerBottomLoadList.map((load) => ({
                         ...load,
                         dataInfo: load.dataInfo.map((info) => {
                             return {
@@ -630,8 +718,13 @@
                             };
                         }),
                     }));
-
-                    loadColumnRef.value.updateData(towerBottomLoadList);
+                    // 如果组件已加载，立即更新
+                    if (loadColumnRef.value) {
+                        nextTick(() => {
+                            loadColumnRef.value.updateData(pendingLoadData.value);
+                            pendingLoadData.value = null;
+                        });
+                    }
                 }
             }
         } catch (err) {
@@ -640,8 +733,6 @@
     };
     // 解析wtg文件格式内容,并且赋值
     const getWtgFileData = (val) => {
-        console.log('数据呢3333333', val);
-
         formState.value.deviceModel = val.description || val.Description;
         formState.value.airDensity = val.performance.airDensity || val.performance.AirDensity;
         formState.value.wheelDiameter = val.rotorDiameter || val.RotorDiameter;
@@ -686,15 +777,30 @@
         };
         return typeMap[type] || type;
     };
+    // 监听组件引用变化，处理待加载数据
+    watch(windWeightRef, (newVal) => {
+        if (newVal && pendingWeightData.value) {
+            newVal.updateData(pendingWeightData.value);
+            pendingWeightData.value = null;
+        }
+    });
+
+    watch(loadColumnRef, (newVal) => {
+        if (newVal && pendingLoadData.value) {
+            newVal.updateData(pendingLoadData.value);
+            pendingLoadData.value = null;
+        }
+    });
+    onBeforeMount(() => {
+        if (route.query.id) {
+            getDetailData();
+        }
+    });
 
     // 初始化
     onMounted(() => {
         if (route.query.type === 'wtg' && sessionStorage.getItem('wtgFileResult')) {
-            console.log('缓存中的数据', sessionStorage.getItem('wtgFileResult'));
             getWtgFileData(JSON.parse(sessionStorage.getItem('wtgFileResult')));
-        }
-        if (route.query.id) {
-            getDetailData();
         }
     });
     onBeforeUnmount(() => {

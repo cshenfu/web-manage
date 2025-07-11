@@ -229,7 +229,15 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         dataIndex: 'weight',
     },
     {
-        title: '轮机/塔筒高度(m)',
+        title: '塔筒材料',
+        dataIndex: 'material',
+    },
+    {
+        title: '塔筒壁厚度（mm）',
+        dataIndex: 'tmm',
+    },
+    {
+        title: '塔筒高度(m)',
         dataIndex: 'barrelHeight',
     },
     {
@@ -237,16 +245,20 @@ const TOWER_INFORMATION_TABLE_LIST_CLOUMN = [
         dataIndex: 'centerPosition',
     },
     {
-        title: '重心处外径(m)',
-        dataIndex: 'outsideDiameter',
+        title: '底外径(m)',
+        dataIndex: 'dxMm',
     },
+    // {
+    //     title: '重心处外径(m)',
+    //     dataIndex: 'outsideDiameter',
+    // },
+    // {
+    //     title: '重心处内径(m)',
+    //     dataIndex: 'insideDiameter',
+    // },
     {
-        title: '重心处内径(m)',
-        dataIndex: 'insideDiameter',
-    },
-    {
-        title: '弹性模量E(N/m2)',
-        dataIndex: 'elasticModulus',
+        title: '顶外径(m)',
+        dataIndex: 'dsMm',
     },
 ];
 const PROJECT_DETAIL_LOG = [
@@ -395,26 +407,69 @@ const GENERATOR_TYPE = [
         value: 3,
     },
 ];
+// 塔筒材料
+const TOWER_MATERIAL = [
+    {
+        label: 'Q355',
+        value: 'Q355',
+    },
+    {
+        label: 'C80',
+        value: 'C80',
+    },
+];
+// 动态校验规则的字段数组
+const REQUIRED_FIELDS = [
+    {
+        filed: 'material',
+        type: 'select',
+    },
+    {
+        filed: 'tmm',
+        type: 'input',
+    },
+];
 // 新增风机重量
 const WIND_WEIGHT = [
     {
         title: '节数',
         dataIndex: 'barrelSeq',
-        width: 200,
+        width: 130,
         required: false,
+        formTypes: 'fixedName',
     },
     {
         title: '重量(kg)',
         dataIndex: 'weight',
-        placeholder: '请输入重量(kg)',
-        required: true,
-        width: 150,
+        placeholderRequired: '请输入重量(kg)',
+        placeholder: '系统自动计算',
+        required: false,
+        formTypes: 'input',
+        width: 160,
+    },
+    {
+        title: '塔筒材料',
+        dataIndex: 'material',
+        placeholder: '请选择塔筒材料',
+        required: false,
+        formTypes: 'select',
+        options: [...TOWER_MATERIAL],
+        width: 170,
+    },
+    {
+        title: '塔筒壁厚度（mm）',
+        dataIndex: 'tmm',
+        placeholder: '请输入塔筒壁厚度',
+        required: false,
+        formTypes: 'input',
+        width: 200,
     },
     {
         title: '塔筒高度(m)',
         dataIndex: 'barrelHeight',
         placeholder: '请输入塔筒高度(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
     },
     {
@@ -422,20 +477,23 @@ const WIND_WEIGHT = [
         dataIndex: 'centerPosition',
         placeholder: '请输入中心位置(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
     },
     {
-        title: '重心处外径(m)',
-        dataIndex: 'outsideDiameter',
+        title: '底外径(m)',
+        dataIndex: 'dxMm',
         placeholder: '请输入重心处外径(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
     },
     {
-        title: '重心处内径(m)',
-        dataIndex: 'insideDiameter',
+        title: '顶外径(m)',
+        dataIndex: 'dsMm',
         placeholder: '请输入重心处内径(m)',
         required: true,
+        formTypes: 'input',
         width: 200,
     },
 ];
@@ -445,6 +503,7 @@ const LOAD_COLUMN = [
         title: '荷载类型',
         dataIndex: 'towerLoadType',
         width: 200,
+        formTypes: 'fixedName',
         required: false,
     },
     {
@@ -452,6 +511,7 @@ const LOAD_COLUMN = [
         dataIndex: 'fxFr',
         width: 200,
         placeholder: '请输入Fx或Fr(kN)',
+        formTypes: 'input',
         required: true,
     },
     {
@@ -459,6 +519,7 @@ const LOAD_COLUMN = [
         dataIndex: 'fy',
         width: 200,
         placeholder: '请输入Fy(kN)',
+        formTypes: 'input',
         required: true,
     },
     {
@@ -466,6 +527,7 @@ const LOAD_COLUMN = [
         dataIndex: 'fz',
         width: 200,
         placeholder: '请输入Fz(kN)',
+        formTypes: 'input',
         required: true,
     },
 
@@ -474,6 +536,7 @@ const LOAD_COLUMN = [
         dataIndex: 'mxMr',
         width: 200,
         placeholder: '请输入Mx或Mr(kNm)',
+        formTypes: 'input',
         required: true,
     },
     {
@@ -481,6 +544,7 @@ const LOAD_COLUMN = [
         dataIndex: 'my',
         width: 200,
         placeholder: '请输入My(kNm)',
+        formTypes: 'input',
         required: true,
     },
     {
@@ -488,6 +552,7 @@ const LOAD_COLUMN = [
         dataIndex: 'mz',
         width: 200,
         placeholder: '请输入Mz(kNm)',
+        formTypes: 'input',
         required: true,
     },
 ];
@@ -534,4 +599,5 @@ export {
     LOAD_COLUMN,
     LOAD_TYPE_MAP,
     ICEOPTIONS,
+    REQUIRED_FIELDS,
 };
