@@ -304,7 +304,7 @@ const LABOR_UNIT_PRICE = [
         dataIndex: 'code',
         placeholder: '请输入编号',
         isdisabled: true,
-        required: true,
+        required: false,
         formTypes: 'input',
         width: 120,
     },
@@ -344,7 +344,7 @@ const MATERIALS_UNIT_PRICE = [
         title: '编号',
         dataIndex: 'code',
         placeholder: '请输入编号',
-        required: true,
+        required: false,
         isdisabled: true,
         formTypes: 'input',
         width: 120,
@@ -403,7 +403,7 @@ const EDIT_LABOR_UNIT_PRICE = [
     {
         type: 'a-input',
         name: '名称',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
         rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
     },
@@ -418,7 +418,7 @@ const EDIT_LABOR_UNIT_PRICE = [
     {
         type: 'a-input-number',
         name: '单价',
-        dataIndex: 'price',
+        dataIndex: 'unitPrice',
         min: 0,
         precision: 3,
         placeholder: '请输入单价',
@@ -430,7 +430,7 @@ const EDIT_MATERIAL_UNIT_PRICE = [
     {
         type: 'a-input',
         name: '名称',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
         rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
     },
@@ -442,9 +442,17 @@ const EDIT_MATERIAL_UNIT_PRICE = [
         rules: [{ required: 'true', message: '请输入型号', trigger: 'blur' }],
     },
     {
+        type: 'a-select',
+        name: '计量单位',
+        dataIndex: 'unit',
+        options: [...UNIT_OPTIONS],
+        placeholder: '请选择计量单位',
+        rules: [{ required: 'true', message: '请选择计量单位', trigger: 'blur' }],
+    },
+    {
         type: 'a-input-number',
         name: '单价',
-        dataIndex: 'price',
+        dataIndex: 'unitPrice',
         min: 0,
         precision: 3,
         placeholder: '请输入单价',
@@ -456,7 +464,7 @@ const EDIT_NAME_FORM = [
     {
         type: 'a-input',
         name: '名称',
-        dataIndex: 'name',
+        dataIndex: 'title',
         placeholder: '请输入名称',
         rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
     },
@@ -508,6 +516,26 @@ const ADD_QUOTA_LIST_HEADER = [
     },
 ];
 
+// 定额详细列表-系数设置
+const SETTINGS_TABLE_COLUMN = [
+    {
+        title: '系数条件',
+        dataIndex: 'quotaCode',
+        width: 300,
+    },
+    {
+        title: '人工调整系数',
+        dataIndex: 'quotaName',
+    },
+    {
+        title: '机械调整系数',
+        dataIndex: 'unit',
+    },
+    {
+        title: '材料调整系数',
+        dataIndex: 'quantity',
+    },
+];
 export {
     WIND_BUDGET_HEADER,
     PERSON_PRICE_TABLE_HEADER,
@@ -533,4 +561,5 @@ export {
     EDIT_NAME_FORM,
     ADD_CHILDREN_FORM,
     ADD_QUOTA_LIST_HEADER,
+    SETTINGS_TABLE_COLUMN,
 };

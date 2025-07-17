@@ -49,6 +49,7 @@
                 :initialTab="chooseData.parentData.isExistFlag ? 'list' : 'basic'" :tableData="basicPriceData"
                 @tab-change="handleDetailTabChange" :showListTab="chooseData.parentData.isExistFlag == 0 ? false : true"
                 :quotaData="chooseData.detail" :tableColumn="QUOTA_LIST_HEADER" v-if="isShowDetail"
+                :settingTableColumn="SETTINGS_TABLE_COLUMN" :settingTableData="settingTableData"
                 :descriptionItems="QUOTA_BASE_INFO">
             </check-base-info>
         </div>
@@ -58,10 +59,11 @@
             @updateFiles="updateFiles">
         </import-file-modal>
         <!-- 新增-编辑定额 -->
-        <add-quota-modal v-if="addQuotaFlag" v-model:addQuotaFlag="addQuotaFlag"></add-quota-modal>
+        <add-quota-modal :editDataId="publicData" v-if="addQuotaFlag" v-model:addQuotaFlag="addQuotaFlag"
+            @getAddQuotaData="getAddQuotaData"></add-quota-modal>
         <!-- 编辑名称--添加子类 -->
         <modify-public v-if="modifyPublicFlag" v-model:modifyPublicFlag="modifyPublicFlag" :formItems="formItemsPublic"
-            :initialValues="publicData" :title="publicTitle"></modify-public>
+            :initialValues="publicData" :title="publicTitle" @getModifyPublicData="getModifyPublicData"></modify-public>
         <!-- 删除 -->
         <tips-modal v-if="deleteClassModal" :width="'490px'" title="删除提示" :tipType="'danger'" class="tip-content-modal"
             :okText="'确定删除'" :openTipsModal.sync="deleteClassModal" @handleChangeFileModal="handleChangeClose">
@@ -99,6 +101,7 @@ import {
     getParentHierarchyOptimized,
     EDIT_NAME_FORM,
     ADD_CHILDREN_FORM,
+    SETTINGS_TABLE_COLUMN
 } from '../budget';
 import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
 import ImportFileModal from '../components/ImportFileModal.vue';
@@ -130,14 +133,14 @@ const tableData = ref([]);
 const budgetSearchRef = ref(null);
 const chooseData = ref({}); // 选中的数据
 const basicPriceData = ref([]); //订单信息数据
+const settingTableData = ref([]); //系数设置
 const leftSelect = ref({}); // 左侧选中的数
 const refreshKey = ref(0); // 假刷新
 const addQuotaFlag = ref(false) //新增-编辑定额弹窗
 let selectPricetName = null; // 选中分类名称
-const initialValues = ref({}) //编辑时详情
 const modifyPublicFlag = ref(false) //编辑名称-新增子类
 let formItemsPublic = [] //编辑名称-新增子类-动态表单项目
-let publicData = null //编辑名称详情
+let publicData = ref({}) //编辑名称详情
 const publicTitle = ref('新增数据')
 const deleteClassModal = ref(false)//删除提示框
 const deleteSelectData = ref({}) // 选择需要删除的数据
@@ -171,7 +174,7 @@ const handleMenuClick = (key, dataRef) => {
     switch (key) {
         case 'edit':
             publicTitle.value = '编辑名称'
-            publicData = { ...dataRef }
+            publicData.value = { ...dataRef }
             modifyPublicFlag.value = true
             formItemsPublic = [...EDIT_NAME_FORM]
             break;
@@ -341,15 +344,19 @@ const downTempalte = () => {
 };
 // 编辑
 const editBtn = (val) => {
-    editDataId.value = { ...val }
+    publicData.value = { ...val }
     const data = [...dataSource.value];
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
     if (result && result.length > 0) {
         let code = result[0]['itemTypeCode']
-        console.log('-----', code);
     }
     console.log(result, '编辑', val, '左侧选中的数据', leftSelect.value, 'formItems', formItems);
+}
+// 获取所有新增-编辑参数
+const getAddQuotaData = (val) => {
+    console.log('获取所有新增-编辑参数', val);
+
 }
 // 删除
 const deleteBtn = (val) => {
@@ -369,6 +376,10 @@ const handleChangeClose = (val) => {
         deleteClassModal.value = !deleteClassModal.value
     }
 };
+// 获取公共修改内容
+const getModifyPublicData = (val) => {
+    console.log('获取公共修改内容', val)
+}
 onBeforeMount(async () => {
     await getTreeData();
 });

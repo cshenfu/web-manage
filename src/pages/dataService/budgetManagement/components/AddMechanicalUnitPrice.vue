@@ -9,13 +9,30 @@
                         <span>{{ openFormData.selectPricetName }}</span>
                     </a-form-item>
                     <a-form-item label="编号" name="code">
-                        <a-radio-group v-model:value="openFormData.code" name="radioGroup">
-                            <a-radio :disabled="item.disabled" :value="item.value" v-for="item in ADD_CODE_OPTIONS"
-                                :key="item.value" @change="changeType(item)">{{ item.label }}</a-radio>
-                        </a-radio-group>
+                        <template v-if="!editDataId">
+                            <a-row>
+                                <a-col :span="24">
+                                    <a-radio-group v-model:value="openFormData.code" name="radioGroup">
+                                        <a-radio :disabled="item.disabled" :value="item.value"
+                                            v-for="item in ADD_CODE_OPTIONS" :key="item.value">{{ item.label
+                                            }}</a-radio>
+                                    </a-radio-group>
+                                </a-col>
+                            </a-row>
+                            <a-row>
+                                <a-col :span="24">
+                                    <a-form-item-rest>
+                                        <a-input v-if="openFormData.code == 2" :placeholder="'请输入名称'"
+                                            v-model:value="openFormData.codeInput" style="width: 50%;margin-top: 10px;" />
+                                    </a-form-item-rest>
+                                </a-col>
+                            </a-row>
+
+                        </template>
+                        <span v-else>{{ openFormData.code }}</span>
                     </a-form-item>
-                    <a-form-item label="名称" name="name">
-                        <a-input :placeholder="'请输入名称'" v-model:value="openFormData.name" style="width: 50%" />
+                    <a-form-item label="名称" name="unitPriceName">
+                        <a-input :placeholder="'请输入名称'" v-model:value="openFormData.unitPriceName" style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="计量单位" name="unit">
                         <a-select style="width: 50%" :placeholder="'请选择计量单位'" :options="UNIT_OPTIONS"
@@ -25,8 +42,8 @@
                     <a-form-item label="型号" name="model">
                         <a-input :placeholder="'请输入型号'" v-model:value="openFormData.model" style="width: 50%" />
                     </a-form-item>
-                    <a-form-item label="单价" name="price">
-                        <a-input :placeholder="'自动计算'" disabled v-model:value="openFormData.price"
+                    <a-form-item label="单价" name="unitPrice">
+                        <a-input :placeholder="'自动计算'" disabled v-model:value="openFormData.unitPrice"
                             style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="关联费用" name="relatedExpenses">
@@ -39,7 +56,7 @@
                                     <div class="cell-wrapper">
                                         <a-input-number v-if="column.dataIndex === 'quantity'"
                                             v-model:value="record.quantity" placeholder="请输入数量" :min="column.min"
-                                            :precision="2"  style="width: 120px" />
+                                            :precision="2" style="width: 120px" />
                                         <span v-else>{{ record[column.dataIndex] }}</span>
                                     </div>
                                 </template>
@@ -73,7 +90,17 @@ const props = defineProps({
     }
 
 });
-const emits = defineEmits(['update:addMechanicalUnitPriceFlg']);
+const emits = defineEmits(['update:addMechanicalUnitPriceFlg','getAddMechanicalData']);
+// 校验输入code的情况
+const validatorCode = (rule, value, callback) => {
+    return new Promise((resolve, reject) => {
+        if ((openFormData.code == 2) && !openFormData.codeInput) {
+            reject('请输入编号');
+        } else {
+            resolve();
+        }
+    });
+}
 // 校验表格中的数据
 const validatorNumber = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
@@ -131,15 +158,16 @@ const openFormRef = ref(null);
 const openFormData = reactive({
     selectPricetName: null,
     code: 1,
+    codeInput: '',
     unit: null,
     model: '',
-    price: '',
+    unitPrice: '',
     relatedExpenses: RELATED_EXPENSES.map(item => ({ ...item, quantity: '' }))
 })
 const rules = {
     selectPricetName: [{ required: true, trigger: 'blur' }],
-    code: [{ required: true, trigger: 'blur' }],
-    name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
+    code: [{ required: true, trigger: 'blur', validator: validatorCode }],
+    unitPriceName: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     unit: [{ required: true, message: '请选择单位', trigger: 'blur' }],
     model: [{ required: true, message: '请输入型号', trigger: 'blur' }],
     relatedExpenses: [{ required: true, trigger: ['blur'], validator: validatorNumber }],
@@ -174,6 +202,7 @@ const labelCol = {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
+            emits('getAddMechanicalData',openFormData)
             emits('update:addMechanicalUnitPriceFlg', false);
             console.log('检验成功', openFormData);
         }).catch((error) => {
@@ -193,6 +222,8 @@ onBeforeMount(() => {
     if (props.editDataId) {
         title.value = '编辑数据'
         // Todo需要调详情接口
+        Object.assign(openFormData, props.editDataId);
+        openFormData.relatedExpenses = RELATED_EXPENSES.map(item => ({ ...item, quantity: '' }))
         console.log('获取详情', props.editDataId, route.query.id);
 
     }

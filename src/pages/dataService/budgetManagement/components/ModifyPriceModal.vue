@@ -5,8 +5,8 @@
             <template #contentBody>
                 <a-form class="sort-form" ref="openFormRef" :model="formData" :labelCol="labelCol" :rules="getRules"
                     labelAlign="left">
-                    <a-form-item label="所属分类" name="selectPricetName">
-                        <span>{{ formData.selectPricetName }}</span>
+                    <a-form-item label="所属分类" name="selectName">
+                        <span>{{ formData.selectName }}</span>
                     </a-form-item>
                     <a-form-item label="编号" name="code">
                         <span>{{ formData.code }}</span>
@@ -50,7 +50,7 @@ const props = defineProps({
     },
 
 });
-const emits = defineEmits(['update:modifyPriceFlag']);
+const emits = defineEmits(['update:modifyPriceFlag','getModifyPriceData']);
 
 const title = ref('新增数据')
 const openTipsImportFileModal = ref(props.modifyPriceFlag);
@@ -60,7 +60,7 @@ const formData = ref({ ...props.initialValues });
 // 动态生成校验规则
 const getRules = computed(() => {
     const rules = {
-        selectPricetName: [{ required: true, trigger: 'blur' }],
+        selectName: [{ required: true, trigger: 'blur' }],
         code: [{ required: true, trigger: 'blur' }],
     };
     props.formItems.forEach(item => {
@@ -74,6 +74,7 @@ const getRules = computed(() => {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
+            emits('getModifyPriceData', formData.value);
             emits('update:modifyPriceFlag', false);
             console.log('检验成功', formData);
         }).catch((error) => {

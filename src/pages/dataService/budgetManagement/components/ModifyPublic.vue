@@ -48,7 +48,7 @@ const props = defineProps({
     }
 
 });
-const emits = defineEmits(['update:modifyPublicFlag']);
+const emits = defineEmits(['update:modifyPublicFlag','getModifyPublicData']);
 const openTipsImportFileModal = ref(props.modifyPublicFlag);
 const openFormRef = ref(null);
 // 表单数据
@@ -70,6 +70,7 @@ const getRules = computed(() => {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
+            emits('getModifyPublicData',formData.value)
             emits('update:modifyPublicFlag', false);
             console.log('检验成功', formData);
         }).catch((error) => {

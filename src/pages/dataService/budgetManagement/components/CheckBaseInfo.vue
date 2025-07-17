@@ -41,7 +41,9 @@
                 </a-descriptions>
             </template>
             <div v-if="activeTab == 'setting'">
-                系数设置
+                <table-list v-if="activeTab == 'setting'" class="user-table" :loading="loading" :tableData="settingTableData"
+                    :tableColumn="settingTableColumn" :isShowPage="false">
+                </table-list>
             </div>
         </div>
     </a-drawer>
@@ -49,7 +51,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { INV_LISTHEADER } from '../budget';
+import { SETTINGS_TABLE_COLUMN } from '../budget';
 import tableList from '@/components/tableList/TableList.vue';
 const props = defineProps({
     baseType: {
@@ -77,6 +79,14 @@ const props = defineProps({
         default: () => [],
     },
     tableColumn: {
+        type: Array,
+        default: () => [],
+    },
+    settingTableData: {
+        type: Array,
+        default: () => [],
+    },
+    settingTableColumn: {
         type: Array,
         default: () => [],
     },

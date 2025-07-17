@@ -21,31 +21,6 @@
                     <a-menu-item v-if="dataRef.level !== 1" key="delete" @click="handleMenuClick('delete', dataRef)">
                         删除
                     </a-menu-item>
-                    <!-- <template v-if="dataRef.level === 1">
-                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
-                            添加子类
-                        </a-menu-item>
-                        <a-menu-item v-if="!dataRef.children" key="addPrice"
-                            @click="handleMenuClick('addPrice', dataRef)">
-                            添加单价
-                        </a-menu-item>
-                    </template>
-<template v-else>
-                        <a-menu-item key="edit" v-if="dataRef.level !== 1" @click="handleMenuClick('edit', dataRef)">
-                            编辑名称
-                        </a-menu-item>
-                        <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
-                            添加子类
-                        </a-menu-item>
-                        <a-menu-item v-if="!dataRef.children" key="addPrice"
-                            @click="handleMenuClick('addPrice', dataRef)">
-                            添加单价
-                        </a-menu-item>
-                        <a-menu-item v-if="dataRef.level !== 1" key="delete"
-                            @click="handleMenuClick('delete', dataRef)">
-                            删除
-                        </a-menu-item>
-                    </template> -->
                 </a-menu>
             </template>
         </tree-list>
@@ -53,7 +28,7 @@
             <budget-list-search-bar ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
             </budget-list-search-bar>
             <table-list class="user-table" :loading="loading" :tableData="tableData" :tableColumn="computedCloumn"
-                :page="page" @changePage="changePage" @getRowData="getRowData">
+                :isShowPage="false" @changePage="changePage" @getRowData="getRowData">
                 <template #operationBtn="{ record }">
                     <div class="operation-btn">
                         <span class="operation-btn-item" @click.stop="editBtn(record)">编辑</span>
@@ -74,17 +49,17 @@
             @updateFiles="updateFiles"></import-file-modal>
         <!-- 新增单价 -->
         <add-price-modal v-if="addPriceFlg" v-model:addPriceFlg="addPriceFlg" :selectPricetName="selectPricetName"
-            :columns="addTableColumn" :noRequiredArr="['code']"></add-price-modal>
-        <!--变价单价  -->
+            :columns="addTableColumn" :noRequiredArr="['code']" :@etAddPriceData="getAddPriceData"></add-price-modal>
+        <!--编辑单价  -->
         <modify-price-modal v-if="modifyPriceFlag" v-model:modifyPriceFlag="modifyPriceFlag" :formItems="formItems"
-            :initialValues="initialValues"></modify-price-modal>
-        <!-- 新增机械单价 -->
+            :initialValues="editDataId" @getModifyPriceData="getModifyPriceData"></modify-price-modal>
+        <!-- 新增机械单价--编辑机械单价 -->
         <add-mechanical-unit-price v-if="addMechanicalUnitPriceFlg" :selectPricetName="selectPricetName"
-            v-model:addMechanicalUnitPriceFlg="addMechanicalUnitPriceFlg"
-            :editDataId="editDataId"></add-mechanical-unit-price>
+            v-model:addMechanicalUnitPriceFlg="addMechanicalUnitPriceFlg" :editDataId="editDataId"
+            @getAddMechanicalData="getAddMechanicalData"></add-mechanical-unit-price>
         <!-- 编辑名称--添加子类 -->
         <modify-public v-if="modifyPublicFlag" v-model:modifyPublicFlag="modifyPublicFlag" :formItems="formItemsPublic"
-            :initialValues="publicData" :title="publicTitle"></modify-public>
+            :initialValues="publicData" :title="publicTitle" @getModifyPublicData="getModifyPublicData"></modify-public>
         <!-- 删除 -->
         <tips-modal v-if="deleteClassModal" :width="'490px'" title="删除提示" :tipType="'danger'" class="tip-content-modal"
             :okText="'确定删除'" :openTipsModal.sync="deleteClassModal" @handleChangeFileModal="handleChangeClose">
@@ -106,9 +81,7 @@ import {
     ref,
     onBeforeMount,
     onMounted,
-    watchEffect,
     computed,
-    nextTick,
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TreeList from '../components/TreeList.vue';
@@ -168,19 +141,17 @@ const leftSelect = ref({}); // 左侧选中的数
 const cloumnFlag = ref(''); // 右侧表格计算标志
 const refreshKey = ref(0); // 假刷新
 const addPriceFlg = ref(false); // 新增单价
-let selectPricetName = null; // 选中分类名称
+let selectPricetName = ref(null); // 选中分类名称
 let addTableColumn = [] // 新增单价表格列
 const addMechanicalUnitPriceFlg = ref(false) // 新增机械单价弹窗--编辑使用同一个
 const editDataId = ref(null) //编辑时传的id
 const modifyPriceFlag = ref(false) //其他类型编辑
 let formItems = [] //动态表单项目
-const initialValues = ref({}) //编辑时详情
 const modifyPublicFlag = ref(false) //编辑名称-新增子类
 let formItemsPublic = [] //编辑名称-新增子类-动态表单项目
-let publicData = null //编辑名称详情
+let publicData = ref({}) //编辑名称详情
 const publicTitle = ref('新增数据')
 const deleteClassModal = ref(false)//删除提示框
-const deleteSelectData = ref({}) // 选择需要删除的数据
 const deleteType = ref(null) // 删除类型
 
 const columnTableColumn = {
@@ -214,7 +185,7 @@ const handleMenuClick = (key, dataRef) => {
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, dataRef.id);
     if (key === 'addChild' || key === 'addPrice') {
-        selectPricetName = result.reduce((acc, current, index) => {
+        selectPricetName.value = result.reduce((acc, current, index) => {
             const name = current.unitPriceCategoryName || '';
             if (index === 0) {
                 return name;
@@ -226,7 +197,7 @@ const handleMenuClick = (key, dataRef) => {
     switch (key) {
         case 'edit':
             publicTitle.value = '编辑名称'
-            publicData = { ...dataRef }
+            publicData.value = { ...dataRef }
             modifyPublicFlag.value = true
             formItemsPublic = [...EDIT_NAME_FORM]
             break;
@@ -240,13 +211,14 @@ const handleMenuClick = (key, dataRef) => {
                 addTableColumn = (result && result.length > 0) && columnTableColumn[result[0].itemTypeCode]['table']
                 addPriceFlg.value = true;
             } else {
+                editDataId.value = null
                 addMechanicalUnitPriceFlg.value = true;
             }
             break;
         case 'delete':
             deleteType.value = 'classChildren'
             deleteClassModal.value = true;
-            deleteSelectData.value = { ...dataRef }
+            publicData.value = { ...dataRef }
             message.info(`删除节点: ${dataRef.title}`);
             break;
     }
@@ -349,8 +321,8 @@ const getTableData = (val) => {
         id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,
-        pageNo,
-        pageSize,
+        // pageNo,
+        // pageSize,
     })
         .then((res) => {
             if (res.code == 200) {
@@ -448,15 +420,27 @@ const downTempalte = () => {
     let url = TEMPLATE_LINK.wind['price'];
     url && window.open(url);
 };
+// 获取新增单价--人工等
+const getAddPriceData = (val) => {
+    console.log('获取新增单价--人工等', val)
+}
 // 编辑
 const editBtn = (val) => {
     editDataId.value = { ...val }
+    editDataId.value.code = val.unitPriceCode
     const data = [...dataSource.value];
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
+    selectPricetName.value = result.reduce((acc, current, index) => {
+        const name = current.unitPriceCategoryName || '';
+        if (index === 0) {
+            return name;
+        }
+        return `${acc}/${name}`;
+    }, '');
+    editDataId.value.selectName = selectPricetName.value
     if (result && result.length > 0) {
         let code = result[0]['itemTypeCode']
-        console.log('-----', code);
         if (code === 'P0005') {
             addMechanicalUnitPriceFlg.value = true
         } else {
@@ -467,12 +451,24 @@ const editBtn = (val) => {
     }
     console.log(result, '编辑', val, '左侧选中的数据', leftSelect.value, 'formItems', formItems);
 }
+// 获取编辑单价内容
+const getModifyPriceData = (val) => {
+    console.log('获取编辑单价内容', val)
+}
+// 获取编辑机械单价内容
+const getAddMechanicalData = (val) => {
+    console.log('获取编辑机械单价内容', val)
+}
+// 获取公共修改内容
+const getModifyPublicData=(val)=>{
+    console.log('获取公共修改内容', val)
+}
 // 删除
 const deleteBtn = (val) => {
     console.log('删除', val);
     deleteClassModal.value = true;
     deleteType.value = 'price'
-    deleteSelectData.value = { ...val }
+    publicData.value = { ...val }
 
 
 }

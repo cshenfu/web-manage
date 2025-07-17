@@ -32,11 +32,13 @@
                         </template>
                         <template #bodyCell="{ column, record, index }">
                             <div class="cell-wrapper" :style="{ height: 'auto' }">
-                                <a-input :maxlength="column.maxlength" :disabled="column.isdisabled" v-if="column.formTypes === 'input'"
-                                    :placeholder="column.placeholder" v-model:value="record[column.dataIndex]" :class="{
+                                <a-input :maxlength="column.maxlength" :disabled="column.isdisabled"
+                                    v-if="column.formTypes === 'input'" :placeholder="column.placeholder"
+                                    v-model:value="record[column.dataIndex]" :class="{
                                         'error-input': hasError(index, column.dataIndex),
                                     }" />
-                                <a-input-number style="width: 130px" :min="column.min" :precision="column.precision"  :disabled="column.isdisabled" v-if="column.formTypes === 'inputNumber'"
+                                <a-input-number style="width: 130px" :min="column.min" :precision="column.precision"
+                                    :disabled="column.isdisabled" v-if="column.formTypes === 'inputNumber'"
                                     :placeholder="column.placeholder" v-model:value="record[column.dataIndex]" :class="{
                                         'error-input': hasError(index, column.dataIndex),
                                     }" />
@@ -50,7 +52,7 @@
                                 </div>
                                 <span v-if="column.formTypes === 'fixedName'">{{
                                     record[column.dataIndex]
-                                }}</span>
+                                    }}</span>
                             </div>
                             <template v-if="column.dataIndex === 'operationDelete'">
                                 <iconpark-icon v-if="addPriceData.dataInfo.length > 1" @click="onDelete(index)"
@@ -73,7 +75,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
-import {ADD_CODE_OPTIONS} from '../budget'
+import { ADD_CODE_OPTIONS } from '../budget'
 const props = defineProps({
     addPriceFlg: {
         type: Boolean,
@@ -93,7 +95,7 @@ const props = defineProps({
         type: Array,
     },
 });
-const emits = defineEmits(['update:addPriceFlg']);
+const emits = defineEmits(['update:addPriceFlg', 'getAddPriceData']);
 
 const columnOperation = {
     title: '',
@@ -123,6 +125,10 @@ const errorState = ref({
 const changeType = (e) => {
     console.log('改变类型', e);
     changeColumns(e.value);
+    // Todo去掉已经添加的数据中的编号
+    addPriceData.value.dataInfo.forEach((m) => {
+        m.code = ''
+    })
 
 };
 //变更表格中的必填项
@@ -131,6 +137,7 @@ const changeColumns = (val) => {
         addColumns.value.forEach((item) => {
             if (props.noRequiredArr.includes(item.dataIndex)) {
                 item.isdisabled = val == 1 ? true : false;
+                item.required = val !== 1 ? true : false;
             }
 
         })
@@ -205,6 +212,7 @@ const handleChangeClose = (val) => {
     if (val) {
         validateFormState()
         if (!(errorState.value.errors.length > 0)) {
+            emits('getAddPriceData', addPriceData.value)
             emits('update:addPriceFlg', false);
         }
     } else {
