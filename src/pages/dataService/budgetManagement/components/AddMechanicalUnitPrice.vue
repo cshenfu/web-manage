@@ -8,11 +8,11 @@
                     <a-form-item label="所属分类" name="selectPricetName">
                         <span>{{ openFormData.selectPricetName }}</span>
                     </a-form-item>
-                    <a-form-item label="编号" name="code">
+                    <a-form-item label="编号" name="geneCodeType">
                         <template v-if="!editDataId">
                             <a-row>
                                 <a-col :span="24">
-                                    <a-radio-group v-model:value="openFormData.code" name="radioGroup">
+                                    <a-radio-group v-model:value="openFormData.geneCodeType" name="radioGroup">
                                         <a-radio :disabled="item.disabled" :value="item.value"
                                             v-for="item in ADD_CODE_OPTIONS" :key="item.value">{{ item.label
                                             }}</a-radio>
@@ -22,8 +22,9 @@
                             <a-row>
                                 <a-col :span="24">
                                     <a-form-item-rest>
-                                        <a-input v-if="openFormData.code == 2" :placeholder="'请输入名称'"
-                                            v-model:value="openFormData.codeInput" style="width: 50%;margin-top: 10px;" />
+                                        <a-input v-if="openFormData.geneCodeType == 2" :placeholder="'请输入名称'"
+                                            v-model:value="openFormData.unitPriceCode"
+                                            style="width: 50%;margin-top: 10px;" />
                                     </a-form-item-rest>
                                 </a-col>
                             </a-row>
@@ -46,16 +47,16 @@
                         <a-input :placeholder="'自动计算'" disabled v-model:value="openFormData.unitPrice"
                             style="width: 50%" />
                     </a-form-item>
-                    <a-form-item label="关联费用" name="relatedExpenses">
+                    <a-form-item label="关联费用" name="relatePricelist">
                         <a-form-item-rest>
-                            <a-table :data-source="openFormData.relatedExpenses" :columns="columns" bordered
+                            <a-table :data-source="openFormData.relatePricelist" :columns="columns" bordered
                                 :pagination="false" style="width: 100%;" :customRow="(record, index) => ({
-                                    key: record.code,
+                                    key: record.priceCode,
                                 })">
                                 <template #bodyCell="{ column, record, index }">
                                     <div class="cell-wrapper">
-                                        <a-input-number v-if="column.dataIndex === 'quantity'"
-                                            v-model:value="record.quantity" placeholder="请输入数量" :min="column.min"
+                                        <a-input-number v-if="column.dataIndex === 'priceQuantity'"
+                                            v-model:value="record.priceQuantity" placeholder="请输入数量" :min="column.min"
                                             :precision="2" style="width: 120px" />
                                         <span v-else>{{ record[column.dataIndex] }}</span>
                                     </div>
@@ -90,11 +91,11 @@ const props = defineProps({
     }
 
 });
-const emits = defineEmits(['update:addMechanicalUnitPriceFlg','getAddMechanicalData']);
+const emits = defineEmits(['update:addMechanicalUnitPriceFlg', 'getAddMechanicalData']);
 // 校验输入code的情况
 const validatorCode = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
-        if ((openFormData.code == 2) && !openFormData.codeInput) {
+        if ((openFormData.geneCodeType == 2) && !openFormData.unitPriceCode) {
             reject('请输入编号');
         } else {
             resolve();
@@ -105,13 +106,13 @@ const validatorCode = (rule, value, callback) => {
 const validatorNumber = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
         const invalidItem = value.find(item => {
-            const quantity = item.quantity;
+            const priceQuantity = item.priceQuantity;
             return (
-                quantity === null ||
-                quantity === undefined ||
-                quantity === '' ||
-                isNaN(Number(quantity)) ||
-                Number(quantity) <= 0
+                priceQuantity === null ||
+                priceQuantity === undefined ||
+                priceQuantity === '' ||
+                isNaN(Number(priceQuantity)) ||
+                Number(priceQuantity) <= 0
             );
         });
 
@@ -123,16 +124,16 @@ const validatorNumber = (rule, value, callback) => {
     });
 }
 const RELATED_EXPENSES = [
-    { type: '第一类费用', code: 'JXQT0001', name: '折旧费', unit: '元' },
-    { type: '第一类费用', code: 'JXQT0002', name: '设备修理费', unit: '元' },
-    { type: '第一类费用', code: 'JXQT0003', name: '安装拆卸费', unit: '元' },
-    { type: '第二类费用', code: 'RG0001', name: '高级技工', unit: '工日' },
-    { type: '第二类费用', code: 'RG0002', name: '技工', unit: '工日' },
-    { type: '第二类费用', code: 'CL0187', name: '汽油', unit: 'kg' },
-    { type: '第二类费用', code: 'CL0019', name: '柴油', unit: 'kg' },
-    { type: '第二类费用', code: 'ZHDJ0001', name: '电', unit: 'kWh' },
-    { type: '第二类费用', code: 'SJ0001', name: '水', unit: 'm³' },
-    { type: '其他费用', code: 'JXQT0008', name: '其他费用', unit: '元' },
+    { type: '第一类费用', priceCode: 'JXQT0001', name: '折旧费', unit: '元', priceType: 1, },
+    { type: '第一类费用', priceCode: 'JXQT0002', name: '设备修理费', unit: '元', priceType: 1 },
+    { type: '第一类费用', priceCode: 'JXQT0003', name: '安装拆卸费', unit: '元', priceType: 1 },
+    { type: '第二类费用', priceCode: 'RG0001', name: '高级技工', unit: '工日', priceType: 2 },
+    { type: '第二类费用', priceCode: 'RG0002', name: '技工', unit: '工日', priceType: 2 },
+    { type: '第二类费用', priceCode: 'CL0187', name: '汽油', unit: 'kg', priceType: 2 },
+    { type: '第二类费用', priceCode: 'CL0019', name: '柴油', unit: 'kg', priceType: 2 },
+    { type: '第二类费用', priceCode: 'ZHDJ0001', name: '电', unit: 'kWh', priceType: 2 },
+    { type: '第二类费用', priceCode: 'SJ0001', name: '水', unit: 'm³', priceType: 2 },
+    { type: '其他费用', priceCode: 'JXQT0008', name: '其他费用', unit: '元', priceType: 3 },
 ];
 const columns = [
     {
@@ -142,12 +143,12 @@ const columns = [
             };
         },
     },
-    { title: '费用编号', dataIndex: 'code', align: 'center' },
+    { title: '费用编号', dataIndex: 'priceCode', align: 'center' },
     { title: '费用名称', dataIndex: 'name', align: 'center' },
     { title: '单位', dataIndex: 'unit', align: 'center' },
     {
         title: '数量',
-        dataIndex: 'quantity',
+        dataIndex: 'priceQuantity',
         align: 'center',
         min: 0,
     },
@@ -157,20 +158,21 @@ const openTipsImportFileModal = ref(props.addMechanicalUnitPriceFlg);
 const openFormRef = ref(null);
 const openFormData = reactive({
     selectPricetName: null,
-    code: 1,
-    codeInput: '',
+    geneCodeType: 1,
+    unitPriceCode: '',
+    unitPriceName: '',
     unit: null,
     model: '',
     unitPrice: '',
-    relatedExpenses: RELATED_EXPENSES.map(item => ({ ...item, quantity: '' }))
+    relatePricelist: RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '' }))
 })
 const rules = {
     selectPricetName: [{ required: true, trigger: 'blur' }],
-    code: [{ required: true, trigger: 'blur', validator: validatorCode }],
+    geneCodeType: [{ required: true, trigger: 'blur', validator: validatorCode }],
     unitPriceName: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     unit: [{ required: true, message: '请选择单位', trigger: 'blur' }],
     model: [{ required: true, message: '请输入型号', trigger: 'blur' }],
-    relatedExpenses: [{ required: true, trigger: ['blur'], validator: validatorNumber }],
+    relatePricelist: [{ required: true, trigger: ['blur'], validator: validatorNumber }],
 }
 // 计算合并规则
 const computedRowSpan = (data, key) => {
@@ -190,7 +192,7 @@ const computedRowSpan = (data, key) => {
 };
 const nameRowSpan = ref([]);
 nameRowSpan.value = computedRowSpan(
-    openFormData.relatedExpenses,
+    openFormData.relatePricelist,
     'type',
 );
 const labelCol = {
@@ -202,9 +204,8 @@ const labelCol = {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
-            emits('getAddMechanicalData',openFormData)
+            emits('getAddMechanicalData', openFormData)
             emits('update:addMechanicalUnitPriceFlg', false);
-            console.log('检验成功', openFormData);
         }).catch((error) => {
             console.log('错误', error);
         })
@@ -218,14 +219,32 @@ watch([() => props.addMechanicalUnitPriceFlg], ([valFlg, oldFlg]) => {
 });
 
 onBeforeMount(() => {
-    openFormData.selectPricetName = props.selectPricetName || 'sssss';
+    openFormData.selectPricetName = props.selectPricetName;
     if (props.editDataId) {
         title.value = '编辑数据'
-        // Todo需要调详情接口
         Object.assign(openFormData, props.editDataId);
-        openFormData.relatedExpenses = RELATED_EXPENSES.map(item => ({ ...item, quantity: '' }))
-        console.log('获取详情', props.editDataId, route.query.id);
+        //  赋值表单数据
+        let arr = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '', id: null }))
+        if (props.editDataId?.relatePricelist?.length) {
+            const priceMap = new Map();
+            props.editDataId.relatePricelist.forEach(m => {
+                priceMap.set(m.priceCode, {
+                    id: m.id,
+                    priceQuantity: m.priceQuantity
+                });
+            });
 
+            // 更新数量值
+            arr.forEach(item => {
+                if (priceMap.has(item.priceCode)) {
+                    const match = priceMap.get(item.priceCode);
+                    item.id = match.id; // 设置关联ID
+                    item.priceQuantity = match.priceQuantity;
+                }
+            });
+        }
+
+        openFormData.relatePricelist = arr;
     }
 })
 onMounted(() => {

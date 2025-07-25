@@ -11,15 +11,12 @@
 
                     <!-- 固定基本信息标签 -->
                     <a-tab-pane key="basic" tab="基本信息">
-                        <slot name="basic-tab" />
                     </a-tab-pane>
                     <!-- 动态渲染清单标签 -->
                     <a-tab-pane v-if="visibleTabs.some((t) => t.key === 'list')" key="list" tab="清单信息">
-                        <slot name="list-tab" />
                     </a-tab-pane>
 
                     <a-tab-pane v-if="visibleTabs.some((t) => t.key === 'setting')" key="setting" tab="系数设置">
-                        <slot name="setting-tab" />
                     </a-tab-pane>
                 </a-tabs>
             </div>

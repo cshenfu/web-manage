@@ -109,12 +109,12 @@ const normalizedData = computed(() => {
     return result
 })
 const expandTree = (key, e) => {
-    emits('getChooseSelectKey', e)
+    emits('getChooseSelectKey', { e: e, isRefresh: false })
 }
 const onSelect = (key, e) => {
     selectedKeys.value = key;
     //  需要其他的值时候，就传e,
-    emits('getChooseSelectKey', e)
+    emits('getChooseSelectKey', { e: e, isRefresh: true })
 };
 // 右击
 const rightClick = (e) => {

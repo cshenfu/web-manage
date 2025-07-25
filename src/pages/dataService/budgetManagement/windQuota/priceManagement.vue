@@ -15,7 +15,8 @@
                     <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
                         添加子类
                     </a-menu-item>
-                    <a-menu-item v-if="!dataRef.children" key="addPrice" @click="handleMenuClick('addPrice', dataRef)">
+                    <a-menu-item v-if="!dataRef.children || dataRef.children.length === 0" key="addPrice"
+                        @click="handleMenuClick('addPrice', dataRef)">
                         添加单价
                     </a-menu-item>
                     <a-menu-item v-if="dataRef.level !== 1" key="delete" @click="handleMenuClick('delete', dataRef)">
@@ -28,7 +29,7 @@
             <budget-list-search-bar ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
             </budget-list-search-bar>
             <table-list class="user-table" :loading="loading" :tableData="tableData" :tableColumn="computedCloumn"
-                :isShowPage="false" @changePage="changePage" @getRowData="getRowData">
+                :isShowPage="false" @changePage="changePage" @getRowData="getRowData" :height="630">
                 <template #operationBtn="{ record }">
                     <div class="operation-btn">
                         <span class="operation-btn-item" @click.stop="editBtn(record)">编辑</span>
@@ -49,7 +50,8 @@
             @updateFiles="updateFiles"></import-file-modal>
         <!-- 新增单价 -->
         <add-price-modal v-if="addPriceFlg" v-model:addPriceFlg="addPriceFlg" :selectPricetName="selectPricetName"
-            :columns="addTableColumn" :noRequiredArr="['code']" :@etAddPriceData="getAddPriceData"></add-price-modal>
+            :columns="addTableColumn" :noRequiredArr="['unitPriceCode']"
+            @getAddPriceData="getAddPriceData"></add-price-modal>
         <!--编辑单价  -->
         <modify-price-modal v-if="modifyPriceFlag" v-model:modifyPriceFlag="modifyPriceFlag" :formItems="formItems"
             :initialValues="editDataId" @getModifyPriceData="getModifyPriceData"></modify-price-modal>
@@ -115,6 +117,13 @@ import {
     getBasicUnitPriceDetail,
     importBasePrice,
     getBasicPriceInfoByCode,
+    editBasicPriceCategory,
+    createPriceCategory,
+    deletePriceCategory,
+    createUnitPrice,
+    updateUnitPrice,
+    getUpdateDetail,
+    deleteUnitPrice,
 } from '@/api/modules/sourceData/budgetManagement';
 import AddPriceModal from '../components/AddPriceModal.vue';
 import AddMechanicalUnitPrice from '../components/AddMechanicalUnitPrice.vue';
@@ -150,6 +159,7 @@ let formItems = [] //动态表单项目
 const modifyPublicFlag = ref(false) //编辑名称-新增子类
 let formItemsPublic = [] //编辑名称-新增子类-动态表单项目
 let publicData = ref({}) //编辑名称详情
+let modifyPublicType = ref('') //编辑名称详情
 const publicTitle = ref('新增数据')
 const deleteClassModal = ref(false)//删除提示框
 const deleteType = ref(null) // 删除类型
@@ -182,6 +192,7 @@ const openChange = (e) => {
 // 处理菜单点击
 const handleMenuClick = (key, dataRef) => {
     const data = [...dataSource.value];
+    publicData.value = { ...dataRef }
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, dataRef.id);
     if (key === 'addChild' || key === 'addPrice') {
@@ -193,16 +204,16 @@ const handleMenuClick = (key, dataRef) => {
             return `${acc}/${name}`;
         }, '');
     }
-    console.log('我就是看看', key, 'dataRef', dataRef, '层级关系', result);
     switch (key) {
         case 'edit':
             publicTitle.value = '编辑名称'
-            publicData.value = { ...dataRef }
+            modifyPublicType.value = 'modifyName'
             modifyPublicFlag.value = true
             formItemsPublic = [...EDIT_NAME_FORM]
             break;
         case 'addChild':
             publicTitle.value = '添加子类'
+            modifyPublicType.value = 'addChildren'
             modifyPublicFlag.value = true
             formItemsPublic = [...ADD_CHILDREN_FORM]
             break;
@@ -218,8 +229,7 @@ const handleMenuClick = (key, dataRef) => {
         case 'delete':
             deleteType.value = 'classChildren'
             deleteClassModal.value = true;
-            publicData.value = { ...dataRef }
-            message.info(`删除节点: ${dataRef.title}`);
+
             break;
     }
 };
@@ -275,12 +285,16 @@ const page = ref({
     total: 0,
 });
 const getChooseSelectKey = (val) => {
-    leftSelect.value = { ...val };
-    if (val.node.itemTypeCode) {
-        cloumnFlag.value = val.node.itemTypeCode;
+    tableData.value = []
+    leftSelect.value = { ...val.e };
+    if (val.e.node.itemTypeCode) {
+        cloumnFlag.value = val.e.node.itemTypeCode;
     }
     isShowDetail.value = false;
-    getTableData(budgetSearchRef.value.searchKey);
+    if (val.isRefresh) {
+        getTableData(budgetSearchRef.value.searchKey);
+    }
+
 };
 // 获取左侧树的数据
 const getTreeData = async () => {
@@ -315,21 +329,17 @@ const changePage = (val) => {
 // 获取表格数据
 const getTableData = (val) => {
     loading.value = true;
-    let { pageNo, pageSize } = { ...page.value };
     getBasePriceList({
+        itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
         quotaCatalogId: Number(route.query.id),
-        id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
+        // id: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,
-        // pageNo,
-        // pageSize,
     })
         .then((res) => {
             if (res.code == 200) {
-                page.value.total = res.data.total ? res.data.total : 0;
-                tableData.value = res.data.list || [];
+                tableData.value = res.data || [];
             } else {
-                page.value.total = 0;
                 tableData.value = [];
             }
         })
@@ -422,12 +432,34 @@ const downTempalte = () => {
 };
 // 获取新增单价--人工等
 const getAddPriceData = (val) => {
-    console.log('获取新增单价--人工等', val)
+    submitAddPriceData(val)
+}
+// 提交新增单价--人工等
+const submitAddPriceData = async (val) => {
+    let buplist = val.dataInfo && val.dataInfo.map((m) => {
+        return {
+            ...m,
+            categoryId: publicData.value.id
+        }
+    })
+    let data = {
+        buplist: buplist,
+        geneCodeType: val.geneCodeType,
+        isMachinery: 2,
+    }
+    try {
+        let res = await createUnitPrice(data)
+        if (res.code == 200) {
+            message.success('新增单价成功')
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
 }
 // 编辑
-const editBtn = (val) => {
-    editDataId.value = { ...val }
-    editDataId.value.code = val.unitPriceCode
+const editBtn = async (val) => {
+    await getDetailData(val.id)
     const data = [...dataSource.value];
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
@@ -449,38 +481,204 @@ const editBtn = (val) => {
         }
 
     }
-    console.log(result, '编辑', val, '左侧选中的数据', leftSelect.value, 'formItems', formItems);
 }
-// 获取编辑单价内容
+// 编辑时获取详情
+const getDetailData = async (val) => {
+    try {
+        let res = await getUpdateDetail(val)
+        if (res.code == 200) {
+            editDataId.value = { ...res.data }
+            editDataId.value.code = res.data.unitPriceCode
+        }
+    } catch (err) {
+
+    }
+}
+// 获取编辑单价内容 
 const getModifyPriceData = (val) => {
-    console.log('获取编辑单价内容', val)
+    submitModifyPriceData(val)
 }
-// 获取编辑机械单价内容
+// 提交编辑单价内容
+const submitModifyPriceData = async (val) => {
+    let { categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName } = { ...val }
+    let data = {
+        buplist: [
+            {
+                categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName
+            }
+        ],
+        isMachinery: 2
+    }
+    try {
+        let res = await updateUnitPrice(data)
+        if (res.code == 200) {
+            message.success('编辑数据成功')
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
+}
+// 获取新增-编辑机械单价内容
 const getAddMechanicalData = (val) => {
-    console.log('获取编辑机械单价内容', val)
+    submitAddMechanicalData(val)
+}
+//提交机械单价
+const submitAddMechanicalData = async (val) => {
+    let { model, unit, unitPrice, unitPriceCode, unitPriceName } = { ...val }
+    let buplist = []
+    let relatePricelist = []
+    let msg = ''
+    if (editDataId.value) {
+        msg = '编辑数据成功'
+        let { categoryId, id, } = { ...val }
+        buplist = [
+            {
+                categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName
+            }
+        ]
+        relatePricelist = val.relatePricelist.map((m) => {
+            return {
+                id: m.id,
+                priceCode: m.priceCode,
+                priceQuantity: m.priceQuantity,
+                priceType: m.priceType,
+                primaryPriceCode: unitPriceCode,
+                quotaCatalogId: Number(route.query.id)
+            }
+        })
+    } else {
+        msg = '新增数据成功'
+        buplist = [
+            {
+                model, unit, unitPrice, unitPriceCode, unitPriceName,
+                categoryId: publicData.value.id
+            }
+        ]
+        relatePricelist = val.relatePricelist.map((m) => {
+            return {
+                priceCode: m.priceCode,
+                priceQuantity: m.priceQuantity,
+                priceType: m.priceType,
+                primaryPriceCode: unitPriceCode,
+                quotaCatalogId: Number(route.query.id)
+            }
+        })
+    }
+    let data = {
+        buplist,
+        geneCodeType: val.geneCodeType,
+        relatePricelist,
+        isMachinery: 1
+    }
+    try {
+        let res = !editDataId.value ? await createUnitPrice(data) : await updateUnitPrice(data)
+        if (res.code == 200) {
+            message.success(msg)
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+
+    } catch (err) {
+        console.log('报错了', err);
+
+    }
 }
 // 获取公共修改内容
-const getModifyPublicData=(val)=>{
-    console.log('获取公共修改内容', val)
+const getModifyPublicData = (val) => {
+    if (modifyPublicType.value == 'modifyName') {
+        submitModifyPublicData(val)
+    } else {
+        submitCreateCategory(val)
+    }
+}
+// 提交编辑分类名称
+const submitModifyPublicData = async (val) => {
+    let data = {
+        id: publicData.value.id,
+        itemTypeCode: publicData.value.itemTypeCode,
+        level: publicData.value.level,
+        parentId: publicData.value.parentId,
+        quotaCatalogId: Number(route.query.id),
+        unitPriceCategoryName: val.title,
+        unitPriceCategoryCode: val.unitPriceCategoryCode,
+    }
+    try {
+        let res = await editBasicPriceCategory(data)
+        if (res.code == 200) {
+            message.success('编辑分类名称成功')
+            await getTreeData();
+        }
+    } catch (err) {
+
+    }
+}
+// 提交新增子类
+const submitCreateCategory = async (val) => {
+    let data = {
+        id: publicData.value.id,
+        itemTypeCode: publicData.value.itemTypeCode,
+        level: publicData.value.level,
+        parentId: publicData.value.id,
+        quotaCatalogId: Number(route.query.id),
+        unitPriceCategoryName: val.className,
+        unitPriceParentCode: val.unitPriceParentCode,
+    }
+    console.log(publicData.value, '新增', data);
+    try {
+        let res = await createPriceCategory(data)
+        if (res.code == 200) {
+            message.success('新增分类成功')
+            await getTreeData();
+        }
+    } catch (err) {
+
+    }
 }
 // 删除
 const deleteBtn = (val) => {
-    console.log('删除', val);
     deleteClassModal.value = true;
     deleteType.value = 'price'
     publicData.value = { ...val }
-
-
 }
 //确定删除--取消
 const handleChangeClose = (val) => {
     if (val) {
-        console.log('提交删除');
-
+        if (deleteType.value == 'classChildren') {
+            submitDeleteData()
+        } else {
+            // 删除基础类
+            submitDeleteUnitPrice()
+        }
+        deleteClassModal.value = !deleteClassModal.value
     } else {
         deleteClassModal.value = !deleteClassModal.value
     }
 };
+// 提交删除分类
+const submitDeleteData = async () => {
+    try {
+        let res = await deletePriceCategory(publicData.value.id)
+        if (res.code == 200) {
+            message.success('删除分类成功')
+            await getTreeData();
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
+}
+// 提交删除基本单价
+const submitDeleteUnitPrice = async () => {
+    try {
+        let res = await deleteUnitPrice(publicData.value.id)
+        if (res.code == 200) {
+            message.success('删除分类成功')
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
+}
 onBeforeMount(async () => { });
 onMounted(async () => {
     await getTreeData();

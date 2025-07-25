@@ -301,7 +301,7 @@ const UNIT_OPTIONS = [
 const LABOR_UNIT_PRICE = [
     {
         title: '编号',
-        dataIndex: 'code',
+        dataIndex: 'unitPriceCode',
         placeholder: '请输入编号',
         isdisabled: true,
         required: false,
@@ -311,7 +311,7 @@ const LABOR_UNIT_PRICE = [
 
     {
         title: '名称',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
         required: true,
         maxlength: 50,
@@ -329,7 +329,7 @@ const LABOR_UNIT_PRICE = [
     },
     {
         title: '单价（元）',
-        dataIndex: 'price',
+        dataIndex: 'unitPrice',
         placeholder: '请输入单价',
         required: true,
         formTypes: 'inputNumber',
@@ -342,7 +342,7 @@ const LABOR_UNIT_PRICE = [
 const MATERIALS_UNIT_PRICE = [
     {
         title: '编号',
-        dataIndex: 'code',
+        dataIndex: 'unitPriceCode',
         placeholder: '请输入编号',
         required: false,
         isdisabled: true,
@@ -352,7 +352,7 @@ const MATERIALS_UNIT_PRICE = [
 
     {
         title: '名称',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
         required: true,
         maxlength: 50,
@@ -378,7 +378,7 @@ const MATERIALS_UNIT_PRICE = [
     },
     {
         title: '单价（元）',
-        dataIndex: 'price',
+        dataIndex: 'unitPrice',
         placeholder: '请输入单价',
         required: true,
         formTypes: 'inputNumber',
@@ -482,8 +482,8 @@ const ADD_CHILDREN_FORM = [
 // 新增定额-清单信息表头
 const ADD_QUOTA_LIST_HEADER = [
     {
-        title: '分类',
-        dataIndex: 'category',
+        title: '名称',
+        dataIndex: 'unitPriceName',
         align: 'center',
     },
     {
@@ -498,7 +498,7 @@ const ADD_QUOTA_LIST_HEADER = [
     },
     {
         title: '单价（元）',
-        dataIndex: 'price',
+        dataIndex: 'unitPrice',
         align: 'center',
     },
     {

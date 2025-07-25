@@ -25,25 +25,25 @@
                         </a-row>
                         <a-row :gutter="16">
                             <a-col :span="12">
-                                <a-form-item label="计量数量" :name="['basic', 'measureQuantity']">
-                                    <a-input-number v-model:value="formData.basic.measureQuantity" style="width: 100%"
+                                <a-form-item label="计量数量" :name="['basic', 'quantity']">
+                                    <a-input-number v-model:value="formData.basic.quantity" style="width: 100%"
                                         placeholder="请输入计量数量" :min="0" />
                                 </a-form-item>
                             </a-col>
                             <a-col :span="12">
-                                <a-form-item label="计量单位" :name="['basic', 'measureUnit']">
+                                <a-form-item label="计量单位" :name="['basic', 'unit']">
                                     <a-row :gutter="16">
-                                        <a-col :span="12">
-                                            <a-select v-model:value="formData.basic.measureUnit" placeholder="请选择计量单位"
+                                        <a-col :span="24">
+                                            <a-select v-model:value="formData.basic.unit" placeholder="请选择计量单位"
                                                 :options="UNIT_OPTIONS"
                                                 :getPopupContainer="trigger => trigger.parentNode" />
                                         </a-col>
-                                        <a-col :span="12">
+                                        <!-- <a-col :span="12">
                                             <a-form-item-rest>
                                                 <a-input v-model:value="formData.basic.measureUnitMemo"
-                                                    placeholder="请输入单位说明" />
+                                                    placeholder="请输入计量单位说明" />
                                             </a-form-item-rest>
-                                        </a-col>
+                                        </a-col> -->
                                     </a-row>
                                 </a-form-item>
                             </a-col>
@@ -56,16 +56,17 @@
                                 </a-form-item>
                             </a-col>
                             <a-col :span="24">
-                                <a-form-item label="适用范围" :name="['basic', 'scope']">
-                                    <a-textarea v-model:value="formData.basic.scope" placeholder="请输入适用范围" :rows="2" />
+                                <a-form-item label="适用范围" :name="['basic', 'scopeMethod']">
+                                    <a-textarea v-model:value="formData.basic.scopeMethod" placeholder="请输入适用范围"
+                                        :rows="2" />
                                 </a-form-item>
                             </a-col>
                         </a-row>
 
                         <a-row :gutter="16">
                             <a-col :span="24">
-                                <a-form-item label="备注" :name="['basic', 'remark']">
-                                    <a-textarea v-model:value="formData.basic.remark" placeholder="请输入备注" :rows="2" />
+                                <a-form-item label="备注" :name="['basic', 'remarks']">
+                                    <a-textarea v-model:value="formData.basic.remarks" placeholder="请输入备注" :rows="2" />
                                 </a-form-item>
                             </a-col>
                         </a-row>
@@ -76,7 +77,6 @@
                             <img src="@/assets/img/user/detail-title.png" alt="" />
                             清单信息
                         </h4>
-                        <!-- 人工清单 -->
                         <div class="list-category">
                             <a-form-item label="" :name="['list', 'labor']">
                                 <div class="category-header">
@@ -120,17 +120,13 @@
                                     <a-table :data-source="formData.list.equipment" :columns="tableColumns" bordered
                                         :pagination="false" v-if="formData.list.equipment.length">
                                         <template #bodyCell="{ column, record, index }">
-                                            <a-form-item-rest>
-                                                <a-input-number style="width: 130px" :min="column.min"
-                                                    :precision="column.precision" :disabled="column.isdisabled"
-                                                    v-if="column.dataIndex === 'quantity'"
-                                                    :placeholder="column.placeholder"
-                                                    v-model:value="record[column.dataIndex]" />
-                                            </a-form-item-rest>
-
+                                            <a-input-number style="width: 130px" :min="column.min"
+                                                :precision="column.precision" :disabled="column.isdisabled"
+                                                v-if="column.dataIndex === 'quantity'" :placeholder="column.placeholder"
+                                                v-model:value="record[column.dataIndex]" />
                                             <template
                                                 v-if="column.dataIndex === 'operationDelete' && formData.list.equipment.length > 1">
-                                                <iconpark-icon v-if="formData.list.mechanical.length > 1"
+                                                <iconpark-icon v-if="formData.list.equipment.length > 1"
                                                     @click="handleDeleteRow('equipment', index)" :size="16"
                                                     class="del-cell" name="shanjian"></iconpark-icon>
                                             </template>
@@ -154,13 +150,10 @@
                                     <a-table :data-source="formData.list.mechanical" :columns="tableColumns" bordered
                                         :pagination="false" v-if="formData.list.mechanical.length">
                                         <template #bodyCell="{ column, record, index }">
-                                            <a-form-item-rest>
-                                                <a-input-number style="width: 130px" :min="column.min"
-                                                    :precision="column.precision" :disabled="column.isdisabled"
-                                                    v-if="column.dataIndex === 'quantity'"
-                                                    :placeholder="column.placeholder"
-                                                    v-model:value="record[column.dataIndex]" />
-                                            </a-form-item-rest>
+                                            <a-input-number style="width: 130px" :min="column.min"
+                                                :precision="column.precision" :disabled="column.isdisabled"
+                                                v-if="column.dataIndex === 'quantity'" :placeholder="column.placeholder"
+                                                v-model:value="record[column.dataIndex]" />
                                             <template
                                                 v-if="column.dataIndex === 'operationDelete' && formData.list.mechanical.length > 1">
                                                 <iconpark-icon v-if="formData.list.mechanical.length > 1"
@@ -180,56 +173,60 @@
                             系数设置
                         </h4>
                         <div class="radio-group">
-                            <a-radio-group v-model:value="formData.coefficient.radioValue">
-                                <a-radio value="none">无</a-radio>
-                                <a-radio value="set">设置</a-radio>
+                            <a-radio-group v-model:value="formData.coefficient.isSetFactor">
+                                <a-radio :value="false">无</a-radio>
+                                <a-radio :value="true">设置</a-radio>
                             </a-radio-group>
                         </div>
-                        <template v-if="formData.coefficient.radioValue === 'set'">
-                            <a-table :data-source="formData.coefficient.tableData" bordered :pagination="false"
-                                :rowKey="(_, index) => index">
+                        <template v-if="formData.coefficient.isSetFactor">
+                            <a-table :data-source="formData.coefficient.quotaFactorReqList" bordered
+                                :pagination="false">
                                 <a-table-column title="系数条件">
                                     <template #default="{ record, index }">
-                                        <a-form-item :name="['coefficient', 'tableData', index, 'condition']"
+                                        <a-form-item
+                                            :name="['coefficient', 'quotaFactorReqList', index, 'factorCondition']"
                                             :rules="[{ required: true, message: '请输入系数条件' }]">
-                                            <a-input v-model:value="record.condition" placeholder="请输入系数条件" />
+                                            <a-input v-model:value="record.factorCondition" placeholder="请输入系数条件" />
                                         </a-form-item>
                                     </template>
                                 </a-table-column>
 
                                 <a-table-column title="人工调整系数">
                                     <template #default="{ record, index }">
-                                        <a-form-item :name="['coefficient', 'tableData', index, 'laborRatio']"
+                                        <a-form-item
+                                            :name="['coefficient', 'quotaFactorReqList', index, 'manualAdjustFactor']"
                                             :rules="laborRatioRules">
-                                            <a-input-number v-model:value="record.laborRatio" :min="0" :step="0.1"
-                                                placeholder="0.0" />
+                                            <a-input-number v-model:value="record.manualAdjustFactor" :min="0"
+                                                :step="0.1" placeholder="0.0" />
                                         </a-form-item>
                                     </template>
                                 </a-table-column>
 
                                 <a-table-column title="机械调整系数">
                                     <template #default="{ record, index }">
-                                        <a-form-item :name="['coefficient', 'tableData', index, 'machineRatio']"
+                                        <a-form-item
+                                            :name="['coefficient', 'quotaFactorReqList', index, 'machineryAdjustFactor']"
                                             :rules="machineRatioRules">
-                                            <a-input-number v-model:value="record.machineRatio" :min="0" :step="0.1"
-                                                placeholder="0.0" />
+                                            <a-input-number v-model:value="record.machineryAdjustFactor" :min="0"
+                                                :step="0.1" placeholder="0.0" />
                                         </a-form-item>
                                     </template>
                                 </a-table-column>
 
                                 <a-table-column title="材料调整系数">
                                     <template #default="{ record, index }">
-                                        <a-form-item :name="['coefficient', 'tableData', index, 'materialRatio']"
+                                        <a-form-item
+                                            :name="['coefficient', 'quotaFactorReqList', index, 'materialAdjustFactor']"
                                             :rules="materialRatioRules">
-                                            <a-input-number v-model:value="record.materialRatio" :min="0" :step="0.1"
-                                                placeholder="0.0" />
+                                            <a-input-number v-model:value="record.materialAdjustFactor" :min="0"
+                                                :step="0.1" placeholder="0.0" />
                                         </a-form-item>
                                     </template>
                                 </a-table-column>
 
                                 <a-table-column title="" align="center">
                                     <template #default="{ index }">
-                                        <iconpark-icon v-if="formData.coefficient.tableData.length > 1"
+                                        <iconpark-icon v-if="formData.coefficient.quotaFactorReqList.length > 1"
                                             @click="handleDeleteCoefficientRow(index)" :size="16" class="del-cell"
                                             name="shanjian" />
                                     </template>
@@ -248,8 +245,7 @@
             </template>
         </tips-modal>
         <tips-modal class="add-expense-modal" :width="'980px'" :title="'添加费用项'" :tipType="'success'" :okText="'保存'"
-            v-model:openTipsModal="openTipsExpenseModal" v-if="openTipsExpenseModal"
-            @handleChangeFileModal="handleChangeExpenseClose">
+            v-model:openTipsModal="openTipsExpenseModal" @handleChangeFileModal="handleChangeExpenseClose">
             <template #contentBody>
                 <div class="expense-content">
                     <div class="expense-content-left">
@@ -263,9 +259,12 @@
                                 <a-checkbox-group v-model:value="selectExpenseItem" style="width: 100%">
                                     <a-row>
                                         <a-col :span="24" v-for="(item, index) in expenseItemData">
-                                            <a-checkbox :disabled="item.disabled" :value="item.value"
-                                                @change="(e) => handleChange(e, item)">{{ item.label
-                                                }}</a-checkbox>
+                                            <a-checkbox :disabled="item.disabled" :value="item.unitPriceCode"
+                                                @change="(e) => handleChange(e, item)">
+                                                <template v-if="item.model">
+                                                    {{ item.model}} /
+                                                </template>
+                                                {{ item.unitPriceName}}</a-checkbox>
                                         </a-col>
                                     </a-row>
                                 </a-checkbox-group>
@@ -280,7 +279,7 @@
                         </ul>
                         <ul class="select-list">
                             <li v-for="(item, index) in selecctExpenseComplete" :key="index">
-                                <span>{{ item.category }}/{{ item.value }}</span>
+                                <span>{{ item.category }}/{{ item.unitPriceName }}</span>
                                 <iconpark-icon name="shanchu" size="14" class="upload-shanchu"
                                     @click="deleteItem(index)"></iconpark-icon>
                             </li>
@@ -300,7 +299,8 @@ import { UNIT_OPTIONS, ADD_QUOTA_LIST_HEADER } from '../budget'
 import { useRoute } from 'vue-router';
 import { message, Upload } from 'ant-design-vue';
 import {
-    getQuotaCategoryTree,
+    getBasicPriceCategoryTree,
+    getBasePriceList
 } from '@/api/modules/sourceData/budgetManagement';
 const route = useRoute();
 
@@ -320,10 +320,10 @@ const props = defineProps({
 });
 const fieldNames = {
     children: 'children',
-    title: 'categoryName',
+    title: 'unitPriceCategoryName',
     key: 'id',
 };
-const emits = defineEmits(['update:addQuotaFlag']);
+const emits = defineEmits(['update:addQuotaFlag', 'getAddQuotaData']);
 const openTipsExpenseModal = ref(false) // 添加费用项
 const openTipsExpenseTitle = ref('') // 添加费用项
 const openTipsExpenseType = ref(null) // 添加费用项类型
@@ -334,13 +334,7 @@ const defaultExpandedKeys = ref([]); // 树默认展开项
 const selectExpenseItem = ref([])// 选中的费用项
 const expenseItemMap = ref(new Map());// 使用Map建立值到完整数据的索引
 const selectedItemsMap = reactive(new Map());// 使用 Map 存储选中项
-const expenseItemData = ref([
-    { label: "400t", value: "400t" },
-    { label: "600t", value: "600t" },
-    { label: "700t", value: "700t" },
-    { label: "800t", value: "800t" },
-    { label: "900t", value: "900t" },
-]) // 费用项options
+const expenseItemData = ref([]) // 费用项options
 const validateFieldsNumber = (type) => {
     return (rule, value) => {
         if (!value || value.length === 0) return Promise.reject(`${type}至少添加一行`);
@@ -370,31 +364,26 @@ const formData = reactive({
     basic: {
         quotaName: '',   // 定额名称
         quotaCode: '',   // 定额编号
-        measureQuantity: null, // 计量数量
-        measureUnit: null, // 计量单位
+        quantity: null, // 计量数量
+        unit: null, // 计量单位
         measureUnitMemo: '',//单位说明
         workContent: '', // 工作内容
-        scope: '',       // 适用范围
-        remark: '',      // 备注
+        scopeMethod: '',       // 适用范围
+        remarks: '',      // 备注
     },
     list: {
-        labor: [
-            { id: 1, category: "400t", categoryId: "400t" },
-            { id: 2, category: "600t", categoryId: "600t" },
-            { id: 3, category: "700t", categoryId: "700t" },
-            { id: 4, category: "800t", categoryId: "800t" },
-        ],      // 人工清单
+        labor: [],      // 人工清单
         equipment: [],  // 设备材料清单
         mechanical: [], // 机械清单
     },
     coefficient: {
-        radioValue: 'none', // 'none'：无系数；'set'：自定义系数
-        tableData: [
+        isSetFactor: false, // 'false'：无系数；'true'：自定义系数
+        quotaFactorReqList: [
             {
-                condition: '',      // 系数条件（输入框）
-                laborRatio: 1.0,   // 人工调整系数（数字框）
-                machineRatio: 1.0, // 机械调整系数（数字框）
-                materialRatio: 1.0 // 材料调整系数（数字框）
+                factorCondition: '',      // 系数条件（输入框）
+                manualAdjustFactor: 1.0,   // 人工调整系数（数字框）
+                machineryAdjustFactor: 1.0, // 机械调整系数（数字框）
+                materialAdjustFactor: 1.0 // 材料调整系数（数字框）
             }
         ]
     }
@@ -425,11 +414,11 @@ const rules = reactive({
         quotaCode: [
             { required: true, message: '请输入定额编号', trigger: 'blur' }
         ],
-        measureQuantity: [
+        quantity: [
             { required: true, message: '请输入计量数量', trigger: 'blur' },
             { type: 'number', message: '计量数量必须为数字', trigger: 'blur' }
         ],
-        measureUnit: [
+        unit: [
             { required: true, message: '请选择计量单位', trigger: 'change' }
         ],
         workContent: [
@@ -453,11 +442,12 @@ const rules = reactive({
 
 });
 // 校验系数表格数据：每行至少有一个系数不等于1
-const validateCoefficients = (tableData) => {
-    return tableData.every(row => {
-        return row.laborRatio !== 1 ||
-            row.machineRatio !== 1 ||
-            row.materialRatio !== 1;
+const validateCoefficients = (quotaFactorReqList) => {
+    if(formData.coefficient.isSetFactor) return true
+    return quotaFactorReqList.every(row => {
+        return row.manualAdjustFactor !== 1 ||
+            row.machineryAdjustFactor !== 1 ||
+            row.materialAdjustFactor !== 1;
     });
 };
 
@@ -467,11 +457,12 @@ const handleChangeClose = async (val) => {
         try {
             // 表单校验
             await formRef.value.validateFields();
-            if (!validateCoefficients(formData.coefficient.tableData)) {
+            if (!validateCoefficients(formData.coefficient.quotaFactorReqList)) {
                 message.error('每行数据必须至少有一个系数（人工、机械或材料）不等于1！');
                 return;
             }
-            emits('update:addQuotaFlag', false);
+            // emits('update:addQuotaFlag', false);
+            emits('getAddQuotaData', formData);
             console.log('表单校验成功', formData);
             // 这里可以添加表单提交逻辑
         } catch (error) {
@@ -483,6 +474,21 @@ const handleChangeClose = async (val) => {
 };
 // 添加行（自动填充分类名称）
 const handleAddRow = async (category) => {
+    if (formData.list[category].length > 0) {
+        console.log('选中之后默认数据', formData.list[category]);
+
+        formData.list[category].forEach((item) => {
+            selectedItemsMap.set(item.unitPriceCode, {
+                ...item,
+                // category: selectedKeysNode.value?.node?.unitPriceCategoryName || '',
+            });
+        })
+        expenseItemData.value = formData.list[category]
+        selectExpenseItem.value = formData.list[category].map((m) => m.unitPriceCode)
+    } else {
+        // 弹窗关闭，恢复到默认值
+        resetExpenseModalState()
+    }
     openTipsExpenseType.value = category
     openTipsExpenseTitle.value = category == 'labor' ? '人工' : category == 'equipment' ? '设备材料' : '机械'
     openTipsExpenseModal.value = true
@@ -496,18 +502,18 @@ const handleDeleteRow = (category, index) => {
 };
 // 添加系数行
 const handleAddCoefficientRow = () => {
-    formData.coefficient.tableData.push({
-        condition: '',
-        laborRatio: 1.0,
-        machineRatio: 1.0,
-        materialRatio: 1.0,
+    formData.coefficient.quotaFactorReqList.push({
+        factorCondition: '',
+        manualAdjustFactor: 1.0,
+        machineryAdjustFactor: 1.0,
+        materialAdjustFactor: 1.0,
     })
 };
 
 // 删除系数行
 const handleDeleteCoefficientRow = (index) => {
-    if (formData.coefficient.tableData.length > 1) {
-        formData.coefficient.tableData.splice(index, 1);
+    if (formData.coefficient.quotaFactorReqList.length > 1) {
+        formData.coefficient.quotaFactorReqList.splice(index, 1);
     } else {
         console.log('至少保留一行系数配置');
     }
@@ -519,9 +525,12 @@ const handleChangeExpenseClose = (val) => {
         if (openTipsExpenseType.value && selecctExpenseComplete.value.length) {
             const category = openTipsExpenseType.value;
             const newItems = selecctExpenseComplete.value.map(item => ({
-                category: item.category,
-                categoryId: item.value,
-                quantity: 1 // 默认数量
+                // unitPriceName: item.unitPriceName,
+                // unitPriceCode: item.unitPriceCode,
+                // model: item.model,
+                ...item,
+                quantity: 1, // 默认数量
+                unitPriceFirstCategory: openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
             }));
 
             // 合并到表单数据中
@@ -534,8 +543,9 @@ const handleChangeExpenseClose = (val) => {
         openTipsExpenseModal.value = false;
 
     }
+    selectedItemsMap.clear();
     // 弹窗关闭，恢复到默认值
-    resetExpenseModalState()
+    // resetExpenseModalState()
 }
 // 重置弹窗状态
 const resetExpenseModalState = () => {
@@ -554,11 +564,13 @@ const onSelect = (key, e) => {
     selectedKeys.value = key;
     selectedKeysNode.value = e
     console.log(selectedKeys.value, 'onSelect', e);
-    // Todo 需要请求后台接口
+    getTableData(e.node.itemTypeCode)
+    // Todo 需要请求后台接口---需要再编辑时考虑---还需要考虑点击一次之后，再点击问题
     // expenseItemData.value = handleExpenseItemOptions(openTipsExpenseType.value, expenseItemData.value)
 };
 // 计算属性：转换为数组供视图使用
 const selecctExpenseComplete = computed(() => {
+    console.log('数据', Array.from(selectedItemsMap.values()))
     return Array.from(selectedItemsMap.values());
 });
 
@@ -577,13 +589,14 @@ updateItemMap();
 const handleChange = (e, item) => {
     const checked = e.target.checked;
     if (checked) {
-        selectedItemsMap.set(item.value, {
+        selectedItemsMap.set(item.unitPriceCode, {
             ...item,
-            category: selectedKeysNode.value?.node?.categoryName || '',
+            category: selectedKeysNode.value?.node?.unitPriceCategoryName || '',
         });
     } else {
-        selectedItemsMap.delete(item.value);
+        selectedItemsMap.delete(item.unitPriceCode);
     }
+
 };
 // 删除按钮
 const deleteItem = (index) => {
@@ -594,7 +607,7 @@ const deleteItem = (index) => {
     }
     const selectedArray = Array.from(selectedItemsMap.values());
     const itemToDelete = selectedArray[index];
-    const itemValue = itemToDelete?.value;
+    const itemValue = itemToDelete?.unitPriceCode;
     if (selectedItemsMap.has(itemValue)) {
         selectedItemsMap.delete(itemValue);
     }
@@ -621,7 +634,8 @@ const normalizeNode = (node, fields) => {
 const getTreeData = async () => {
     try {
         let quotaCatalogId = route.query.id;
-        const res = await getQuotaCategoryTree(quotaCatalogId);
+        let itemTypeCode = openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
+        const res = await getBasicPriceCategoryTree(quotaCatalogId, itemTypeCode);
         if (res.code == 200 && res.data?.length > 0) {
             treeDataSource.value = res.data.map(node =>
                 normalizeNode(node, fieldNames)
@@ -633,6 +647,23 @@ const getTreeData = async () => {
     } catch (error) {
         console.log('获取左侧树报错了', error);
     }
+};
+const getTableData = (val) => {
+    getBasePriceList({
+        itemTypeCode: val,
+        quotaCatalogId: Number(route.query.id),
+    })
+        .then((res) => {
+            if (res.code == 200) {
+                expenseItemData.value = res.data || [];
+            } else {
+                expenseItemData.value = [];
+            }
+        })
+        .catch((err) => {
+            console.log('报错了', err);
+
+        })
 };
 // 处理费用是否可以选中，要跟进form中list中所对应字段分类的数据已存在的，expenseItemData中的数据需要禁用
 const handleExpenseItemOptions = (category, options) => {
@@ -656,10 +687,72 @@ watch(expenseItemData, () => {
 watch(() => props.addQuotaFlag, (newVal) => {
     openTipsImportFileModal.value = newVal;
 });
-onMounted(()=>{
-    if(props.editDataId){
-        console.log('编辑需要赋值',);
-        
+onMounted(() => {
+    if (props.editDataId) {
+        // 解构 props.editDataId
+        const {
+            id,
+            quantity,
+            quotaCode,
+            quotaName,
+            remarks,
+            scopeMethod,
+            unit,
+            workContent,
+            isSetFactor,
+            quotaPriceDetailVOList,
+            quotaFactorVOList
+        } = { ...props.editDataId };
+        // 根据 unitPriceFirstCategory 分类数据
+        const categorizedData = {
+            labor: [],
+            equipment: [],
+            mechanical: []
+        };
+        if (quotaPriceDetailVOList) {
+            quotaPriceDetailVOList.forEach(item => {
+                const mappedList = item.priceDetailVOList?.map(m => ({
+                    ...m,
+                    unitPriceName: m.categoryName
+                })) || [];
+
+                switch (item.unitPriceFirstCategory) {
+                    case "P0001":
+                        categorizedData.labor = mappedList;
+                        break;
+                    case "P0002":
+                        categorizedData.equipment = mappedList;
+                        break;
+                    case "P0005":
+                        categorizedData.mechanical = mappedList;
+                        break;
+                    default:
+                        break;
+                }
+            });
+        }
+        // 直接合并到 formData 的对应字段
+        Object.assign(formData, {
+            basic: {
+                ...formData.basic,
+                id,
+                quotaName,
+                quotaCode,
+                quantity,
+                unit,
+                workContent,
+                scopeMethod,
+                remarks
+            },
+            coefficient: {
+                ...formData.coefficient,
+                isSetFactor,
+                quotaFactorReqList: quotaFactorVOList || []
+            },
+            list: categorizedData
+        });
+        console.log('对象数据', formData);
+
     }
 })
 
@@ -756,13 +849,15 @@ onMounted(()=>{
         justify-content: space-between;
 
         .expense-content-left {
+            width: 60%;
+
             .expense-title {
                 padding: 4px 0;
                 margin-bottom: 10px;
             }
 
             :deep(.tree-list-self) {
-                width: 60%;
+                width: 50%;
                 padding: 15px !important;
                 height: calc(60vh);
                 overflow-y: auto;
@@ -778,21 +873,22 @@ onMounted(()=>{
                 display: flex;
 
                 .expand-item {
-                    width: 40%;
+                    width: 50%;
                     padding: 5px;
                     border: 1px solid #ccc;
                     border-left: none;
-                    border-radius: 6px
+                    border-radius: 6px;
+                    height: calc(60vh);
+                    overflow-y: auto;
                 }
             }
         }
 
         .expense-content-left,
-        .expense-content-right {
-            width: 50%;
-        }
+        .expense-content-right {}
 
         .expense-content-right {
+            width: 40%;
             flex: 1;
             margin-left: 20px;
             height: 100px;
@@ -829,6 +925,10 @@ onMounted(()=>{
                 }
             }
         }
+    }
+
+    .upload-shanchu {
+        cursor: pointer;
     }
 }
 </style>

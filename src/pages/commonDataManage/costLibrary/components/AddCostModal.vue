@@ -53,7 +53,7 @@
                         <a-input
                             :disabled="costDefaultData?.id?true:false"
                             v-model:value="addCostForm['unit']"
-                            placeholder="请输入单位"
+                            placeholder="请选择计量单位"
                         ></a-input>
                     </a-form-item>
                     <a-form-item

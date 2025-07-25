@@ -20,7 +20,7 @@
                         <a-menu-item key="addChild" @click="handleMenuClick('addChild', dataRef)">
                             添加子类
                         </a-menu-item>
-                        <a-menu-item v-if="!dataRef.children" key="addQuota"
+                        <a-menu-item v-if="!dataRef.children || dataRef.children.length === 0" key="addQuota"
                             @click="handleMenuClick('addQuota', dataRef)">
                             添加定额
                         </a-menu-item>
@@ -36,7 +36,7 @@
             <budget-list-search-bar ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
             </budget-list-search-bar>
             <table-list class="user-table" :loading="loading" :tableData="tableData" :tableColumn="QUOTA_DETAIL_CLOUMN"
-                :page="page" @changePage="changePage">
+                :page="page" @changePage="changePage" :height="630">
                 <template #operation="{ record }">
                     <div class="operation-btn">
                         <span class="operation-btn-item" @click.stop="check(record)">查看</span>
@@ -59,7 +59,7 @@
             @updateFiles="updateFiles">
         </import-file-modal>
         <!-- 新增-编辑定额 -->
-        <add-quota-modal :editDataId="publicData" v-if="addQuotaFlag" v-model:addQuotaFlag="addQuotaFlag"
+        <add-quota-modal :editDataId="editDataId" v-if="addQuotaFlag" v-model:addQuotaFlag="addQuotaFlag"
             @getAddQuotaData="getAddQuotaData"></add-quota-modal>
         <!-- 编辑名称--添加子类 -->
         <modify-public v-if="modifyPublicFlag" v-model:modifyPublicFlag="modifyPublicFlag" :formItems="formItemsPublic"
@@ -112,13 +112,19 @@ import {
     getQuotaDetail,
     getQuotaPriceByCode,
     importQuota,
+    createQuotaCategory,
+    editQuotaCategory,
+    deleteQuotaCategory,
+    deleteQuota,
+    createQuota,
+    getQuotaInfo,
 } from '@/api/modules/sourceData/budgetManagement';
 import ModifyPublic from '../components/ModifyPublic.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import AddQuotaModal from '../components/AddQuotaModal.vue';
 import { message, Upload } from 'ant-design-vue';
 const route = useRoute();
-const touter = useRouter();
+const router = useRouter();
 const fieldNames = {
     children: 'children',
     title: 'categoryName',
@@ -137,10 +143,12 @@ const settingTableData = ref([]); //系数设置
 const leftSelect = ref({}); // 左侧选中的数
 const refreshKey = ref(0); // 假刷新
 const addQuotaFlag = ref(false) //新增-编辑定额弹窗
-let selectPricetName = null; // 选中分类名称
+let selectPricetName = ref(null); // 选中分类名称
 const modifyPublicFlag = ref(false) //编辑名称-新增子类
+let editDataId = ref(null) // 编辑名称-新增子类-选中数据
 let formItemsPublic = [] //编辑名称-新增子类-动态表单项目
-let publicData = ref({}) //编辑名称详情
+let modifyPublicType = ref('') //编辑名称详情
+let publicData = ref({}) //左侧选中节点
 const publicTitle = ref('新增数据')
 const deleteClassModal = ref(false)//删除提示框
 const deleteSelectData = ref({}) // 选择需要删除的数据
@@ -157,12 +165,12 @@ const contextMenuStyle = ref({
 });
 // 处理菜单点击
 const handleMenuClick = (key, dataRef) => {
-    console.log('我就是看看', key, 'dataRef', dataRef);
     const data = [...dataSource.value];
+    publicData.value = { ...dataRef }
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, dataRef.id);
     if (key === 'addChild' || key === 'addPrice') {
-        selectPricetName = result.reduce((acc, current, index) => {
+        selectPricetName.value = result.reduce((acc, current, index) => {
             const name = current.unitPriceCategoryName || '';
             if (index === 0) {
                 return name;
@@ -174,16 +182,18 @@ const handleMenuClick = (key, dataRef) => {
     switch (key) {
         case 'edit':
             publicTitle.value = '编辑名称'
-            publicData.value = { ...dataRef }
+            modifyPublicType.value = 'modifyName'
             modifyPublicFlag.value = true
             formItemsPublic = [...EDIT_NAME_FORM]
             break;
         case 'addChild':
             publicTitle.value = '添加子类'
+            modifyPublicType.value = 'addChildren'
             modifyPublicFlag.value = true
             formItemsPublic = [...ADD_CHILDREN_FORM]
             break;
         case 'addQuota':
+            editDataId.value = null
             addQuotaFlag.value = true
             break;
         case 'delete':
@@ -195,9 +205,11 @@ const handleMenuClick = (key, dataRef) => {
 };
 const getChooseSelectKey = (val) => {
     console.log('获取选中的值', val);
-    leftSelect.value = { ...val };
+    leftSelect.value = { ...val.e };
     isShowDetail.value = false;
-    getTableData(budgetSearchRef.value.searchKey);
+    if (val.isRefresh) {
+        getTableData(budgetSearchRef.value.searchKey);
+    }
 };
 // 获取左侧树的数据
 const getTreeData = async () => {
@@ -230,21 +242,16 @@ const changePage = (val) => {
 // 获取表格数据
 const getTableData = (val) => {
     loading.value = true;
-    let { pageNo, pageSize } = { ...page.value };
     getQuotaList({
         quotaCatalogId: Number(route.query.id),
-        id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
+        itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
         quotaCode: val.code,
         quotaName: val.name,
-        pageNo,
-        pageSize,
     })
         .then((res) => {
             if (res.code == 200) {
-                page.value.total = res.data.total ? res.data.total : 0;
-                tableData.value = res.data.list || [];
+                tableData.value = res.data || [];
             } else {
-                page.value.total = 0;
                 tableData.value = [];
             }
         })
@@ -343,20 +350,83 @@ const downTempalte = () => {
     url && window.open(url);
 };
 // 编辑
-const editBtn = (val) => {
-    publicData.value = { ...val }
-    const data = [...dataSource.value];
-    let nodeMap = buildNodeMap(data); // 构建映射
-    let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
-    if (result && result.length > 0) {
-        let code = result[0]['itemTypeCode']
+const editBtn = async (val) => {
+    await getDetailData(val.id)
+    // const data = [...dataSource.value];
+    // let nodeMap = buildNodeMap(data); // 构建映射
+    // let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
+    // if (result && result.length > 0) {
+    //     let code = result[0]['itemTypeCode']
+    // }
+    addQuotaFlag.value = true
+    console.log('编辑', val, '左侧选中的数据', leftSelect.value);
+
+}
+// 编辑时获取详情
+const getDetailData = async (val) => {
+    try {
+        let res = await getQuotaInfo(val)
+        if (res.code == 200) {
+            console.log('数据---', res);
+            editDataId.value = { ...res.data }
+            // editDataId.value.code = res.data.unitPriceCode
+            // editDataId.value.selectPricetName = selectPricetName.value
+        }
+    } catch (err) {
+
     }
-    console.log(result, '编辑', val, '左侧选中的数据', leftSelect.value, 'formItems', formItems);
 }
 // 获取所有新增-编辑参数
 const getAddQuotaData = (val) => {
     console.log('获取所有新增-编辑参数', val);
+    submitAddQuotaData(val)
 
+
+}
+// 提交新增参数
+const submitAddQuotaData = async (val) => {
+    console.log(publicData.value, '提交新参数', val);
+    let { quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks } = { ...val.basic }
+    let isSetFactor = val.coefficient.isSetFactor
+    let checkQuotaFactorReqList = [...val.coefficient.quotaFactorReqList]
+    let quotaPriceReqList = []
+    let mergeData = [...val.list.labor, ...val.list.equipment, ...val.list.mechanical]
+    let quotaFactorReqList = checkQuotaFactorReqList.map((m) => {
+        return {
+            ...m,
+            quotaCatalogId: publicData.value.quotaCatalogId,
+            quotaCode: quotaCode,
+        }
+    })
+    quotaPriceReqList = mergeData.map(item => {
+        return {
+            quantity: item.quantity,
+            quotaCode: quotaCode,
+            unitPriceCode: item.unitPriceCode,
+            unitPriceFirstCategory: item.unitPriceFirstCategory
+        }
+    })
+
+    let data = {
+        categoryId: publicData.value.id,
+        quotaCatalogId: publicData.value.quotaCatalogId,
+        quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks,
+        quotaFactorReqList, quotaPriceReqList,
+        isSetFactor,
+    }
+    console.log('提交数据', data);
+
+    try {
+        let res = await createQuota(data)
+        if (res.code == 200) {
+            message.success('新增定额成功')
+            addQuotaFlag.value = false;
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+
+    } catch (err) {
+
+    }
 }
 // 删除
 const deleteBtn = (val) => {
@@ -364,21 +434,89 @@ const deleteBtn = (val) => {
     deleteClassModal.value = true;
     deleteType.value = 'price'
     deleteSelectData.value = { ...val }
-
-
 }
 //确定删除--取消
 const handleChangeClose = (val) => {
     if (val) {
-        console.log('提交删除');
-
+        if (deleteType.value == 'classChildren') {
+            submitDeleteData()
+        } else {
+            submitDeleteUnitPrice()
+        }
+        deleteClassModal.value = !deleteClassModal.value
     } else {
         deleteClassModal.value = !deleteClassModal.value
     }
 };
+// 提交删除分类
+const submitDeleteData = async () => {
+    try {
+        let res = await deleteQuotaCategory(publicData.value.id)
+        if (res.code == 200) {
+            message.success('删除分类成功')
+            await getTreeData();
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
+}
+// 提交删除基本单价
+const submitDeleteUnitPrice = async () => {
+    try {
+        let res = await deleteQuota(publicData.value.id)
+        if (res.code == 200) {
+            message.success('删除分类成功')
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+    } catch (err) {
+
+    }
+}
 // 获取公共修改内容
 const getModifyPublicData = (val) => {
-    console.log('获取公共修改内容', val)
+    if (modifyPublicType.value == 'modifyName') {
+        submitModifyPublicData(val)
+    } else {
+        submitCreateCategory(val)
+    }
+}
+// 提交编辑分类名称
+const submitModifyPublicData = async (val) => {
+    let data = {
+        id: publicData.value.id,
+        categoryName: val.title,
+    }
+    try {
+        let res = await editQuotaCategory(data)
+        if (res.code == 200) {
+            message.success('编辑分类名称成功')
+            await getTreeData();
+        }
+    } catch (err) {
+
+    }
+}
+// 提交新增子类
+const submitCreateCategory = async (val) => {
+    let data = {
+        categoryName: val.className,
+        id: publicData.value.id,
+        itemTypeCode: publicData.value.itemTypeCode,
+        level: publicData.value.level,
+        parentId: publicData.value.id,
+        quotaCatalogId: Number(route.query.id),
+    }
+    console.log(publicData.value, '新增', data);
+    try {
+        let res = await createQuotaCategory(data)
+        if (res.code == 200) {
+            message.success('新增分类成功')
+            await getTreeData();
+        }
+    } catch (err) {
+
+    }
 }
 onBeforeMount(async () => {
     await getTreeData();

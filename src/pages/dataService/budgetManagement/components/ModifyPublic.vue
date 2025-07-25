@@ -72,11 +72,9 @@ const handleChangeClose = async (val) => {
         openFormRef.value.validateFields().then(() => {
             emits('getModifyPublicData',formData.value)
             emits('update:modifyPublicFlag', false);
-            console.log('检验成功', formData);
         }).catch((error) => {
             console.log('错误', error);
         })
-
     } else {
         emits('update:modifyPublicFlag', false);
     }

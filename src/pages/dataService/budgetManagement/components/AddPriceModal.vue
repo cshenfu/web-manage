@@ -17,7 +17,7 @@
                             <template #label>
                                 <span class="adjust-data-content-label">调整类型:</span>
                             </template>
-                            <a-radio-group v-model:value="addPriceData.code" name="radioGroup">
+                            <a-radio-group v-model:value="addPriceData.geneCodeType" name="radioGroup">
                                 <a-radio :disabled="item.disabled" :value="item.value" v-for="item in ADD_CODE_OPTIONS"
                                     :key="item.value" @change="changeType(item)">{{ item.label }}</a-radio>
                             </a-radio-group>
@@ -108,7 +108,7 @@ const openTipsImportFileModal = ref(props.addPriceFlg);
 // 新增数据
 const addPriceData = ref({
     selectPricetName: '',
-    code: 1,
+    geneCodeType: 1,
     dataInfo: [],
 });
 // 表头
@@ -127,7 +127,7 @@ const changeType = (e) => {
     changeColumns(e.value);
     // Todo去掉已经添加的数据中的编号
     addPriceData.value.dataInfo.forEach((m) => {
-        m.code = ''
+        m.unitPriceCode = ''
     })
 
 };
@@ -157,7 +157,8 @@ const validateFormState = () => {
                     title: '字段未填写',
                     location: sectionName,
                     description: `${column?.title || key} 为空`,
-                    expected: `请输入${column?.title || key}`,
+                    // expected: `请输入${column?.title || key}`,
+                    expected: `${column?.placeholder}`,
                     field: key,
                 });
             }
@@ -191,11 +192,11 @@ const getFieldErrorMessage = (childIdx, field) => {
 };
 // 添加数据
 const handleAdd = () => {
-    // validateFormState()
-    // if (!(errorState.value.errors.length > 0)) {
-    //     addPriceData.value.dataInfo.push(dataIndexObject)
-    // }
-    addPriceData.value.dataInfo.push({ ...dataIndexObject })
+    validateFormState()
+    if (!(errorState.value.errors.length > 0)) {
+        addPriceData.value.dataInfo.push(dataIndexObject)
+    }
+    // addPriceData.value.dataInfo.push({ ...dataIndexObject })
     let isHasOperation = addColumns.value.filter((item) => item.dataIndex === 'operationDelete');
     if (!isHasOperation.length) {
         addColumns.value.push(columnOperation);
@@ -203,6 +204,7 @@ const handleAdd = () => {
 };
 const onDelete = (index) => {
     addPriceData.value.dataInfo.splice(index, 1);
+    validateFormState()
     // 删除最后一项
     if (addPriceData.value.dataInfo.length === 1) {
         addColumns.value.pop();
@@ -230,7 +232,7 @@ onBeforeMount(() => {
 });
 onMounted(() => {
     // 初始化表格的表头
-    changeColumns(addPriceData.value.code);
+    changeColumns(addPriceData.value.geneCodeType);
 });
 </script>
 <style scoped lang="scss">
