@@ -79,3 +79,7 @@ export async function deleteTask(data) {
 export async function changeModel(data) {
     return await publicService.put(`/admin-api/wind/project/model-change/${data.projectId}/${data.model}`)
 }
+// 排队中的数据 取消操作
+export async function cancelProjectQueue(data) {
+    return await publicService.get(`/admin-api/basic/queue/admin/cancelProjectInLineUpQueue/${data.reverseAppCode}/${data.projectId}`);
+}
