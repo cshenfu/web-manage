@@ -262,9 +262,9 @@
                                             <a-checkbox :disabled="item.disabled" :value="item.unitPriceCode"
                                                 @change="(e) => handleChange(e, item)">
                                                 <template v-if="item.model">
-                                                    {{ item.model}} /
+                                                    {{ item.model }} /
                                                 </template>
-                                                {{ item.unitPriceName}}</a-checkbox>
+                                                {{ item.unitPriceName }}</a-checkbox>
                                         </a-col>
                                     </a-row>
                                 </a-checkbox-group>
@@ -443,7 +443,7 @@ const rules = reactive({
 });
 // 校验系数表格数据：每行至少有一个系数不等于1
 const validateCoefficients = (quotaFactorReqList) => {
-    if(formData.coefficient.isSetFactor) return true
+    if (formData.coefficient.isSetFactor) return true
     return quotaFactorReqList.every(row => {
         return row.manualAdjustFactor !== 1 ||
             row.machineryAdjustFactor !== 1 ||
@@ -692,6 +692,8 @@ onMounted(() => {
         // 解构 props.editDataId
         const {
             id,
+            categoryId,
+            quotaCatalogId,
             quantity,
             quotaCode,
             quotaName,
@@ -736,6 +738,8 @@ onMounted(() => {
             basic: {
                 ...formData.basic,
                 id,
+                categoryId,
+                quotaCatalogId,
                 quotaName,
                 quotaCode,
                 quantity,
@@ -746,7 +750,7 @@ onMounted(() => {
             },
             coefficient: {
                 ...formData.coefficient,
-                isSetFactor,
+                isSetFactor: isSetFactor ? isSetFactor : false,
                 quotaFactorReqList: quotaFactorVOList || []
             },
             list: categorizedData

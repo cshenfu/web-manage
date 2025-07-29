@@ -520,20 +520,20 @@ const ADD_QUOTA_LIST_HEADER = [
 const SETTINGS_TABLE_COLUMN = [
     {
         title: '系数条件',
-        dataIndex: 'quotaCode',
+        dataIndex: 'factorCondition',
         width: 300,
     },
     {
         title: '人工调整系数',
-        dataIndex: 'quotaName',
+        dataIndex: 'manualAdjustFactor',
     },
     {
         title: '机械调整系数',
-        dataIndex: 'unit',
+        dataIndex: 'machineryAdjustFactor',
     },
     {
         title: '材料调整系数',
-        dataIndex: 'quantity',
+        dataIndex: 'materialAdjustFactor',
     },
 ];
 export {

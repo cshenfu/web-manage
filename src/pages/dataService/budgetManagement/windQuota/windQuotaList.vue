@@ -15,6 +15,7 @@
         </template>
     </table-list>
     <!-- <test-value></test-value> -->
+    <!-- <test></test> -->
   </div>
 </template>
 
@@ -25,6 +26,7 @@ import tableList from '@/components/tableList/TableList.vue';
 import dayjs from 'dayjs';
 import { WIND_BUDGET_HEADER} from '../budget'
 import { getQuotaCatalogList} from '@/api/modules/sourceData/budgetManagement'
+import test from '../components/test.vue';
 const router = useRouter();
 const page = ref({
     pageNo: 1,

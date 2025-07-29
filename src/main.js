@@ -3,8 +3,6 @@ import App from './App.vue';
 import pinia from './pinia';
 
 import Antd from 'ant-design-vue';
-import STable from '@surely-vue/table';
-import '@surely-vue/table/dist/index.less';
 import 'ant-design-vue/dist/reset.css';
 import '@/assets/css/rest.css';
 import '@/assets/css/global.scss';
@@ -24,4 +22,4 @@ app.directive('debounce', {
         });
     },
 });
-app.use(Antd).use(STable).use(pinia).use(router).mount('#app');
+app.use(Antd).use(pinia).use(router).mount('#app');

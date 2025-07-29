@@ -47,6 +47,14 @@ export function createQuota(data) {
 export function getQuotaInfo(id) {
     return publicService.get(`/admin-api/basic/quota/updateQuotaDetail/${id}`)
 }
+// 编辑定额
+export function updateQuota(data) {
+    return publicService.post('/admin-api/basic/quota/updateQuota',data)
+}
+// 定额编码查询定额系数
+export function getQuotaCoefficient(quotaCatalogId,quotaCode) {
+    return publicService.get(`/admin-api/basic/quota-factor/getQuotaFactorVOByCode/${quotaCatalogId}/${quotaCode}`)
+}
 
 // 查询基础单价列表
 export function getBasePriceList(params) { 

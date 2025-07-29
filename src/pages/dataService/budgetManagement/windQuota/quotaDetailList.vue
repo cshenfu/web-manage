@@ -118,6 +118,8 @@ import {
     deleteQuota,
     createQuota,
     getQuotaInfo,
+    updateQuota,
+    getQuotaCoefficient,
 } from '@/api/modules/sourceData/budgetManagement';
 import ModifyPublic from '../components/ModifyPublic.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
@@ -178,7 +180,6 @@ const handleMenuClick = (key, dataRef) => {
             return `${acc}/${name}`;
         }, '');
     }
-
     switch (key) {
         case 'edit':
             publicTitle.value = '编辑名称'
@@ -204,7 +205,6 @@ const handleMenuClick = (key, dataRef) => {
     }
 };
 const getChooseSelectKey = (val) => {
-    console.log('获取选中的值', val);
     leftSelect.value = { ...val.e };
     isShowDetail.value = false;
     if (val.isRefresh) {
@@ -270,8 +270,6 @@ const check = (row) => {
 };
 // 清单、基本信息tab切换
 const handleDetailTabChange = async (val) => {
-    console.log('进来了额', val);
-
     let quotaCatalogId = route.query.id;
     let quotaCode = chooseData.value.parentData.quotaCode;
     switch (val) {
@@ -283,7 +281,7 @@ const handleDetailTabChange = async (val) => {
             break;
         case 'setting':
             console.log('基本设置',);
-
+            await getBasicQuotaCoefficient(quotaCatalogId, quotaCode)
             break;
     }
 };
@@ -315,6 +313,17 @@ const getBasicQuotafoByCodeData = async (quotaCatalogId, quotaCode) => {
         }
     } catch (error) { }
 };
+// 获取定额系数
+const getBasicQuotaCoefficient = async (quotaCatalogId, quotaCode) => {
+    try {
+        let res = await getQuotaCoefficient(quotaCatalogId, quotaCode);
+        if (res.code == 200 && res.data) {
+            settingTableData.value = res.data
+        } else {
+            basicPriceData.value = [];
+        }
+    } catch (error) { }
+}
 const importFileFlg = ref(false);
 const goPath = () => {
     importFileFlg.value = true;
@@ -340,7 +349,6 @@ const updateFiles = async (val) => {
                 importFileFlg.value = false;
             } else {
                 problemList.value = res.data.failureNames;
-                console.log('提交失败', problemList.value);
             }
         }
     } catch (error) { }
@@ -352,25 +360,14 @@ const downTempalte = () => {
 // 编辑
 const editBtn = async (val) => {
     await getDetailData(val.id)
-    // const data = [...dataSource.value];
-    // let nodeMap = buildNodeMap(data); // 构建映射
-    // let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
-    // if (result && result.length > 0) {
-    //     let code = result[0]['itemTypeCode']
-    // }
     addQuotaFlag.value = true
-    console.log('编辑', val, '左侧选中的数据', leftSelect.value);
-
 }
 // 编辑时获取详情
 const getDetailData = async (val) => {
     try {
         let res = await getQuotaInfo(val)
         if (res.code == 200) {
-            console.log('数据---', res);
             editDataId.value = { ...res.data }
-            // editDataId.value.code = res.data.unitPriceCode
-            // editDataId.value.selectPricetName = selectPricetName.value
         }
     } catch (err) {
 
@@ -378,14 +375,16 @@ const getDetailData = async (val) => {
 }
 // 获取所有新增-编辑参数
 const getAddQuotaData = (val) => {
-    console.log('获取所有新增-编辑参数', val);
-    submitAddQuotaData(val)
+    if (editDataId.value) {
+        submitEditQuotaData(val)
+    } else {
+        submitAddQuotaData(val)
+    }
 
 
 }
 // 提交新增参数
 const submitAddQuotaData = async (val) => {
-    console.log(publicData.value, '提交新参数', val);
     let { quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks } = { ...val.basic }
     let isSetFactor = val.coefficient.isSetFactor
     let checkQuotaFactorReqList = [...val.coefficient.quotaFactorReqList]
@@ -411,10 +410,10 @@ const submitAddQuotaData = async (val) => {
         categoryId: publicData.value.id,
         quotaCatalogId: publicData.value.quotaCatalogId,
         quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks,
-        quotaFactorReqList, quotaPriceReqList,
+        quotaFactorReqList: isSetFactor ? quotaFactorReqList : [],
+        quotaPriceReqList,
         isSetFactor,
     }
-    console.log('提交数据', data);
 
     try {
         let res = await createQuota(data)
@@ -428,9 +427,53 @@ const submitAddQuotaData = async (val) => {
 
     }
 }
+// 提交编辑参数
+const submitEditQuotaData = async (val) => {
+    let { quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks, id,categoryId,quotaCatalogId } = { ...val.basic }
+    let isSetFactor = val.coefficient.isSetFactor
+    let checkQuotaFactorReqList = [...val.coefficient.quotaFactorReqList]
+    let quotaPriceReqList = []
+    let mergeData = [...val.list.labor, ...val.list.equipment, ...val.list.mechanical]
+    let quotaFactorReqList = checkQuotaFactorReqList.map((m) => {
+        return {
+            ...m,
+            quotaCatalogId: quotaCatalogId,
+            quotaCode: quotaCode,
+        }
+    })
+    quotaPriceReqList = mergeData.map(item => {
+        return {
+            id: item.id,
+            quantity: item.quantity,
+            quotaCode: quotaCode,
+            unitPriceCode: item.unitPriceCode,
+            unitPriceFirstCategory: item.unitPriceFirstCategory
+        }
+    })
+
+    let data = {
+        id,
+        categoryId: categoryId,
+        quotaCatalogId: quotaCatalogId,
+        quotaName, quotaCode, quantity, unit, scopeMethod, workContent, remarks,
+        quotaFactorReqList: isSetFactor ? quotaFactorReqList : [],
+        quotaPriceReqList,
+        isSetFactor,
+    }
+    try {
+        let res = await updateQuota(data)
+        if (res.code == 200) {
+            message.success('编辑定额成功')
+            addQuotaFlag.value = false;
+            getTableData(budgetSearchRef.value.searchKey);
+        }
+
+    } catch (err) {
+
+    }
+}
 // 删除
 const deleteBtn = (val) => {
-    console.log('删除', val);
     deleteClassModal.value = true;
     deleteType.value = 'price'
     deleteSelectData.value = { ...val }
@@ -507,7 +550,6 @@ const submitCreateCategory = async (val) => {
         parentId: publicData.value.id,
         quotaCatalogId: Number(route.query.id),
     }
-    console.log(publicData.value, '新增', data);
     try {
         let res = await createQuotaCategory(data)
         if (res.code == 200) {

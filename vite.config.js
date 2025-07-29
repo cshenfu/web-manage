@@ -1,11 +1,10 @@
-import {
-    defineConfig
-} from 'vite';
+import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import viteCompression from 'vite-plugin-compression';
 import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
-import vitePluginRequire from "vite-plugin-require";
+import vitePluginRequire from 'vite-plugin-require';
+import VueJsx from '@vitejs/plugin-vue-jsx'
 
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
@@ -22,34 +21,37 @@ module.exports = defineConfig({
                 target: 'https://testmapi.wh-ge.com',
                 changeOrigin: true,
                 // secure: true, // 是否是https接口
-                rewrite: (path) => path.replace(/^\/api/, "")
-            }
-        }
+                rewrite: (path) => path.replace(/^\/api/, ''),
+            },
+        },
     },
     css: {
         preprocessorOptions: {
             less: {
                 javascriptEnabled: true,
                 // additionalData: '@root-entry-name: default;',
-
             },
             sass: {},
         },
     },
     resolve: {
         extensions: ['.ts', '.js', '.vue', '.json'],
-        alias: [{
-            find: '@',
-            replacement: path.resolve(__dirname, './src')
-        }],
+        alias: [
+            {
+                find: '@',
+                replacement: path.resolve(__dirname, './src'),
+            },
+        ],
     },
     plugins: [
+        VueJsx(),
         vue({
             template: {
                 compilerOptions: {
-                    isCustomElement: tag => tag.startsWith('iconpark-')
-                }
-            }
+                    isCustomElement: (tag) => tag.startsWith('iconpark-'),
+                },
+            },
+            jsx: true,
         }),
         visualizer({
             open: false,
@@ -62,7 +64,7 @@ module.exports = defineConfig({
             deleteOriginFile: false,
         }),
         vitePluginRequire({
-            filters: '/.js$|.jsx$|.vue$'
+            filters: '/.js$|.jsx$|.vue$',
         }),
     ],
     build: {
@@ -92,9 +94,9 @@ module.exports = defineConfig({
                     }
                 },
                 chunkFileNames: (chunkInfo) => {
-                    const facadeModuleId = chunkInfo.facadeModuleId ?
-                        chunkInfo.facadeModuleId.split('/') :
-                        [];
+                    const facadeModuleId = chunkInfo.facadeModuleId
+                        ? chunkInfo.facadeModuleId.split('/')
+                        : [];
                     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
                     return `js/${fileName1}/[name].[hash].js`;
                 },
