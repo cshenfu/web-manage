@@ -114,17 +114,23 @@ export function useOssUpload() {
 
             // 小文件直接上传 (小于5MB)
             if (file.size < 5 * 1024 * 1024) {
-                const result = await ossClient.put(objectName, file, {
-                    progress: (p) => {
-                        processSize.value = Math.floor(p * 100);
-                    },
-                });
-                console.log('小文件--路径', result);
-                // urlPath.value = extractOssPath(result.url)
-                urlPath.value = result.url;
-                return {
-                    obsPath: urlPath.value,
-                };
+                try {
+                    const result = await ossClient.put(objectName, file, {
+                        progress: (p) => {
+                            processSize.value = Math.floor(p * 100);
+                        },
+                    });
+                    console.log('小文件--路径', result);
+                    // urlPath.value = extractOssPath(result.url)
+                    urlPath.value = result.url;
+                    return {
+                        obsPath: urlPath.value,
+                    };
+                }catch(err){
+                    console.log('出错了',err);
+                    
+                }
+
             }
             // 大文件分片上传
             else {
