@@ -5,7 +5,7 @@
             <template #contentBody>
                 <a-form class="sort-form" ref="openFormRef" :model="formData" :labelCol="labelCol" :rules="getRules"
                     labelAlign="left">
-                    <a-form-item label="所属分类" name="selectName">
+                    <a-form-item label="所属分类" name="selectName" v-if="formData.selectName">
                         <span>{{ formData.selectName }}</span>
                     </a-form-item>
                     <a-form-item label="编号" name="code">
@@ -50,7 +50,7 @@ const props = defineProps({
     },
 
 });
-const emits = defineEmits(['update:modifyPriceFlag','getModifyPriceData']);
+const emits = defineEmits(['update:modifyPriceFlag', 'getModifyPriceData']);
 
 const title = ref('新增数据')
 const openTipsImportFileModal = ref(props.modifyPriceFlag);
@@ -100,7 +100,7 @@ watchEffect(() => {
 </script>
 <style scoped lang='scss'>
 .add-mc-content {
-    .sort-form{
+    .sort-form {
         margin-top: 40px;
     }
 }

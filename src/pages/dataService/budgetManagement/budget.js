@@ -17,6 +17,97 @@ const WIND_BUDGET_HEADER = [
         fixed: 'right',
     },
 ];
+// 取费管理表头
+const FEE_MANAGEMENT_HEADER = [
+    {
+        title: '取费列表',
+        dataIndex: 'quotaCatalog',
+    },
+    {
+        title: '年份',
+        dataIndex: 'year',
+    },
+
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 160,
+        fixed: 'right',
+    },
+];
+// 取费管理-取费详情
+const FEE_MANAGEMENT_LIST = [
+    {
+        title: '名称',
+        dataIndex: 'name',
+    },
+    {
+        title: '人工系数',
+        dataIndex: 'name',
+    },
+    {
+        title: '材料系数',
+        dataIndex: 'name',
+    },
+    {
+        title: '机械系数',
+        dataIndex: 'name',
+    },
+];
+// 全国材料单价库
+const NATION_MATERUAL_PRICE = [
+    {
+        title: '通用编码',
+        dataIndex: 'name',
+    },
+    {
+        title: '平台编码',
+        dataIndex: 'name',
+    },
+    {
+        title: '名称',
+        dataIndex: 'name',
+    },
+    {
+        title: '型号',
+        dataIndex: 'name',
+    },
+    {
+        title: '单位',
+        dataIndex: 'name',
+    },
+    {
+        title: '单价（元）',
+        dataIndex: 'name',
+    },
+    {
+        title: '来源',
+        dataIndex: 'name',
+    },
+    {
+        title: '操作',
+        scopedSlots: 'operationBtn',
+    },
+];
+// 取费管理-取费详情
+const FEE_MANAGEMENT_DETAIL = [
+    {
+        title: '编号',
+        dataIndex: 'name',
+    },
+    {
+        title: '名称',
+        dataIndex: 'name',
+    },
+    {
+        title: '计算基数',
+        dataIndex: 'name',
+    },
+    {
+        title: '费率',
+        dataIndex: 'name',
+    },
+];
 // 人员定额表头
 const PERSON_PRICE_TABLE_HEADER = [
     {
@@ -469,6 +560,17 @@ const EDIT_NAME_FORM = [
         rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
     },
 ];
+// 编辑时全国材料单价
+const EDIT_NATIONAL_MATERIAL_FORM = [
+    ...EDIT_MATERIAL_UNIT_PRICE,
+    {
+        type: 'a-input',
+        name: '来源',
+        dataIndex: 'source',
+        placeholder: '请输入来源',
+        rules: [{ required: 'true', message: '请输入来源', trigger: 'blur' }],
+    },
+];
 // 编辑时表单-子类
 const ADD_CHILDREN_FORM = [
     {
@@ -562,4 +664,9 @@ export {
     ADD_CHILDREN_FORM,
     ADD_QUOTA_LIST_HEADER,
     SETTINGS_TABLE_COLUMN,
+    FEE_MANAGEMENT_HEADER,
+    FEE_MANAGEMENT_DETAIL,
+    FEE_MANAGEMENT_LIST,
+    NATION_MATERUAL_PRICE,
+    EDIT_NATIONAL_MATERIAL_FORM,
 };

@@ -507,9 +507,9 @@ const submitDeleteData = async () => {
 // 提交删除基本单价
 const submitDeleteUnitPrice = async () => {
     try {
-        let res = await deleteQuota(publicData.value.id)
+        let res = await deleteQuota(deleteSelectData.value.id)
         if (res.code == 200) {
-            message.success('删除分类成功')
+            message.success('删除定额成功')
             getTableData(budgetSearchRef.value.searchKey);
         }
     } catch (err) {

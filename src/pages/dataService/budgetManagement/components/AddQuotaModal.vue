@@ -279,7 +279,7 @@
                         </ul>
                         <ul class="select-list">
                             <li v-for="(item, index) in selecctExpenseComplete" :key="index">
-                                <span>{{ item.category }}/{{ item.unitPriceName }}</span>
+                                <span>{{ item.categoryName }}/{{ item.unitPriceName }}</span>
                                 <iconpark-icon name="shanchu" size="14" class="upload-shanchu"
                                     @click="deleteItem(index)"></iconpark-icon>
                             </li>
@@ -347,8 +347,6 @@ const validateFieldsNumber = (type) => {
                 isNaN(Number(quantity)) // 字段不是数字
             );
         });
-        console.log(invalidRow, '数据呢', value);
-
         if (invalidRow) return Promise.reject('每行数量必填');
         return Promise.resolve();
     }
@@ -443,7 +441,7 @@ const rules = reactive({
 });
 // 校验系数表格数据：每行至少有一个系数不等于1
 const validateCoefficients = (quotaFactorReqList) => {
-    if (formData.coefficient.isSetFactor) return true
+    if (!formData.coefficient.isSetFactor) return true
     return quotaFactorReqList.every(row => {
         return row.manualAdjustFactor !== 1 ||
             row.machineryAdjustFactor !== 1 ||
@@ -474,26 +472,24 @@ const handleChangeClose = async (val) => {
 };
 // 添加行（自动填充分类名称）
 const handleAddRow = async (category) => {
+    openTipsExpenseType.value = category
     if (formData.list[category].length > 0) {
-        console.log('选中之后默认数据', formData.list[category]);
-
+        // Todo编辑需要调用全部树，同时更改选中状态
         formData.list[category].forEach((item) => {
             selectedItemsMap.set(item.unitPriceCode, {
                 ...item,
                 // category: selectedKeysNode.value?.node?.unitPriceCategoryName || '',
             });
         })
-        expenseItemData.value = formData.list[category]
+        expenseItemData.value = handleExpenseItemOptions(formData.list[category], formData.list[category])
         selectExpenseItem.value = formData.list[category].map((m) => m.unitPriceCode)
     } else {
         // 弹窗关闭，恢复到默认值
         resetExpenseModalState()
     }
-    openTipsExpenseType.value = category
     openTipsExpenseTitle.value = category == 'labor' ? '人工' : category == 'equipment' ? '设备材料' : '机械'
     openTipsExpenseModal.value = true
-    await getTreeData()
-    console.log('关闭费用项', expenseItemData.value);
+    await getTreeData(category)
 };
 
 // 删除行
@@ -525,17 +521,14 @@ const handleChangeExpenseClose = (val) => {
         if (openTipsExpenseType.value && selecctExpenseComplete.value.length) {
             const category = openTipsExpenseType.value;
             const newItems = selecctExpenseComplete.value.map(item => ({
-                // unitPriceName: item.unitPriceName,
-                // unitPriceCode: item.unitPriceCode,
-                // model: item.model,
                 ...item,
                 quantity: 1, // 默认数量
                 unitPriceFirstCategory: openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
             }));
 
             // 合并到表单数据中
-            formData.list[category] = [...formData.list[category], ...newItems];
-            console.log('数据呢', formData.list[category]);
+            // formData.list[category] = [...formData.list[category], ...newItems];
+            formData.list[category] = [...newItems];
 
         }
 
@@ -543,14 +536,14 @@ const handleChangeExpenseClose = (val) => {
         openTipsExpenseModal.value = false;
 
     }
-    selectedItemsMap.clear();
+    // selectedItemsMap.clear();
     // 弹窗关闭，恢复到默认值
-    // resetExpenseModalState()
+    resetExpenseModalState()
 }
 // 重置弹窗状态
 const resetExpenseModalState = () => {
     openTipsExpenseTitle.value = '';
-    openTipsExpenseType.value = null;
+    // openTipsExpenseType.value = null;
     treeDataSource.value = [];
     selectedKeys.value = [];
     selectedKeysNode.value = null;
@@ -563,14 +556,11 @@ const resetExpenseModalState = () => {
 const onSelect = (key, e) => {
     selectedKeys.value = key;
     selectedKeysNode.value = e
-    console.log(selectedKeys.value, 'onSelect', e);
+    // console.log(selectedKeys.value, 'onSelect', e);
     getTableData(e.node.itemTypeCode)
-    // Todo 需要请求后台接口---需要再编辑时考虑---还需要考虑点击一次之后，再点击问题
-    // expenseItemData.value = handleExpenseItemOptions(openTipsExpenseType.value, expenseItemData.value)
 };
 // 计算属性：转换为数组供视图使用
 const selecctExpenseComplete = computed(() => {
-    console.log('数据', Array.from(selectedItemsMap.values()))
     return Array.from(selectedItemsMap.values());
 });
 
@@ -589,10 +579,12 @@ updateItemMap();
 const handleChange = (e, item) => {
     const checked = e.target.checked;
     if (checked) {
-        selectedItemsMap.set(item.unitPriceCode, {
-            ...item,
-            category: selectedKeysNode.value?.node?.unitPriceCategoryName || '',
-        });
+        if (!selectedItemsMap.has(item.unitPriceCode)) {
+            selectedItemsMap.set(item.unitPriceCode, {
+                ...item,
+                // category: selectedKeysNode.value?.node?.unitPriceCategoryName || '',
+            });
+        }
     } else {
         selectedItemsMap.delete(item.unitPriceCode);
     }
@@ -631,10 +623,10 @@ const normalizeNode = (node, fields) => {
     }
 }
 // 获取左侧树的数据
-const getTreeData = async () => {
+const getTreeData = async (category) => {
     try {
         let quotaCatalogId = route.query.id;
-        let itemTypeCode = openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
+        let itemTypeCode = category === 'labor' ? 'P0001' : category === 'equipment' ? 'P0002' : 'P0005'
         const res = await getBasicPriceCategoryTree(quotaCatalogId, itemTypeCode);
         if (res.code == 200 && res.data?.length > 0) {
             treeDataSource.value = res.data.map(node =>
@@ -655,7 +647,10 @@ const getTableData = (val) => {
     })
         .then((res) => {
             if (res.code == 200) {
-                expenseItemData.value = res.data || [];
+                expenseItemData.value = handleExpenseItemOptions(formData.list[openTipsExpenseType.value], res.data)
+                expenseItemData.value.forEach((m) => {
+                    m.categoryName = m.category ? m.category : selectedKeysNode.value?.node?.unitPriceCategoryName
+                })
             } else {
                 expenseItemData.value = [];
             }
@@ -666,15 +661,13 @@ const getTableData = (val) => {
         })
 };
 // 处理费用是否可以选中，要跟进form中list中所对应字段分类的数据已存在的，expenseItemData中的数据需要禁用
-const handleExpenseItemOptions = (category, options) => {
-    let data = formData.list[category]
+const handleExpenseItemOptions = (data, options) => {
     const existingCategories = new Set(
-        data.map(item => item.categoryId)
+        data.map(item => item.unitPriceCode)
     );
-
     let result = options.map(item => ({
         ...item,
-        disabled: existingCategories.has(item.value)
+        disabled: existingCategories.has(item.unitPriceCode)
     }));
     return result
 }
@@ -715,7 +708,6 @@ onMounted(() => {
             quotaPriceDetailVOList.forEach(item => {
                 const mappedList = item.priceDetailVOList?.map(m => ({
                     ...m,
-                    unitPriceName: m.categoryName
                 })) || [];
 
                 switch (item.unitPriceFirstCategory) {

@@ -1247,6 +1247,19 @@ export const routes = [{
                         activeKey: 'windPowerQuota',
                         keepAlive: true
                     }
+                },
+                {
+                    path: '/windQuota/fee/list',
+                    name: 'feeManagementList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/feeManagementList.vue'),
+                    meta: {
+                        title: '取费管理 / 取费详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
                 }
             ]
         },
