@@ -20,6 +20,7 @@
     "@ckeditor/ckeditor5-font": "^40.2.0",
     "@ckeditor/ckeditor5-vue": "^5.1.0",
     "@icon-park/vue-next": "^1.4.2",
+    "@vitejs/plugin-vue-jsx": "^3.0.0",
     "@vueuse/core": "^10.7.2",
     "@wangeditor/editor-for-vue": "^5.1.12",
     "ali-oss": "^6.23.0",
