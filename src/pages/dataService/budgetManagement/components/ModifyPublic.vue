@@ -8,9 +8,9 @@
                     <!-- 动态生成表单项 -->
                     <a-form-item :label="item.name" :name="item.dataIndex" v-for="item in formItems"
                         :key="item.dataIndex">
-                        <component :is="item.type" v-model:value="formData[item.dataIndex]"
+                        <component :is="item.type"  v-model:value="formData[item.dataIndex]"
                             :placeholder="item.placeholder" :options="item.options || []" :min="item.min"
-                            :precision="item.precision" :style="item.style || 'width: 50%'" />
+                            :precision="item.precision" :style="item.style || 'width: 50%'" ></component>
                     </a-form-item>
 
                 </a-form>

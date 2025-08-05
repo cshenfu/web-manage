@@ -297,6 +297,12 @@ const dataServiceData = [
                 key: 'windPowerQuota',
                 headerKey: 'dataServiceData',
             },
+            {
+                title: '概算项目',
+                url: '/estimateProject',
+                key: 'estimateProject',
+                headerKey: 'dataServiceData',
+            },
         ],
     },
     // {

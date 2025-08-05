@@ -496,7 +496,7 @@ const EDIT_LABOR_UNIT_PRICE = [
         name: '名称',
         dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
-        rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     },
     {
         type: 'a-select',
@@ -504,7 +504,7 @@ const EDIT_LABOR_UNIT_PRICE = [
         dataIndex: 'unit',
         options: [...UNIT_OPTIONS],
         placeholder: '请选择计量单位',
-        rules: [{ required: 'true', message: '请选择计量单位', trigger: 'blur' }],
+        rules: [{ required: true, message: '请选择计量单位', trigger: 'blur' }],
     },
     {
         type: 'a-input-number',
@@ -513,7 +513,7 @@ const EDIT_LABOR_UNIT_PRICE = [
         min: 0,
         precision: 3,
         placeholder: '请输入单价',
-        rules: [{ required: 'true', message: '请输入单价', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入单价', trigger: 'blur' }],
     },
 ];
 // 编辑是表单-材料单价
@@ -523,14 +523,14 @@ const EDIT_MATERIAL_UNIT_PRICE = [
         name: '名称',
         dataIndex: 'unitPriceName',
         placeholder: '请输入名称',
-        rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     },
     {
         type: 'a-input',
         name: '型号',
         dataIndex: 'model',
         placeholder: '请输入型号',
-        rules: [{ required: 'true', message: '请输入型号', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入型号', trigger: 'blur' }],
     },
     {
         type: 'a-select',
@@ -538,7 +538,7 @@ const EDIT_MATERIAL_UNIT_PRICE = [
         dataIndex: 'unit',
         options: [...UNIT_OPTIONS],
         placeholder: '请选择计量单位',
-        rules: [{ required: 'true', message: '请选择计量单位', trigger: 'blur' }],
+        rules: [{ required: true, message: '请选择计量单位', trigger: 'blur' }],
     },
     {
         type: 'a-input-number',
@@ -547,7 +547,7 @@ const EDIT_MATERIAL_UNIT_PRICE = [
         min: 0,
         precision: 3,
         placeholder: '请输入单价',
-        rules: [{ required: 'true', message: '请输入单价', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入单价', trigger: 'blur' }],
     },
 ];
 // 编辑时表单-名称
@@ -557,7 +557,7 @@ const EDIT_NAME_FORM = [
         name: '名称',
         dataIndex: 'title',
         placeholder: '请输入名称',
-        rules: [{ required: 'true', message: '请输入名称', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     },
 ];
 // 编辑时全国材料单价
@@ -568,7 +568,7 @@ const EDIT_NATIONAL_MATERIAL_FORM = [
         name: '来源',
         dataIndex: 'source',
         placeholder: '请输入来源',
-        rules: [{ required: 'true', message: '请输入来源', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入来源', trigger: 'blur' }],
     },
 ];
 // 编辑时表单-子类
@@ -578,7 +578,7 @@ const ADD_CHILDREN_FORM = [
         name: '类名称',
         dataIndex: 'className',
         placeholder: '请输入类名称',
-        rules: [{ required: 'true', message: '请输入类名称', trigger: 'blur' }],
+        rules: [{ required: true, message: '请输入类名称', trigger: 'blur' }],
     },
 ];
 // 新增定额-清单信息表头
@@ -638,6 +638,359 @@ const SETTINGS_TABLE_COLUMN = [
         dataIndex: 'materialAdjustFactor',
     },
 ];
+// 概算模版
+const TEMPLATE_LIST_HEADER = [
+    {
+        title: '项目类型',
+        dataIndex: 'quotaCatalog',
+    },
+    {
+        title: '项目名称',
+        dataIndex: 'year',
+    },
+    {
+        title: '使用定额',
+        dataIndex: 'year',
+    },
+    {
+        title: '取费标准',
+        dataIndex: 'year',
+    },
+    {
+        title: '标记',
+        dataIndex: 'year',
+    },
+    {
+        title: '更新时间',
+        dataIndex: 'year',
+    },
+
+    {
+        title: '操作',
+        scopedSlots: 'operation',
+        width: 160,
+        fixed: 'right',
+    },
+];
+// 编辑时表单-模版
+const EDIT_TEMPLATE_LIST_FORM = [
+    {
+        type: 'a-radio-group',
+        name: '模板类型',
+        dataIndex: 'type',
+        options: [{ label: '风电', value: 1 }],
+        placeholder: '请选择模板类型',
+        rules: [{ required: true, message: '请选择模板类型', trigger: 'blur' }],
+    },
+    {
+        type: 'a-input',
+        name: '模板名称',
+        dataIndex: 'name',
+        placeholder: '请输入模板名称',
+        rules: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
+    },
+    {
+        type: 'a-select',
+        name: '定额库',
+        dataIndex: 'quatonLib',
+        options: [],
+        placeholder: '请选择定额库',
+        rules: [{ required: true, message: '请选择定额库', trigger: 'blur' }],
+    },
+    {
+        type: 'a-select',
+        name: '取费',
+        dataIndex: 'feeManagement',
+        options: [],
+        placeholder: '请选择取费',
+        rules: [{ required: true, message: '请选择取费', trigger: 'blur' }],
+    },
+    {
+        type: 'a-input',
+        name: '标记',
+        dataIndex: 'mark',
+        placeholder: '请输入标记',
+        rules: [{ required: false, message: '请选择取费', trigger: 'blur' }],
+    },
+];
+// 复制模版
+const COPY_TEMPLATE_LIST_FORM = [
+    {
+        type: 'a-input',
+        name: '模板名称',
+        dataIndex: 'name',
+        placeholder: '请输入模板名称',
+        rules: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
+    },
+    {
+        type: 'a-input',
+        name: '标记',
+        dataIndex: 'mark',
+        placeholder: '请输入标记',
+        rules: [{ required: false, message: '请选择取费', trigger: 'blur' }],
+    },
+];
+// 施工辅助工程---建筑工程 共用
+const CONSTRUCTION_AUXILIARY_WORKS = [
+    {
+        title: '编号',
+        dataIndex: 'barrelSeq',
+        type: 'text',
+    },
+    {
+        title: '名称',
+        dataIndex: 'name',
+        placeholder: '请输入名称',
+        type: 'input',
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+        placeholder: '请输入单位',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '数量',
+        dataIndex: 'num',
+        placeholder: '请输入数量',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '单价/元',
+        dataIndex: 'price',
+        placeholder: '请输入单价/元',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '合计/万元',
+        dataIndex: 'total',
+        placeholder: '请输入合计/万元',
+        type: 'text',
+        width: 200,
+    },
+    {
+        title: '单价编号',
+        dataIndex: 'priceNo',
+        placeholder: '请输入单价编号',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '定额编号',
+        dataIndex: 'code',
+        placeholder: '请输入定额编号',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '备注',
+        dataIndex: 'remark',
+        placeholder: '请输入备注',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '标记',
+        dataIndex: 'mark',
+        placeholder: '请输入标记',
+        type: 'input',
+        width: 200,
+    },
+];
+// 设备及安装工程
+const EQUIPMENT_AND_INSTALLATION_WORKS = [
+    {
+        title: '编号',
+        dataIndex: 'barrelSeq',
+        type: 'text',
+    },
+    {
+        title: '名称',
+        dataIndex: 'name',
+        placeholder: '请输入名称',
+        type: 'input',
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+        placeholder: '请输入单位',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '数量',
+        dataIndex: 'num',
+        placeholder: '请输入数量',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '单价/元',
+        // dataIndex: 'price',
+        // placeholder: '请输入单价/元',
+        // type: 'input',
+        children: [
+            {
+                title: '设备费',
+                dataIndex: 'num',
+                placeholder: '请输入设备费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '设备费',
+                dataIndex: 'num',
+                placeholder: '请输入设备费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '装置性材料费',
+                dataIndex: 'num',
+                placeholder: '请输入装置性材料费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '甲供装置性材料费',
+                dataIndex: 'num',
+                placeholder: '请输入甲供装置性材料费',
+                type: 'input',
+                width: 200,
+            },
+            
+        ],
+    },
+    {
+        title: '合计/万元',
+        children:[
+            {
+                title: '设备费',
+                dataIndex: 'num',
+                placeholder: '请输入设备费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '安装费',
+                dataIndex: 'num',
+                placeholder: '请输入安装费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '装置性材料费',
+                dataIndex: 'num',
+                placeholder: '请输入装置性材料费',
+                type: 'input',
+                width: 200,
+            },
+            {
+                title: '甲供装置性材料费',
+                dataIndex: 'num',
+                placeholder: '请输入甲供装置性材料费',
+                type: 'input',
+                width: 200,
+            },
+        ]
+    },
+    {
+        title: '合计/万元',
+        dataIndex: 'total',
+        placeholder: '请输入合计/万元',
+        type: 'text',
+        width: 200,
+    },
+    {
+        title: '备注',
+        dataIndex: 'remark',
+        placeholder: '请输入备注',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '标记',
+        dataIndex: 'mark',
+        placeholder: '请输入标记',
+        type: 'input',
+        width: 200,
+    },
+];
+
+// 其他费用
+const OTHER_EXPENSES =  [
+    {
+        title: '编号',
+        dataIndex: 'barrelSeq',
+        type: 'text',
+    },
+    {
+        title: '工程或费用名称',
+        dataIndex: 'name',
+        placeholder: '请输入工程或费用名称',
+        type: 'input',
+    },
+    {
+        title: '单位',
+        dataIndex: 'unit',
+        placeholder: '请输入单位',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '计算方式',
+        dataIndex: 'num',
+        placeholder: '请输入计算方式',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '费率(%)/数量',
+        dataIndex: 'price',
+        placeholder: '请输入费率(%)/数量',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '计算基数(万元)/单价(元)',
+        dataIndex: 'total',
+        placeholder: '请输入计算基数(万元)/单价(元)',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '合计/万元',
+        dataIndex: 'priceNo',
+        placeholder: '请输入合计/万元',
+        type: 'text',
+        width: 200,
+    },
+    {
+        title: '自动计算',
+        dataIndex: 'code1',
+        placeholder: '请选择自动计算',
+        type: 'checkbox',
+        width: 200,
+    },
+    {
+        title: '备注',
+        dataIndex: 'remark',
+        placeholder: '请输入备注',
+        type: 'input',
+        width: 200,
+    },
+    {
+        title: '标记',
+        dataIndex: 'mark',
+        placeholder: '请输入标记',
+        type: 'input',
+        width: 200,
+    },
+];
+
 export {
     WIND_BUDGET_HEADER,
     PERSON_PRICE_TABLE_HEADER,
@@ -669,4 +1022,10 @@ export {
     FEE_MANAGEMENT_LIST,
     NATION_MATERUAL_PRICE,
     EDIT_NATIONAL_MATERIAL_FORM,
+    TEMPLATE_LIST_HEADER,
+    EDIT_TEMPLATE_LIST_FORM,
+    COPY_TEMPLATE_LIST_FORM,
+    CONSTRUCTION_AUXILIARY_WORKS,
+    EQUIPMENT_AND_INSTALLATION_WORKS,
+    OTHER_EXPENSES
 };
