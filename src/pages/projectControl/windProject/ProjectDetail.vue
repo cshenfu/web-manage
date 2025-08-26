@@ -473,6 +473,34 @@
                                     <p>未上传数据</p>
                                 </template>
                             </a-col>
+                            <a-col :span="24">
+                                <span>中尺度</span>
+                                <template
+                                    v-if="
+                                        projectBuildCondition.mesoscaleFile?.objectKey
+                                    "
+                                >
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition
+                                                        .mesoscaleFile.objectKey,
+                                                )
+                                            "
+                                            >{{
+                                                projectBuildCondition.mesoscaleFile
+                                                    .filename
+                                            }}</a
+                                        >
+                                    </p>
+                                    <p>点位坐标：{{ projectBuildCondition.mesoscalePoint }}</p>
+                                </template>
+                                <template v-else>
+                                    <p>未上传数据</p>
+                                </template>
+                            </a-col>
                         </a-row>
                     </div>
                 </a-tab-pane>
@@ -1122,6 +1150,8 @@
         coordinateFile: [], // 场区坐标
         windTurbineFile: [], // 风机点位
         boosterStationPointFile: [], //升压站
+        mesoscaleFile: [], // 中尺度文件
+        mesoscalePoint: [], // 中尺度坐标
     });
     // 当前项目
     const currentProject = ref();
