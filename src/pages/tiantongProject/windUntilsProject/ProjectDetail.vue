@@ -124,6 +124,26 @@
                                     </template>
                                 </div>
                             </a-col>
+                            <a-col :span="24">
+                            <span>中尺度</span>
+                            <template v-if="projectBuildCondition.mesoscaleFileList?.length">
+                                <p
+                                    ><a
+                                        href="javascript:;"
+                                        @click="
+                                            downLoadFile(
+                                                JSON.parse(projectBuildCondition.mesoscaleFileList[0].filePath)['filePath'],
+                                            )
+                                        "
+                                        >{{ JSON.parse(projectBuildCondition.mesoscaleFileList[0].filePath)['fileName'] }}</a
+                                    >
+                                </p>
+                                <p>点位坐标：{{ projectBuildCondition.mesoscalePoint }}</p>
+                            </template>
+                            <template v-else>
+                                <p>未上传数据</p>
+                            </template>
+                        </a-col>
                         </a-row>
                     </div>
                 </a-tab-pane>

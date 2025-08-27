@@ -32,7 +32,7 @@
                 </template>
             </template>
         </a-table>
-        <div v-if="isShowPage && pageData.total > 10" class="table-pagination">
+        <div v-if="isShowPage && pageData.total > 0" class="table-pagination">
             <a-pagination
                 v-model:current="pageData.pageNo"
                 v-model:page-size="pageData.pageSize"

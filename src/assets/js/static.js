@@ -297,6 +297,12 @@ const dataServiceData = [
                 key: 'windPowerQuota',
                 headerKey: 'dataServiceData',
             },
+            {
+                title: '概算项目',
+                url: '/estimateProject',
+                key: 'estimateProject',
+                headerKey: 'dataServiceData',
+            },
         ],
     },
     // {
@@ -425,7 +431,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
         value: 'tianJiPlatform',
         children: [
             {
-                label: '风范AI',
+                label: '风范 AI',
                 value: 'wind',
                 children: [
                     { value: 1, label: '一键风电可研（集中式）' },
@@ -436,7 +442,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
                 ],
             },
             {
-                label: '光御AI',
+                label: '光御 AI',
                 value: 'light',
                 children: [
                     { value: 10, label: '一键光伏可研' },

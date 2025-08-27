@@ -218,6 +218,26 @@
                                 </template>
                             </a-col>
                         </a-row>
+                        <a-col :span="24">
+                            <span>中尺度</span>
+                            <template v-if="projectBuildCondition.mesoscaleFile?.objectKey">
+                                <p
+                                    ><a
+                                        href="javascript:;"
+                                        @click="
+                                            downLoadFile(
+                                                projectBuildCondition.mesoscaleFile.objectKey,
+                                            )
+                                        "
+                                        >{{ projectBuildCondition.mesoscaleFile.filename }}</a
+                                    >
+                                </p>
+                                <p>点位坐标：{{ projectBuildCondition.mesoscalePoint }}</p>
+                            </template>
+                            <template v-else>
+                                <p>未上传数据</p>
+                            </template>
+                        </a-col>
                     </div>
                 </a-tab-pane>
                 <a-tab-pane :key="2" tab="计算设置">

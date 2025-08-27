@@ -3,8 +3,8 @@
         <div class="user-tabs wind-qouta-list-tab">
             <ul class="user-tabs-ul">
                 <li class="user-tabs-li" @click="chooseTabs(1)" :class="activeKey == 1 ? 'active' : ''">定额库</li>
-                <!-- <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey == 2 ? 'active' : ''">取费管理</li>
-                <li class="user-tabs-li" @click="chooseTabs(3)" :class="activeKey == 3 ? 'active' : ''">全国材料单价</li> -->
+                <li class="user-tabs-li" @click="chooseTabs(2)" :class="activeKey == 2 ? 'active' : ''">取费管理</li>
+                <li class="user-tabs-li" @click="chooseTabs(3)" :class="activeKey == 3 ? 'active' : ''">全国材料单价</li>
             </ul>
         </div>
         <table-list :loading="loading" :tableData="dataList" :tableColumn="tableColumn" :page="page"

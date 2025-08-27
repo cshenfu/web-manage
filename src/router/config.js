@@ -1260,6 +1260,34 @@ export const routes = [{
                         activeKey: 'windPowerQuota',
                         keepAlive: true
                     }
+                },
+                {
+                    
+                    path: '/estimateProject',
+                    name: 'estimateTemplateList',
+                    component: () => import('@/pages/dataService/budgetManagement/estimateProject/estimateTemplateList.vue'),
+                    meta: {
+                        title: '概算项目',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'estimateProject',
+                        keepAlive: true
+                    }
+                },
+                {
+                    
+                    path: '/estimateProject/set',
+                    name: 'templateSet',
+                    component: () => import('@/pages/dataService/budgetManagement/estimateProject/templateSet.vue'),
+                    meta: {
+                        title: '概算项目',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'estimateProject',
+                        keepAlive: true
+                    }
                 }
             ]
         },

@@ -1,7 +1,7 @@
 <template>
     <ul class="package-header-ul">
         <li class="package-header-li">
-            <span>平台</span>
+            <!-- <span>平台</span> -->
             <p
                 v-for="(item, pIndex) in platformTabs"
                 :key="pIndex"
@@ -10,7 +10,7 @@
                 >{{ item.label }}</p
             >
         </li>
-        <li class="package-header-li">
+        <!-- <li class="package-header-li">
             <span>子平台</span>
             <p
                 v-for="(m, index) in platformChildrenComputed"
@@ -19,8 +19,12 @@
                 @click="choosePlatformTab(m.value, 'childPlatform')"
                 >{{ m.label }}</p
             >
-        </li>
+        </li> -->
     </ul>
+    <a-tabs v-model:activeKey="platformChildTabIndex" type="card" @change="choosePlatformTabNew">
+      <a-tab-pane :key="m.value" :tab="m.label" v-for="(m, index) in platformChildrenComputed">
+      </a-tab-pane>
+    </a-tabs>
     <!-- <ul class="my-package-tab">
         <li
             v-for="(item, index) in tabListsComputed"
@@ -109,6 +113,7 @@
     import { getProvince } from '@/api/modules/public';
     import { getCompanyPage } from '@/api/modules/user';
     import { useDebounceFn } from '@vueuse/core';
+    const activeKey = ref('1');
     const props = defineProps({
         componentType: {
             type: String,
@@ -209,6 +214,19 @@
             otherObj: { listType: listType.value },
         });
     };
+    const choosePlatformTabNew = (val) => {
+        console.log(val);
+        platformChildTabIndex.value = val;
+            let arr = [];
+            arr = platformTabs.value
+                .filter((m) => m.value === platformTabIndex.value)[0]
+                ['children'].filter((n) => n.value === platformChildTabIndex.value);
+            searchKey.itemType = arr[0].children[0]['value'];
+            emit('handleSearch', {
+            searchKey,
+            otherObj: { listType: listType.value },
+        });
+    }
     // 服务状态选择
     const chooseTabs = (index) => {
         listType.value = index;
@@ -262,7 +280,7 @@
     .package-header-ul {
         // padding-left: 30px;
         margin: 0 20px 13px 0px;
-        border-bottom: 1px solid #ccc;
+        // border-bottom: 1px solid #ccc;
         .package-header-li {
             display: flex;
             align-items: center;
@@ -306,5 +324,11 @@
         background: #036b64;
         border-radius: 4px;
         color: #fff !important;
+    }
+    .user-tabs-li {
+        font-size: 13px !important;
+    }
+    :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+        font-weight: 500;
     }
 </style>
