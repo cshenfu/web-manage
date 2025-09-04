@@ -758,6 +758,8 @@ onMounted(() => {
 .add-qt-content {
     .sort-form {
         padding: 0 20px;
+        height: calc(100vh - 300px);
+        overflow-y: auto;
     }
 
     .content-title {
@@ -805,7 +807,7 @@ onMounted(() => {
             margin-bottom: 10px;
             background-color: #036b64;
             color: #fff;
-            border-radius: 10px;
+            border-radius: 6px;
             opacity: 0.7;
             padding: 0 15px;
 
@@ -925,6 +927,12 @@ onMounted(() => {
 
     .upload-shanchu {
         cursor: pointer;
+    }
+    :deep(.ant-table-cell) {
+        padding: 8px;
+    }
+    :deep(.ant-input-number) {
+        font-size: 12px;
     }
 }
 </style>

@@ -444,7 +444,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
                     { value: 4, label: '一键风电可研（分散式）' },
                     { value: 5, label: '一键风电可研（基地项目）' },
                     { value: 2, label: 'AI找风资源' },
-                    { value: 3, label: '项目建议书' },
+                    { value: 3, label: '风电项目建议书' },
                 ],
             },
             {
@@ -452,7 +452,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
                 value: 'light',
                 children: [
                     { value: 10, label: '一键光伏可研' },
-                    { value: 11, label: '项目建议书' },
+                    { value: 11, label: '光御项目建议书' },
                 ],
             },
         ],

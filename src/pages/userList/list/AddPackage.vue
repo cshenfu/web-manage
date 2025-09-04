@@ -15,7 +15,29 @@
             </h6>
         </div>
         <div v-if="packageInfo.length">
-            <p v-for="packageItem in packageInfo">
+            <a-row>
+                <a-col :span="6" v-for="packageItem, packageIndex in packageInfo">
+                    <div class="package-item">
+                        <header>{{packageIndex + 1}}、{{ packageItem.itemName }}</header>
+                        <p>
+                            <span class="tag-span" :class="packageItem.isTry ? '' : 'tag-span-orange'">{{ packageItem.isTry ? '试用服务' : ' 按次付费' }}</span>
+                            <span style="white-space: nowrap;">余 {{ packageItem.residueNum || 0 }}</span>
+                        </p>
+                        <p>
+                           套餐期限：{{ dayjs(packageItem.startTime).format('YYYY-MM-DD') }}~{{
+                                dayjs(packageItem.endTime).format('YYYY-MM-DD')
+                            }}
+                        </p>
+                        <p
+                            class="package-state"
+                            :style="{ color: packageItem.isValid ? '#036b64' : '#ff4d4f' }"
+                            v-html="packageItem.isValid ? '当前服务生效中' : '当前服务失效'"
+                        ></p>
+                    </div>
+                    
+                </a-col>
+            </a-row>
+            <!-- <p v-for="packageItem in packageInfo">
                 <template v-if="packageItem">
                     <span>{{ packageItem.itemName }}</span>
                     <span>{{ packageItem.isTry ? '试用服务' : ' 按次付费' }}</span>
@@ -31,7 +53,7 @@
                         v-html="packageItem.isValid ? '当前服务生效中' : '当前服务失效'"
                     ></span>
                 </template>
-            </p>
+            </p> -->
         </div>
         <div v-else style="font-size: 16px; color: #999"> 当前无任何服务信息 </div>
         <!-- <a-button @click="goBack">返回</a-button> -->
@@ -783,10 +805,11 @@
             border-bottom: 1px solid #ccc;
             padding-bottom: 5px;
             margin-bottom: 15px;
+            font-weight: 500;
         }
         .service-list {
             display: flex;
-            margin: 0 10px 0 10px;
+            margin: 12px 10px 0 10px;
             span {
                 flex: 0 0 80px;
                 margin-right: 10px;
