@@ -452,7 +452,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
                 value: 'light',
                 children: [
                     { value: 10, label: '一键光伏可研' },
-                    { value: 11, label: '光御项目建议书' },
+                    { value: 11, label: '光伏项目建议书' },
                 ],
             },
         ],
