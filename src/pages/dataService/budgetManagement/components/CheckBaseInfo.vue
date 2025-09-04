@@ -1,11 +1,11 @@
 <template>
     <a-drawer v-model:open="open" :width="900" class="custom-class" root-class-name="root-class-name"
-        :root-style="{ color: 'blue' }" style="color: red" title="信息详情" placement="right">
+        :root-style="{ color: 'blue' }" title="信息详情" placement="right">
         <div class="quota-detail">
             <div class="header">
                 <div class="title">
-                    <span class="code">{{ quotaData?.parentCodeSelf }}</span>
-                    <span class="name">{{ quotaData?.parentNameSelf }}</span>
+                    <p class="name">{{ quotaData?.parentNameSelf }}</p>
+                    <p class="code">{{ quotaData?.parentCodeSelf }}</p>
                 </div>
                 <a-tabs v-model:activeKey="activeTab" @change="emit('tab-change', $event)">
 
@@ -196,15 +196,16 @@ const getItemSpan = (item) => {
 }
 
 .code {
-    font-size: 16px;
-    font-weight: bold;
+    font-size: 14px;
     margin-right: 12px;
-    color: #000;
+    color: #999;
+    line-height: 2.4;
 }
 
 .name {
     font-size: 16px;
-    color: #666;
+    color: #333;
+    font-weight: 600;
 }
 
 .info-table {
@@ -219,7 +220,8 @@ const getItemSpan = (item) => {
 
 :deep(.ant-descriptions-item-label) {
     min-width: 100px;
-    background: #fafafa;
+    // background: #fafafa;
+    font-weight: 500;
 }
 
 :deep(.ant-card-body) {
