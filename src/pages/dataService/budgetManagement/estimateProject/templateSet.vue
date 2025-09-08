@@ -13,25 +13,72 @@
         </div>
         <div class="template-set-right">
             <a-table
-                :dataSource="data"
+                :dataSource="tableData"
                 :columns="computedColumns"
                 bordered
                 size="small"
                 :pagination="false"
                 :defaultExpandAllRows="true"
+                :scroll="{ x: true }"
             >
                 <template #headerCell="{ column }">
                     <p class="self_table_title">{{ column.title }}</p>
                 </template>
                 <template #bodyCell="{ column, record, index }">
                     <div class="cell-wrapper">
-                        <a-input
-                            v-if="column.type === 'input'"
-                            :placeholder="column.placeholder"
-                            v-model:value="record[column.dataIndex]"
-                        />
-                        <span v-else-if="column.type === 'text'">{{ record[column.dataIndex] }}</span>
-                        <span v-else>{{ record[column.dataIndex] }}</span>
+                        <template v-if="column.dataIndex == 'serial'">
+                            <a-dropdown :trigger="['contextmenu']">
+                                <div class="serial-number">
+                                    {{ record[column.dataIndex] }}
+                                </div>
+                                <template #overlay>
+                                    <a-menu>
+                                        <a-menu-item key="addChild">
+                                            <span @click.stop="handleMenuClick('addChild', record, index)"
+                                                >添加子项</span
+                                            >
+                                        </a-menu-item>
+                                        <a-menu-item key="addSibling">
+                                            <span @click.stop="handleMenuClick('addSibling', record, index)"
+                                                >添加平级项</span
+                                            >
+                                        </a-menu-item>
+                                        <a-menu-item key="upItem">
+                                            <span @click.stop="handleMenuClick('moveUp', record, index)">上移</span>
+                                        </a-menu-item>
+                                        <a-menu-item key="downItem">
+                                            <span @click.stop="handleMenuClick('moveDown', record, index)">下移</span>
+                                        </a-menu-item>
+                                        <a-menu-item key="delItem">
+                                            <span class="warning-item" @click.stop="handleMenuClick('delete', record, index)">删除</span>
+                                        </a-menu-item>
+                                        <p class="line-item"></p>
+                                        <a-menu-item key="addPrice">
+                                            <span>添加定额</span>
+                                        </a-menu-item>
+                                        <a-menu-item key="delPrice">
+                                            <span class="warning-item">删除定额</span>
+                                        </a-menu-item>
+                                    </a-menu>
+                                </template>
+                            </a-dropdown>
+                        </template>
+                        <template v-else>
+                            <template v-if="parseInt(record['serial']) == record['serial']">
+                                --
+                            </template>
+                            <template v-else>
+                                <a-input
+                                    v-if="column.type === 'input'"
+                                    :placeholder="column.placeholder"
+                                    v-model:value="record[column.dataIndex]"
+                                />
+                                <span v-else-if="column.type === 'text'">{{
+                                    record[column.dataIndex]
+                                }}</span>
+                                <span v-else>{{ record[column.dataIndex] }}</span>
+                            </template>
+                        </template>
                     </div>
                 </template>
             </a-table>
@@ -43,6 +90,7 @@
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons-vue';
+    import treeDataOperator from '@/utils/handleTreeNodeData';
     import {
         CONSTRUCTION_AUXILIARY_WORKS,
         EQUIPMENT_AND_INSTALLATION_WORKS,
@@ -60,46 +108,55 @@
                 {
                     title: '编号',
                     dataIndex: 'serial',
-                    width: '160px'
+                    width: 210,
                 },
                 {
                     title: '名称',
                     dataIndex: 'age',
                     type: 'input',
+                    width: 160,
                 },
                 {
                     title: '单位',
                     dataIndex: 'address',
                     type: 'input',
+                    width: '160px',
                 },
                 {
                     title: '数量',
                     dataIndex: 'operation',
                     type: 'input',
+                    width: '160px',
                 },
                 {
                     title: '单价/元',
                     dataIndex: 'operation',
+                    width: '160px',
                 },
                 {
                     title: '合计/万元',
                     dataIndex: 'operation',
+                    width: '160px',
                 },
                 {
                     title: '单价编号',
                     dataIndex: 'operation',
+                    width: '160px',
                 },
                 {
                     title: '定额编号',
                     dataIndex: 'operation',
+                    width: '160px',
                 },
                 {
                     title: '备注',
                     dataIndex: 'operation',
+                    width: '160px',
                 },
                 {
                     title: '标记',
                     dataIndex: 'operation',
+                    width: '120px',
                 },
             ],
         },
@@ -294,7 +351,7 @@
     };
     // 右侧表格数据
     const dataInfo = ref([]);
-    const data = [
+    const tableData = ref([
         {
             key: 1,
             name: 'John Brown sr.',
@@ -357,11 +414,62 @@
             age: 32,
             address: 'Sidney No. 1 Lake Park',
         },
-    ];
+    ]);
     const computedColumns = computed(() => {
         let result = LEFT_MENU.filter((m) => m.value === leftActive.value);
         return result[0].columns;
     });
+    // 右键菜单相关
+    const contextMenuStyle = ref({
+        left: '0px',
+        top: '0px',
+    });
+    const rightClick = (e) => {
+        console.log(e);
+    };
+
+    const findNodePath = (nodes, serial, path = []) => {
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            if (node.serial === serial) {
+                return [...path, i];
+            }
+            if (node.children) {
+                const childPath = findNodePath(node.children, serial, [...path, i, 'children']);
+                if (childPath) return childPath;
+            }
+        }
+        return null;
+    };
+    // 根据路径获取节点
+    const getNodeByPath = (nodes, path) => {
+        let current = nodes;
+        for (let i = 0; i < path.length; i++) {
+            current = current[path[i]];
+        }
+        return current;
+    };
+
+    // 获取节点层级
+    const getNodeLevel = (node) => {
+        const path = findNodePath(treeData.value, node.serial);
+        if (!path) return 0;
+        return path.filter((item) => item !== 'children').length;
+    };
+    // 处理菜单点击
+    const handleMenuClick = (key, data, index) => {
+        console.log(key, data, index);
+        let newNode = null;
+        
+        if (key === 'addChild' || key === 'addSibling') {
+            newNode = { age: '新子节点' };
+        }
+        let newTableData = treeDataOperator(tableData.value, data['serial'], key, newNode);
+        // 重新处理数据添加序号
+        tableData.value = newTableData;
+        addSerialNumbers(tableData.value);
+    };
+    // 给数据添加序号
     const addSerialNumbers = (nodes, parentSerial = '') => {
         if (!nodes || !nodes.length) return;
 
@@ -376,7 +484,7 @@
     };
     onBeforeMount(() => {});
     onMounted(() => {
-        addSerialNumbers(data);
+        addSerialNumbers(tableData.value);
     });
 </script>
 <style scoped lang="scss">
@@ -415,6 +523,7 @@
             padding: 24px;
         }
         :deep(.ant-table-row-expand-icon) {
+            margin-top: 9px;
             &::before {
                 height: 0;
             }
@@ -445,5 +554,19 @@
                 inset-inline-start: 3px;
             }
         }
+        .serial-number {
+            // background: red;
+            height: 32px;
+            line-height: 32px;
+            cursor: pointer;
+        }
+    }
+    :deep(.warning-item) {
+        color: red;
+    }
+    :deep(.line-item) {
+        border: 1px solid #dadada;
+        margin: 8px 0;
+        transform: scaleY(0.5);
     }
 </style>
