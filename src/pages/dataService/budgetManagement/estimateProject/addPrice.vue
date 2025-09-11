@@ -101,7 +101,9 @@
     const leftSelect = ref(null);
     // 右侧表格数据
     const tableData = ref([]);
+    // 选中数据ID集合
     const selectedRowKeys = ref([]);
+    const selectedRowDatas = ref([]);
     const onePageSelectRowKeys = ref([]);
     const tableLoading = ref(false);
     const getDetail = async () => {
@@ -170,62 +172,39 @@
                 tableLoading.value = false;
             });
     };
-    const processArrays = (arr1, arr2) => {
-        return arr1.filter((item) => !arr2.includes(item));
-    };
-    const onSelectAllChange = (selected, arrs) => {
-        if (selected) {
+    const onSelectAllChange = (selected) => {
+        console.log('全选', selected);
+        for (let index = 0; index < tableData.value.length; index++) {
+            const element = tableData.value[index];
             // 全选
-        } else {
+            if (selected && !selectedRowKeys.value.includes(element.id)) {
+                selectedRowKeys.value.push(element.id);
+                selectedRowDatas.value.push(element);
+            }
             // 取消全选
+            if (!selected && selectedRowKeys.value.includes(element.id)) {
+                const i = selectedRowKeys.value.indexOf(element.id);
+                selectedRowKeys.value.splice(i, 1);
+                selectedRowDatas.value.splice(i, 1);
+            }
         }
-    }
+    };
     const onSelectChange = (record) => {
-        console.log(record);
-        // const datas = data.length ? data : onePageSelectRowKeys.value;
-        // for (let index = 0; index < datas.length; index++) {
-        //     const element = datas[index];
-        //     if (selectedRowKeys.value.includes(element)) {
-        //         if (onePageSelectRowKeys.value.length) {
-        //             const arrs = processArrays(onePageSelectRowKeys.value, datas); // 存在不同项说明有一项已经被取消选中了
-        //             if (arrs.length) {
-        //                 for (let i = 0; i < arrs.length; i++) {
-        //                     const subElement = arrs[i];
-        //                     selectedRowKeys.value.splice(selectedRowKeys.value.indexOf(subElement), 1);
-        //                 }
-        //             }
-        //         }
-        //     } else {
-        //         selectedRowKeys.value.push(element);
-        //     }
-        // }
-
-        // onePageSelectRowKeys.value = [...data];
         if (selectedRowKeys.value.includes(record.id)) {
-            // selectedRowKeys.value = [];
-            selectedRowKeys.value.splice(selectedRowKeys.value.indexOf(record.id), 1);
+            const i = selectedRowKeys.value.indexOf(record.id);
+            selectedRowKeys.value.splice(i, 1);
+            selectedRowDatas.value.splice(i, 1);
         } else {
-            // selectedRowKeys.value = [record.id];
             selectedRowKeys.value.push(record.id);
+            selectedRowDatas.value.push(record);
         }
     };
     const customRow = (record) => {
         return {
             onClick: () => {
-                console.log(record);
-                if (selectedRowKeys.value.includes(record.id)) {
-                    // selectedRowKeys.value = [];
-                    selectedRowKeys.value.splice(selectedRowKeys.value.indexOf(record.id), 1);
-                } else {
-                    // selectedRowKeys.value = [record.id];
-                    selectedRowKeys.value.push(record.id);
-                }
+                onSelectChange(record)
             },
         };
-    };
-    // 获取表格选中的数据
-    const getRowData = (val) => {
-        console.log('获取行数据', val);
     };
     const getChooseSelectKey = (val) => {
         console.log('获取选中的值', val);
@@ -244,7 +223,7 @@
     };
     const getSelectionData = () => {
         if (selectedRowKeys.value.length) {
-            return tableData.value.filter((item) => selectedRowKeys.value.includes(item.id));
+            return selectedRowDatas.value;
         } else {
             message.warning('请选择一条要添加的定额数据');
             return false;
@@ -260,6 +239,7 @@
         budgetSearchRef.value.searchKey.code = null;
         leftSelect.value = null;
         selectedRowKeys.value = [];
+        selectedRowDatas.value = [];
     };
     onMounted(() => {
         getData();

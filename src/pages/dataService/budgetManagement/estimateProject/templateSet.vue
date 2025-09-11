@@ -129,11 +129,11 @@
                                 </div>     -->
                             </template>
                         </template>
-                        <template v-else-if="column.dataIndex == 'quotaCode'">
-                            <template v-if="record.quotaCode && Array.isArray(record.quotaCode)">
+                        <template v-else-if="column.dataIndex == 'quota'">
+                            <template v-if="record.quota && Array.isArray(record.quota)">
                                 <div style="cursor: pointer" @click="openPriceModal(record)">
-                                    <span v-for="(item,itemIndex) in record.quotaCode">
-                                    {{ item }}{{ itemIndex < record.quotaCode.length - 1 ? '，' : '' }}
+                                    <span v-for="(item,itemIndex) in record.quota">
+                                    {{ item['quotaCode'] }}{{ itemIndex < record.quota.length - 1 ? '，' : '' }}
                                 </span>
                                 </div>
                             </template>
@@ -171,9 +171,9 @@
                 @close="visible = false"
             >
                 <template #extra>
-                    <a-button type="primary" @click="addPriceVisible = true">添加关联定额</a-button>
+                    <a-button type="primary" @click="handleAddPrice(selectedData)">添加关联定额</a-button>
                 </template>
-                <a-table :columns="PRICECOLUMNS" :dataSource="priceTabelData" :pagination="false">
+                <a-table :columns="PRICECOLUMNS" :dataSource="selectedData?.quota || []" :pagination="false">
                     <template #bodyCell="{ column, record, index }">
                         <template v-if="column.dataIndex == 'a' || column.dataIndex == 'b' || column.dataIndex == 'c'">
                             <a-input style="color:#036b64;" v-model:value="record[column.dataIndex]"></a-input>
@@ -195,7 +195,7 @@
         >
             <template #footer>
                 <a-button key="back" @click="addPriceVisible = false">取消</a-button>
-                <a-button key="submit" type="primary" :loading="loading" @click="handleOk"
+                <a-button key="submit" type="primary" @click="handleOk"
                     >确定</a-button
                 >
             </template>
@@ -269,7 +269,7 @@
                 },
                 {
                     title: '定额编号',
-                    dataIndex: 'quotaCode',
+                    dataIndex: 'quota',
                     width: '160px',
                 },
                 {
@@ -474,21 +474,21 @@
     const PRICECOLUMNS = [
         {
             title: '定额编码',
-            dataIndex: 'name',
+            dataIndex: 'quotaCode',
             width: 160,
         },
         {
             title: '定额名称',
-            dataIndex: 'age',
+            dataIndex: 'quotaName',
         },
         {
             title: '单位',
-            dataIndex: 'address',
+            dataIndex: 'unit',
             width: 120,
         },
         {
             title: '数量',
-            dataIndex: 'operation',
+            dataIndex: 'quantity',
             width: 120,
         },
         {
@@ -671,7 +671,7 @@
         defaultExpandAllRows.value = true;
     };
     // 添加定额
-    const handleAddPrice = (record, index) => {
+    const handleAddPrice = (record) => {
         selectedData.value = record;
         addPriceVisible.value = true;
         addPriceRef.value && addPriceRef.value.resetEvent();
@@ -697,6 +697,7 @@
             cancelText: '取消',
             onOk() {
                 // record.price = 0;
+                selectedData.value.quota.splice(index, 1);
             },
         });
     };
@@ -707,15 +708,20 @@
     }
     // 获取要添加的定额数据
     const handleOk = () => {
-        const priceData = addPriceRef.value.getSelectionData();
-        console.log(priceData);
-        if (priceData) {
-            selectedData.value.price = priceData;
+        const quotaData = addPriceRef.value.getSelectionData();
+        console.log(quotaData);
+        if (quotaData) {
+            quotaData.forEach((item) => {
+                item.a = 1.0;
+                item.b = 1.0;
+                item.c = 1.0;
+            });
+            if (!selectedData.value.quota) {
+                selectedData.value.quota = [];
+            }
+            selectedData.value.quota = [...new Set([...selectedData.value.quota, ...quotaData])];
             console.log(selectedData.value);
             addPriceVisible.value = false;
-            if (visible.value) {
-                // 需要重新请求table列表数据
-            }
         }
     };
     // 验证数据
