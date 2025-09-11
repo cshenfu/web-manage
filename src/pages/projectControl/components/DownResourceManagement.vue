@@ -18,8 +18,8 @@
                         <li>
                             <div class="flex-ul-li" v-for="listItem in list.list">
                                 <p>{{ listItem.fileName }}</p>
-                                <p class="flex-link" @click="downLoadFile(listItem.filePath)">
-                                    <span>下载</span>
+                                <p class="flex-link" >
+                                    <span @click="downLoadFile(listItem.filePath)">下载</span>
                                     <a-upload
                                         class="content-add-upload export-data"
                                         name="file"
