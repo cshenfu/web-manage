@@ -173,10 +173,10 @@
                 <template #extra>
                     <a-button type="primary" @click="handleAddPrice(selectedData)">添加关联定额</a-button>
                 </template>
-                <a-table :columns="PRICECOLUMNS" :dataSource="selectedData?.quota || []" :pagination="false">
+                <a-table :columns="PRICECOLUMNS" :dataSource="selectedData?.quota || []" :pagination="false" :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)">
                     <template #bodyCell="{ column, record, index }">
                         <template v-if="column.dataIndex == 'a' || column.dataIndex == 'b' || column.dataIndex == 'c'">
-                            <a-input style="color:#036b64;" v-model:value="record[column.dataIndex]"></a-input>
+                            <a-input-number :controls="false" :step="0.1" style="color:#036b64;" v-model:value="record[column.dataIndex]"></a-input-number>
                         </template>
                         <template v-else>
                             <span class="warning-item" @click="handleDelPriceItem(record, index)" v-if="column.dataIndex == 'd'"> 移除 </span>
@@ -475,7 +475,7 @@
         {
             title: '定额编码',
             dataIndex: 'quotaCode',
-            width: 160,
+            width: 130,
         },
         {
             title: '定额名称',
@@ -846,6 +846,18 @@
         line-height: 34px;
         border: none;
         background: transparent;
+    }
+    :deep(.ant-input-number) {
+        font-size: 12px;
+        
+        border: none;
+        background: transparent;
+    }
+    :deep(.ant-input-number-input) {
+        color: #036b64;
+        font-weight: 500;
+        height: 34px;
+        line-height: 34px;
     }
     :deep(.ant-dropdown-menu-title-content) {
         font-size: 12px;
