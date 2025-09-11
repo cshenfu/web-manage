@@ -246,14 +246,16 @@
                             const subElement = element[subKey];
                             const formatData = [];
                             subElement.fileList.map((e, eIndex) => {
-                                formatData.push({
-                                    fileName: e.name,
-                                    // 如果filePath是个对象就给对象，如果是数组就给数组项
-                                    filePath: subElement['filePath'][eIndex]['filePath']
-                                        ? subElement['filePath'][eIndex]['filePath']
-                                        : subElement['filePath'][eIndex],
-                                    fileSuffix: subElement['fileTypes'][eIndex],
-                                });
+                                const path = subElement['filePath'][eIndex]['filePath']
+                                    ? subElement['filePath'][eIndex]['filePath']
+                                    : subElement['filePath'][eIndex];
+                                path &&
+                                    formatData.push({
+                                        fileName: e.name,
+                                        // 如果filePath是个对象就给对象，如果是数组就给数组项
+                                        filePath: path,
+                                        fileSuffix: '.' + e.name.split('.')[e.name.split('.').length - 1],
+                                    });
                             });
                             const obj = {
                                 fileName: subKey,
@@ -268,6 +270,14 @@
                         }
                     }
                     dataGroupLength--;
+                    // const paramsFormat = {
+                    //     filePath: JSON.stringify(formatsSubFiles),
+                    //     fileType: fileType,
+                    //     geologyId: route.query.id
+                    //         ? route.query.id
+                    //         : sessionStorage.getItem('geologyId'),
+                    // };
+                    // console.log('整理好的数据结构', paramsFormat);
                     await postData(
                         {
                             filePath: JSON.stringify(formatsSubFiles),
@@ -371,7 +381,7 @@
             'ExistingRoad',
             'Roughness',
             'MachineArea',
-            'LightData'
+            'LightData',
         ];
         const arrs = [
             elevationFileGroupRef.value,
@@ -431,6 +441,7 @@
                             files.push({
                                 name: subFile.fileName,
                                 filePath: subFile.filePath,
+                                fileSuffix: '.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1]
                             });
                             fileTypes.push(subFile.fileType);
                             filePath.push(subFile.filePath);

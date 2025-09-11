@@ -12,6 +12,7 @@
             :tableData="dataList"
             :tableColumn="PACKAGE_TABLE_LIST_CLOUMN"
             :page="page"
+            :height="'calc(100vh - 500px)'"
             @changePage="changePage"
         >
             <template #companyName="{ record }">

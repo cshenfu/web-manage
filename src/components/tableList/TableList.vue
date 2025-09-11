@@ -32,7 +32,7 @@
                 </template>
             </template>
         </a-table>
-        <div v-if="isShowPage && pageData.total > 10" class="table-pagination">
+        <div v-if="isShowPage && pageData.total > 0" class="table-pagination">
             <a-pagination
                 v-model:current="pageData.pageNo"
                 v-model:page-size="pageData.pageSize"
@@ -93,7 +93,7 @@
         pageSize: 10,
         total: 0,
     });
-    const scrollData = ref({ x: isNaN(parseInt(props.width)) ? 800 : false})
+    const scrollData = ref({ x: isNaN(parseInt(props.width)) ? 800 : false })
     //改变页码
     const changePage = (page, pageSize) => {
         emit('changePage', { page, pageSize });

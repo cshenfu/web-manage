@@ -1247,6 +1247,47 @@ export const routes = [{
                         activeKey: 'windPowerQuota',
                         keepAlive: true
                     }
+                },
+                {
+                    path: '/windQuota/fee/list',
+                    name: 'feeManagementList',
+                    component: () => import('@/pages/dataService/budgetManagement/windQuota/feeManagementList.vue'),
+                    meta: {
+                        title: '取费管理 / 取费详情',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'windPowerQuota',
+                        keepAlive: true
+                    }
+                },
+                {
+                    
+                    path: '/estimateProject',
+                    name: 'estimateTemplateList',
+                    component: () => import('@/pages/dataService/budgetManagement/estimateProject/estimateTemplateList.vue'),
+                    meta: {
+                        title: '概算项目',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'estimateProject',
+                        keepAlive: true
+                    }
+                },
+                {
+                    
+                    path: '/estimateProject/set',
+                    name: 'templateSet',
+                    component: () => import('@/pages/dataService/budgetManagement/estimateProject/templateSet.vue'),
+                    meta: {
+                        title: '概算项目',
+                        showBreadcrumb: true,
+                        headerKey: 'dataServiceData',
+                        menuKey: 'budgetManagement',
+                        activeKey: 'estimateProject',
+                        keepAlive: true
+                    }
                 }
             ]
         },

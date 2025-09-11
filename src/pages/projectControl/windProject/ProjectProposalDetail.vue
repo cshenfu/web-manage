@@ -90,6 +90,34 @@
                                 <span>储能系统</span>
                                 <p>{{ projectBaseInfo.energyStorageSystem || '暂无' }}</p>
                             </a-col>
+                            <a-col :span="24">
+                                <span>中尺度</span>
+                                <template
+                                    v-if="
+                                        projectBuildCondition.mesoscaleFile?.objectKey
+                                    "
+                                >
+                                    <p
+                                        ><a
+                                            href="javascript:;"
+                                            @click="
+                                                downLoadFile(
+                                                    projectBuildCondition
+                                                        .mesoscaleFile.objectKey,
+                                                )
+                                            "
+                                            >{{
+                                                projectBuildCondition.mesoscaleFile
+                                                    .filename
+                                            }}</a
+                                        >
+                                    </p>
+                                    <p>点位坐标：{{ projectBuildCondition.mesoscalePoint }}</p>
+                                </template>
+                                <template v-else>
+                                    <p>未上传数据</p>
+                                </template>
+                            </a-col>
                         </a-row>
                     </div>
                 </a-tab-pane>

@@ -1,7 +1,7 @@
 <template>
     <div class="import-file-modal">
-        <tips-modal :width="'900px'" :showCancel="false" title="导入文件" :tipType="'success'" class="tip-content-modal"
-            :okText="'保存'" v-model:openTipsModal="openTipsImportFileModal" @handleChangeFileModal="handleChangeClose">
+        <tips-modal :width="'900px'" title="新增数据" :tipType="'success'" :okText="'保存'"
+            v-model:openTipsModal="openTipsImportFileModal" @handleChangeFileModal="handleChangeClose">
             <template #customTitle>{{ tipTitle }}</template>
             <template #contentBody>
                 <div class="adjust-data-content">
@@ -17,7 +17,7 @@
                             <template #label>
                                 <span class="adjust-data-content-label">调整类型:</span>
                             </template>
-                            <a-radio-group v-model:value="addPriceData.code" name="radioGroup">
+                            <a-radio-group v-model:value="addPriceData.geneCodeType" name="radioGroup">
                                 <a-radio :disabled="item.disabled" :value="item.value" v-for="item in ADD_CODE_OPTIONS"
                                     :key="item.value" @change="changeType(item)">{{ item.label }}</a-radio>
                             </a-radio-group>
@@ -32,7 +32,13 @@
                         </template>
                         <template #bodyCell="{ column, record, index }">
                             <div class="cell-wrapper" :style="{ height: 'auto' }">
-                                <a-input :disabled="!column.required" v-if="column.formTypes === 'input'"
+                                <a-input :maxlength="column.maxlength" :disabled="column.isdisabled"
+                                    v-if="column.formTypes === 'input'" :placeholder="column.placeholder"
+                                    v-model:value="record[column.dataIndex]" :class="{
+                                        'error-input': hasError(index, column.dataIndex),
+                                    }" />
+                                <a-input-number style="width: 130px" :min="column.min" :precision="column.precision"
+                                    :disabled="column.isdisabled" v-if="column.formTypes === 'inputNumber'"
                                     :placeholder="column.placeholder" v-model:value="record[column.dataIndex]" :class="{
                                         'error-input': hasError(index, column.dataIndex),
                                     }" />
@@ -46,7 +52,7 @@
                                 </div>
                                 <span v-if="column.formTypes === 'fixedName'">{{
                                     record[column.dataIndex]
-                                }}</span>
+                                    }}</span>
                             </div>
                             <template v-if="column.dataIndex === 'operationDelete'">
                                 <iconpark-icon v-if="addPriceData.dataInfo.length > 1" @click="onDelete(index)"
@@ -69,6 +75,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
+import { ADD_CODE_OPTIONS } from '../budget'
 const props = defineProps({
     addPriceFlg: {
         type: Boolean,
@@ -88,17 +95,8 @@ const props = defineProps({
         type: Array,
     },
 });
-const emits = defineEmits(['update:addPriceFlg']);
-const ADD_CODE_OPTIONS = [
-    {
-        label: '自动生成',
-        value: 1,
-    },
-    {
-        label: '手动填写',
-        value: 2,
-    },
-];
+const emits = defineEmits(['update:addPriceFlg', 'getAddPriceData']);
+
 const columnOperation = {
     title: '',
     width: 50,
@@ -110,7 +108,7 @@ const openTipsImportFileModal = ref(props.addPriceFlg);
 // 新增数据
 const addPriceData = ref({
     selectPricetName: '',
-    code: 1,
+    geneCodeType: 1,
     dataInfo: [],
 });
 // 表头
@@ -127,6 +125,10 @@ const errorState = ref({
 const changeType = (e) => {
     console.log('改变类型', e);
     changeColumns(e.value);
+    // Todo去掉已经添加的数据中的编号
+    addPriceData.value.dataInfo.forEach((m) => {
+        m.unitPriceCode = ''
+    })
 
 };
 //变更表格中的必填项
@@ -134,7 +136,8 @@ const changeColumns = (val) => {
     if ((props.noRequiredArr && props.noRequiredArr.length > 0)) {
         addColumns.value.forEach((item) => {
             if (props.noRequiredArr.includes(item.dataIndex)) {
-                item.required = val == 1 ? false : true;
+                item.isdisabled = val == 1 ? true : false;
+                item.required = val !== 1 ? true : false;
             }
 
         })
@@ -154,7 +157,8 @@ const validateFormState = () => {
                     title: '字段未填写',
                     location: sectionName,
                     description: `${column?.title || key} 为空`,
-                    expected: `请输入${column?.title || key}`,
+                    // expected: `请输入${column?.title || key}`,
+                    expected: `${column?.placeholder}`,
                     field: key,
                 });
             }
@@ -188,11 +192,11 @@ const getFieldErrorMessage = (childIdx, field) => {
 };
 // 添加数据
 const handleAdd = () => {
-    // validateFormState()
-    // if (!(errorState.value.errors.length > 0)) {
-    //     addPriceData.value.dataInfo.push(dataIndexObject)
-    // }
-    addPriceData.value.dataInfo.push({...dataIndexObject})
+    validateFormState()
+    if (!(errorState.value.errors.length > 0)) {
+        addPriceData.value.dataInfo.push(dataIndexObject)
+    }
+    // addPriceData.value.dataInfo.push({ ...dataIndexObject })
     let isHasOperation = addColumns.value.filter((item) => item.dataIndex === 'operationDelete');
     if (!isHasOperation.length) {
         addColumns.value.push(columnOperation);
@@ -200,8 +204,9 @@ const handleAdd = () => {
 };
 const onDelete = (index) => {
     addPriceData.value.dataInfo.splice(index, 1);
+    validateFormState()
     // 删除最后一项
-    if ( addPriceData.value.dataInfo.length === 1) {
+    if (addPriceData.value.dataInfo.length === 1) {
         addColumns.value.pop();
     }
 };
@@ -209,6 +214,7 @@ const handleChangeClose = (val) => {
     if (val) {
         validateFormState()
         if (!(errorState.value.errors.length > 0)) {
+            emits('getAddPriceData', addPriceData.value)
             emits('update:addPriceFlg', false);
         }
     } else {
@@ -222,11 +228,11 @@ onBeforeMount(() => {
     addPriceData.value.selectPricetName = props.selectPricetName;
     addColumns.value = [...props.columns];
     dataIndexObject = Object.fromEntries(props.columns.map((col) => [col.dataIndex, null]));
-    addPriceData.value.dataInfo.push({...dataIndexObject})
+    addPriceData.value.dataInfo.push({ ...dataIndexObject })
 });
 onMounted(() => {
     // 初始化表格的表头
-    changeColumns(addPriceData.value.code);
+    changeColumns(addPriceData.value.geneCodeType);
 });
 </script>
 <style scoped lang="scss">
@@ -396,6 +402,9 @@ onMounted(() => {
 }
 
 .add-table {
+
+    overflow: hidden;
+
     :deep(.editable-add-btn) {
         cursor: pointer;
         float: right;
@@ -409,5 +418,10 @@ onMounted(() => {
             margin-right: 5px;
         }
     }
+
+    .del-cell {
+        cursor: pointer;
+    }
+
 }
 </style>
