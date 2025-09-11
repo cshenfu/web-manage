@@ -2,7 +2,7 @@
     <div class="tree-menu" v-if="dataSource.length > 0">
         <div class="container" :style="{ width: sidebarWidth + 'px' }">
             <div class="sidebar" :style="{ width: sidebarWidth + 'px' }">
-                <a-tree class="tree-list-self" showLine v-model:selectedKeys="selectedKeys" :tree-data="normalizedData"
+                <a-tree class="tree-list-self" :style="{'height': height}" showLine v-model:selectedKeys="selectedKeys" :tree-data="normalizedData"
                     :defaultExpandedKeys="defaultExpandedKeys" @expand="expandTree" @rightClick="rightClick"
                     @select="onSelect">
                     <template #title="{ title, dataRef }">
@@ -55,7 +55,7 @@
                     </template>
                 </a-tree>
             </div>
-            <div class="resizer" @mousedown="startResize">
+            <div class="resizer" @mousedown="startResize" v-if="customResize">
                 <iconpark-icon class="arrow" name="shuangjiantoushouqi"></iconpark-icon>
             </div>
         </div>
@@ -81,6 +81,18 @@ const props = defineProps({
                 children: 'children'
             }
         }
+    },
+    height: {
+        type: String,
+        default: () => 'calc(90vh - 30px)'
+    },
+    customResize: {
+        type: Boolean,
+        default: true
+    },
+    refName: {
+        type: String,
+        default: ''
     }
 });
 
@@ -109,12 +121,12 @@ const normalizedData = computed(() => {
     return result
 })
 const expandTree = (key, e) => {
-    emits('getChooseSelectKey', { e: e, isRefresh: false })
+    emits('getChooseSelectKey', { e: e, isRefresh: false, refName: props.refName })
 }
 const onSelect = (key, e) => {
     selectedKeys.value = key;
     //  需要其他的值时候，就传e,
-    emits('getChooseSelectKey', { e: e, isRefresh: true })
+    emits('getChooseSelectKey', { e: e, isRefresh: true, refName: props.refName })
 };
 // 右击
 const rightClick = (e) => {
@@ -209,7 +221,6 @@ defineExpose({
 .tree-menu {
     :deep(.tree-list-self) {
         padding: 15px !important;
-        height: calc(90vh - 30px);
         overflow-y: auto;
     }
 

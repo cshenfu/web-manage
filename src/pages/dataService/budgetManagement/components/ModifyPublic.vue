@@ -1,6 +1,6 @@
 <template>
     <div class="add-mc-content">
-        <tips-modal :width="'900px'" :title="title" :tipType="'success'" :okText="'保存'" class="add-mc-modal"
+        <tips-modal :width="'700px'" :title="title" :tipType="'success'" :okText="'保存'" class="add-mc-modal"
             v-model:openTipsModal="openTipsImportFileModal" @handleChangeFileModal="handleChangeClose">
             <template #contentBody>
                 <a-form class="sort-form" ref="openFormRef" :model="formData" :labelCol="labelCol" :rules="getRules"
