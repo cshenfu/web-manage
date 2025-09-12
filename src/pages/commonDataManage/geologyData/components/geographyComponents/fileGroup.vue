@@ -630,6 +630,8 @@
                 }
             }
         }
+        // 重新梳理文件组合
+        formatFileEvent();
         // formatFileData.value = data || {};
     };
     // 手动清空文件数据
