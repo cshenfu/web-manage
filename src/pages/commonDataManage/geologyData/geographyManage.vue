@@ -394,7 +394,6 @@
         ];
         const length = arrs.length;
         formatUploadFileData.value = {};
-        console.log('避让区域', avoidFileGroupRef.value);
         for (let i = 0; i < length; i++) {
             const item = arrs[i].formatFileData;
             formatUploadFileData.value[arrsDesc[i]] = item;
@@ -412,7 +411,6 @@
             return false;
         }
         loading.value = true;
-        console.log(formatUploadFileData.value);
         for (const key in formatUploadFileData.value) {
             if (Object.hasOwnProperty.call(formatUploadFileData.value, key)) {
                 const element = formatUploadFileData.value[key];
@@ -427,9 +425,23 @@
             geologyFile.value = formatData[0];
             return false;
         }
+        // 为了解决用户端传的避让区域文件返回数据格式与运营端不一致问题
+        const concatFiles = (files) => {
+            // 相同type需要files放到一起
+            const obj = {};
+            files.map((ele) => {
+                if (!obj[ele.type]) {
+                    obj[ele.type] = ele;
+                } else {
+                    obj[ele.type]['files'] = [...obj[ele.type]['files'], ...ele['files']];
+                }
+            });
+            return Object.values(obj);
+        }
         formatUploadFileData.value[fileItem] = {};
         formatData.map((ele) => {
-            const originFiles = ele.filePath ? JSON.parse(ele.filePath) : [];
+            let originFiles = ele.filePath ? JSON.parse(ele.filePath) : [];      
+            originFiles = concatFiles(originFiles);
             originFiles.length &&
                 originFiles.map((item) => {
                     const files = [];
@@ -439,9 +451,9 @@
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
                             files.push({
-                                name: subFile.fileName,
+                                name: subFile.fileName.indexOf('.') > -1 ? subFile.fileName : (subFile.fileName + '.' + subFile.fileSuffix),
                                 filePath: subFile.filePath,
-                                fileSuffix: '.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1]
+                                fileSuffix: subFile.fileSuffix ? ('.' + subFile.fileSuffix ) : ('.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1])
                             });
                             fileTypes.push(subFile.fileType);
                             filePath.push(subFile.filePath);
@@ -453,7 +465,7 @@
                             lackfileTypes: lackfileTypes,
                             filePath: filePath,
                             geologyId: ele.geologyId,
-                            id: ele.id,
+                            id: ele.id || '',
                             fileType: ele.fileType,
                         };
                         if (item.type) {
@@ -461,6 +473,7 @@
                             formatUploadFileData.value[fileItem][item.fileName]['type'] = item.type;
                         }
                     }
+                    console.log(files, 'files');
                 });
             // if (fileType == 7) {
             //     // 代表已有道路数据，需要补充进去道路类型
@@ -520,7 +533,7 @@
             // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域 10 彩云地形图
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];
-                console.log(filesData);
+                console.log(filesData, '文件数据');
                 filesData.length &&
                     filesData.map((ele) => {
                         switch (ele.fileType) {
