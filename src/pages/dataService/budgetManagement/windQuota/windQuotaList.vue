@@ -154,12 +154,12 @@ onMounted(() => {
     .wind-qouta-list-tab {
         background-color: #fff;
         padding: 24px 24px 16px 24px;
-        // margin-bottom: 0px;
+        margin-bottom: 0px;
         // position: relative;
         // min-height: calc(100vh - 120px);
     }
     .user-table {
-        min-height: calc(90vh - 120px);
+        min-height: calc(100vh - 190px);
     }
 
 }

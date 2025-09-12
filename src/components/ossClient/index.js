@@ -101,6 +101,37 @@ export function useOssUpload() {
         }
     };
 
+    // 大文件分片上传
+    const multipartUpload = async (file, objectName) => {
+        if (!ossClient) throw new Error('OSS client not initialized');
+
+        try {
+            console.log('什么情况');
+            const result = await ossClient.multipartUpload(objectName, file, {
+                partSize: 5 * 1024 * 1024, // 5MB分片
+                parallel: 4,
+                progress: (p) => {
+                    console.log('上传进度：', p);
+                    processSize.value = Math.floor(p * 100);
+                },
+                // meta: {
+                //     filename: file.name,
+                // },
+            });
+            console.log('分片上传结果---：', result);
+            // urlPath.value = extractOssPath(result.res.requestUrls[0])
+            urlPath.value = result.res.requestUrls[0].split('?')[0];
+            console.log(urlPath.value,'路径---分片', result);
+            return {
+                obsPath: urlPath.value,
+            };
+        } catch (error) {
+            console.error('分片上传失败:', error);
+            handleUploadError(error);
+            return { msg: '分片上传失败', obsPath: '' };
+        }
+    };
+
     // 文件上传主函数
     const uploadFile = async (file, storePath) => {
         const objectName = storePath
@@ -109,6 +140,7 @@ export function useOssUpload() {
                   ? sessionStorage.getItem('obsPath')
                   : 'one-step2/point-file/custom/') + file.name;
         processSize.value = 0;
+        console.log('上传的文件：', file)
         try {
             ossClient = await initOssClient();
 
@@ -131,9 +163,9 @@ export function useOssUpload() {
                     
                 }
 
-            }
-            // 大文件分片上传
-            else {
+            } else {
+                // 大文件上传
+                console.log('走大文件上传');
                 return await multipartUpload(file, objectName);
             }
         } catch (error) {
@@ -144,31 +176,7 @@ export function useOssUpload() {
         }
     };
 
-    // 大文件分片上传
-    const multipartUpload = async (file, objectName) => {
-        if (!ossClient) throw new Error('OSS client not initialized');
-
-        try {
-            const result = await ossClient.multipartUpload(objectName, file, {
-                partSize: 5 * 1024 * 1024, // 5MB分片
-                progress: (p) => {
-                    processSize.value = Math.floor(p * 100);
-                },
-                // meta: {
-                //     filename: file.name,
-                // },
-            });
-            // urlPath.value = extractOssPath(result.res.requestUrls[0])
-            urlPath.value = result.res.requestUrls[0].split('?')[0];
-            console.log(urlPath.value,'路径---分片', result);
-            return {
-                obsPath: urlPath.value,
-            };
-        } catch (error) {
-            handleUploadError(error);
-            return { msg: '分片上传失败', obsPath: '' };
-        }
-    };
+    
 
     // 获取文件URL
     const getFileUrl = async (objectName) => {

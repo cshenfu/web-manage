@@ -1,5 +1,5 @@
  // 封装的树形数据操作方法
- export default function treeDataOperator(treeData, targetSerial, operation, newNodeData = null) {
+function treeDataOperator(treeData, targetSerial, operation, newNodeData = null) {
      // 深拷贝数据，避免修改原数据
      const data = JSON.parse(JSON.stringify(treeData));
 
@@ -145,4 +145,8 @@
      }
 
      return data;
+}
+
+ export {
+     treeDataOperator
  }
