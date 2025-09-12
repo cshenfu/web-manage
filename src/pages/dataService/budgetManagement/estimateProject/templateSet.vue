@@ -39,9 +39,10 @@
                                 <div class="serial-number serial-number-line">
                                     {{ record[column.dataIndex] }}
                                     <template v-for="item in record['tier']">
-                                        <i v-if="item !== record['tier']"
+                                        <i
+                                            v-if="item !== record['tier']"
                                             class="serial-number-dot"
-                                            :style="{ 'left': (item + 1) * 18 + 'px' }"
+                                            :style="{ left: (item + 1) * 18 + 'px' }"
                                         ></i>
                                     </template>
                                 </div>
@@ -77,19 +78,21 @@
                                         >
                                             <span class="warning-item">删除</span>
                                         </a-menu-item>
-                                        <p class="line-item"></p>
-                                        <a-menu-item
-                                            key="addPrice"
-                                            @click="handleAddPrice(record, index)"
-                                        >
-                                            <span>添加定额</span>
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="delPrice"
-                                            @click="handleDelPrice(record, index)"
-                                        >
-                                            <span class="warning-item">删除定额</span>
-                                        </a-menu-item>
+                                        <template v-if="leftActive !== 4">
+                                            <p class="line-item"></p>
+                                            <a-menu-item
+                                                key="addPrice"
+                                                @click="handleAddPrice(record, index)"
+                                            >
+                                                <span>添加定额</span>
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="delPrice"
+                                                @click="handleDelPrice(record, index)"
+                                            >
+                                                <span class="warning-item">删除定额</span>
+                                            </a-menu-item>
+                                        </template>        
                                     </a-menu>
                                 </template>
                             </a-dropdown>
@@ -104,7 +107,7 @@
                                 ></a-input>
                             </template>
                             <template v-else-if="parseInt(record['serial']) == record['serial']">
-                                <span style="color:#036b64;">-- / --</span>
+                                <span style="color: #036b64">-- / --</span>
                             </template>
                             <template v-else>
                                 <a-dropdown :trigger="['contextmenu']">
@@ -112,7 +115,7 @@
                                         class="serial-number"
                                         @dblclick="dblClickEvent(record, index)"
                                     >
-                                        {{ record[column.dataIndex] || '暂无' }}
+                                        {{ record[column.dataIndex] }}
                                     </div>
                                     <template #overlay>
                                         <a-menu>
@@ -132,9 +135,10 @@
                         <template v-else-if="column.dataIndex == 'quota'">
                             <template v-if="record.quota && Array.isArray(record.quota)">
                                 <div style="cursor: pointer" @click="openPriceModal(record)">
-                                    <span v-for="(item,itemIndex) in record.quota">
-                                    {{ item['quotaCode'] }}{{ itemIndex < record.quota.length - 1 ? '，' : '' }}
-                                </span>
+                                    <span v-for="(item, itemIndex) in record.quota">
+                                        {{ item['quotaCode']
+                                        }}{{ itemIndex < record.quota.length - 1 ? '，' : '' }}
+                                    </span>
                                 </div>
                             </template>
                         </template>
@@ -144,7 +148,7 @@
                                     <a-input v-model:value="record[column.dataIndex]"></a-input>
                                 </template>
                                 <template v-else>
-                                    <span style="padding-left: 10px;">-- / --</span>
+                                    <span style="padding-left: 10px">-- / --</span>
                                 </template>
                             </template>
                             <template v-else>
@@ -171,15 +175,39 @@
                 @close="visible = false"
             >
                 <template #extra>
-                    <a-button type="primary" @click="handleAddPrice(selectedData)">添加关联定额</a-button>
+                    <a-button type="primary" @click="handleAddPrice(selectedData)"
+                        >添加关联定额</a-button
+                    >
                 </template>
-                <a-table :columns="PRICECOLUMNS" :dataSource="selectedData?.quota || []" :pagination="false" :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)">
+                <a-table
+                    :columns="PRICECOLUMNS"
+                    :dataSource="selectedData?.quota || []"
+                    :pagination="false"
+                    :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)"
+                >
                     <template #bodyCell="{ column, record, index }">
-                        <template v-if="column.dataIndex == 'a' || column.dataIndex == 'b' || column.dataIndex == 'c'">
-                            <a-input-number :controls="false" :step="0.1" style="color:#036b64;" v-model:value="record[column.dataIndex]"></a-input-number>
+                        <template
+                            v-if="
+                                column.dataIndex == 'a' ||
+                                column.dataIndex == 'b' ||
+                                column.dataIndex == 'c'
+                            "
+                        >
+                            <a-input-number
+                                :controls="false"
+                                :step="0.1"
+                                style="color: #036b64"
+                                v-model:value="record[column.dataIndex]"
+                            ></a-input-number>
                         </template>
                         <template v-else>
-                            <span class="warning-item" @click="handleDelPriceItem(record, index)" v-if="column.dataIndex == 'd'"> 移除 </span>
+                            <span
+                                class="warning-item"
+                                @click="handleDelPriceItem(record, index)"
+                                v-if="column.dataIndex == 'd'"
+                            >
+                                移除
+                            </span>
                             <span v-else>{{ record[column.dataIndex] }}</span>
                         </template>
                     </template>
@@ -195,20 +223,17 @@
         >
             <template #footer>
                 <a-button key="back" @click="addPriceVisible = false">取消</a-button>
-                <a-button key="submit" type="primary" @click="handleOk"
-                    >确定</a-button
-                >
+                <a-button key="submit" type="primary" @click="handleOk">确定</a-button>
             </template>
             <addPriceVue ref="addPriceRef"></addPriceVue>
         </a-modal>
-        
     </div>
 </template>
 
 <script setup>
     import { ref, onBeforeMount, onMounted, computed, createVNode } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import { Modal } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { treeDataOperator } from '@/utils/handleTreeNodeData';
     import addPriceVue from './addPrice.vue';
     import {
@@ -291,7 +316,8 @@
             columns: [
                 {
                     title: '编号',
-                    dataIndex: 'name',
+                    dataIndex: 'serial',
+                    width: 180,
                 },
                 {
                     title: '名称',
@@ -494,24 +520,24 @@
         {
             title: '人工系数',
             dataIndex: 'a',
-            width: 140
+            width: 120,
         },
         {
             title: '材料系数',
             dataIndex: 'b',
-            width: 140
+            width: 120,
         },
         {
             title: '机械系数',
             dataIndex: 'c',
-            width: 140
+            width: 120,
         },
         {
             title: '操作',
             dataIndex: 'd',
-            width: 140
-        }
-    ]
+            width: 120,
+        },
+    ];
     // 左侧菜单选中
     const leftActive = ref(1);
     // 左侧菜单选择
@@ -545,7 +571,7 @@
                             age: 16,
                             address: 'New York No. 3 Lake Park',
                             price: 1000,
-                            quotaCode: ['陆安1037', '陆安1038']
+                            quotaCode: ['陆安1037', '陆安1038'],
                         },
                     ],
                 },
@@ -593,39 +619,44 @@
         return result[0];
     });
     // 关联定额列表数据
-    const priceTabelData = ref([{
-        a: null,
-        b: null,
-        c: null,
-    }]);
+    const priceTabelData = ref([
+        {
+            a: null,
+            b: null,
+            c: null,
+        },
+    ]);
     // 定额双击
     const dblClickEvent = (record, index) => {
         selectedData.value = record;
         console.log(record, index);
         // if (record.price) {
-            Modal.confirm({
-                title: '提示',
-                content: createVNode(
-                    'div',
-                    {
-                        style: '',
-                    },
-                    '手动调整安装费将清除该费用项所有的定额，确定改为手动调整么',
-                ),
-                onOk() {
-                    console.log('OK');
-                    selectedData.value.isEdit = true;
+        Modal.confirm({
+            title: '提示',
+            content: createVNode(
+                'div',
+                {
+                    style: '',
                 },
-                onCancel() {
-                    console.log('Cancel');
-                },
-                class: 'test',
-            });
+                '手动调整安装费将清除该费用项所有的定额，确定改为手动调整么',
+            ),
+            onOk() {
+                console.log('OK');
+                selectedData.value.isEdit = true;
+            },
+            onCancel() {
+                console.log('Cancel');
+            },
+            class: 'test',
+        });
         // }
     };
     // 关联定额自动计算
     const handleAssociatedQuota = (record, index) => {
         selectedData.value = record;
+        if (!selectedData.value.quota) {
+            message.warning('请先添加关联定额！');
+        }
     };
     // 处理菜单点击
     const handleMenuClick = (key, data, index) => {
@@ -634,7 +665,7 @@
         let newNode = null;
 
         if (key === 'addChild' || key === 'addSibling') {
-            newNode = { name: '新子节点', key: Math.random(), age: 18, address: '上海' };
+            newNode = {};
         }
         if (key === 'delete') {
             Modal.confirm({
@@ -678,25 +709,26 @@
     };
     // 删除所有定额
     const handleDelPrice = (record, index) => {
+        selectedData.value = record;
         Modal.confirm({
             title: '提示',
             content: '确定清除该费用项所有的定额么',
             okText: '确定',
             cancelText: '取消',
             onOk() {
-                // record.price = 0;
+                selectedData.value.quota = [];
             },
         });
     };
     // 删除定额
     const handleDelPriceItem = (record, index) => {
+        selectedData.value = record;
         Modal.confirm({
             title: '提示',
             content: '确定删除该费用项么',
             okText: '确定',
             cancelText: '取消',
             onOk() {
-                // record.price = 0;
                 selectedData.value.quota.splice(index, 1);
             },
         });
@@ -705,7 +737,7 @@
     const openPriceModal = (record) => {
         selectedData.value = record;
         visible.value = true;
-    }
+    };
     // 获取要添加的定额数据
     const handleOk = () => {
         const quotaData = addPriceRef.value.getSelectionData();
@@ -727,10 +759,10 @@
     // 验证数据
     const checkDataValidate = () => {
         console.log(tableData.value);
-    }
+    };
     // 保存模板
     const saveTemplate = () => {
-        checkDataValidate()
+        checkDataValidate();
     };
     onBeforeMount(() => {});
     onMounted(() => {
@@ -822,9 +854,19 @@
                 position: absolute;
                 width: 1px;
                 top: -1px;
-                bottom: -1px;
+                height: 100%;
                 border-left: 1px dashed #dadada;
                 pointer-events: none;
+                &:last-child {
+                    // height: 50%;
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        width: 6px;
+                        border-top: 1px dashed #dadada;
+                        top: 50%;
+                    }
+                }
             }
         }
     }
@@ -837,8 +879,18 @@
         margin: 8px 0;
         transform: scaleY(0.5);
     }
-    :deep(.ant-table-cell) {
-        padding: 4px 8px !important;
+    :deep(tbody .ant-table-cell) {
+        // padding: 4px 8px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+    }
+    :deep(tbody tr td) {
+        &:first-child {
+            border-inline-end: 1px solid #fff;
+            border-inline-start: 1px solid #fff;
+            // background-color: transparent !important;
+            border-bottom-color: #fff !important;
+        }
     }
     :deep(.ant-input) {
         font-size: 12px;
@@ -849,7 +901,7 @@
     }
     :deep(.ant-input-number) {
         font-size: 12px;
-        
+
         border: none;
         background: transparent;
     }
