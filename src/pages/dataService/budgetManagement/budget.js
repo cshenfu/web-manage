@@ -247,6 +247,10 @@ const QUOTA_LIST_HEADER = [
         dataIndex: 'unitPriceCode',
     },
     {
+        title: '名称',
+        dataIndex: 'unitPriceName',
+    },
+    {
         title: '费用类型',
         dataIndex: 'priceType',
     },
