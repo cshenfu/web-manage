@@ -79,7 +79,7 @@
                                             <span class="warning-item">删除</span>
                                         </a-menu-item>
                                         <template v-if="leftActive !== 4">
-                                            <p class="line-item"></p>
+                                            <a-menu-divider />
                                             <a-menu-item
                                                 key="addPrice"
                                                 @click="handleAddPrice(record, index)"
@@ -873,11 +873,6 @@
     :deep(.warning-item) {
         color: red;
         cursor: pointer;
-    }
-    :deep(.line-item) {
-        border: 1px solid #dadada;
-        margin: 8px 0;
-        transform: scaleY(0.5);
     }
     :deep(tbody .ant-table-cell) {
         // padding: 4px 8px !important;
