@@ -91,6 +91,8 @@ import FollowStatusModal from './components/FollowStatusModal.vue'
 import FollowDetailModal from './components/FollowDetailModal.vue';
 import { message  } from 'ant-design-vue';
 import dayjs from 'dayjs';
+import { useOssUpload } from '@/components/ossClient/index.js';
+const useOss = useOssUpload()
 
 const infoStatus = ref(1)
 const router = useRouter()
@@ -133,12 +135,17 @@ const getTableData = async(val) => {
         delete data.dateTime
         let res = await getPotentialList(data)
         if(res.code == 200) {
-            dataList.value = res.data?.list.map((item,index)=> {
-               return {
-                    ...item,
-                    'createTime':dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss'),
-               }
-            })
+            const formatData = JSON.parse(JSON.stringify(res.data?.list));
+            for (let index = 0; index < formatData.length; index++) {
+                const item = formatData[index];
+                let imgResult = item.businessLicensePath;
+                if (item.businessLicensePath.indexOf('http') == -1) {
+                    imgResult = await useOss.getFileUrl(item.businessLicensePath)
+                }
+                item.businessLicensePath = imgResult;
+                item.createTime = dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss');
+            }
+            dataList.value = JSON.parse(JSON.stringify(formatData));
             page.value.total = res.data?.total;
             // console.log('获取数据',res.data);
         }else {
@@ -210,6 +217,7 @@ const followClueDetail = (val)=>{
 }
 // 判断地址是否是图片还是pdf
 const isImgOrPdf = (url) => {
+    console.log(url);
     let result = 1 // 1.图片 2.pdf 3.未知类型
     const filename = url.split('/').pop();  
     const extension = filename.split('.').pop().toLowerCase(); 
