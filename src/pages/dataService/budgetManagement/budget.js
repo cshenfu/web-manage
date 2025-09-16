@@ -174,7 +174,7 @@ const INV_LISTHEADER = [
     },
     {
         title: '费用类型',
-        dataIndex: 'priceType',
+        dataIndex: 'priceTypeName',
     },
     {
         title: '型号',
