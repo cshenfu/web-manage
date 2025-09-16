@@ -603,12 +603,13 @@
             path: '/geology/linkage',
         });
     };
-    // 发送计算
+    // 发送计算  
     const toCalculation = (row) => {
         calculateGeologyStatus({
             geologyId: row.id,
         }).then((res) => {
             if (res.code == 200) {
+                message.success('发送成功！');
                 emits('reGetListData');
             }
         });

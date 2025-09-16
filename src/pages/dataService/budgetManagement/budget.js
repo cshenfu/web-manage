@@ -174,7 +174,7 @@ const INV_LISTHEADER = [
     },
     {
         title: '费用类型',
-        dataIndex: 'priceType',
+        dataIndex: 'priceTypeName',
     },
     {
         title: '型号',
@@ -245,6 +245,10 @@ const QUOTA_LIST_HEADER = [
     {
         title: '编号',
         dataIndex: 'unitPriceCode',
+    },
+    {
+        title: '名称',
+        dataIndex: 'unitPriceName',
     },
     {
         title: '费用类型',
