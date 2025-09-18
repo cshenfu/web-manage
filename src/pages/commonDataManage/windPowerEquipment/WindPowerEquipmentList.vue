@@ -110,10 +110,10 @@
                     </template>
                     <template v-if="windSource == 2">
                         <span class="operation-btn-item" @click.stop="copyFile(record)">复制</span>
-                        <span class="operation-btn-item" @click.stop="exportWtgFileFn(record)"
+                    </template>
+                    <span class="operation-btn-item" @click.stop="exportWtgFileFn(record)"
                             >导出wtg</span
                         >
-                    </template>
                 </div>
             </template>
         </table-list>
