@@ -175,6 +175,11 @@
             addCostFormRef.value
                 .validateFields()
                 .then(async() => {
+                    // 保证最大值>=默认值>=最小值
+                    if (addCostForm.value.maxValue < addCostForm.value.defaultValue || addCostForm.value.defaultValue < addCostForm.value.minValue || addCostForm.value.maxValue < addCostForm.value.minValue) {
+                        message.error('请保证最大值>=默认值>=最小值');
+                        return false;
+                    }
                     let data = {
                         ...addCostForm.value,
                         parentType: props.itemTypeActiveName
