@@ -43,7 +43,7 @@
                         <p class="tip-download"
                             >点击这里先
                             <a
-                                href="https://test-dt.obs.cn-east-3.myhuaweicloud.com/c1/Final-%E5%8D%97%E5%B1%B1%E5%BE%AE%E8%AF%BE%E9%A1%B9%E7%9B%AE%E6%96%B0%E9%97%BB%E7%A8%BF-1211.pdf"
+                                :href="templatePath['geologyRegion']"
                                 download
                                 >下载导入模板.xlsx</a
                             ></p
@@ -202,7 +202,8 @@
     import { addGrid, checkPointsExcel,getGridDetail,updateGrid } from '@/api/modules/commonDataManage';
     import { message } from 'ant-design-vue';
     import { useOssUpload } from '@/components/ossClient/index';
-    import {AREA_NUMBER} from  './currentPower'
+    import {AREA_NUMBER} from  './currentPower';
+    import { templatePath } from '@/assets/js/static';
     const currentPowerLink = ref(null)
     const obsUpload = useOssUpload();
     const route = useRoute();
