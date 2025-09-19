@@ -1045,7 +1045,7 @@
     // 倾向轮毂高度>140m时，dataSource中删掉塔筒单价，替换混塔塔筒单价
     const hunTower = {
         name: '混塔塔筒单价',
-        dataIndex: 'mixTowerBarrelUnitPrice  ',
+        dataIndex: 'mixTowerBarrelUnitPrice',
         unit: '元/kW',
         default: 800,
         price: null,
