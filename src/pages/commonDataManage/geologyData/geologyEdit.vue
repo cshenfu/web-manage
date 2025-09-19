@@ -65,7 +65,7 @@
                                 href="javascript:;"
                                 @click.stop="
                                     downLoadFile(
-                                       `https://whln.${ossClientInfo.endPointShort}/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%96%87%E4%BB%B6%E6%A8%A1%E6%9D%BF.xlsx`
+                                        templatePath['geologyRegion']
                                     )
                                 "
                                 >下载导入模板.xlsx</a
@@ -519,7 +519,7 @@
     import { useOssUpload } from '@/components/ossClient/index';
     import { message } from 'ant-design-vue';
     import { checkPointsExcel } from '@/api/modules/commonDataManage';
-    import { ossClientInfo } from '@/assets/js/static';
+    import { ossClientInfo, templatePath } from '@/assets/js/static';
     const obsUpload = useOssUpload();
     const route = useRoute();
     const router = useRouter();
