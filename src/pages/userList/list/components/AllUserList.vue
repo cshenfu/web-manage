@@ -59,6 +59,8 @@
                         <ul class="operation-btn-more">
                             <li class="operation-btn-more-li"  @click.stop="bindDevice(record)">设备绑定</li>
                             <li class="operation-btn-more-li"  @click.stop="resetPassword(record)">重置密码</li>
+                            <li class="operation-btn-more-li"  @click.stop="viewPassword(record)">查看密码</li>
+
                             <li class="operation-btn-more-li"  v-if="record.isFreeze == 0" @click.stop="stopAccount(record)">冻结账号</li>
                             <li class="operation-btn-more-li"  v-if="record.isFreeze == 1" @click.stop="unStopAccount(record)">解冻账号</li>
                         </ul>
@@ -83,7 +85,7 @@
   </template>
   
   <script setup>
-  import { ref, reactive, onActivated, onBeforeMount, onMounted, watch, computed, onUnmounted } from 'vue';
+  import { ref, reactive, onActivated, onBeforeMount, onMounted, watch, computed, onUnmounted, createVNode } from 'vue';
   import UserListSearchBar from './UserListSearchBar.vue';
   import TableList from '../../../../components/tableList/TableList.vue';
   import DropDownList from '../../../../components/tableList/components/DropDownList.vue';
@@ -91,11 +93,12 @@
   import ServiceStatusModal from './ServiceStatusModal.vue';
   import TipsModal from './TipsModal.vue';
   import {USER_TABLE_LIST_CLOUMN} from '../../user'
-  import { message  } from 'ant-design-vue';
+  import { message, Modal  } from 'ant-design-vue';
   import dayjs from 'dayjs';
   import {useRouter} from "vue-router";
   import  {getCompanyPage,resetCompanyPassword,stopCompanyStatus,stopCompanyFreeze} from '@/api/modules/user'
   import {COMPANY_TYPE_OPTIONS,COMPANY_LEVEL_OPTIONS,PACKAGE_TYPE_OPTIONS,USE_TYPE_OPTIONS,filterData} from '../../user'
+  import { copyClipBoard } from '@/utils/copyClipBoard';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -299,6 +302,23 @@
         tipTitle.value = '重置密码提示'
         contentTitle.value = '确定重置该客户的密码么，重置成功后密码会以短信方式发送到该账号管理员'
         openTipsModal.value = !openTipsModal.value;
+    }
+    // 查看密码
+    const viewPassword = (record) => {
+        // 请求接口获取到明文密码
+        Modal.confirm({
+            title: '客户密码',
+            okText: '复制',
+            content: createVNode('div', {
+            style: 'margin: 8px 0',
+            }, '密码文案'),
+            onOk() {
+                copyClipBoard('密码文案');
+            },
+            onCancel() {
+                console.log('Cancel');
+            }
+        });
     }
     // 提交重置密码
     const submitResetPassword = async(val) => {

@@ -13,7 +13,7 @@
                 <div class="operation-btn">
                     <template v-if="activeKey === 1">
                         <span class="operation-btn-item" @click.stop="edit(record)">单价库管理</span>
-                        <span class="operation-btn-item" @click.stop="check(record)">查看</span>
+                        <span class="operation-btn-item" @click.stop="check(record)">定额管理</span>
                     </template>
                     <template v-if="activeKey === 2">
                         <span class="operation-btn-item" @click.stop="editFn(record)">编辑</span>
