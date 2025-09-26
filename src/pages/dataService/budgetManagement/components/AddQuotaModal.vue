@@ -460,6 +460,16 @@ const handleChangeClose = async (val) => {
                 return;
             }
             // emits('update:addQuotaFlag', false);
+            // 后端处理ID异常，需要前端提交前删除处理
+            for (const key in formData['list']) {
+                if (Object.hasOwnProperty.call(formData['list'], key)) {
+                    const element = formData['list'][key];
+                    element.forEach(item => {
+                        delete item.id
+                        item.unitPriceCategoryName = selectedKeysNode.value?.node?.unitPriceCategoryName || '';
+                    });
+                }
+            }
             emits('getAddQuotaData', formData);
             console.log('表单校验成功', formData);
             // 这里可以添加表单提交逻辑
@@ -520,11 +530,13 @@ const handleChangeExpenseClose = (val) => {
         openTipsExpenseModal.value = false;
         if (openTipsExpenseType.value && selecctExpenseComplete.value.length) {
             const category = openTipsExpenseType.value;
+            console.log('选择的费用项', selecctExpenseComplete.value);
             const newItems = selecctExpenseComplete.value.map(item => ({
                 ...item,
-                quantity: 1, // 默认数量
+                quantity: item.quantity || 1, // 默认数量
                 unitPriceFirstCategory: openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
             }));
+            console.log('新数据', newItems);
 
             // 合并到表单数据中
             // formData.list[category] = [...formData.list[category], ...newItems];
