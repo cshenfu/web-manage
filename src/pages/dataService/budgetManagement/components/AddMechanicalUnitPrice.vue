@@ -171,7 +171,7 @@ const rules = {
     geneCodeType: [{ required: true, trigger: 'blur', validator: validatorCode }],
     unitPriceName: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     unit: [{ required: true, message: '请选择单位', trigger: 'blur' }],
-    model: [{ required: true, message: '请输入型号', trigger: 'blur' }],
+    model: [{ required: false, message: '请输入型号', trigger: 'blur' }],
     relatePricelist: [{ required: true, trigger: ['blur'], validator: validatorNumber }],
 }
 // 计算合并规则
