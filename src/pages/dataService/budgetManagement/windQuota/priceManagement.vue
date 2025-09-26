@@ -463,6 +463,7 @@ const editBtn = async (val) => {
     const data = [...dataSource.value];
     let nodeMap = buildNodeMap(data); // 构建映射
     let result = getParentHierarchyOptimized(nodeMap, leftSelect.value.node.id);
+    console.log('result', result);
     selectPricetName.value = result.reduce((acc, current, index) => {
         const name = current.unitPriceCategoryName || '';
         if (index === 0) {

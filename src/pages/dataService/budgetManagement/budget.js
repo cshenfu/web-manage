@@ -530,7 +530,7 @@ const EDIT_MATERIAL_UNIT_PRICE = [
         name: '型号',
         dataIndex: 'model',
         placeholder: '请输入型号',
-        rules: [{ required: true, message: '请输入型号', trigger: 'blur' }],
+        rules: [{ required: false, message: '请输入型号', trigger: 'blur' }],
     },
     {
         type: 'a-select',
