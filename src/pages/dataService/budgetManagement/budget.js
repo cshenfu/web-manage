@@ -386,6 +386,9 @@ const UNIT_OPTIONS = [
     { label: '副', value: '副' },
     { label: '张', value: '张' },
     { label: '元', value: '元' },
+    {
+        label: '100m', value: '100m'
+    }
 ];
 
 // 新增人工单价

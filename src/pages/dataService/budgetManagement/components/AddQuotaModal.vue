@@ -335,27 +335,7 @@ const selectExpenseItem = ref([])// 选中的费用项
 const expenseItemMap = ref(new Map());// 使用Map建立值到完整数据的索引
 const selectedItemsMap = reactive(new Map());// 使用 Map 存储选中项
 const expenseItemData = ref([]) // 费用项options
-const validateFieldsNumber = (type) => {
-    return (rule, value) => {
-        if (!value || value.length === 0) return Promise.reject(`${type}至少添加一行`);
-        const invalidRow = value.find(item => {
-            const quantity = item.quantity;
-            return (
-                quantity === undefined || // 字段不存在
-                quantity === null ||      // 字段为 null
-                quantity === '' ||        // 字段为空字符串
-                isNaN(Number(quantity)) // 字段不是数字
-            );
-        });
-        if (invalidRow) return Promise.reject('每行数量必填');
-        return Promise.resolve();
-    }
-}
 
-const title = ref('新增数据')
-const openTipsImportFileModal = ref(props.addQuotaFlag);
-const formRef = ref(null);
-const tableColumns = reactive([...ADD_QUOTA_LIST_HEADER])
 
 // 表单数据
 const formData = reactive({
@@ -386,6 +366,33 @@ const formData = reactive({
         ]
     }
 });
+
+const validateFieldsNumber = (type) => {
+    return (rule, value) => {
+        const originValue = Object.values(formData.list).flat(Infinity);
+        if (!originValue || originValue.length === 0) {
+            return Promise.reject(`人工、材料、机械至少添加一行数据`);
+        }
+        const invalidRow = originValue.find(item => {
+            const quantity = item.quantity;
+            return (
+                quantity === undefined || // 字段不存在
+                quantity === null ||      // 字段为 null
+                quantity === '' ||        // 字段为空字符串
+                isNaN(Number(quantity)) // 字段不是数字
+            );
+        });
+        if (invalidRow) return Promise.reject('每行数量必填');
+        return Promise.resolve();
+    }
+}
+
+const title = ref('新增数据')
+const openTipsImportFileModal = ref(props.addQuotaFlag);
+const formRef = ref(null);
+const tableColumns = reactive([...ADD_QUOTA_LIST_HEADER])
+
+
 
 // 系数规则复用
 const laborRatioRules = [
