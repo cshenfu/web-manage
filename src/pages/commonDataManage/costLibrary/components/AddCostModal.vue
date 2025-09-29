@@ -169,14 +169,14 @@
     }
     // 提交校验数据
     const handleBindDeviceModal = (val) => {
-        console.log('滚波',val);
+        console.log('滚波',val, addCostForm.value);
         
         if (val) {
             addCostFormRef.value
                 .validateFields()
                 .then(async() => {
                     // 保证最大值>=默认值>=最小值
-                    if (addCostForm.value.maxValue < addCostForm.value.defaultValue || addCostForm.value.defaultValue < addCostForm.value.minValue || addCostForm.value.maxValue < addCostForm.value.minValue) {
+                    if ((addCostForm.value.maxValue * 1 < addCostForm.value.defaultValue * 1) || (addCostForm.value.defaultValue * 1 < addCostForm.value.minValue * 1) || (addCostForm.value.maxValue * 1 < addCostForm.value.minValue * 1)) {
                         message.error('请保证最大值>=默认值>=最小值');
                         return false;
                     }
