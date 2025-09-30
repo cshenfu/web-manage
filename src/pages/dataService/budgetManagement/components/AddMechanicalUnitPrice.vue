@@ -44,7 +44,7 @@
                         <a-input :placeholder="'请输入型号'" v-model:value="openFormData.model" style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="单价" name="unitPrice">
-                        <a-input-number :placeholder="'自动计算'" :precision="4" :min="0" :controls="false"  :disabled="openFormData.isRelatePrice == 1" v-model:value="openFormData.unitPrice"
+                        <a-input-number :placeholder="openFormData.isRelatePrice == 1 ? '自动计算' : '请输入'" :precision="4" :min="0" :controls="false"  :disabled="openFormData.isRelatePrice == 1" v-model:value="openFormData.unitPrice"
                             style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="关联费用" name="relatePricelist">
@@ -79,6 +79,7 @@ import { ADD_CODE_OPTIONS, UNIT_OPTIONS } from '../budget'
 import { useRoute } from 'vue-router';
 const route = useRoute();
 const isRules = ref(true);
+const pricePlaceholder = ref('请输入');
 const props = defineProps({
     addMechanicalUnitPriceFlg: {
         type: Boolean,
@@ -236,9 +237,8 @@ watch([() => props.addMechanicalUnitPriceFlg], ([valFlg, oldFlg]) => {
 
 watch(() => openFormData.value.isRelatePrice, (val) => { 
     isRules.value = openFormData.value.isRelatePrice == 2;
-    if (openFormData.value.isRelatePrice == 1) {
+    pricePlaceholder.value = openFormData.value.isRelatePrice == 1 ? '自动计算' : '请输入';
         openFormData.value.unitPrice = '';
-    }
 })
 
 onBeforeMount(() => {
@@ -255,6 +255,7 @@ onBeforeMount(() => {
         if (props.editDataId?.relatePricelist?.length) {
             openFormData.value.isRelatePrice = 1;
             isRules.value = false;
+            pricePlaceholder.value = '自动计算';
             const priceMap = new Map();
             props.editDataId.relatePricelist.forEach(m => {
                 priceMap.set(m.priceCode, {
@@ -274,6 +275,7 @@ onBeforeMount(() => {
         } else {
             openFormData.value.isRelatePrice = 2;
             isRules.value = true;
+            pricePlaceholder.value = '请输入';
         }
 
         openFormData.value.relatePricelist = arr;
