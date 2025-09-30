@@ -44,12 +44,12 @@
                         <a-input :placeholder="'请输入型号'" v-model:value="openFormData.model" style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="单价" name="unitPrice">
-                        <a-input :placeholder="'自动计算'" disabled v-model:value="openFormData.unitPrice"
+                        <a-input-number :placeholder="'自动计算'" :precision="4" :min="0" :controls="false"  :disabled="openFormData.isRelatePrice == 1" v-model:value="openFormData.unitPrice"
                             style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="关联费用" name="relatePricelist">
-                        <a-radio-group style="margin: 6px 0 16px 0;" v-model:value="openFormData.isRelate" :options="relateOptions" />
-                        <a-form-item-rest v-if="openFormData.isRelate == 1">
+                        <a-radio-group style="margin: 6px 0 16px 0;" v-model:value="openFormData.isRelatePrice" :options="relateOptions" />
+                        <a-form-item-rest v-if="openFormData.isRelatePrice == 1">
                             <a-table :data-source="openFormData.relatePricelist" :columns="columns" bordered
                                 :pagination="false" style="width: 100%;" :customRow="(record, index) => ({
                                     key: record.priceCode,
@@ -78,6 +78,7 @@ import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import { ADD_CODE_OPTIONS, UNIT_OPTIONS } from '../budget'
 import { useRoute } from 'vue-router';
 const route = useRoute();
+const isRules = ref(true);
 const props = defineProps({
     addMechanicalUnitPriceFlg: {
         type: Boolean,
@@ -95,7 +96,7 @@ const props = defineProps({
 const relateOptions = reactive([
     {
         label: '不关联',
-        value: 0,
+        value: 2,
     },
     {
         label: '关联',
@@ -106,7 +107,7 @@ const emits = defineEmits(['update:addMechanicalUnitPriceFlg', 'getAddMechanical
 // 校验输入code的情况
 const validatorCode = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
-        if ((openFormData.geneCodeType == 2) && !openFormData.unitPriceCode) {
+        if ((openFormData.value.geneCodeType == 2) && !openFormData.value.unitPriceCode) {
             reject('请输入编号');
         } else {
             resolve();
@@ -116,7 +117,7 @@ const validatorCode = (rule, value, callback) => {
 // 校验表格中的数据
 const validatorNumber = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
-        if (openFormData.isRelate == 0) {
+        if (openFormData.value.isRelatePrice   == 2) {
             resolve();
         }
         const invalidItem = value.find(item => {
@@ -170,7 +171,7 @@ const columns = [
 const title = ref('新增数据')
 const openTipsImportFileModal = ref(props.addMechanicalUnitPriceFlg);
 const openFormRef = ref(null);
-const openFormData = reactive({
+const openFormData = ref({
     selectPricetName: null,
     geneCodeType: 1,
     unitPriceCode: '',
@@ -178,17 +179,18 @@ const openFormData = reactive({
     unit: null,
     model: '',
     unitPrice: '',
-    isRelate: 0,
+    isRelatePrice: 2,
     relatePricelist: RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '' }))
 })
-const rules = {
+const rules = ref({
     selectPricetName: [{ required: true, trigger: 'blur' }],
     geneCodeType: [{ required: true, trigger: 'blur', validator: validatorCode }],
     unitPriceName: [{ required: true, message: '请输入名称', trigger: 'blur' }],
     unit: [{ required: true, message: '请选择单位', trigger: 'blur' }],
     model: [{ required: false, message: '请输入型号', trigger: 'blur' }],
     relatePricelist: [{ required: true, trigger: ['blur'], validator: validatorNumber }],
-}
+    unitPrice: [{ required: isRules, trigger: ['blur'], message: '请输入单价' }]
+})
 // 计算合并规则
 const computedRowSpan = (data, key) => {
     // console.log(data);
@@ -207,7 +209,7 @@ const computedRowSpan = (data, key) => {
 };
 const nameRowSpan = ref([]);
 nameRowSpan.value = computedRowSpan(
-    openFormData.relatePricelist,
+    openFormData.value.relatePricelist,
     'type',
 );
 const labelCol = {
@@ -219,15 +221,11 @@ const labelCol = {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
-            if (openFormData.isRelate == 0) {
-                openFormData.relatePricelist = null;
-            }
-            emits('getAddMechanicalData', openFormData)
+            emits('getAddMechanicalData', openFormData.value)
             emits('update:addMechanicalUnitPriceFlg', false);
         }).catch((error) => {
             console.log('错误', error);
         })
-
     } else {
         emits('update:addMechanicalUnitPriceFlg', false);
     }
@@ -236,16 +234,24 @@ watch([() => props.addMechanicalUnitPriceFlg], ([valFlg, oldFlg]) => {
     openTipsImportFileModal.value = valFlg;
 });
 
+watch(() => openFormData.value.isRelatePrice, (val) => { 
+    isRules.value = openFormData.value.isRelatePrice == 2;
+    if (openFormData.value.isRelatePrice == 1) {
+        openFormData.value.unitPrice = '';
+    }
+})
+
 onBeforeMount(() => {
-    openFormData.selectPricetName = props.selectPricetName;
+    openFormData.value.selectPricetName = props.selectPricetName;
     console.log('props.editDataId', props.editDataId)
     if (props.editDataId) {
         title.value = '编辑数据'
-        Object.assign(openFormData, props.editDataId);
+        Object.assign(openFormData.value, props.editDataId);
         //  赋值表单数据
         let arr = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '', id: null }))
         if (props.editDataId?.relatePricelist?.length) {
-            openFormData.isRelate = 1;
+            openFormData.value.isRelatePrice = 1;
+            isRules.value = false;
             const priceMap = new Map();
             props.editDataId.relatePricelist.forEach(m => {
                 priceMap.set(m.priceCode, {
@@ -263,10 +269,11 @@ onBeforeMount(() => {
                 }
             });
         } else {
-            openFormData.isRelate = 0;
+            openFormData.value.isRelatePrice = 2;
+            isRules.value = true;
         }
 
-        openFormData.relatePricelist = arr;
+        openFormData.value.relatePricelist = arr;
     }
 })
 onMounted(() => {
