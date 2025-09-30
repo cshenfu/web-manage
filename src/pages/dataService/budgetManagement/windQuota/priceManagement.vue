@@ -526,7 +526,7 @@ const getAddMechanicalData = (val) => {
 }
 //提交机械单价
 const submitAddMechanicalData = async (val) => {
-    let { model, unit, unitPrice, unitPriceCode, unitPriceName } = { ...val }
+    let { model, unit, unitPrice, unitPriceCode, unitPriceName, isRelatePrice   } = { ...val }
     let buplist = []
     let relatePricelist = []
     let msg = ''
@@ -538,7 +538,7 @@ const submitAddMechanicalData = async (val) => {
                 categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName
             }
         ]
-        relatePricelist = val.relatePricelist.map((m) => {
+        relatePricelist = isRelatePrice   == 1 ? val.relatePricelist.map((m) => {
             return {
                 id: m.id,
                 priceCode: m.priceCode,
@@ -547,7 +547,7 @@ const submitAddMechanicalData = async (val) => {
                 primaryPriceCode: unitPriceCode,
                 quotaCatalogId: Number(route.query.id)
             }
-        })
+        }) : []
     } else {
         msg = '新增数据成功'
         buplist = [
@@ -556,7 +556,7 @@ const submitAddMechanicalData = async (val) => {
                 categoryId: publicData.value.id
             }
         ]
-        relatePricelist = val.relatePricelist.map((m) => {
+        relatePricelist = isRelatePrice   == 1 ? val.relatePricelist.map((m) => {
             return {
                 priceCode: m.priceCode,
                 priceQuantity: m.priceQuantity,
@@ -564,12 +564,13 @@ const submitAddMechanicalData = async (val) => {
                 primaryPriceCode: unitPriceCode,
                 quotaCatalogId: Number(route.query.id)
             }
-        })
+        }) : []
     }
     let data = {
         buplist,
         geneCodeType: val.geneCodeType,
         relatePricelist,
+        isRelatePrice  : val.isRelatePrice  ,
         isMachinery: 1
     }
     try {
