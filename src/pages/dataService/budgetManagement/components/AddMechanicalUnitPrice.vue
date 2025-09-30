@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { ref, reactive, watch, onBeforeMount, onMounted, watchEffect, computed, nextTick } from 'vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
 import { ADD_CODE_OPTIONS, UNIT_OPTIONS } from '../budget'
 import { useRoute } from 'vue-router';
@@ -247,6 +247,9 @@ onBeforeMount(() => {
     if (props.editDataId) {
         title.value = '编辑数据'
         Object.assign(openFormData.value, props.editDataId);
+        nextTick(() => {
+            openFormData.value.unitPrice = props.editDataId.unitPrice || '';
+        })
         //  赋值表单数据
         let arr = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '', id: null }))
         if (props.editDataId?.relatePricelist?.length) {
