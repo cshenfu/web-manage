@@ -48,7 +48,8 @@
                             style="width: 50%" />
                     </a-form-item>
                     <a-form-item label="关联费用" name="relatePricelist">
-                        <a-form-item-rest>
+                        <a-radio-group style="margin: 6px 0 16px 0;" v-model:value="openFormData.isRelate" :options="relateOptions" />
+                        <a-form-item-rest v-if="openFormData.isRelate == 1">
                             <a-table :data-source="openFormData.relatePricelist" :columns="columns" bordered
                                 :pagination="false" style="width: 100%;" :customRow="(record, index) => ({
                                     key: record.priceCode,
@@ -57,7 +58,7 @@
                                     <div class="cell-wrapper">
                                         <a-input-number v-if="column.dataIndex === 'priceQuantity'"
                                             v-model:value="record.priceQuantity" placeholder="请输入数量" :min="column.min"
-                                            :precision="2" style="width: 120px" />
+                                            :precision="3" style="width: 120px" />
                                         <span v-else>{{ record[column.dataIndex] }}</span>
                                     </div>
                                 </template>
@@ -91,6 +92,16 @@ const props = defineProps({
     }
 
 });
+const relateOptions = reactive([
+    {
+        label: '不关联',
+        value: 0,
+    },
+    {
+        label: '关联',
+        value: 1,
+    },
+]);
 const emits = defineEmits(['update:addMechanicalUnitPriceFlg', 'getAddMechanicalData']);
 // 校验输入code的情况
 const validatorCode = (rule, value, callback) => {
@@ -105,6 +116,9 @@ const validatorCode = (rule, value, callback) => {
 // 校验表格中的数据
 const validatorNumber = (rule, value, callback) => {
     return new Promise((resolve, reject) => {
+        if (openFormData.isRelate == 0) {
+            resolve();
+        }
         const invalidItem = value.find(item => {
             const priceQuantity = item.priceQuantity;
             return (
@@ -112,7 +126,7 @@ const validatorNumber = (rule, value, callback) => {
                 priceQuantity === undefined ||
                 priceQuantity === '' ||
                 isNaN(Number(priceQuantity)) ||
-                Number(priceQuantity) <= 0
+                Number(priceQuantity) < 0
             );
         });
 
@@ -164,6 +178,7 @@ const openFormData = reactive({
     unit: null,
     model: '',
     unitPrice: '',
+    isRelate: 0,
     relatePricelist: RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '' }))
 })
 const rules = {
@@ -204,6 +219,9 @@ const labelCol = {
 const handleChangeClose = async (val) => {
     if (val) {
         openFormRef.value.validateFields().then(() => {
+            if (openFormData.isRelate == 0) {
+                openFormData.relatePricelist = null;
+            }
             emits('getAddMechanicalData', openFormData)
             emits('update:addMechanicalUnitPriceFlg', false);
         }).catch((error) => {
@@ -220,12 +238,14 @@ watch([() => props.addMechanicalUnitPriceFlg], ([valFlg, oldFlg]) => {
 
 onBeforeMount(() => {
     openFormData.selectPricetName = props.selectPricetName;
+    console.log('props.editDataId', props.editDataId)
     if (props.editDataId) {
         title.value = '编辑数据'
         Object.assign(openFormData, props.editDataId);
         //  赋值表单数据
         let arr = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '', id: null }))
         if (props.editDataId?.relatePricelist?.length) {
+            openFormData.isRelate = 1;
             const priceMap = new Map();
             props.editDataId.relatePricelist.forEach(m => {
                 priceMap.set(m.priceCode, {
@@ -242,6 +262,8 @@ onBeforeMount(() => {
                     item.priceQuantity = match.priceQuantity;
                 }
             });
+        } else {
+            openFormData.isRelate = 0;
         }
 
         openFormData.relatePricelist = arr;

@@ -538,7 +538,7 @@ const submitAddMechanicalData = async (val) => {
                 categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName
             }
         ]
-        relatePricelist = val.relatePricelist.map((m) => {
+        relatePricelist = val.isRelate ? val.relatePricelist.map((m) => {
             return {
                 id: m.id,
                 priceCode: m.priceCode,
@@ -547,7 +547,7 @@ const submitAddMechanicalData = async (val) => {
                 primaryPriceCode: unitPriceCode,
                 quotaCatalogId: Number(route.query.id)
             }
-        })
+        }) : []
     } else {
         msg = '新增数据成功'
         buplist = [
