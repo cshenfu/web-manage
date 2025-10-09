@@ -540,7 +540,7 @@ const handleChangeExpenseClose = (val) => {
             console.log('选择的费用项', selecctExpenseComplete.value);
             const newItems = selecctExpenseComplete.value.map(item => ({
                 ...item,
-                quantity: item.quantity || 1, // 默认数量
+                quantity: item.quantity || 0, // 默认数量
                 unitPriceFirstCategory: openTipsExpenseType.value === 'labor' ? 'P0001' : openTipsExpenseType.value === 'equipment' ? 'P0002' : 'P0005'
             }));
             console.log('新数据', newItems);
