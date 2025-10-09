@@ -34,6 +34,13 @@
             ></select-search>
             <select-search
                 class="search-item-box"
+                placeholder="客户类型"
+                v-model:selectValue="searchKey.companyType"
+                :options="companyTypeOptions"
+                @updateSearch="handleSearch"
+            ></select-search>
+            <select-search
+                class="search-item-box"
                 placeholder="公司类别"
                 v-model:selectValue="searchKey.companyLevel"
                 :options="companyLevelOptions"
@@ -105,6 +112,11 @@
                     <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                 </template>
             </a-input> -->
+            <select-search-agent-name 
+                ref="selectAgentNameRef"
+                @updateSearchList="(val)=>handleSearch(val)"
+            >
+            </select-search-agent-name>
             <div class="search-item search-item-box">
                 <span class="search-label-self">创建时间</span>
                 <a-range-picker
@@ -121,18 +133,8 @@
                     </template>
                 </a-range-picker>
             </div>
-            <select-search
-                class="search-item-box"
-                placeholder="客户类型"
-                v-model:selectValue="searchKey.companyType"
-                :options="companyTypeOptions"
-                @updateSearch="handleSearch"
-            ></select-search>
-            <select-search-agent-name 
-                ref="selectAgentNameRef"
-                @updateSearchList="(val)=>handleSearch(val)"
-            >
-            </select-search-agent-name>
+            
+            
         </a-flex>
     </SearchBar>
 </template>

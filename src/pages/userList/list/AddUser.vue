@@ -41,6 +41,7 @@
                             v-model:value="formState['companyType']"
                             style="width: 100%; box-shadow: none !important"
                             placeholder="请选择客户类型"
+                            @change="changeCompanyTypeEvent"
                         >
                             <a-select-option
                                 v-for="item in customerTypeOptions"
@@ -172,6 +173,7 @@
                         :name="`companyLevel`"
                         label="公司类别"
                         :rules="[{ required: true, trigger: 'change', message: '请选择公司类别' }]"
+                        v-if="formState['companyType'] !== 4"
                     >
                         <a-radio-group
                             v-model:value="formState['companyLevel']"
@@ -543,7 +545,7 @@
         ],
         address: [
             {
-                required: true,
+                required: false,
                 validator: validateAddress,
                 trigger: 'change',
             },
@@ -590,6 +592,12 @@
     };
     // 客户类型选项常量
     const customerTypeOptions = COMPANY_TYPE_OPTIONS;
+    const changeCompanyTypeEvent = () => {
+        if (formState.value.companyType == 4) {
+            // 客户类型为个体4时，英文简称固定为“GTH”
+            formState.value.companyEnName = 'GTH';
+        }
+    }
     // 客户使用方式选项常量
     const customerUseOptions = reactive([
     {

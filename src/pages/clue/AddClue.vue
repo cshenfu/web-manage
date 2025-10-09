@@ -18,7 +18,11 @@
                     >
                         <a-checkbox-group
                             v-model:value="formState.infoType"
-                            :options="TRIAL_PRODUCT_OPTIONS"
+                            :options="
+                                formState['enterpriseNature'] !== 4
+                                    ? TRIAL_PRODUCT_OPTIONS
+                                    : TRIAL_PRODUCT_OPTIONS.filter((item) => item.value > 1)
+                            "
                         />
                     </a-form-item>
                     <a-form-item
@@ -35,6 +39,7 @@
                         :name="`companyName`"
                         label="企业名称"
                         :rules="[{ required: true, trigger: 'blur', message: '请输入企业名称' }]"
+                        v-if="formState['enterpriseNature'] !== 4"
                     >
                         <a-input
                             v-model:value="formState['companyName']"
@@ -42,15 +47,28 @@
                         ></a-input>
                     </a-form-item>
 
-                    <a-form-item :name="`companyMail`" label="企业邮箱">
+                    <a-form-item
+                        :name="`companyMail`"
+                        label="企业邮箱"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
                         <a-input
                             v-model:value="formState['companyMail']"
                             placeholder="请输入企业邮箱"
                         ></a-input>
                     </a-form-item>
-                    <a-form-item name="logo" label="营业执照">
+                    <a-form-item
+                        name="logo"
+                        label="营业执照"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
                         <div class="flex-horizontal">
-                            <uploadImg ref="uploadImgEle" :isImgOrPdf="true" :maxFileLength="1" :fileType="'.png,.jpg,.jpge,.pdf'">
+                            <uploadImg
+                                ref="uploadImgEle"
+                                :isImgOrPdf="true"
+                                :maxFileLength="1"
+                                :fileType="'.png,.jpg,.jpge,.pdf'"
+                            >
                                 <template #selfContent>
                                     <div>
                                         <iconpark-icon size="26" name="shangchuan"></iconpark-icon>
@@ -73,6 +91,7 @@
                         <a-radio-group
                             v-model:value="formState['enterpriseNature']"
                             :options="NATURE_DATA"
+                            @change="changeEnterpriseNatureEvent"
                         />
                     </a-form-item>
                     <a-form-item :name="`agentName`" label="代理方">
@@ -109,7 +128,11 @@
                             </a-row>
                         </a-input-group>
                     </a-form-item>
-                    <a-form-item :name="`infos`" label="所在部门/职务">
+                    <a-form-item
+                        :name="`infos`"
+                        label="所在部门/职务"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
                         <a-input-group>
                             <a-row :gutter="16">
                                 <a-col :span="10">
@@ -364,6 +387,13 @@
         // console.log('Received values of form: ', values);
         // console.log('formState: ', formState);
         submitData();
+    };
+    const changeEnterpriseNatureEvent = () => {
+        if (formState.value.enterpriseNature === 4) {
+            if (formState.value.infoType.length) {
+                formState.value.infoType = [];
+            }
+        }
     };
     // 提交数据
     const submitData = async () => {
