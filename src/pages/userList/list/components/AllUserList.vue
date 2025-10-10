@@ -19,7 +19,7 @@
             </a-popover>
         </template>
         <template #companyTypeName="{record}">
-            <div class="status-tag pending-icon">{{ formatCompanyType[record.companyType] }}</div>
+            <div class="status-tag" :class="record.companyType == 4 ? 'bind-icon': 'pending-icon'">{{ formatCompanyType[record.companyType] }}</div>
         </template>
         <template #isFreeze="{record}">
             <div v-if="record.isFreeze == 0" class="status-content">

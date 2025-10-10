@@ -39,15 +39,17 @@
             </template>
             
             <template #businessLicensePath="{record}">
-                <template v-if="isImgOrPdf(record.businessLicensePath) ==1">
-                    <a-image
-                    :width="50"
-                    :height="50"
-                    :src="record.businessLicensePath"
-                />
-                </template>
-                <template v-else>
-                    <div class="down-file" @click="downPdf(record)">下载查看</div>
+                <template v-if="record.businessLicensePath">
+                    <template v-if="isImgOrPdf(record.businessLicensePath) ==1">
+                        <a-image
+                        :width="50"
+                        :height="50"
+                        :src="record.businessLicensePath"
+                    />
+                    </template>
+                    <template v-else>
+                        <div class="down-file" @click="downPdf(record)">下载查看</div>
+                    </template>
                 </template>
             </template>
             <template #operation="{record}">

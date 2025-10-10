@@ -878,6 +878,10 @@
                         job,
                         type:1
                     };
+                    if(formState.value.companyType == 4) {
+                        formState.value.companyEnName = 'GTH';
+                        formState.value.companyName = contactName;
+                    }
             }
             // console.log(formState.value,'详情接口',res);
         } catch(err) {

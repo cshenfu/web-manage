@@ -2,6 +2,10 @@ import { sortedIndex } from "lodash";
 
 const CLUE_TABLE_LIST_CLOUMN = [
     {
+        title: '企业性质',
+        dataIndex: 'enterpriseNatureDesc',
+    },
+    {
         title: '线索类型', 
         dataIndex: 'infoTypeDesc',
     },
@@ -21,10 +25,6 @@ const CLUE_TABLE_LIST_CLOUMN = [
         title: '状态',
         width: 120,
         scopedSlots: 'infoStatusDesc',
-    },
-    {
-        title: '企业性质',
-        dataIndex: 'enterpriseNatureDesc',
     },
     {
         title: '联系人/手机号码',
