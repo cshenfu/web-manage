@@ -30,7 +30,7 @@ const USER_TABLE_LIST_CLOUMN= [
     {
         title: '客户类型',
         width:160,
-        dataIndex: 'companyTypeName',
+        scopedSlots: 'companyTypeName',
     },
     {
         title: '使用方式',
@@ -188,6 +188,7 @@ const COMPANY_TYPE_OPTIONS= [
     { value: 1, label: '国企' },
     { value: 2, label: '央企' },
     { value: 3, label: '民企' },
+    { value: 4, label: '个体' },
 ]
 // 使用方式
 const USE_TYPE_OPTIONS= [

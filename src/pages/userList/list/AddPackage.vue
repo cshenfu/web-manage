@@ -428,6 +428,8 @@
     const companyType = {
         1: '国企',
         2: '私企',
+        3: '央企',
+        4: '个人'
     };
     // 包含功能常量
     const featureOptions = reactive([

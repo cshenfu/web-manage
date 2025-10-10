@@ -41,6 +41,7 @@
                             v-model:value="formState['companyType']"
                             style="width: 100%; box-shadow: none !important"
                             placeholder="请选择客户类型"
+                            @change="changeCompanyTypeEvent"
                         >
                             <a-select-option
                                 v-for="item in customerTypeOptions"
@@ -172,6 +173,7 @@
                         :name="`companyLevel`"
                         label="公司类别"
                         :rules="[{ required: true, trigger: 'change', message: '请选择公司类别' }]"
+                        v-if="formState['companyType'] !== 4"
                     >
                         <a-radio-group
                             v-model:value="formState['companyLevel']"
@@ -434,6 +436,9 @@
     };
     // 验证客户地址
     const validateAddress = async (_rult, value) => {
+        if (formState.value['companyType'] == 4) {
+            return Promise.resolve();
+        }
         if (value['areaCode'] && value['companyAddress']) {
             return Promise.resolve();
         } else {
@@ -543,7 +548,7 @@
         ],
         address: [
             {
-                required: true,
+                required: false,
                 validator: validateAddress,
                 trigger: 'change',
             },
@@ -590,6 +595,12 @@
     };
     // 客户类型选项常量
     const customerTypeOptions = COMPANY_TYPE_OPTIONS;
+    const changeCompanyTypeEvent = () => {
+        if (formState.value.companyType == 4) {
+            // 客户类型为个体4时，英文简称固定为“GTH”
+            formState.value.companyEnName = 'GTH';
+        }
+    }
     // 客户使用方式选项常量
     const customerUseOptions = reactive([
     {
@@ -803,9 +814,19 @@
                     };
                     formState.value.agentName = res.data.agentName
                     formState.value.agentRelaId = res.data.agentRelaId
+                    
                     formState.value.address = {
                         areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
+                    }
+                    if (res.data.companyType == 4) {
+                        // 个人类型
+                        if (!res.data.provinceCode && !res.data.cityCode && !res.data.districtCode) {
+                            formState.value.address = {
+                                areaCode: '',
+                                companyAddress: '',
+                            }
+                        }
                     }
                     formState.value.parentId = res.data.parentId ? res.data.parentId : null
                     formState.value.id = res.data.companyId
@@ -857,6 +878,10 @@
                         job,
                         type:1
                     };
+                    if(formState.value.companyType == 4) {
+                        formState.value.companyEnName = 'GTH';
+                        formState.value.companyName = contactName;
+                    }
             }
             // console.log(formState.value,'详情接口',res);
         } catch(err) {
