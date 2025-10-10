@@ -2,6 +2,10 @@ import { sortedIndex } from "lodash";
 
 const CLUE_TABLE_LIST_CLOUMN = [
     {
+        title: '企业性质',
+        dataIndex: 'enterpriseNatureDesc',
+    },
+    {
         title: '线索类型', 
         dataIndex: 'infoTypeDesc',
     },
@@ -21,10 +25,6 @@ const CLUE_TABLE_LIST_CLOUMN = [
         title: '状态',
         width: 120,
         scopedSlots: 'infoStatusDesc',
-    },
-    {
-        title: '企业性质',
-        dataIndex: 'enterpriseNatureDesc',
     },
     {
         title: '联系人/手机号码',
@@ -98,6 +98,14 @@ const TRIAL_PRODUCT_OPTIONS= [
     {
         label:'光御AI平台',
         value: 1
+    },
+    {
+        label:'测风塔分析',
+        value: 2
+    },
+    {
+        label:'气象精灵',
+        value: 3
     }
 ]
 const  INFO_SOURCE_DATA= [
@@ -111,6 +119,7 @@ const  INFO_SOURCE_DATA= [
     { label: '国企', value: 1 },
     { label: '央企', value: 2 },
     { label: '民企', value: 3 },
+    { label: '个人', value: 4 },
   ];
   const INFO_STATUS = [
     { label: '待跟进', value: 1 },
@@ -123,6 +132,14 @@ const  INFO_SOURCE_DATA= [
   const ITEM_STATUS = [
     { label: '风范AI平台', value: 0 },
     { label: '光御AI平台', value: 1 },
+    {
+        label:'测风塔分析',
+        value: 2
+    },
+    {
+        label:'气象精灵',
+        value: 3
+    }
   ];
 export {
     CLUE_TABLE_LIST_CLOUMN,
