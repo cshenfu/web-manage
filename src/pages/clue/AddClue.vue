@@ -35,72 +35,6 @@
                             :options="INFO_SOURCE_DATA"
                         />
                     </a-form-item>
-                    <a-form-item
-                        :name="`companyName`"
-                        label="企业名称"
-                        :rules="[{ required: true, trigger: 'blur', message: '请输入企业名称' }]"
-                        v-if="formState['enterpriseNature'] !== 4"
-                    >
-                        <a-input
-                            v-model:value="formState['companyName']"
-                            placeholder="请输入企业名称，与营业执照一致"
-                        ></a-input>
-                    </a-form-item>
-
-                    <a-form-item
-                        :name="`companyMail`"
-                        label="企业邮箱"
-                        v-if="formState['enterpriseNature'] !== 4"
-                    >
-                        <a-input
-                            v-model:value="formState['companyMail']"
-                            placeholder="请输入企业邮箱"
-                        ></a-input>
-                    </a-form-item>
-                    <a-form-item
-                        name="logo"
-                        label="营业执照"
-                        v-if="formState['enterpriseNature'] !== 4"
-                    >
-                        <div class="flex-horizontal">
-                            <uploadImg
-                                ref="uploadImgEle"
-                                :isImgOrPdf="true"
-                                :maxFileLength="1"
-                                :fileType="'.png,.jpg,.jpge,.pdf'"
-                            >
-                                <template #selfContent>
-                                    <div>
-                                        <iconpark-icon size="26" name="shangchuan"></iconpark-icon>
-                                        <p class="shangchuanDsc">点击上传</p>
-                                    </div>
-                                </template>
-                            </uploadImg>
-                            <span class="illustrate"
-                                >说明：支持JPG、PNG、PDF类型，上限1个，文件最大50M</span
-                            >
-                        </div>
-                    </a-form-item>
-                </a-col>
-                <a-col :span="11" :offset="2">
-                    <a-form-item
-                        :name="`enterpriseNature`"
-                        label="企业性质"
-                        :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
-                    >
-                        <a-radio-group
-                            v-model:value="formState['enterpriseNature']"
-                            :options="NATURE_DATA"
-                            @change="changeEnterpriseNatureEvent"
-                        />
-                    </a-form-item>
-                    <a-form-item :name="`agentName`" label="代理方">
-                        <a-input
-                            disabled
-                            v-model:value="formState['agentName']"
-                            placeholder="请输入代理方"
-                        ></a-input>
-                    </a-form-item>
                     <a-form-item :name="`systemContact`" label="联系人/手机号">
                         <a-input-group>
                             <a-row :gutter="16">
@@ -157,11 +91,79 @@
                             </a-row>
                         </a-input-group>
                     </a-form-item>
+                    
+                    <a-form-item
+                        name="logo"
+                        label="营业执照"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
+                        <div class="flex-horizontal">
+                            <uploadImg
+                                ref="uploadImgEle"
+                                :isImgOrPdf="true"
+                                :maxFileLength="1"
+                                :fileType="'.png,.jpg,.jpge,.pdf'"
+                            >
+                                <template #selfContent>
+                                    <div>
+                                        <iconpark-icon size="26" name="shangchuan"></iconpark-icon>
+                                        <p class="shangchuanDsc">点击上传</p>
+                                    </div>
+                                </template>
+                            </uploadImg>
+                            <span class="illustrate"
+                                >说明：支持JPG、PNG、PDF类型，上限1个，文件最大50M</span
+                            >
+                        </div>
+                    </a-form-item>
+                </a-col>
+                <a-col :span="11" :offset="2">
+                    <a-form-item
+                        :name="`enterpriseNature`"
+                        label="企业性质"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
+                    >
+                        <a-radio-group
+                            v-model:value="formState['enterpriseNature']"
+                            :options="NATURE_DATA"
+                            @change="changeEnterpriseNatureEvent"
+                        />
+                    </a-form-item>
+                    <a-form-item :name="`agentName`" label="代理方">
+                        <a-input
+                            disabled
+                            v-model:value="formState['agentName']"
+                            placeholder="请输入代理方"
+                        ></a-input>
+                    </a-form-item>
+                    <a-form-item
+                        :name="`companyName`"
+                        label="企业名称"
+                        :rules="[{ required: true, trigger: 'blur', message: '请输入企业名称' }]"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
+                        <a-input
+                            v-model:value="formState['companyName']"
+                            placeholder="请输入企业名称，与营业执照一致"
+                        ></a-input>
+                    </a-form-item>
+
+                    <a-form-item
+                        :name="`companyMail`"
+                        label="企业邮箱"
+                        v-if="formState['enterpriseNature'] !== 4"
+                    >
+                        <a-input
+                            v-model:value="formState['companyMail']"
+                            placeholder="请输入企业邮箱"
+                        ></a-input>
+                    </a-form-item>
 
                     <a-form-item
                         :name="`companyProfile`"
                         label="客户简介"
                         :rules="[{ required: true, trigger: 'blur', message: '请输入客户简介' }]"
+                        v-if="formState['enterpriseNature'] !== 4"
                     >
                         <a-textarea
                             :autoSize="false"
@@ -399,7 +401,7 @@
     const submitData = async () => {
         // message.success(`恭喜您，已成功提交我们会尽快联系您！`);
         // const matchResult = uploadImgEle.value.getData()[0]['filePath'].match(regex);
-        const matchResult = uploadImgEle.value.getData()[0]['filePath'];
+        const matchResult = uploadImgEle.value ? uploadImgEle.value.getData()[0]['filePath'] : '';
         let {
             companyName,
             enterpriseNature,

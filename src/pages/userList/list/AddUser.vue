@@ -436,6 +436,9 @@
     };
     // 验证客户地址
     const validateAddress = async (_rult, value) => {
+        if (formState.value['companyType'] == 4) {
+            return Promise.resolve();
+        }
         if (value['areaCode'] && value['companyAddress']) {
             return Promise.resolve();
         } else {
@@ -811,9 +814,19 @@
                     };
                     formState.value.agentName = res.data.agentName
                     formState.value.agentRelaId = res.data.agentRelaId
+                    
                     formState.value.address = {
                         areaCode:[ res.data.provinceCode, res.data.cityCode, res.data.districtCode],
                         companyAddress: res.data.companyAddress,
+                    }
+                    if (res.data.companyType == 4) {
+                        // 个人类型
+                        if (!res.data.provinceCode && !res.data.cityCode && !res.data.districtCode) {
+                            formState.value.address = {
+                                areaCode: '',
+                                companyAddress: '',
+                            }
+                        }
                     }
                     formState.value.parentId = res.data.parentId ? res.data.parentId : null
                     formState.value.id = res.data.companyId

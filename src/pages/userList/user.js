@@ -30,7 +30,7 @@ const USER_TABLE_LIST_CLOUMN= [
     {
         title: '客户类型',
         width:160,
-        dataIndex: 'companyTypeName',
+        scopedSlots: 'companyTypeName',
     },
     {
         title: '使用方式',

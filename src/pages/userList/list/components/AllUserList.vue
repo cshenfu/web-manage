@@ -18,6 +18,9 @@
                 <div class="ellipsis-text-name">{{ record.companyName}}</div>
             </a-popover>
         </template>
+        <template #companyTypeName="{record}">
+            <div class="status-tag pending-icon">{{ formatCompanyType[record.companyType] }}</div>
+        </template>
         <template #isFreeze="{record}">
             <div v-if="record.isFreeze == 0" class="status-content">
                 <div class="status-tag pending-icon">正常</div>
@@ -125,6 +128,13 @@
         'resetPassword':(val)=> submitResetPassword(val),
         'stopAccount':(val)=> submitStopAccount(val),
         'unStopAccount':(val)=> submitUnstopAccount(val),
+    }
+
+    const formatCompanyType = {
+        1: '国企',
+        2: '央企',
+        3: '民企',
+        4: '个人'
     }
     // 按钮操作
     const currentClickData = ref({});
