@@ -12,17 +12,14 @@
             <a-row>
                 <a-col :span="11">
                     <a-form-item
-                        :name="`infoType`"
-                        label="试用产品"
-                        :rules="[{ required: true, trigger: 'change', message: '请选择试用产品' }]"
+                        :name="`enterpriseNature`"
+                        label="企业性质"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
                     >
-                        <a-checkbox-group
-                            v-model:value="formState.infoType"
-                            :options="
-                                formState['enterpriseNature'] !== 4
-                                    ? TRIAL_PRODUCT_OPTIONS
-                                    : TRIAL_PRODUCT_OPTIONS.filter((item) => item.value > 1)
-                            "
+                        <a-radio-group
+                            v-model:value="formState['enterpriseNature']"
+                            :options="NATURE_DATA"
+                            @change="changeEnterpriseNatureEvent"
                         />
                     </a-form-item>
                     <a-form-item
@@ -119,16 +116,20 @@
                 </a-col>
                 <a-col :span="11" :offset="2">
                     <a-form-item
-                        :name="`enterpriseNature`"
-                        label="企业性质"
-                        :rules="[{ required: true, trigger: 'change', message: '请选择企业性质' }]"
+                        :name="`infoType`"
+                        label="试用产品"
+                        :rules="[{ required: true, trigger: 'change', message: '请选择试用产品' }]"
                     >
-                        <a-radio-group
-                            v-model:value="formState['enterpriseNature']"
-                            :options="NATURE_DATA"
-                            @change="changeEnterpriseNatureEvent"
+                        <a-checkbox-group
+                            v-model:value="formState.infoType"
+                            :options="
+                                formState['enterpriseNature'] !== 4
+                                    ? TRIAL_PRODUCT_OPTIONS
+                                    : TRIAL_PRODUCT_OPTIONS.filter((item) => item.value > 1)
+                            "
                         />
                     </a-form-item>
+                    
                     <a-form-item :name="`agentName`" label="代理方">
                         <a-input
                             disabled
