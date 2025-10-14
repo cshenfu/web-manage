@@ -279,7 +279,7 @@
                 <a-spin tip="文件替换中，请稍等..." />
             </div>
         </a-modal> -->
-        <down-resource-management
+        <!-- <down-resource-management
             v-if="visibleDownloadModal"
             v-model:visibleDownloadModal="visibleDownloadModal"
             :downloadModalList="downloadModalList"
@@ -287,7 +287,15 @@
             @customRequest="customRequest"
             @replaceAllFileFn="replaceAllFileFn"
         >
-        </down-resource-management>
+        </down-resource-management> -->
+        <ResourceManage
+            v-if="visibleDownloadModal"
+            v-model:visibleDownloadModal="visibleDownloadModal"
+            :downloadModalList="downloadModalList"
+            :isReplaceFinally="isReplaceFinally"
+            @customRequest="customRequest"
+            @replaceAllFileFn="replaceAllFileFn"
+        ></ResourceManage>
         <!-- AI找风资源调整 -->
         <adjust-data-modal
             :adjustModalType="adjustModalType"
@@ -330,8 +338,9 @@
         replaceReportFileAgain,
     } from '@/api/modules/projectManage';
     import AdjustDataModal from './AdjustDataModal.vue';
-    import {FILE_MAP_TYPE} from '../projectList.js'
+    import { FILE_MAP_TYPE } from '../projectList.js';
     import DownResourceManagement from './DownResourceManagement.vue';
+    import ResourceManage from './ResourceManage.vue';
     const props = defineProps({
         activeKey: {
             type: Number,
@@ -538,7 +547,7 @@
                 return result;
             }
         }
-        if (item.fileClassify == 4) {        
+        if (item.fileClassify == 4) {
             if (item.fileName == '财务评价xlsx') {
                 result = arr[item.fileClassify]['财务评价xlsx'];
                 return result;
@@ -548,8 +557,8 @@
             }
         }
 
-        result = arr[item.fileClassify]?arr[item.fileClassify]:[];
-        return result
+        result = arr[item.fileClassify] ? arr[item.fileClassify] : [];
+        return result;
     };
     const downloadReportEvent = (val) => {
         downloadReportFile(val.id).then((res) => {
