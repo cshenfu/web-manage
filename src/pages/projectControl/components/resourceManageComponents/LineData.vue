@@ -19,12 +19,12 @@
                         placeholder="请选择"
                         :options="[
                             {
-                                value: 0,
+                                value: 1,
                                 label: '架空线路',
                             },
                             {
-                                value: 1,
-                                label: '架空线路',
+                                value: 2,
+                                label: '电缆铺设',
                             },
                         ]"
                         @change="handleChange"
@@ -35,27 +35,38 @@
                     <a-input-number
                         :controls="false"
                         v-model:value="lineNumber"
+                        @blur="lineNumberChangeEvent"
+                        placeholder="请输入"
+                        min="1"
+                        max="10"
                         addon-after="回"
                     ></a-input-number>
                 </p>
                 <TableList
-                    :tableData="newRoadDataList"
+                    :tableData="lineListData"
                     :bordered="true"
                     :isShowPage="false"
                     :tableColumn="ADJUST_LINE_CLOUMN"
                 >
-                    <template #adjustNum="{ record }">
+                <template #fanNumber="{ record }">
+                        <a-input
+                            placeholder="请输入"
+                            v-model:value="record['fanNumber']"
+                            style="width: 100%; font-size: 12px"
+                        ></a-input>
+                    </template>
+                    <template #value1="{ record }">
                         <a-input-number
                             placeholder="请输入"
-                            v-model:value="record['adjustNum']"
+                            v-model:value="record['value1']"
                             :controls="false"
                             style="width: 100%; font-size: 12px"
                         ></a-input-number>
                     </template>
-                    <template #adjustRemark="{ record }">
+                    <template #value2="{ record }">
                         <a-input
                             placeholder="请输入"
-                            v-model:value="record['adjustRemark']"
+                            v-model:value="record['value2']"
                             style="width: 100%; font-size: 12px"
                         ></a-input>
                     </template>
@@ -185,6 +196,27 @@
     ]);
     const lineNumber = ref('');
     const layWay = ref(null);
+    const numberList = ['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ','Ⅹ'];
+    const lineListData = ref([])
+    const lineNumberChangeEvent = () => {
+        if (!lineNumber.value) {
+            return false;
+        }
+        if (lineListData.value.length < lineNumber.value) {
+            for (let index = lineListData.value.length; index < lineNumber.value; index++) {
+                const obj = {
+                    number: numberList[index],
+                    fanNumber: '',
+                    value1: '',
+                    value2: '',
+                }
+                lineListData.value.push(obj);
+            }
+        } else if (lineListData.value.length > lineNumber.value) {
+            lineListData.value.splice(lineNumber.value)
+        }
+        
+    }
 </script>
 <style scoped lang="scss">
     @import './ResourceManage.scss';

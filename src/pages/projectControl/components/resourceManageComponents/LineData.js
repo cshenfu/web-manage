@@ -3,22 +3,22 @@ const ADJUST_LINE_CLOUMN = [
     {
         title: '回路编号', 
         width:80,
-        dataIndex: 'projectName',
+        dataIndex: 'number',
     },
     {
         title: '关联风机编号（以“、”隔开）', 
         width:120,
-        scopedSlots: 'adjustNum',
+        scopedSlots: 'fanNumber',
     },
     {
         title: '容量/MW', 
         width:120,
-        scopedSlots: 'adjustNum',
+        scopedSlots: 'value1',
     },
     {
         title: '线路长度/km', 
         width:120,
-        scopedSlots: 'adjustNum',
+        scopedSlots: 'value2',
     }
 ]
 
