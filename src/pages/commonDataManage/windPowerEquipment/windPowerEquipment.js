@@ -406,6 +406,10 @@ const GENERATOR_TYPE = [
         label: '中速永磁',
         value: 3,
     },
+    {
+        label: '半直驱',
+        value: 4,
+    },
 ];
 // 塔筒材料
 const TOWER_MATERIAL = [
