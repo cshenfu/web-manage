@@ -21,6 +21,9 @@
                 },{
                     label: '中速永磁',
                     value: 3,
+                },{
+                    label: '半直驱',
+                    value: 4,
                 }]"
                 @updateSearch="handleSearch"
             ></select-search>
