@@ -141,7 +141,7 @@ const getTableData = async(val) => {
             for (let index = 0; index < formatData.length; index++) {
                 const item = formatData[index];
                 let imgResult = item.businessLicensePath;
-                if (item.businessLicensePath.indexOf('http') == -1) {
+                if (item.businessLicensePath && item.businessLicensePath.indexOf('http') == -1) {
                     imgResult = await useOss.getFileUrl(item.businessLicensePath)
                 }
                 item.businessLicensePath = imgResult;
