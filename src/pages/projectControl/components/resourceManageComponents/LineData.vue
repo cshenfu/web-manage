@@ -11,7 +11,7 @@
             </div>
             <p class="sub-title">>>>调整数据：</p>
             <div class="adjust-data-content">
-                <p>
+                <!-- <p>
                     <span>线路铺设方式</span>
                     <a-select
                         v-model:value="layWay"
@@ -29,7 +29,7 @@
                         ]"
                         @change="handleChange"
                     ></a-select>
-                </p>
+                </p> -->
                 <p>
                     <span>回路数</span>
                     <a-input-number
@@ -247,8 +247,8 @@
             align-items: center;
             span {
                 flex: none;
-                width: 85px;
-                text-align: right;
+                // width: 85px;
+                // text-align: right;
                 padding-right: 12px;
                 color: #333;
             }

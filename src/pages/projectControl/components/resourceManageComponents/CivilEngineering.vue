@@ -9,7 +9,7 @@
             :tableColumn="BOOSTER_STATION_CLOUMN"
         >
             <template #adjustNum="{ record }">
-                <template v-if="record['name'] == '总面积'"> 自动计算 </template>
+                <template v-if="record['name'] == '面积'"> 自动计算 </template>
                 <template v-else>
                     <a-input-number
                         placeholder="请输入"
@@ -104,22 +104,22 @@
     const activeKey = ref('1');
     const dataList = ref([
         {
-            name: '长',
-            unit: 'm2',
+            name: '总长',
+            unit: 'm',
             quality: 12,
             adjustNum: null,
             adjustRemark: null,
         },
         {
-            name: '宽',
-            unit: 'm2',
+            name: '总宽',
+            unit: 'm',
             quality: 12,
             adjustNum: null,
             adjustRemark: null,
         },
         {
-            name: '总面积',
-            unit: 'm2',
+            name: '面积',
+            unit: '㎡',
             quality: 12,
             adjustNum: null,
             adjustRemark: null,

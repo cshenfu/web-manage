@@ -28,7 +28,7 @@
                     <LandArea></LandArea>
                 </a-tab-pane>
             </a-tabs>
-            <div class="footer-content">
+            <div class="footer-content" v-if="activeKey !== '1'">
                 <a-button>保存</a-button>
                 <a-button
                     type="primary"
