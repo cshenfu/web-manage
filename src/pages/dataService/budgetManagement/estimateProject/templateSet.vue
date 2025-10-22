@@ -223,9 +223,12 @@
         >
             <template #footer>
                 <a-button key="back" @click="addPriceVisible = false">取消</a-button>
-                <a-button key="submit" type="primary" @click="handleOk">确定</a-button>
+                <a-button key="submit" type="primary" @click="replacehandleOk">确定</a-button>
             </template>
             <addPriceVue ref="addPriceRef"></addPriceVue>
+        </a-modal>
+        <a-modal :maskClosable="true" v-model:open="replacePriceVisible" title="选择替换项" :width="1000">
+            <replacePrice ref="replacePriceRef"></replacePrice>
         </a-modal>
     </div>
 </template>
@@ -236,6 +239,7 @@
     import { message, Modal } from 'ant-design-vue';
     import { treeDataOperator } from '@/utils/handleTreeNodeData';
     import addPriceVue from './addPrice.vue';
+    import replacePrice from './replacePrice.vue';
     import {
         CONSTRUCTION_AUXILIARY_WORKS,
         EQUIPMENT_AND_INSTALLATION_WORKS,
@@ -244,9 +248,11 @@
     const route = useRoute();
     const router = useRouter();
     const addPriceVisible = ref(false);
+    const replacePriceVisible = ref(true);
     const visible = ref(false);
     const defaultExpandAllRows = ref(true);
     const addPriceRef = ref(null);
+    const replacePriceRef = ref(null);
     // 左侧菜单
     const LEFT_MENU = [
         {
@@ -756,6 +762,10 @@
             addPriceVisible.value = false;
         }
     };
+    // 获取要替换的定额项
+    const replacehandleOk = () => {
+        
+    }
     // 验证数据
     const checkDataValidate = () => {
         console.log(tableData.value);
