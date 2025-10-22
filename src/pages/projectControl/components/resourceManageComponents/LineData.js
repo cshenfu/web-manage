@@ -37,27 +37,17 @@ const LINE_MATERIAL_CLOUMN = [{
 {
     title: '重量/单位（kg）', 
     width:120,
-    dataIndex: 'quality',
+    dataIndex: 'weightPerUnit',
 },
 {
     title: '重量/总计（t）', 
     width:120,
-    dataIndex: 'quality',
-},
-{
-    title: '调整重量/总计（t）', 
-    width:120,
-    dataIndex: 'quality',
+    dataIndex: 'totalWeight',
 },
 {
     title: '长度km/数量', 
     width:120,
-    dataIndex: 'quality',
-},
-{
-    title: '调整长度km/数量', 
-    width:120,
-    scopedSlots: 'adjustNum'
+    scopedSlots: 'quantity',
 }]
 
 // 绝缘子、主要金具及其他材料量表
@@ -65,7 +55,7 @@ const INSULATION_LINE_CLOUMN = [
 {
     title: '名称', 
     width:120,
-    dataIndex: 'projectName',
+    dataIndex: 'name',
 },
 {
     title: '型号', 
@@ -80,12 +70,7 @@ const INSULATION_LINE_CLOUMN = [
 {
     title: '数量', 
     width:120,
-    dataIndex: 'number',
-},
-{
-    title: '调整数量', 
-    width:120,
-    scopedSlots: 'adjustNum',
+    scopedSlots: 'quantity',
 }]
 
 // 结构部分材料表
@@ -93,29 +78,24 @@ const STRUCTURE_MATERIAL_CLOUMN = [
     {
         title: '名称', 
         width:120,
-        dataIndex: 'projectName',
+        dataIndex: 'name',
     },
     {
-        title: '型号', 
+        title: '单位', 
         width:120,
-        dataIndex: 'model',
+        dataIndex: 'unit',
     },
     {
         title: '数量', 
         width:120,
-        dataIndex: 'number',
-    },
-    {
-        title: '调整数量', 
-        width:120,
-        scopedSlots: 'adjustNum',
+        scopedSlots: 'total',
     }]
 // 电缆土建量表
 const CABLE_MATERIAL_CLOUMN = [
     {
         title: '名称', 
         width:120,
-        dataIndex: 'projectName',
+        dataIndex: 'name',
     },
     {
         title: '型号', 
@@ -130,18 +110,39 @@ const CABLE_MATERIAL_CLOUMN = [
     {
         title: '数量', 
         width:120,
-        dataIndex: 'number',
+        scopedSlots: 'total',
+    }]
+// 电缆土建量表
+const CABLE_LAYING_MATERIAL_CLOUMN = [
+    {
+        title: '名称', 
+        width:120,
+        dataIndex: 'name',
     },
     {
-        title: '调整数量', 
+        title: '型号', 
         width:120,
-        scopedSlots: 'adjustNum',
+        dataIndex: 'model',
+    },
+    {
+        title: '单位', 
+        width:120,
+        dataIndex: 'unit',
+    },
+    {
+        title: '数量', 
+        width:120,
+        scopedSlots: 'total',
+    },{
+        title: '备注', 
+        width:120,
+        dataIndex: 'remark',
     }]
-
 export {
     ADJUST_LINE_CLOUMN,
     LINE_MATERIAL_CLOUMN,
     INSULATION_LINE_CLOUMN,
     STRUCTURE_MATERIAL_CLOUMN,
-    CABLE_MATERIAL_CLOUMN
+    CABLE_MATERIAL_CLOUMN,
+    CABLE_LAYING_MATERIAL_CLOUMN
 }

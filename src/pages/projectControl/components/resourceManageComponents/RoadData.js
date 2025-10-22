@@ -3,7 +3,7 @@ const ENGINEERING_CLOUMN = [
 {
     title: '项目', 
     width:120,
-    dataIndex: 'projectName',
+    dataIndex: 'project',
 },
 {
     title: '单位', 
@@ -13,22 +13,12 @@ const ENGINEERING_CLOUMN = [
 {
     title: '数量', 
     width:120,
-    dataIndex: 'quality',
-},
-{
-    title: '调整数量', 
-    width:120,
-    scopedSlots: 'adjustNum',
+    scopedSlots: 'quantity',
 },
 {
     title: '备注', 
     width:120,
-    dataIndex: 'remark',
-},
-{
-    title: '调整备注', 
-    width:120,
-    scopedSlots: 'adjustRemark',
+    scopedSlots: 'remark',
 }]
 
 
