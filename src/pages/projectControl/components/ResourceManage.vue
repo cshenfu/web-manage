@@ -28,6 +28,7 @@
                     <LandAreaEle :projectId="projectId" ref="landAreaRef" :resourceData="landAreaData"></LandAreaEle>
                 </a-tab-pane>
             </a-tabs>
+            <p class="desc-tip" v-if="activeKey !== '0'">注：保存操作仅限于当前页面数据</p>
             <div class="footer-content" v-if="activeKey !== '0'">
                 <a-button @click="getAllPostDataEvent">保存</a-button>
                 <a-button
@@ -191,5 +192,10 @@ import { message } from 'ant-design-vue';
     display: flex;
     justify-content: center;
     margin: 16px 0;
+}
+.desc-tip {
+    font-size: 12px;
+    color: #999999;
+    margin-top: 16px;
 }
 </style>

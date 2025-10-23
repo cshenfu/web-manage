@@ -83,6 +83,16 @@
                         :isShowPage="false"
                         :tableColumn="LINE_MATERIAL_CLOUMN"
                     >
+                        <template #totalWeight="{ record }">
+                            <a-input-number
+                                placeholder="请输入"
+                                v-model:value="record['totalWeight']"
+                                :controls="false"
+                                :disabled="true"
+                                style="width: 100%; font-size: 12px"
+                                @input="isWireMaterialChange = 1"
+                            ></a-input-number>
+                        </template>
                         <template #quantity="{ record }">
                             <a-input-number
                                 placeholder="请输入"
@@ -90,6 +100,7 @@
                                 :controls="false"
                                 style="width: 100%; font-size: 12px"
                                 @input="isWireMaterialChange = 1"
+                                @blur="computedTotalWeight(record)"
                             ></a-input-number>
                         </template>
                     </TableList>
@@ -251,6 +262,13 @@
         const matches = str.match(regex);
         return matches; // 无匹配时返回空数组
     };
+    // 计算导线重量总计
+    const computedTotalWeight = (record) => {
+        if (record['name'] == '导线') {
+            record['totalWeight'] = record['quantity'] * record['weightPerUnit'] * 3 * 1.1 * (record['model'].includes('双回') ? 2 : 1) / 1000;
+            record['totalWeight'] = record['totalWeight'].toFixed(1)
+        }
+    }
     watch(
         () => props.resourceData,
         (val) => {
@@ -347,6 +365,7 @@
         },
     );
     const checkNewLoopsData = () => {
+        let key = true;
         // 判断是否存在空对象
         const hasEmptyObject = (arr) => {
             const isEmptyValue = (val) => val === null || val === undefined || val === '';
@@ -355,7 +374,7 @@
         const isEmpty = hasEmptyObject(lineListData.value);
         if (isEmpty) {
             message.error('请填写完整数据！');
-            return false;
+            key = false;
         }
         // 判断调整的风机编号和原有的编号是否全部包含
         let newFanData = [];
@@ -389,9 +408,9 @@
         };
         if (!areArraysEqual(newFanData, fanData.value)) {
             message.error('请检查各回路是否存在重复的风机编号或遗漏的风机编号！');
-            return false;
+            key = false;
         }
-        return true;
+        return key;
     };
     const postData = () => {
         // 处理回路数据
@@ -411,9 +430,11 @@
                 lineListData.value.forEach((item, itemIndex) => {
                     loopsStr += item.number + '/';
                     loopsItemStr +=
-                        `${item.number}回集电线路连接：${item.fanNumber}，${item.fanNumber.split('、').length}台风机，输出容量${item.value1}MW，${boxLoopsType == 1 ? '架空线路' : '电缆铺设'}长度约${item.value2}km；` +
+                        `${item.number}回集电线路连接：${item.fanNumber}，${item.fanNumber.split('、').length}台风机，输出容量${item.value1}MW，${boxLoopsType.value == 1 ? '架空线路' : '电缆铺设'}长度约${item.value2}km；` +
                         (itemIndex !== lineListData.value.length - 1 ? brString : '');
                 });
+            } else {
+                return
             }
             dataStr += loopsStr + '回，其中：' + brString + loopsItemStr;
             lineLoopsObj.isChange = 1;
@@ -423,7 +444,7 @@
             lineLoopsObj.dataJson = boxLoopsDesc.value;
         }
         console.log(lineLoopsObj);
-        if (boxLoopsType == 1) {
+        if (boxLoopsType.value == 1) {
             // 处理导地线材料数据
             const wireMaterialTabelColumnsData = {
                 serialNumber: '序号',

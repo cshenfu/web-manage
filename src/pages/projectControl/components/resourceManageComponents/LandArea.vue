@@ -10,6 +10,7 @@
         >
             <template #areaSquareMeters="{ record, index }">
                 <a-input-number
+                    v-if="!(record['project'] == '永久用地' || record['project'] == '长期租地' || record['project'] == '临时用地')"
                     placeholder="请输入"
                     v-model:value="record['areaSquareMeters']"
                     :controls="false"
@@ -21,6 +22,7 @@
             </template>
             <template #areaMu="{ record }">
                 <a-input-number
+                    v-if="!(record['project'] == '永久用地' || record['project'] == '长期租地' || record['project'] == '临时用地')"
                     disabled
                     placeholder="请输入"
                     v-model:value="record['areaMu']"
@@ -31,7 +33,9 @@
             </template>
             <template #remark="{ record }">
                 <a-input
+                    v-if="!(record['project'] == '永久用地' || record['project'] == '长期租地' || record['project'] == '临时用地')"
                     placeholder="请输入"
+                    :disabled="record['project'] == '合计'"
                     v-model:value="record['remark']"
                     style="width: 100%; font-size: 12px"
                 ></a-input>

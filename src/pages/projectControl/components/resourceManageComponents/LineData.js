@@ -42,7 +42,7 @@ const LINE_MATERIAL_CLOUMN = [{
 {
     title: '重量/总计（t）', 
     width:120,
-    dataIndex: 'totalWeight',
+    scopedSlots: 'totalWeight',
 },
 {
     title: '长度km/数量', 

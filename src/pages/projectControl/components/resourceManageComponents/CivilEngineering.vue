@@ -9,7 +9,7 @@
             :tableColumn="BOOSTER_STATION_CLOUMN"
         >
             <template #quantity="{ record }">
-                <template v-if="record['name'] == '面积'"> 
+                <template v-if="record['name'] == '面积'">
                     <a-input-number
                         placeholder="自动计算"
                         v-model:value="record['quantity']"
@@ -42,6 +42,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -51,6 +52,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -68,6 +70,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -77,6 +80,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -94,6 +98,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -103,6 +108,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
+                                v-if="!isNaN(Number(record['serialNumber']))"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -119,7 +125,7 @@
     import { ref, onBeforeMount, watch } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import { ENGINEERING_CLOUMN, BOOSTER_STATION_CLOUMN } from './CivilEngineering';
-import { message } from 'ant-design-vue';
+    import { message } from 'ant-design-vue';
     const props = defineProps({
         resourceData: {
             type: Array,
@@ -129,7 +135,6 @@ import { message } from 'ant-design-vue';
             type: String,
             default: '',
         },
-
     });
     const activeKey = ref('1');
     const originList = ref([]);
@@ -176,9 +181,10 @@ import { message } from 'ant-design-vue';
     };
     const computedArea = () => {
         if (dataList.value[0]['quantity'] && dataList.value[1]['quantity']) {
-            dataList.value[2]['quantity'] = dataList.value[0]['quantity'] * dataList.value[1]['quantity'];
+            dataList.value[2]['quantity'] =
+                dataList.value[0]['quantity'] * dataList.value[1]['quantity'];
         }
-    }
+    };
     onBeforeMount(() => {
         console.log('dataList', '土建');
     });
@@ -255,10 +261,16 @@ import { message } from 'ant-design-vue';
             dataClassify: 1,
             dataType: 13,
             dataJson: `长${dataList.value[0]['quantity']} x 宽${dataList.value[1]['quantity']}m`,
-            projectId: props.projectId
-        }
+            projectId: props.projectId,
+        };
         // 处理风机、箱变、升压站数据
-        const tableColumnData = {"serialNumber":"序号","projectName":"工程项目及名称","unit":"单位","quantity":"数量","remark":"备注"}
+        const tableColumnData = {
+            serialNumber: '序号',
+            projectName: '工程项目及名称',
+            unit: '单位',
+            quantity: '数量',
+            remark: '备注',
+        };
         const fanData = JSON.parse(JSON.stringify(fanDataList.value));
         fanData.unshift(tableColumnData);
         const boxData = JSON.parse(JSON.stringify(boxDataList.value));
@@ -270,31 +282,31 @@ import { message } from 'ant-design-vue';
             dataClassify: 1,
             dataType: 10,
             dataJson: JSON.stringify(fanData),
-            projectId: props.projectId
-        }
+            projectId: props.projectId,
+        };
         const boxObj = {
             isChange: isBoxDataChange.value,
             dataClassify: 1,
             dataType: 11,
             dataJson: JSON.stringify(boxData),
-            projectId: props.projectId
-        }
+            projectId: props.projectId,
+        };
         const boosterObj = {
             isChange: isBoosterDataChange.value,
             dataClassify: 1,
             dataType: 12,
             dataJson: JSON.stringify(boosterData),
-            projectId: props.projectId
-        }
+            projectId: props.projectId,
+        };
         console.log('长宽数据', obj);
         console.log('风机数据', fanObj);
         console.log('箱变数据', boxObj);
         console.log('升压站数据', boosterObj);
         return [obj, fanObj, boxObj, boosterObj];
-    }
+    };
     defineExpose({
-        postData
-    })
+        postData,
+    });
 </script>
 <style scoped lang="scss">
     @import './ResourceManage.scss';
