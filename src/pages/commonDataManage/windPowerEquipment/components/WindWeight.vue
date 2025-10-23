@@ -101,7 +101,7 @@
 </template>
 
 <script setup>
-    import { ref, computed, onMounted, defineExpose, shallowRef, nextTick, onUpdated,onBeforeMount } from 'vue';
+    import { ref, computed, onMounted, shallowRef, nextTick, onUpdated,onBeforeMount } from 'vue';
     import { useRoute } from 'vue-router';
     import { message } from 'ant-design-vue';
 
