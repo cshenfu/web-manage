@@ -90,7 +90,7 @@
                 iconpark-icon {
                     display: block;
                 }
-                background: url(../../../assets/img/template/card-active-bg.png) no-repeat;
+                background: url(@/assets/img/template/card-active.png) no-repeat;
                 background-size: 100% 100%;
                 box-shadow: 0px 2px 25px 0px rgba(27, 51, 112, 0.1);
             }

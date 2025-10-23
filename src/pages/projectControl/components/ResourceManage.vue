@@ -47,7 +47,7 @@
     import { ref, computed, watch, onBeforeMount } from 'vue';
     import DownResourceManagement from './DownResourceManagement.vue';
     // 土建
-    import civilEngineeringEle from './resourceManageComponents/civilEngineering.vue';
+    import civilEngineeringEle from './resourceManageComponents/CivilEngineering.vue';
     // 道路
     import RoadDataEle from './resourceManageComponents/RoadData.vue';
     // 线路

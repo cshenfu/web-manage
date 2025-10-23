@@ -136,7 +136,7 @@
     });
 </script>
 <style scoped lang="scss">
-@import './resourceManageComponents/resourceManage.scss';
+@import './resourceManageComponents/ResourceManage.scss';
     .flex-ul {
         box-sizing: border-box;
         display: flex;
