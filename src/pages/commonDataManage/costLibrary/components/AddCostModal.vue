@@ -169,7 +169,7 @@
     }
     // 提交校验数据
     const handleBindDeviceModal = (val) => {
-        console.log('滚波',val);
+        console.log('滚波',val, addCostForm.value);
         
         if (val) {
             addCostFormRef.value

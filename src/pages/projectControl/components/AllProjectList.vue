@@ -1,5 +1,8 @@
 <template>
     <div class="user-list">
+        <div class="loading-template" v-if="loadingTemplate">
+            <a-spin size="large" />
+        </div>
         <project-list-search-bar
             :componentType="'wind'"
             ref="projectListRef"
@@ -279,7 +282,7 @@
                 <a-spin tip="文件替换中，请稍等..." />
             </div>
         </a-modal> -->
-        <down-resource-management
+        <!-- <down-resource-management
             v-if="visibleDownloadModal"
             v-model:visibleDownloadModal="visibleDownloadModal"
             :downloadModalList="downloadModalList"
@@ -287,7 +290,16 @@
             @customRequest="customRequest"
             @replaceAllFileFn="replaceAllFileFn"
         >
-        </down-resource-management>
+        </down-resource-management> -->
+        <ResourceManage
+            v-if="visibleDownloadModal"
+            v-model:visibleDownloadModal="visibleDownloadModal"
+            :downloadModalList="downloadModalList"
+            :isReplaceFinally="isReplaceFinally"
+            :currentData="currentSelectData"
+            @customRequest="customRequest"
+            @replaceAllFileFn="replaceAllFileFn"
+        ></ResourceManage>
         <!-- AI找风资源调整 -->
         <adjust-data-modal
             :adjustModalType="adjustModalType"
@@ -330,14 +342,16 @@
         replaceReportFileAgain,
     } from '@/api/modules/projectManage';
     import AdjustDataModal from './AdjustDataModal.vue';
-    import {FILE_MAP_TYPE} from '../projectList.js'
+    import { FILE_MAP_TYPE } from '../projectList.js';
     import DownResourceManagement from './DownResourceManagement.vue';
+    import ResourceManage from './ResourceManage.vue';
     const props = defineProps({
         activeKey: {
             type: Number,
             default: 1,
         },
     });
+    const loadingTemplate = ref(false);
     const loading = ref(false);
     const router = useRouter();
     const projectListRef = ref();
@@ -538,7 +552,7 @@
                 return result;
             }
         }
-        if (item.fileClassify == 4) {        
+        if (item.fileClassify == 4) {
             if (item.fileName == '财务评价xlsx') {
                 result = arr[item.fileClassify]['财务评价xlsx'];
                 return result;
@@ -548,13 +562,15 @@
             }
         }
 
-        result = arr[item.fileClassify]?arr[item.fileClassify]:[];
-        return result
+        result = arr[item.fileClassify] ? arr[item.fileClassify] : [];
+        return result;
     };
     const downloadReportEvent = (val) => {
+        loadingTemplate.value = true;
         downloadReportFile(val.id).then((res) => {
             // downloadReportFile(158).then((res) => {
             if (res.code == 200 && res.data.length) {
+                loadingTemplate.value = false;
                 visibleDownloadModal.value = true;
                 downloadModalList.value = formatReportFiles(res.data);
             } else {
@@ -740,6 +756,19 @@
 </script>
 <style scoped lang="scss">
     .user-list {
+        position: relative;
+        .loading-template {
+            position: absolute;
+            top: -60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9;
+            background: rgba($color: #ffffff, $alpha: 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         // padding: 0px 0px 48px 0 !important;
         .status-tag {
             // min-width: 52px;

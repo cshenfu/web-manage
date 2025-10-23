@@ -1,9 +1,10 @@
 <template>
     <div>
-        <a-modal ref="modalRef" v-model:open="open" width="950px" :footer="null">
+        <p class="desc-message">说明：系统会使用已替换文件重新生成报告</p>
+        <!-- <a-modal ref="modalRef" v-model:open="open" width="950px" :footer="null">
             <template #title>
                 <div ref="modalTitleRef" style="width: 100%">资源下载</div>
-            </template>
+            </template> -->
             <div class="down-content" :style="{'--width':isWidth}">
                 <ul class="flex-ul flex-ul-title">
                     <li>文件类型</li>
@@ -42,27 +43,21 @@
                 </div>
             </div>
             <div class="footer-content">
-                <a-button type="primary" class="footer-btn" @click="replaceAllFile">重新生成报告
-                </a-button>
-                <p class="memo-tip">说明：系统会使用已替换文件重新生成报告</p>     
+                     
             </div>
            
-        </a-modal>
+        <!-- </a-modal> -->
     </div>
 </template>
 
 <script setup>
     import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
-    import { useRoute, useRouter } from 'vue-router';
     import { message, Result, Upload } from 'ant-design-vue';
     import {
         checkPdfEncryption,
         checkDocxEncryption,
         isExcelEncrypted,
     } from '@/utils/checkFileIsEncryption';
-    const theme = ref({
-        color: 'red',
-    })
     const props = defineProps({
         visibleDownloadModal: {
             type: Boolean,
@@ -134,21 +129,20 @@
     }
     //判断是否出现滚动条
     const hasScrollbar = (element) => element.scrollHeight > element.clientHeight;
-    let isWidth = ref('180px' )
-    onBeforeMount(() => {
-
-    });
+    let isWidth = ref('180px')
     onMounted(() => {
         const myElement = document.getElementById('flex-ul-content');
         hasScrollbar(myElement)? isWidth.value = "186px" : isWidth.value = "180px"
     });
 </script>
 <style scoped lang="scss">
+@import './resourceManageComponents/resourceManage.scss';
     .flex-ul {
         box-sizing: border-box;
         display: flex;
         padding-left: 10px;
         border: 1px solid #ddd;
+        font-size: 12px;
         li {
             flex: 1;
             &:nth-child(1) {
@@ -187,7 +181,7 @@
     .flex-ul-content {
         width: 100%;
         overflow: auto;
-        max-height: calc(100vh - 300px);
+        max-height: calc(100vh - 400px);
         .flex-ul {
             display: flex;
             padding-left: 10px;
@@ -229,6 +223,7 @@
 
                 .repalce-btn {
                     margin-left: 10px;
+                    font-size: 12px;
                 }
                 .replace-status{
                     color: #ccc;
@@ -251,7 +246,6 @@
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        margin-top: 20px;
         .memo-tip {
             font-size: 12px;
             font-family: PingFangSC, PingFang SC;
