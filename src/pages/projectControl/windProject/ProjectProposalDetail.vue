@@ -52,7 +52,7 @@
                             </a-col>
                         </a-row>
                         <a-row>
-                            <a-col :span="24">
+                            <a-col :span="8">
                                 <span>场区地形</span>
                                 <p>--</p>
                                 <!-- <p>山地</p> -->
@@ -68,6 +68,15 @@
                                         ></a-image>
                                     </div>
                                 </div>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>风机机型</span>
+                                <p> {{ formatDeviceCodes( projectBaseInfo.preferDeviceCodes ) }}</p>
+                            </a-col>
+                            <a-col :span="8">
+                                <span>轮毂高度</span>
+                                <p v-if="projectBaseInfo.preferHubHeight">{{ projectBaseInfo.hubType ? '倾向' : '指定' }} {{ projectBaseInfo.preferHubHeight + 'm' }}</p>
+                                <p v-else>--</p>
                             </a-col>
                             <a-col :span="24">
                                 <span>场区坐标</span>
@@ -316,6 +325,8 @@
         devicePoints: '', // 风机设备点位
         boosterStationLocations: '', // 升压站点位坐标
         itemTypeStr: '', //项目类型
+        hubType: 0, // 0倾向 1指定
+        preferHubHeight: '', // 倾向轮毂高度
     });
     // 项目建设条件
     const projectBuildCondition = ref({
@@ -339,6 +350,15 @@
         const index = dataSource.value.findIndex((ele) => ele.dataIndex == dataIndex);
         return index;
     };
+    // 风机机型格式化处理
+    const formatDeviceCodes = (deviceCodes) => {
+        if (!deviceCodes) {
+            return '--';
+        } else {
+            const codesInfo = deviceCodes.split(',');
+            return codesInfo.length == 3 ? `${codesInfo[2] == 1 ? '平台机型库': '用户机型库'}： ${codesInfo[0]} ${codesInfo[1]}MW` : deviceCodes;
+        }
+    }
     const getDetailInfo = () => {
         getProjectDetail(route.query.id).then((res) => {
             // console.log(res);
