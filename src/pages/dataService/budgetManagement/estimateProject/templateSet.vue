@@ -22,6 +22,7 @@
                 :defaultExpandAllRows="defaultExpandAllRows"
                 :pagination="false"
                 :scroll="{ x: 800, y: 670 }"
+                :rowKey="'id'"
                 :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)"
             >
                 <template #title>
@@ -240,6 +241,7 @@
     import { treeDataOperator } from '@/utils/handleTreeNodeData';
     import addPriceVue from './addPrice.vue';
     import replacePrice from './replacePrice.vue';
+    import {getConstructionServiceTree} from '@/api/modules/sourceData/estimateProject.js';
     import {
         CONSTRUCTION_AUXILIARY_WORKS,
         EQUIPMENT_AND_INSTALLATION_WORKS,
@@ -248,7 +250,7 @@
     const route = useRoute();
     const router = useRouter();
     const addPriceVisible = ref(false);
-    const replacePriceVisible = ref(true);
+    const replacePriceVisible = ref(false);
     const visible = ref(false);
     const defaultExpandAllRows = ref(true);
     const addPriceRef = ref(null);
@@ -548,9 +550,11 @@
     const leftActive = ref(1);
     // 左侧菜单选择
     const changeMenu = (val) => {
+        console.log(val);
         leftActive.value = val.value;
         visible.value = false;
     };
+    const tableHeadData = ref([]);
     // 右侧表格数据
     const tableData = ref([
         {
@@ -774,9 +778,25 @@
     const saveTemplate = () => {
         checkDataValidate();
     };
-    onBeforeMount(() => {});
+    const onInitTableData = async () => {
+        const res = await getConstructionServiceTree(route.query.id)
+        if (res.code == 200) {
+            console.log(res);
+            tableData.value = res.data || [];
+            if (tableData.value.length) {
+                tableHeadData.value = tableData.value[0];
+            }
+            addSerialNumbers(tableData.value);
+        }
+    }
+    onBeforeMount(() => {
+        leftActive.value = 1;
+        if (route.query.id) {
+            onInitTableData(); // 获取施工辅助树数据
+        }
+    });
     onMounted(() => {
-        addSerialNumbers(tableData.value);
+        
     });
 </script>
 <style scoped lang="scss">

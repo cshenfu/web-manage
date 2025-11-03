@@ -66,7 +66,7 @@ export function importBasePrice(params) {
 }
 // 查询基础单价分类树
 export function getBasicUnitPriceTree (quotaCatalogId) {
-    return publicService.get(`/admin-api/basic/basic-unit-price/getBasicUnitPriceTree/${quotaCatalogId}`)
+    return publicService.get(`/admin-api/basic/basic-unit-price/getBasicUnitPriceTree/${quotaCatalogId?quotaCatalogId:1}`)
 }
 // 查询基础单价列表
 export function getBasicUnitPriceDetail (quotaCatalogId,unitPriceCode) {
@@ -107,4 +107,22 @@ export function deleteUnitPrice(id){
 // 查询基础单价分类树
 export function getBasicPriceCategoryTree (quotaCatalogId,itemTypeCode) {
     return publicService.get(`/admin-api/basic/basic-unit-price/getBasicUnitPriceTree/${quotaCatalogId}/${itemTypeCode}`)
+}
+
+// 查询全国材料单价
+export function getNationalMaterialPriceList(params) { 
+    return publicService.post('/admin-api/basic/nationalUnitMaterialPrice/getList', params);
+}
+
+// 取费管理分页列表
+export function getTakeFeeList(params) { 
+    return publicService.post('/admin-api/basic/feeManage/list/page', params);
+}
+// 获取取费管理下的所有数据
+export function getTakeFeeItemAllList(feeManageId) { 
+    return publicService.get(`/admin-api/basic/feeData/list/${feeManageId}`);
+}
+// 获取取费下详情树结构数据
+export function getTakeFeeDetailTree(feeDataId) { 
+    return publicService.get(`/admin-api/basic/feeDetail/list/tree/${feeDataId}`);
 }
