@@ -110,7 +110,7 @@ export function getBasicPriceCategoryTree (quotaCatalogId,itemTypeCode) {
 }
 
 // 查询全国材料单价
-export function getNationalMaterialPriceList(params) { 
+export function getNationalMaterialPriceList(params) {
     return publicService.post('/admin-api/basic/nationalUnitMaterialPrice/getList', params);
 }
 

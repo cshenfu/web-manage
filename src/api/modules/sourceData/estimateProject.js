@@ -23,3 +23,33 @@ export async function getConstructionServiceTree(estimateTemplateId) {
 export async function saveConstructionServiceTree(data) {
     return await publicService.post(`/admin-api/basic/constructionAuxiliary/saveConstructionAuxiliaryTree`, data);
 }
+// 设备及安装树结构数据
+export async function getDeviceInstallTree(estimateTemplateId) {
+    return await publicService.get(`/admin-api/basic/equipmentInstall/getEquipmentInstallTree/${estimateTemplateId}`);
+}
+// 保存设备及安装树结构数据
+export async function saveDeviceInstallTree(data) {
+    return await publicService.post(`/admin-api/basic/equipmentInstall/saveEquipmentInstallTree`, data);
+}
+// 建筑工程树结构数据
+export async function getConstructionTree(estimateTemplateId) {
+    return await publicService.get(`/admin-api/basic/buildEngineer/getBuildEngineerTree/${estimateTemplateId}`);
+}
+// 保存建筑工程树结构数据
+export async function saveConstructionTree(data) {
+    return await publicService.post(`/admin-api/basic/buildEngineer/saveBuildEngineerTree`, data);
+}
+// 其他费用树结构数据
+export async function getOtherCostTree(estimateTemplateId) {
+    return await publicService.get(`/admin-api/basic/otherFee/getOtherFeeTree/${estimateTemplateId}`);
+}
+// 保存其他费用树结构数据
+export async function saveOtherCostTree(data) {
+    return await publicService.post(`/admin-api/basic/otherFee/saveOtherFeeTree`, data);
+}
+
+
+// 添加定额时候查询是否存在替换项
+export async function getReplaceItem(quotaCatalogId, quotaCode) {
+    return await publicService.get(`/admin-api/basic/quota-price/getQuotaSwapPriceByQuotaCode/${quotaCatalogId}/${quotaCode}`);
+}

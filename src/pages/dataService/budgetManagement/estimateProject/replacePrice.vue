@@ -7,7 +7,8 @@
         </ul>
         <div>
             <a-table
-                :rowKey="'id'"
+                v-if="replacePriceList.length"
+                :rowKey="replacePriceList[activeIndex]['unitPriceFirstCategory'] == 'P0005' ? 'quotaCode' : 'unitPriceCode'"
                 :customRow="customRow"
                 :scroll="{ y: 550 }"
                 :row-selection="{
@@ -16,12 +17,12 @@
                     onSelect: onSelectChange,
                 }"
                 :pagination="false"
-                :columns="QUOTA_DETAIL_CLOUMN"
+                :columns="replacePriceList[activeIndex]['unitPriceFirstCategory'] == 'P0002' ?  QUOTA_DETAIL_CLOUMN_P0002 : QUOTA_DETAIL_CLOUMN_P0005"
                 :data-source="replacePriceList[activeIndex]['data']"
             >
             <template #bodyCell="{ column, text, record }">
-                <template v-if="column.dataIndex === 'quotaCode'">
-                    <div style="padding: 8px 0;">{{ record[column.dataIndex] }}</div>
+                <template v-if="column.dataIndex === 'unit'">
+                    <div style="padding: 12px 0;">{{ record[column.dataIndex] }}</div>
                 </template>
             </template>
             </a-table>
@@ -58,7 +59,19 @@
 }
 </style>
 <script setup>
-    import { ref } from 'vue';
+    import { ref, watch } from 'vue';
+    import { getQuotaList, getBasePriceList } from '@/api/modules/sourceData/budgetManagement.js';
+    import { useRoute} from 'vue-router';
+import { message } from 'ant-design-vue';
+    const route = useRoute();
+    const props = defineProps({
+        resourceData: {
+            type: Object,
+            default: () => {
+                return null;
+            },
+        },
+    });
     const activeIndex = ref(0);
     const customRow = (record) => {
         return {
@@ -70,7 +83,7 @@
     const changeMenu = (item, index) => {
         activeIndex.value = index;
     };
-    const QUOTA_DETAIL_CLOUMN = [
+    const QUOTA_DETAIL_CLOUMN_P0005 = [
         {
             title: '编号',
             dataIndex: 'quotaCode',
@@ -92,44 +105,158 @@
             width: 120,
         },
     ];
+    const QUOTA_DETAIL_CLOUMN_P0002 = [
+        {
+            title: '编号',
+            dataIndex: 'unitPriceCode',
+            width: 80,
+        },
+        {
+            title: '名称',
+            dataIndex: 'unitPriceName',
+            width: 120,
+        },
+        {
+            title: '型号',
+            dataIndex: 'model',
+            width: 120,
+        },
+        {
+            title: '计量单位',
+            dataIndex: 'unit',
+            width: 120,
+        },
+    ];
     // 选中数据ID集合
-    const replacePriceList = ref([
-        {
-            id: 1,
-            label: '选择混凝土',
-            data: [{
-                id: 1,
-                quotaCode: 'xs1241',
-                quotaName: '细砂',
-                model: '1.5-2.0',
-                unit: 'm³',
-            }, {
-                id: 2,
-                quotaCode: 'xs1242',
-                quotaName: '细砂',
-                model: '1.5-2.0',
-                unit: 'm³',
-            }, {
-                id: 3,
-                quotaCode: 'xs1243',
-                quotaName: '细砂',
-                model: '1.5-2.0',
-                unit: 'm³',
-            }],
-            selectedRowKeys: [],
-            selectedRowData: [],
-        },
-        {
-            id: 2,
-            label: '选择水泥砂浆',
-            data: [],
-            selectedRowKeys: [],
-            selectedRowData: [],
-        },
-    ]);
+    // const replacePriceList = ref([
+    //     {
+    //         id: 1,
+    //         label: '选择混凝土',
+    //         data: [{
+    //             id: 1,
+    //             quotaCode: 'xs1241',
+    //             quotaName: '细砂',
+    //             model: '1.5-2.0',
+    //             unit: 'm³',
+    //         }, {
+    //             id: 2,
+    //             quotaCode: 'xs1242',
+    //             quotaName: '细砂',
+    //             model: '1.5-2.0',
+    //             unit: 'm³',
+    //         }, {
+    //             id: 3,
+    //             quotaCode: 'xs1243',
+    //             quotaName: '细砂',
+    //             model: '1.5-2.0',
+    //             unit: 'm³',
+    //         }],
+    //         selectedRowKeys: [],
+    //         selectedRowData: [],
+    //     },
+    //     {
+    //         id: 2,
+    //         label: '选择水泥砂浆',
+    //         data: [],
+    //         selectedRowKeys: [],
+    //         selectedRowData: [],
+    //     },
+    // ]);
+    const replacePriceList = ref([]);
     const onSelectChange = (record) => {
         console.log(record);
-        replacePriceList.value[activeIndex.value]['selectedRowKeys'] = [record.id];
+        replacePriceList.value[activeIndex.value]['selectedRowKeys'] = [record.unitPriceCode || record.quotaCode];
         replacePriceList.value[activeIndex.value]['selectedRowData'] = [record];
     };
+    // 格式化处理
+    const formatResourceData = async() => {
+        replacePriceList.value = [];
+        // {
+        //     id: 2,
+        //     label: '选择水泥砂浆',
+        //     data: [],
+        //     selectedRowKeys: [],
+        //     selectedRowData: [],
+        // }
+        console.log(props.resourceData);
+        if (props.resourceData.quotaPriceList && props.resourceData.quotaPriceList.length) {
+            for (let i = 0; i < props.resourceData.quotaPriceList.length; i++) { 
+                const ele = props.resourceData.quotaPriceList[i];
+                
+                let res = null;
+                if (ele.unitPriceFirstCategory == 'P0005') {
+                    // 机械 固定P0005 （含混凝土拌制、混凝土运输需要调表70，含有石渣运输需要调表59）
+                    let itemTypeCode = 'AB0070';
+                    if (ele.unitPriceName.indexOf('混凝土拌制') > -1 || ele.unitPriceName.indexOf('混凝土运输') > -1) {
+                        itemTypeCode = 'AB0070';
+                    } else if (ele.unitPriceName.indexOf('石渣运输') > -1) {
+                        itemTypeCode = 'AB0059';
+                    }
+                    res = await getQuotaList({
+                        itemTypeCode: itemTypeCode,
+                        quotaCatalogId: route.query.id,
+                        quotaName: '',
+                        quotaCode: ''
+                    });
+                } else if (ele.unitPriceFirstCategory == 'P0002') {
+                    // 材料 固定P0002 （使用单价库-砼配合比）
+                    res = await getBasePriceList({
+                        itemTypeCode: 'P0004',
+                        quotaCatalogId: route.query.id,
+                        quotaName: '',
+                        quotaCode: '',
+                    })
+                }
+                replacePriceList.value.push({
+                    label: ele.unitPriceName,
+                    data: res.data || [],
+                    selectedRowKeys: [],
+                    selectedRowData: [],
+                    unitPriceFirstCategory: ele.unitPriceFirstCategory
+                })
+            }
+        }
+        if (props.resourceData.priceMap && Object.keys(props.resourceData.priceMap).length) {
+            for (const key in props.resourceData.priceMap) {
+                if (Object.hasOwnProperty.call(props.resourceData.priceMap, key)) {
+                    replacePriceList.value.push({
+                        label: key,
+                        data: props.resourceData.priceMap[key],
+                        selectedRowKeys: [],
+                        selectedRowData: [],
+                        unitPriceFirstCategory: 'P0002'
+                    })
+                }
+            }
+        }
+
+        console.log('所有处理完的数据：', replacePriceList.value);
+    }
+    const getSelectionData = () => {
+        // 先验证数据是否选择替换
+        console.log('替换处理完的数据', replacePriceList.value);
+        let key = true;
+        let keyLabel = '';
+        replacePriceList.value.length && replacePriceList.value.forEach((item, index) => { 
+            if (!item.selectedRowData.length) {
+                key = false;
+                keyLabel = item.label;
+            }
+        })
+        if (!key) {
+            message.error(`请选择${keyLabel}的替换数据！`);
+            return null;
+        } else {
+            return replacePriceList.value
+        }
+    }
+    watch(() => props.resourceData, () => {
+        props.resourceData && formatResourceData();
+    }, {
+        deep: true,
+        immediate: true
+    });
+    defineExpose({
+        getSelectionData
+    })
 </script>

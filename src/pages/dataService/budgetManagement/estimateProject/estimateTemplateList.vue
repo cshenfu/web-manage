@@ -138,6 +138,7 @@
             path: '/estimateProject/set',
             query: {
                 id: record.id,
+                quotaCatalogId: record.quotaCatalogId,
             },
         });
         console.log(record);
