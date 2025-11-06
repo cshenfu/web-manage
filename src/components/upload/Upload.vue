@@ -53,6 +53,7 @@
                             <div
                                 @mouseover="showDelteBtn(index)"
                                 @mouseleave="hideDelteBtn()"
+                                @click="downLoadFile(item)"
                                 class="up-load-file-title"
                             >
                                 {{ item.fileName || item.name }}
@@ -288,6 +289,12 @@
         })
         console.log(fileList.value);
     };
+    const downLoadFile = (item) => {
+        console.log(item);
+        if(item.filePath && item.filePath.includes('https')) {
+            window.open(item.filePath);
+        } 
+    }
     defineExpose({
         deleteItem,
         updateFileData,
