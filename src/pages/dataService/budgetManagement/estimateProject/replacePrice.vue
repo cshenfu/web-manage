@@ -1,14 +1,18 @@
 <template>
     <div class="replace-price-flex">
         <ul class="replace-price-list">
-            <li @click="changeMenu(item, itemIndex)" v-for="(item, itemIndex) in replacePriceList" :class="itemIndex == activeIndex ? 'active' : ''">
+            <li
+                @click="changeMenu(item, itemIndex)"
+                v-for="(item, itemIndex) in replacePriceList"
+                :class="itemIndex == activeIndex ? 'active' : ''"
+            >
                 {{ item.label }}
             </li>
         </ul>
         <div>
             <a-table
                 v-if="replacePriceList.length"
-                :rowKey="replacePriceList[activeIndex]['unitPriceFirstCategory'] == 'P0005' ? 'quotaCode' : 'unitPriceCode'"
+                :rowKey="replacePriceList[activeIndex]['rowKey']"
                 :customRow="customRow"
                 :scroll="{ y: 550 }"
                 :row-selection="{
@@ -17,52 +21,70 @@
                     onSelect: onSelectChange,
                 }"
                 :pagination="false"
-                :columns="replacePriceList[activeIndex]['unitPriceFirstCategory'] == 'P0002' ?  QUOTA_DETAIL_CLOUMN_P0002 : QUOTA_DETAIL_CLOUMN_P0005"
+                :columns="
+                    replacePriceList[activeIndex]['unitPriceFirstCategory'] == 'P0002'
+                        ? PRICE_CLOUMN
+                        : QUOTA_CLOUMN
+                "
                 :data-source="replacePriceList[activeIndex]['data']"
             >
-            <template #bodyCell="{ column, text, record }">
-                <template v-if="column.dataIndex === 'unit'">
-                    <div style="padding: 12px 0;">{{ record[column.dataIndex] }}</div>
+                <template #bodyCell="{ column, text, record }">
+                    <template v-if="column.dataIndex === 'unit'">
+                        <div style="padding: 12px 0">{{ record[column.dataIndex] }}</div>
+                    </template>
+                    <template
+                        v-if="
+                            column.dataIndex === 'quotaCode' || column.dataIndex === 'unitPriceCode'
+                        "
+                    >
+                        <div>{{ record['quotaCode'] || record['unitPriceCode'] }}</div>
+                    </template>
+                    <template
+                        v-if="
+                            column.dataIndex === 'quotaName' || column.dataIndex === 'unitPriceName'
+                        "
+                    >
+                        <div>{{ record['quotaName'] || record['unitPriceName'] }}</div>
+                    </template>
                 </template>
-            </template>
             </a-table>
         </div>
     </div>
 </template>
 <style scoped lang="scss">
-.replace-price-flex {
-    margin: 16px 0;
-    display: flex;
-    .replace-price-list {
-        flex: none;
-        width: 160px;
-        padding: 12px 16px;
-        background: #f2f7f7;
-        margin-right: 24px;
-        li {
-            margin-bottom: 16px;
-            cursor: pointer;
-            &.active {
-                color: #036b64;
-                font-weight: 500;
+    .replace-price-flex {
+        margin: 16px 0;
+        display: flex;
+        .replace-price-list {
+            flex: none;
+            width: 160px;
+            padding: 12px 16px;
+            background: #f2f7f7;
+            margin-right: 24px;
+            li {
+                margin-bottom: 16px;
+                cursor: pointer;
+                &.active {
+                    color: #036b64;
+                    font-weight: 500;
+                }
             }
         }
+        > div {
+            flex: 1;
+        }
+        :deep(.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td) {
+            background: #e5f0ef;
+            color: #036b64;
+            font-weight: 500;
+        }
     }
-    >div {
-        flex: 1;
-    }
-    :deep(.ant-table-wrapper .ant-table-tbody >tr.ant-table-row-selected >td) {
-        background: #e5f0ef;
-        color: #036b64;
-        font-weight: 500;
-    }
-}
 </style>
 <script setup>
     import { ref, watch } from 'vue';
     import { getQuotaList, getBasePriceList } from '@/api/modules/sourceData/budgetManagement.js';
-    import { useRoute} from 'vue-router';
-import { message } from 'ant-design-vue';
+    import { useRoute } from 'vue-router';
+    import { message } from 'ant-design-vue';
     const route = useRoute();
     const props = defineProps({
         resourceData: {
@@ -76,14 +98,14 @@ import { message } from 'ant-design-vue';
     const customRow = (record) => {
         return {
             onClick: () => {
-                onSelectChange(record)
+                onSelectChange(record);
             },
         };
     };
     const changeMenu = (item, index) => {
         activeIndex.value = index;
     };
-    const QUOTA_DETAIL_CLOUMN_P0005 = [
+    const QUOTA_CLOUMN = [
         {
             title: '编号',
             dataIndex: 'quotaCode',
@@ -105,7 +127,7 @@ import { message } from 'ant-design-vue';
             width: 120,
         },
     ];
-    const QUOTA_DETAIL_CLOUMN_P0002 = [
+    const PRICE_CLOUMN = [
         {
             title: '编号',
             dataIndex: 'unitPriceCode',
@@ -163,31 +185,31 @@ import { message } from 'ant-design-vue';
     //     },
     // ]);
     const replacePriceList = ref([]);
+    const delPriceList = ref([]);
+    const addQuotaList = ref([]);
     const onSelectChange = (record) => {
         console.log(record);
-        replacePriceList.value[activeIndex.value]['selectedRowKeys'] = [record.unitPriceCode || record.quotaCode];
+        replacePriceList.value[activeIndex.value]['selectedRowKeys'] = [
+            record.unitPriceCode || record.quotaCode,
+        ];
         replacePriceList.value[activeIndex.value]['selectedRowData'] = [record];
+        console.log(replacePriceList.value);
     };
     // 格式化处理
-    const formatResourceData = async() => {
-        replacePriceList.value = [];
-        // {
-        //     id: 2,
-        //     label: '选择水泥砂浆',
-        //     data: [],
-        //     selectedRowKeys: [],
-        //     selectedRowData: [],
-        // }
+    const formatResourceData = async () => {
         console.log(props.resourceData);
         if (props.resourceData.quotaPriceList && props.resourceData.quotaPriceList.length) {
-            for (let i = 0; i < props.resourceData.quotaPriceList.length; i++) { 
+            for (let i = 0; i < props.resourceData.quotaPriceList.length; i++) {
                 const ele = props.resourceData.quotaPriceList[i];
-                
+
                 let res = null;
                 if (ele.unitPriceFirstCategory == 'P0005') {
                     // 机械 固定P0005 （含混凝土拌制、混凝土运输需要调表70，含有石渣运输需要调表59）
                     let itemTypeCode = 'AB0070';
-                    if (ele.unitPriceName.indexOf('混凝土拌制') > -1 || ele.unitPriceName.indexOf('混凝土运输') > -1) {
+                    if (
+                        ele.unitPriceName.indexOf('混凝土拌制') > -1 ||
+                        ele.unitPriceName.indexOf('混凝土运输') > -1
+                    ) {
                         itemTypeCode = 'AB0070';
                     } else if (ele.unitPriceName.indexOf('石渣运输') > -1) {
                         itemTypeCode = 'AB0059';
@@ -196,7 +218,7 @@ import { message } from 'ant-design-vue';
                         itemTypeCode: itemTypeCode,
                         quotaCatalogId: route.query.id,
                         quotaName: '',
-                        quotaCode: ''
+                        quotaCode: '',
                     });
                 } else if (ele.unitPriceFirstCategory == 'P0002') {
                     // 材料 固定P0002 （使用单价库-砼配合比）
@@ -205,15 +227,18 @@ import { message } from 'ant-design-vue';
                         quotaCatalogId: route.query.id,
                         quotaName: '',
                         quotaCode: '',
-                    })
+                    });
                 }
                 replacePriceList.value.push({
                     label: ele.unitPriceName,
+                    oldUnitPriceCode: ele.unitPriceCode,
                     data: res.data || [],
                     selectedRowKeys: [],
                     selectedRowData: [],
-                    unitPriceFirstCategory: ele.unitPriceFirstCategory
-                })
+                    unitPriceFirstCategory: ele.unitPriceFirstCategory,
+                    rowKey: !res.data[0]['unitPriceCode'] ? 'quotaCode' : 'unitPriceCode',
+                    isNeedAddQuota: ele.unitPriceFirstCategory == 'P0005',
+                });
             }
         }
         if (props.resourceData.priceMap && Object.keys(props.resourceData.priceMap).length) {
@@ -222,41 +247,57 @@ import { message } from 'ant-design-vue';
                     replacePriceList.value.push({
                         label: key,
                         data: props.resourceData.priceMap[key],
+                        oldUnitPriceCode: null,
                         selectedRowKeys: [],
                         selectedRowData: [],
-                        unitPriceFirstCategory: 'P0002'
-                    })
+                        unitPriceFirstCategory:
+                            props.resourceData.priceMap[key][0]['unitPriceFirstCategory'],
+                        rowKey: !props.resourceData.priceMap[key][0]['unitPriceCode']
+                            ? 'quotaCode'
+                            : 'unitPriceCode',
+                        isNeedDelete: true,
+                    });
                 }
             }
         }
 
         console.log('所有处理完的数据：', replacePriceList.value);
-    }
+    };
     const getSelectionData = () => {
         // 先验证数据是否选择替换
         console.log('替换处理完的数据', replacePriceList.value);
         let key = true;
         let keyLabel = '';
-        replacePriceList.value.length && replacePriceList.value.forEach((item, index) => { 
-            if (!item.selectedRowData.length) {
-                key = false;
-                keyLabel = item.label;
-            }
-        })
+        replacePriceList.value.length &&
+            replacePriceList.value.forEach((item, index) => {
+                if (!item.selectedRowData.length) {
+                    key = false;
+                    keyLabel = item.label;
+                }
+            });
         if (!key) {
             message.error(`请选择${keyLabel}的替换数据！`);
             return null;
         } else {
-            return replacePriceList.value
+            return replacePriceList.value;
         }
-    }
-    watch(() => props.resourceData, () => {
-        props.resourceData && formatResourceData();
-    }, {
-        deep: true,
-        immediate: true
-    });
+    };
+    watch(
+        () => props.resourceData,
+        () => {
+            activeIndex.value = 0;
+            replacePriceList.value = [];
+            delPriceList.value = [];
+            addQuotaList.value = [];
+            props.resourceData && formatResourceData();
+        },
+        {
+            deep: true,
+            immediate: true,
+        },
+    );
     defineExpose({
-        getSelectionData
-    })
+        replacePriceList,
+        getSelectionData,
+    });
 </script>

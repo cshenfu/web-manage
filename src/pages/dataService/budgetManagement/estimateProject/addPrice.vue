@@ -27,12 +27,12 @@
             <div class="loading-template" v-if="tableLoading">
                 <a-spin />
             </div>
-            <budget-list-search-bar
+            <add-budget-list-search-bar
                 ref="budgetSearchRef"
                 @handleSearch="handleSearch"
                 @resetSearch="resetSearch"
             >
-            </budget-list-search-bar>
+            </add-budget-list-search-bar>
             <a-table
                 :rowKey="'id'"
                 :customRow="customRow"
@@ -70,7 +70,7 @@
         updateQuota,
         getQuotaCoefficient,
     } from '@/api/modules/sourceData/budgetManagement';
-    import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
+    import AddBudgetListSearchBar from '../components/AddBudgetListSearchBar.vue';
     import TreeList from '../components/TreeList.vue';
     import { message } from 'ant-design-vue';
     import { useRoute } from 'vue-router';

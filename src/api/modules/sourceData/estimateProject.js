@@ -53,3 +53,7 @@ export async function saveOtherCostTree(data) {
 export async function getReplaceItem(quotaCatalogId, quotaCode) {
     return await publicService.get(`/admin-api/basic/quota-price/getQuotaSwapPriceByQuotaCode/${quotaCatalogId}/${quotaCode}`);
 }
+// 根据定额编码查询所有的单价
+export async function getQuotaPriceByCode(quotaCatalogId, quotaCode) {
+    return await publicService.get(`/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/${quotaCatalogId}/${quotaCode}`);
+}
