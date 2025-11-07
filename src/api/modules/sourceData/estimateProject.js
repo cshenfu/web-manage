@@ -57,3 +57,7 @@ export async function getReplaceItem(quotaCatalogId, quotaCode) {
 export async function getQuotaPriceByCode(quotaCatalogId, quotaCode) {
     return await publicService.get(`/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/${quotaCatalogId}/${quotaCode}`);
 }
+// 根据费用id和定额code查询单个定额的单价
+export async function getQuotaPriceByQuotaCode(quotaCatalogId,estimateItemId,itemType, quotaCode) {
+    return await publicService.get(`/admin-api/basic/quota-price/getEstimatePriceByEstimateItemId/${quotaCatalogId}/${estimateItemId}/${itemType}/${quotaCode}`);
+}
