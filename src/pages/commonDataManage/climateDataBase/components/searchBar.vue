@@ -27,7 +27,7 @@
     </div>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch" class="climate-search">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <a-radio-group v-model:value="searchKey.modeType" button-style="solid" @change="changeMode"
+            <!-- <a-radio-group v-model:value="searchKey.modeType" button-style="solid" @change="changeMode"
                 class="type-active search-item-box">
                 <a-radio-button value="a">
                     <div class="mode-list">
@@ -41,7 +41,7 @@
                             class="mode-icon"></iconpark-icon><span>列表模式</span>
                     </div>
                 </a-radio-button>
-            </a-radio-group>
+            </a-radio-group> -->
             <select-search :allowClear="true" class="search-item-box" placeholder="省市区"
                 v-model:selectValue="searchKey.areaLevel" :options="rangeTypeOptions"
                 @changeAreaData="changeAreaData"></select-search>

@@ -84,11 +84,10 @@
                                         >
                                             <span class="warning-item">删除</span>
                                         </a-menu-item>
-                                        <template v-if="leftActive !== 4">
+                                        <template v-if="leftActive !== 4 && !record.children">
                                             <a-menu-divider />
                                             <a-menu-item
                                                 key="addPrice"
-                                                v-if="leftActive !== 4"
                                                 @click="handleAddPrice(record, index)"
                                             >
                                                 <span>添加定额</span>
@@ -96,7 +95,6 @@
                                             <a-menu-item
                                                 key="delPrice"
                                                 style="color: red"
-                                                v-if="leftActive !== 4"
                                                 @click="handleDelPrice(record, index)"
                                             >
                                                 <span class="warning-item">删除定额</span>
@@ -134,10 +132,17 @@
                                 ></a-input>
                             </template>
                             <template v-else>
-                                <a-dropdown :trigger="['contextmenu']">
-                                    <div
-                                        class="serial-number"
-                                        @dblclick="dblClickEvent(record, index)"
+                                <!-- <a-dropdown
+                                    :trigger="['contextmenu']"
+                                > -->
+                                <div class="serial-number" @dblclick="dblClickEvent(record, index)">
+                                    <a-tooltip
+                                        :title="`${
+                                            record['itemQuotaReqList'] &&
+                                            record['itemQuotaReqList'].length
+                                                ? '关联定额自动计算，'
+                                                : ''
+                                        }双击可手动调整价格`"
                                     >
                                         {{
                                             record[column.dataIndex]
@@ -147,8 +152,9 @@
                                                   ? '自动计算'
                                                   : null
                                         }}
-                                    </div>
-                                    <template #overlay>
+                                    </a-tooltip>
+                                </div>
+                                <!-- <template #overlay>
                                         <a-menu>
                                             <a-menu-item key="addChild">
                                                 <span @click="handleAssociatedQuota(record, index)"
@@ -157,7 +163,7 @@
                                             </a-menu-item>
                                         </a-menu>
                                     </template>
-                                </a-dropdown>
+                                </a-dropdown> -->
                                 <!-- <div class="serial-number" @dblclick="dblClickEvent(record, index)">
                                     {{ record[column.dataIndex] }}
                                 </div>     -->
@@ -170,16 +176,18 @@
                                     Array.isArray(record.itemQuotaReqList)
                                 "
                             >
-                                <div style="cursor: pointer" @click="openPriceModal(record)">
-                                    <span v-for="(item, itemIndex) in record.itemQuotaReqList">
-                                        {{ item['quotaCode']
-                                        }}{{
-                                            itemIndex < record.itemQuotaReqList.length - 1
-                                                ? '，'
-                                                : ''
-                                        }}
+                                <a-tooltip title="点击查看关联定额详细信息" placement="top">
+                                    <span style="cursor: pointer" @click="openPriceModal(record)">
+                                        <i v-for="(item, itemIndex) in record.itemQuotaReqList">
+                                            {{ item['quotaCode']
+                                            }}{{
+                                                itemIndex < record.itemQuotaReqList.length - 1
+                                                    ? '，'
+                                                    : ''
+                                            }}
+                                        </i>
                                     </span>
-                                </div>
+                                </a-tooltip>
                             </template>
                         </template>
                         <template v-else>
@@ -259,13 +267,15 @@
             </div>
             <!-- 关联定额模块 -->
             <a-drawer
-                title="关联定额"
                 :placement="'bottom'"
                 :visible="visible"
                 :get-container="false"
                 :style="{ position: 'absolute' }"
                 @close="visible = false"
             >
+                <template #title>
+                    关联定额 <a-tooltip title="点击定额项可查看定额费用项" placement="bottom"><question-circle-outlined /></a-tooltip>
+                </template>
                 <template #extra>
                     <a-button type="primary" @click="handleAddPrice(selectedData)"
                         >添加关联定额</a-button
@@ -413,6 +423,7 @@
         getQuotaPriceByQuotaCode,
     } from '@/api/modules/sourceData/estimateProject.js';
     import { flattenTree, arrayToTree } from '@/utils/treeFormateArray.js';
+    import { QuestionCircleOutlined } from '@ant-design/icons-vue';
     const scrollHeight = ref(500);
     const route = useRoute();
     const router = useRouter();
@@ -917,6 +928,7 @@
             selectedData.value['unit'] = null;
             selectedData.value['unitPrice'] = null;
             selectedData.value['itemQuotaReqList'] = [];
+            selectedData.value['quotaSwapPriceReqList'] = [];
         }
     };
     // 给数据添加序号
@@ -1553,6 +1565,7 @@
         }
         :deep(.template-set-right .ant-table-row-expand-icon-expanded) {
             border: none;
+            background: none;
             &::after {
                 content: '';
                 background: url(@/assets/img/right-icon.png) no-repeat;
@@ -1635,6 +1648,9 @@
         border-color: #eee;
         background: rgba($color: #a8dad3, $alpha: 0.1);
     }
+    // :deep(.template-set-right .table-striped .ant-input) {
+    //     background: #fff;
+    // }
     :deep(.ant-input-number) {
         font-size: 12px;
         border-color: #eee;
@@ -1650,7 +1666,7 @@
         font-size: 12px;
     }
     :deep(.table-striped td) {
-        // background-color: #fcfcfe;
+        // background-color: rgb(229, 238, 239);
     }
     :deep(.table-selected td) {
         background-color: #eaefef;
@@ -1672,5 +1688,10 @@
             height: 100px;
             margin-bottom: 16px;
         }
+    }
+</style>
+<style>
+    .ant-tooltip {
+        font-size: 12px;
     }
 </style>

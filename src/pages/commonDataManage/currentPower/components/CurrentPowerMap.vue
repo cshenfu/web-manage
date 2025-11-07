@@ -4,7 +4,7 @@
     </div>
 </template>
 <script setup>
-import txMap from '../../../../components/txMap/txMap.vue';
+// import txMap from '../../../../components/txMap/txMap.vue';
 import { ref, onMounted, onActivated, onBeforeUnmount, onDeactivated,onBeforeMount } from 'vue';
 import mitt from '@/utils/eventBus';
 const searchKey = ref({});
