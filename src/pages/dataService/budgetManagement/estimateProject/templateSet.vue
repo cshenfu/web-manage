@@ -42,7 +42,9 @@
                         <template v-if="column.dataIndex == 'itemNumber'">
                             <a-dropdown :trigger="['contextmenu']">
                                 <div class="serial-number serial-number-line">
-                                    {{ record[column.dataIndex] }}
+                                    <a-tooltip title="右键进行相关操作">
+                                        {{ record[column.dataIndex] }}
+                                    </a-tooltip>   
                                     <template v-for="item in record['tier']">
                                         <i
                                             v-if="item !== record['tier']"
@@ -112,8 +114,7 @@
                                 !record.children
                             "
                         >
-                            <template v-if="record.isEdit">
-                                <!-- 针对安装费 -->
+                            <!-- <template v-if="record.isEdit">
                                 <template v-if="leftActive == 2">
                                     <a-input
                                         v-model:value.trim="record.installUnitFee"
@@ -122,7 +123,6 @@
                                         @blur="record.isEdit = false"
                                     ></a-input>
                                 </template>
-                                <!-- 针对单价 -->
                                 <a-input
                                     v-else
                                     v-model:value.trim="record.unitPrice"
@@ -132,9 +132,6 @@
                                 ></a-input>
                             </template>
                             <template v-else>
-                                <!-- <a-dropdown
-                                    :trigger="['contextmenu']"
-                                > -->
                                 <div class="serial-number" @dblclick="dblClickEvent(record, index)">
                                     <a-tooltip
                                         :title="`${
@@ -154,19 +151,40 @@
                                         }}
                                     </a-tooltip>
                                 </div>
-                                <!-- <template #overlay>
-                                        <a-menu>
-                                            <a-menu-item key="addChild">
-                                                <span @click="handleAssociatedQuota(record, index)"
-                                                    >关联定额自动计算</span
-                                                >
-                                            </a-menu-item>
-                                        </a-menu>
-                                    </template>
-                                </a-dropdown> -->
-                                <!-- <div class="serial-number" @dblclick="dblClickEvent(record, index)">
-                                    {{ record[column.dataIndex] }}
-                                </div>     -->
+                            </template> -->
+                            <template
+                                v-if="
+                                    record['itemQuotaReqList'] && record['itemQuotaReqList'].length
+                                "
+                            >
+                                <div class="serial-number" @dblclick="dblClickEvent(record, index)">
+                                    <a-tooltip
+                                        :title="`${
+                                            record['itemQuotaReqList'] &&
+                                            record['itemQuotaReqList'].length
+                                                ? '关联定额自动计算，'
+                                                : ''
+                                        }双击可手动调整价格`"
+                                    >
+                                        自动计算
+                                    </a-tooltip>
+                                </div>
+                            </template>
+                            <template v-else>
+                                <template v-if="leftActive == 2">
+                                    <a-input
+                                        v-model:value.trim="record.installUnitFee"
+                                        style="width: 100%"
+                                        @blur="record.isEdit = false"
+                                    ></a-input>
+                                </template>
+                                <!-- 针对单价 -->
+                                <a-input
+                                    v-else
+                                    v-model:value.trim="record.unitPrice"
+                                    style="width: 100%"
+                                    @blur="record.isEdit = false"
+                                ></a-input>
                             </template>
                         </template>
                         <template v-else-if="column.dataIndex == 'itemQuotaReqList'">
@@ -274,7 +292,10 @@
                 @close="visible = false"
             >
                 <template #title>
-                    关联定额 <a-tooltip title="点击定额项可查看定额费用项" placement="bottom"><question-circle-outlined /></a-tooltip>
+                    关联定额
+                    <a-tooltip title="点击定额项可查看定额费用项" placement="bottom"
+                        ><question-circle-outlined
+                    /></a-tooltip>
                 </template>
                 <template #extra>
                     <a-button type="primary" @click="handleAddPrice(selectedData)"
@@ -303,7 +324,7 @@
                                 <a-input-number
                                     :controls="false"
                                     :step="0.1"
-                                    style="color: #036b64"
+                                    style="color: #036b64;width: 100%"
                                     @click="
                                         (e) => {
                                             e.stopPropagation();
@@ -426,7 +447,6 @@
     import { QuestionCircleOutlined } from '@ant-design/icons-vue';
     const scrollHeight = ref(500);
     const route = useRoute();
-    const router = useRouter();
     const addPriceVisible = ref(false);
     const replacePriceVisible = ref(false);
     const visible = ref(false);
@@ -770,13 +790,13 @@
         {
             title: '定额编码',
             dataIndex: 'quotaCode',
-            width: 130,
+            width: 100,
             fixed: 'left',
         },
         {
             title: '定额名称',
             dataIndex: 'quotaName',
-            width: 180,
+            width: 200,
             fixed: 'left',
         },
         {
@@ -792,17 +812,17 @@
         {
             title: '人工系数',
             dataIndex: 'manualFactor',
-            width: 100,
+            width: 120,
         },
         {
             title: '材料系数',
             dataIndex: 'materialFactor',
-            width: 100,
+            width: 120,
         },
         {
             title: '机械系数',
             dataIndex: 'machineryFactor',
-            width: 100,
+            width: 120,
         },
         {
             title: '操作',
@@ -863,20 +883,6 @@
 
         // }
     };
-    // 关联定额计算单价
-    const computedUnitPrice = async () => {
-        console.log(selectedData.value);
-        let unitPrice = 0;
-        const quotaReqList = selectedData.value.itemQuotaReqList;
-        for (let i = 0; i < quotaReqList.length; i++) {
-            const item = quotaReqList[i];
-            const res = await getQuotaPriceByCode(item.quotaCatalogId, item.quotaCode);
-            if (res.code == 200) {
-                console.log('定额下面的费用项', res.data);
-            }
-        }
-        // const res = await getQuotaPriceByCode(quotaCatalogId, quotaCode);
-    };
     // 关联定额自动计算
     const handleAssociatedQuota = (record, index) => {
         selectedData.value = record;
@@ -887,6 +893,28 @@
             selectedData.value['unitPrice'] = null;
         }
     };
+    // 把选中的数据里面特定字段置空
+    const handleEmptyFieldsValue = (notProcessedFields) => {
+        const notProcessedFieldsList = notProcessedFields || [];
+        const handleData = {...selectedData.value};
+        for (const key in handleData) {
+            if (Object.hasOwnProperty.call(handleData, key)) {
+                if (!notProcessedFieldsList.includes(key)) {
+                    handleData[key] = null;
+                }
+            }
+        }
+        handleData['itemQuotaReqList'] = [];
+        handleData['quotaSwapPriceReqList'] = []; 
+
+        const arrList = flattenTree(tableData.value);
+        const findIndex = arrList.findIndex(item => item.itemNumber == handleData['itemNumber'])
+        if (findIndex > -1) {
+            arrList[findIndex] = handleData;
+            tableData.value = arrayToTree(arrList);
+        }
+        console.log(tableData.value);
+    }
     // 处理菜单点击
     const handleMenuClick = (key, data, index) => {
         selectedData.value = data;
@@ -912,27 +940,21 @@
             });
             return;
         }
+        if (key === 'addChild') {
+            // 添加了子项，就要把当前项的部分数据清空
+            console.log(selectedData.value);
+            handleEmptyFieldsValue(['id', 'level', 'parentId', 'parentItemNumber', 'itemName', 'itemNumber', 'itemQuotaReqList', 'quotaSwapPriceReqList', 'tier', 'estimateTemplateId']);
+            
+        }
         // 重新处理数据添加序号
         tableData.value = treeDataOperator(tableData.value, data['itemNumber'], key, newNode);
         console.log('tableData.value', tableData.value);
         addSerialNumbers(tableData.value);
-        if (key === 'addChild') {
-            console.log(selectedData.value);
-            // 添加了子项，就要把当前项的部分数据清空
-            selectedData.value['priceCode'] = null;
-            selectedData.value['quantity'] = null;
-            selectedData.value['quotaCodes'] = null;
-            selectedData.value['remarks'] = null;
-            selectedData.value['tag'] = null;
-            selectedData.value['totalPrice'] = null;
-            selectedData.value['unit'] = null;
-            selectedData.value['unitPrice'] = null;
-            selectedData.value['itemQuotaReqList'] = [];
-            selectedData.value['quotaSwapPriceReqList'] = [];
-        }
+
+        
     };
     // 给数据添加序号
-    const addSerialNumbers = (nodes, parentSerial = '') => {
+    const addSerialNumbers = (nodes, parentSerial = '', parentNodes) => {
         // defaultExpandAllRows.value = false;
         if (!nodes || !nodes.length) return;
 
@@ -940,8 +962,9 @@
             const itemNumber = parentSerial ? `${parentSerial}.${i + 1}` : `${i + 1}`;
             nodes[i].itemNumber = itemNumber;
             nodes[i].tier = itemNumber.split('.').length;
+            parentNodes && (nodes[i].parentItemNumber = parentNodes['itemNumber']);
             if (nodes[i].children && nodes[i].children.length) {
-                addSerialNumbers(nodes[i].children, itemNumber);
+                addSerialNumbers(nodes[i].children, itemNumber, nodes[i]);
             } else {
                 delete nodes[i].children;
             }
@@ -1055,8 +1078,6 @@
                     }
                 }
             }
-            // 添加定额后计算单价
-            // computedUnitPrice();
         }
     };
     // 获取要替换的定额项
@@ -1219,12 +1240,10 @@
     const checkDataValidate = async () => {
         isLoading.value = true;
         try {
-            console.log(tableHeadData.value, tableData.value);
             const submitTableData = JSON.parse(JSON.stringify(tableHeadData.value));
             submitTableData.children = [...tableData.value];
             // console.log(submitTableData);
             const formatData = flattenTree([submitTableData]);
-            console.log(formatData);
             // 获取所有子项的quotaCode
             const getQuotaCodes = (element) => {
                 let quotaCodes = '';
