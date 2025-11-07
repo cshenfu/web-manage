@@ -36,7 +36,7 @@ import { useRoute, useRouter } from 'vue-router';
 import tableList from '@/components/tableList/TableList.vue';
 import dayjs from 'dayjs';
 import { WIND_BUDGET_HEADER, FEE_MANAGEMENT_HEADER } from '../budget'
-import { getQuotaCatalogList } from '@/api/modules/sourceData/budgetManagement'
+import { getQuotaCatalogList, getTakeFeeList, getTakeFeeItemAllList, getTakeFeeDetailTree } from '@/api/modules/sourceData/budgetManagement'
 import nationalMaterialUnitPrice from './nationalMaterialUnitPrice.vue';
 import test from '../components/test.vue';
 const router = useRouter();
@@ -62,9 +62,7 @@ const chooseTabs = async (value) => {
             break;
         case 2:
             Object.assign(tableColumn, [...FEE_MANAGEMENT_HEADER])
-            dataList.value = [{
-                id: 1,
-            }];
+            await getData()
             break;
     }
 
@@ -79,15 +77,16 @@ const getData = async () => {
         quotaProjectType: 1
     }
     try {
-        const res = await getQuotaCatalogList(data)
+        const res = activeKey.value === 1 ? await getQuotaCatalogList(data) : await getTakeFeeList(data)
+        // const res = await getQuotaCatalogList(data)
         if (res.code == 200 && res.data?.list) {
             dataList.value = res.data.list;
             page.value.total = res.data.total
         } else {
             dataList.value = [];
-            page.value.total = 0
+            page.value.total = 0;
         }
-        loading.value = false
+        loading.value = false;
     }
     catch (err) {
         console.log('报错', err);
