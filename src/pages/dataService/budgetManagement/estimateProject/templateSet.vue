@@ -938,6 +938,7 @@
         let newNode = null;
         if (key === 'addChild' || key === 'addSibling') {
             newNode = {
+                itemName: '新的费用项',
                 estimateTemplateId: data.estimateTemplateId,
                 parentId: key === 'addChild' ? data.id : data.parentId,
                 parentItemNumber: key === 'addChild' ? data.itemNumber : data.parentItemNumber,
@@ -1268,6 +1269,14 @@
             submitTableData.children = [...tableData.value];
             // console.log(submitTableData);
             const formatData = flattenTree([submitTableData]);
+
+            const emptyItemNameData = formatData.filter(
+                (item) => item.itemName && item.itemName.trim() === '',
+            );
+            if (emptyItemNameData.length) {
+                message.error('请填写所有费用项名称');
+                return false;
+            }
             // 获取所有子项的quotaCode
             const getQuotaCodes = (element) => {
                 let quotaCodes = '';
