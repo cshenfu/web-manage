@@ -16,105 +16,108 @@
                 <a-spin></a-spin>
             </div>
             <a-button type="primary" class="fixed-btn" @click="saveTemplate">保存模板</a-button>
-            <a-table
-                v-if="tableData.length > 0"
-                :dataSource="tableData"
-                :columns="computedColumns['columns']"
-                bordered
-                size="small"
-                style="width: 100%"
-                :defaultExpandAllRows="true"
-                :pagination="false"
-                :scroll="{ x: 800, y: scrollHeight }"
-                :rowKey="'id'"
-                :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)"
-            >
-                <template #title>
-                    <span style="color: #036b64; font-weight: 500; line-height: 2">{{
-                        computedColumns['title']
-                    }}</span>
-                </template>
-                <template #headerCell="{ column }">
-                    <p class="self_table_title">{{ column.title }}</p>
-                </template>
-                <template #bodyCell="{ column, record, index }">
-                    <div class="cell-wrapper">
-                        <template v-if="column.dataIndex == 'itemNumber'">
-                            <a-dropdown :trigger="['contextmenu']">
-                                <div class="serial-number serial-number-line">
-                                    <a-tooltip title="右键进行相关操作">
-                                        {{ record[column.dataIndex] }}
-                                    </a-tooltip>   
-                                    <template v-for="item in record['tier']">
-                                        <i
-                                            v-if="item !== record['tier']"
-                                            class="serial-number-dot"
-                                            :style="{ left: (item + 1) * 18 + 'px' }"
-                                        ></i>
-                                    </template>
-                                </div>
-                                <template #overlay>
-                                    <a-menu>
-                                        <a-menu-item
-                                            key="addChild"
-                                            @click="handleMenuClick('addChild', record, index)"
-                                        >
-                                            <span>添加子项</span>
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="addSibling"
-                                            @click="handleMenuClick('addSibling', record, index)"
-                                        >
-                                            <span>添加平级项</span>
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="upItem"
-                                            @click="handleMenuClick('moveUp', record, index)"
-                                        >
-                                            <span>上移</span>
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="downItem"
-                                            @click="handleMenuClick('moveDown', record, index)"
-                                        >
-                                            <span>下移</span>
-                                        </a-menu-item>
-                                        <a-menu-item
-                                            key="delItem"
-                                            style="color: red"
-                                            @click="handleMenuClick('delete', record, index)"
-                                        >
-                                            <span class="warning-item">删除</span>
-                                        </a-menu-item>
-                                        <template v-if="leftActive !== 4 && !record.children">
-                                            <a-menu-divider />
-                                            <a-menu-item
-                                                key="addPrice"
-                                                @click="handleAddPrice(record, index)"
-                                            >
-                                                <span>添加定额</span>
-                                            </a-menu-item>
-                                            <a-menu-item
-                                                key="delPrice"
-                                                style="color: red"
-                                                @click="handleDelPrice(record, index)"
-                                            >
-                                                <span class="warning-item">删除定额</span>
-                                            </a-menu-item>
+            <div class="template-set-table">
+                <a-table
+                    v-if="tableData.length > 0"
+                    :dataSource="tableData"
+                    :columns="computedColumns['columns']"
+                    bordered
+                    size="small"
+                    style="width: 100%; height: 100%"
+                    :defaultExpandAllRows="true"
+                    :pagination="false"
+                    :scroll="{ x: 800, y: scrollHeight }"
+                    :rowKey="'id'"
+                    :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)"
+                >
+                    <template #title>
+                        <span style="color: #036b64; font-weight: 500; line-height: 2">{{
+                            computedColumns['title']
+                        }}</span>
+                    </template>
+                    <template #headerCell="{ column }">
+                        <p class="self_table_title">{{ column.title }}</p>
+                    </template>
+                    <template #bodyCell="{ column, record, index }">
+                        <div class="cell-wrapper">
+                            <template v-if="column.dataIndex == 'itemNumber'">
+                                <a-dropdown :trigger="['contextmenu']">
+                                    <div class="serial-number serial-number-line">
+                                        <a-tooltip title="右键进行相关操作">
+                                            {{ record[column.dataIndex] }}
+                                        </a-tooltip>
+                                        <template v-for="item in record['tier']">
+                                            <i
+                                                v-if="item !== record['tier']"
+                                                class="serial-number-dot"
+                                                :style="{ left: (item + 1) * 18 + 'px' }"
+                                            ></i>
                                         </template>
-                                    </a-menu>
-                                </template>
-                            </a-dropdown>
-                        </template>
-                        <template
-                            v-else-if="
-                                (column.dataIndex == 'unitPrice' ||
-                                    column.dataIndex == 'installUnitFee') &&
-                                leftActive !== 4 &&
-                                !record.children
-                            "
-                        >
-                            <!-- <template v-if="record.isEdit">
+                                    </div>
+                                    <template #overlay>
+                                        <a-menu>
+                                            <a-menu-item
+                                                key="addChild"
+                                                @click="handleMenuClick('addChild', record, index)"
+                                            >
+                                                <span>添加子项</span>
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="addSibling"
+                                                @click="
+                                                    handleMenuClick('addSibling', record, index)
+                                                "
+                                            >
+                                                <span>添加平级项</span>
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="upItem"
+                                                @click="handleMenuClick('moveUp', record, index)"
+                                            >
+                                                <span>上移</span>
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="downItem"
+                                                @click="handleMenuClick('moveDown', record, index)"
+                                            >
+                                                <span>下移</span>
+                                            </a-menu-item>
+                                            <a-menu-item
+                                                key="delItem"
+                                                style="color: red"
+                                                @click="handleMenuClick('delete', record, index)"
+                                            >
+                                                <span class="warning-item">删除</span>
+                                            </a-menu-item>
+                                            <template v-if="leftActive !== 4 && !record.children">
+                                                <a-menu-divider />
+                                                <a-menu-item
+                                                    key="addPrice"
+                                                    @click="handleAddPrice(record, index)"
+                                                >
+                                                    <span>添加定额</span>
+                                                </a-menu-item>
+                                                <a-menu-item
+                                                    key="delPrice"
+                                                    style="color: red"
+                                                    @click="handleDelPrice(record, index)"
+                                                >
+                                                    <span class="warning-item">删除定额</span>
+                                                </a-menu-item>
+                                            </template>
+                                        </a-menu>
+                                    </template>
+                                </a-dropdown>
+                            </template>
+                            <template
+                                v-else-if="
+                                    (column.dataIndex == 'unitPrice' ||
+                                        column.dataIndex == 'installUnitFee') &&
+                                    leftActive !== 4 &&
+                                    !record.children
+                                "
+                            >
+                                <!-- <template v-if="record.isEdit">
                                 <template v-if="leftActive == 2">
                                     <a-input
                                         v-model:value.trim="record.installUnitFee"
@@ -152,137 +155,150 @@
                                     </a-tooltip>
                                 </div>
                             </template> -->
-                            <template
-                                v-if="
-                                    record['itemQuotaReqList'] && record['itemQuotaReqList'].length
-                                "
-                            >
-                                <div class="serial-number" @dblclick="dblClickEvent(record, index)">
-                                    <a-tooltip
-                                        :title="`${
-                                            record['itemQuotaReqList'] &&
-                                            record['itemQuotaReqList'].length
-                                                ? '关联定额自动计算，'
-                                                : ''
-                                        }双击可手动调整价格`"
+                                <template
+                                    v-if="
+                                        record['itemQuotaReqList'] &&
+                                        record['itemQuotaReqList'].length
+                                    "
+                                >
+                                    <div
+                                        class="serial-number"
+                                        @dblclick="dblClickEvent(record, index)"
                                     >
-                                        自动计算
-                                    </a-tooltip>
-                                </div>
-                            </template>
-                            <template v-else>
-                                <template v-if="leftActive == 2">
+                                        <a-tooltip
+                                            :title="`${
+                                                record['itemQuotaReqList'] &&
+                                                record['itemQuotaReqList'].length
+                                                    ? '关联定额自动计算，'
+                                                    : ''
+                                            }双击可手动调整价格`"
+                                        >
+                                            自动计算
+                                        </a-tooltip>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <template v-if="leftActive == 2">
+                                        <a-input
+                                            v-model:value.trim="record.installUnitFee"
+                                            style="width: 100%"
+                                            @blur="record.isEdit = false"
+                                        ></a-input>
+                                    </template>
+                                    <!-- 针对单价 -->
                                     <a-input
-                                        v-model:value.trim="record.installUnitFee"
+                                        v-else
+                                        v-model:value.trim="record.unitPrice"
                                         style="width: 100%"
                                         @blur="record.isEdit = false"
                                     ></a-input>
                                 </template>
-                                <!-- 针对单价 -->
-                                <a-input
-                                    v-else
-                                    v-model:value.trim="record.unitPrice"
-                                    style="width: 100%"
-                                    @blur="record.isEdit = false"
-                                ></a-input>
                             </template>
-                        </template>
-                        <template v-else-if="column.dataIndex == 'itemQuotaReqList'">
-                            <template
-                                v-if="
-                                    record.itemQuotaReqList &&
-                                    Array.isArray(record.itemQuotaReqList)
-                                "
-                            >
-                                <a-tooltip title="点击查看关联定额详细信息" placement="top">
-                                    <span style="cursor: pointer" @click="openPriceModal(record)">
-                                        <i v-for="(item, itemIndex) in record.itemQuotaReqList">
-                                            {{ item['quotaCode']
-                                            }}{{
-                                                itemIndex < record.itemQuotaReqList.length - 1
-                                                    ? '，'
-                                                    : ''
-                                            }}
-                                        </i>
-                                    </span>
-                                </a-tooltip>
-                            </template>
-                        </template>
-                        <template v-else>
-                            <!-- input模块 -->
-                            <template v-if="column.type === 'input'">
-                                <template v-if="!record.children || column.dataIndex == 'itemName'">
-                                    <!-- 为了单独处理自动逻辑需要给特殊字段进行特殊处理 -->
-                                    <template
-                                        v-if="
-                                            leftActive === 4 &&
-                                            (column.dataIndex === 'unitPrice' ||
-                                                column.dataIndex == 'quantity')
-                                        "
-                                    >
+                            <template v-else-if="column.dataIndex == 'itemQuotaReqList'">
+                                <template
+                                    v-if="
+                                        record.itemQuotaReqList &&
+                                        Array.isArray(record.itemQuotaReqList)
+                                    "
+                                >
+                                    <a-tooltip title="点击查看关联定额详细信息" placement="top">
                                         <span
-                                            v-if="
-                                                record.autoCalculate ||
-                                                (record.calculateWay == '基数X费率' &&
-                                                    column.dataIndex == 'unitPrice')
-                                            "
-                                            >自动计算</span
+                                            style="cursor: pointer"
+                                            @click="openPriceModal(record)"
                                         >
-                                        <a-input
-                                            v-else
-                                            @blur="calculateTotalPriceEvent(record)"
-                                            :placeholder="column.placeholder"
-                                            v-model:value="record[column.dataIndex]"
-                                        />
-                                    </template>
-                                    <template v-else>
-                                        <a-input
-                                            @blur="calculateTotalPriceEvent(record)"
-                                            :placeholder="column.placeholder"
-                                            v-model:value="record[column.dataIndex]"
-                                        />
-                                    </template>
+                                            <i v-for="(item, itemIndex) in record.itemQuotaReqList">
+                                                {{ item['quotaCode']
+                                                }}{{
+                                                    itemIndex < record.itemQuotaReqList.length - 1
+                                                        ? '，'
+                                                        : ''
+                                                }}
+                                            </i>
+                                        </span>
+                                    </a-tooltip>
                                 </template>
                             </template>
-                            <!-- select模块 -->
-                            <template v-else-if="column.type === 'select' && !record.children">
-                                <template v-if="leftActive == 4">
-                                    <!-- 单独处理计算方式相关逻辑 -->
+                            <template v-else>
+                                <!-- input模块 -->
+                                <template v-if="column.type === 'input'">
+                                    <template
+                                        v-if="!record.children || column.dataIndex == 'itemName'"
+                                    >
+                                        <!-- 为了单独处理自动逻辑需要给特殊字段进行特殊处理 -->
+                                        <template
+                                            v-if="
+                                                leftActive === 4 &&
+                                                (column.dataIndex === 'unitPrice' ||
+                                                    column.dataIndex == 'quantity')
+                                            "
+                                        >
+                                            <span
+                                                v-if="
+                                                    record.autoCalculate ||
+                                                    (record.calculateWay == '基数X费率' &&
+                                                        column.dataIndex == 'unitPrice')
+                                                "
+                                                >自动计算</span
+                                            >
+                                            <a-input
+                                                v-else
+                                                @blur="calculateTotalPriceEvent(record)"
+                                                :placeholder="column.placeholder"
+                                                v-model:value="record[column.dataIndex]"
+                                            />
+                                        </template>
+                                        <template v-else>
+                                            <a-input
+                                                @blur="calculateTotalPriceEvent(record)"
+                                                :placeholder="column.placeholder"
+                                                v-model:value="record[column.dataIndex]"
+                                            />
+                                        </template>
+                                    </template>
+                                </template>
+                                <!-- select模块 -->
+                                <template v-else-if="column.type === 'select' && !record.children">
+                                    <template v-if="leftActive == 4">
+                                        <!-- 单独处理计算方式相关逻辑 -->
+                                        <a-select
+                                            :disabled="record.autoCalculate"
+                                            @change="handleChangeCalculateWayEvent(record)"
+                                            allowClear
+                                            style="width: 100%"
+                                            v-model:value="record[column.dataIndex]"
+                                            :options="column.options"
+                                        ></a-select>
+                                    </template>
                                     <a-select
-                                        :disabled="record.autoCalculate"
-                                        @change="handleChangeCalculateWayEvent(record)"
+                                        v-else
                                         allowClear
                                         style="width: 100%"
                                         v-model:value="record[column.dataIndex]"
                                         :options="column.options"
                                     ></a-select>
                                 </template>
-                                <a-select
-                                    v-else
-                                    allowClear
-                                    style="width: 100%"
-                                    v-model:value="record[column.dataIndex]"
-                                    :options="column.options"
-                                ></a-select>
+                                <a-checkbox
+                                    v-else-if="column.type === 'checkbox' && !record.children"
+                                    @change="handleChangeSelectEvent(record)"
+                                    v-model:checked="record[column.dataIndex]"
+                                ></a-checkbox>
+                                <span v-else-if="column.type === 'text'">{{
+                                    record[column.dataIndex]
+                                }}</span>
+                                <span v-else-if="!record.children">{{
+                                    record[column.dataIndex]
+                                }}</span>
+                                <!-- </template> -->
                             </template>
-                            <a-checkbox
-                                v-else-if="column.type === 'checkbox' && !record.children"
-                                @change="handleChangeSelectEvent(record)"
-                                v-model:checked="record[column.dataIndex]"
-                            ></a-checkbox>
-                            <span v-else-if="column.type === 'text'">{{
-                                record[column.dataIndex]
-                            }}</span>
-                            <span v-else-if="!record.children">{{ record[column.dataIndex] }}</span>
-                            <!-- </template> -->
-                        </template>
-                    </div>
-                </template>
-            </a-table>
-            <div class="no-result" v-else>
-                <img src="@/assets/img/no-result-bg.png" alt="" />
-                <p>暂无数据</p>
+                        </div>
+                    </template>
+                </a-table>
+                <div class="no-result" v-else>
+                    <img src="@/assets/img/no-result-bg.png" alt="" />
+                    <p>暂无数据</p>
+                </div>
             </div>
+
             <!-- 关联定额模块 -->
             <a-drawer
                 :placement="'bottom'"
@@ -324,7 +340,7 @@
                                 <a-input-number
                                     :controls="false"
                                     :step="0.1"
-                                    style="color: #036b64;width: 100%"
+                                    style="color: #036b64; width: 100%"
                                     @click="
                                         (e) => {
                                             e.stopPropagation();
@@ -896,7 +912,7 @@
     // 把选中的数据里面特定字段置空
     const handleEmptyFieldsValue = (notProcessedFields) => {
         const notProcessedFieldsList = notProcessedFields || [];
-        const handleData = {...selectedData.value};
+        const handleData = { ...selectedData.value };
         for (const key in handleData) {
             if (Object.hasOwnProperty.call(handleData, key)) {
                 if (!notProcessedFieldsList.includes(key)) {
@@ -905,16 +921,16 @@
             }
         }
         handleData['itemQuotaReqList'] = [];
-        handleData['quotaSwapPriceReqList'] = []; 
+        handleData['quotaSwapPriceReqList'] = [];
 
         const arrList = flattenTree(tableData.value);
-        const findIndex = arrList.findIndex(item => item.itemNumber == handleData['itemNumber'])
+        const findIndex = arrList.findIndex((item) => item.itemNumber == handleData['itemNumber']);
         if (findIndex > -1) {
             arrList[findIndex] = handleData;
             tableData.value = arrayToTree(arrList);
         }
         console.log(tableData.value);
-    }
+    };
     // 处理菜单点击
     const handleMenuClick = (key, data, index) => {
         selectedData.value = data;
@@ -943,15 +959,23 @@
         if (key === 'addChild') {
             // 添加了子项，就要把当前项的部分数据清空
             console.log(selectedData.value);
-            handleEmptyFieldsValue(['id', 'level', 'parentId', 'parentItemNumber', 'itemName', 'itemNumber', 'itemQuotaReqList', 'quotaSwapPriceReqList', 'tier', 'estimateTemplateId']);
-            
+            handleEmptyFieldsValue([
+                'id',
+                'level',
+                'parentId',
+                'parentItemNumber',
+                'itemName',
+                'itemNumber',
+                'itemQuotaReqList',
+                'quotaSwapPriceReqList',
+                'tier',
+                'estimateTemplateId',
+            ]);
         }
         // 重新处理数据添加序号
         tableData.value = treeDataOperator(tableData.value, data['itemNumber'], key, newNode);
         console.log('tableData.value', tableData.value);
         addSerialNumbers(tableData.value);
-
-        
     };
     // 给数据添加序号
     const addSerialNumbers = (nodes, parentSerial = '', parentNodes) => {
@@ -966,7 +990,7 @@
             if (nodes[i].children && nodes[i].children.length) {
                 addSerialNumbers(nodes[i].children, itemNumber, nodes[i]);
             } else {
-                delete nodes[i].children;
+                nodes[i].children && delete nodes[i].children;
             }
         }
     };
@@ -1478,6 +1502,19 @@
                 tableHeadData.value = res.data[0];
             }
             addSerialNumbers(tableData.value);
+            nextTick(() => {
+                let tableHeadHeight = 40;
+                switch (leftActive.value) {
+                    case 2:
+                        tableHeadHeight = 80;
+                        break;
+                    case 4:
+                        tableHeadHeight = 60;
+                        break;
+                }
+                scrollHeight.value = window.innerHeight - tableHeadHeight - 50 - 52 - 40 - 50;
+                console.log(scrollHeight.value);
+            })
         }
         isLoading.value = false;
         console.log(tableData.value);
@@ -1520,7 +1557,6 @@
     );
     onBeforeMount(() => {
         leftActive.value = 1;
-        scrollHeight.value = document.body.clientHeight - 300;
     });
     onMounted(() => {});
 </script>
@@ -1609,6 +1645,9 @@
                 inset-inline-start: 3px;
             }
         }
+        .template-set-table {
+            height: 100%;
+        }
         .serial-number {
             // background: red;
             height: 32px;
@@ -1637,6 +1676,9 @@
                 }
             }
         }
+    }
+    :deep(.ant-drawer-content-wrapper) {
+        height: calc(100vh - 300px) !important;
     }
     :deep(.warning-item) {
         cursor: pointer;
