@@ -1,5 +1,11 @@
 <template>
     <div class="template-list">
+        <div class="fixed-group">
+            <a-button type="primary" @click="createFn">
+                <iconpark-icon name="xinzeng"></iconpark-icon>
+                新建模板
+            </a-button>
+        </div>
         <table-list
             :loading="loading"
             :tableData="dataList"
@@ -154,6 +160,28 @@
         modifyPublicFlag.value = true;
         publicData.value = { ...originData };
     };
+    // 新增
+    const createFn = () => {
+        modifyTitle.value = '新建模版';
+        modifyType.value = 'add';
+        formItemsPublic = reactive([...EDIT_TEMPLATE_LIST_FORM]);
+        formItemsPublic.forEach((m) => {
+            if (m.dataIndex == 'quatonLib') {
+                m.options = [
+                    { label: '风电', value: 1 },
+                    {
+                        label: '光伏',
+                        value: 2,
+                    },
+                ];
+            }
+            if (m.dataIndex == 'feeManagement') {
+                m.options = [{ label: '分包', value: 1 }];
+            }
+        });
+        modifyPublicFlag.value = true;
+        publicData.value = {}
+    }
     // 编辑
     const editFn = (val) => {
         modifyTitle.value = '编辑模版';
@@ -192,6 +220,9 @@
         if (modifyType.value === 'edit') {
             params.operateType = 2;
             // Todo提交编辑的接口
+        } else if (modifyType.value === 'add') {
+            params.operateType = 1;
+            // Todo提交新增的接口
         } else {
             params.operateType = 3;
             // Todo提交copy的接口
@@ -296,10 +327,11 @@
     });
 </script>
 <style scoped lang="scss">
+@import '@/assets/css/fixedGroup.scss';
     .template-list {
         background-color: #fff;
         padding: 24px 24px 16px 24px;
-        position: relative;
+        // position: relative;
         min-height: calc(100vh - 120px);
     }
 </style>
