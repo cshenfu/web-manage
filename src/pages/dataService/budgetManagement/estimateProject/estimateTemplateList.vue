@@ -157,6 +157,7 @@
         modifyType.value = 'copy';
         formItemsPublic = reactive([...COPY_TEMPLATE_LIST_FORM]);
         originData.projectName = `${record.projectName}_副本`;
+        originData.tag = `${record.tag}_new`;
         modifyPublicFlag.value = true;
         publicData.value = { ...originData };
     };
