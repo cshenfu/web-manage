@@ -340,7 +340,8 @@
     const getDeviceType = {
         1: '直驱',
         2: '双馈',
-        3: '中速永磁'
+        3: '中速永磁',
+        4: '半直驱',
     }
     const data = ref([
         {
