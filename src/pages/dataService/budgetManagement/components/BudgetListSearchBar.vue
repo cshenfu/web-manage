@@ -1,6 +1,32 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+            <SelectSearch
+                v-model:value="searchKey.year"
+                style="width: 120px"
+                placeholder="年份"
+                :options="yearOptions"
+            ></SelectSearch>
+            <SelectSearch
+                v-model:value="searchKey.quarter"
+                style="width: 120px"
+                placeholder="季度"
+                :options="quarterOptions"
+            ></SelectSearch>
+            <div class="province-select">
+                <a-select
+                    v-model:value="searchKey.provinceCode"
+                    style="width: 120px"
+                    placeholder="省份"
+                    :fieldNames="{
+                        label: 'regionName',
+                        value: 'regionCode',
+                    }"
+                    @change="changeProvince"
+                    :options="provinceOptions"
+                >
+                </a-select>
+            </div>
             <a-input
                 allowClear
                 v-model:value="searchKey.name"
@@ -28,19 +54,83 @@
 </template>
 <script setup>
     import SearchBar from '@/components/searchBar/SearchBar';
-    import { ref, reactive } from 'vue';
+    import SelectSearch from '@/components/selectSearch/SelectSearch';
+    import { getProvince } from '@/api/modules/public';
+    import { ref, reactive, onBeforeMount } from 'vue';
     const props = defineProps({
         componentType: {
             type: String,
             default: 'wind',
         },
     });
+    const provinceOptions = ref([]);
+    const yearOptions = [
+        {
+            label: '2025年',
+            value: 2025,
+        },
+        {
+            label: '2024年',
+            value: 2024,
+        },
+        {
+            label: '2023年',
+            value: 2023,
+        },
+        {
+            label: '2022年',
+            value: 2022,
+        },
+        {
+            label: '2021年',
+            value: 2021,
+        },
+        {
+            label: '2020年',
+            value: 2020,
+        },
+        {
+            label: '2019年',
+            value: 2019,
+        },
+    ];
+    const quarterOptions = [
+        {
+            label: '第一季度',
+            value: 1,
+        },
+        {
+            label: '第二季度',
+            value: 2,
+        },
+        {
+            label: '第三季度',
+            value: 3,
+        },
+        {
+            label: '第四季度',
+            value: 4,
+        },
+    ];
     const emit = defineEmits(['handleSearch', 'resetSearch']);
     const selectCompanyNameRef = ref(null);
     const searchKey = reactive({
         name: '',
         code: '',
+        year: null,
+        quarter: null,
+        provinceName: null,
+        provinceCode: null,
     });
+    // 更换省份，拿到省份名称
+    const changeProvince = (val) => {
+        searchKey.provinceCode = val;
+        const index = provinceOptions.value.findIndex((item) => item.regionCode == val);
+        if (index > -1) {
+            searchKey.provinceName = provinceOptions.value[index].regionName;
+            console.log(searchKey)
+        }
+    };
     // 搜索
     const handleSearch = (val) => {
         if (val) {
@@ -58,8 +148,16 @@
         selectCompanyNameRef.value && selectCompanyNameRef.value.clearSearch();
         emit('resetSearch', searchKey);
     };
+    onBeforeMount(() => {
+        getProvince().then((res) => {
+            console.log(res);
+            if (res.code == 200 && res.data.subList) {
+                provinceOptions.value = res.data.subList || [];
+            }
+        });
+    });
     defineExpose({
-        searchKey
+        searchKey,
     });
 </script>
 <style lang="scss" scoped>

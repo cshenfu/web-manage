@@ -6,14 +6,14 @@ function treeDataOperator(treeData, targetSerial, operation, newNodeData = null)
      /**
       * 查找节点路径
       */
-     function findNodePath(nodes, serial, path = []) {
+     function findNodePath(nodes, itemNumber, path = []) {
          for (let i = 0; i < nodes.length; i++) {
              const node = nodes[i];
-             if (node.serial === serial) {
+             if (node.itemNumber === itemNumber) {
                  return [...path, i];
              }
              if (node.children && node.children.length > 0) {
-                 const childPath = findNodePath(node.children, serial, [...path, i, 'children']);
+                 const childPath = findNodePath(node.children, itemNumber, [...path, i, 'children']);
                  if (childPath) return childPath;
              }
          }
@@ -53,7 +53,7 @@ function treeDataOperator(treeData, targetSerial, operation, newNodeData = null)
      const path = findNodePath(data, targetSerial);
      console.log(path, 'path');
      if (!path) {
-         throw new Error(`未找到serial为${targetSerial}的节点`);
+         throw new Error(`未找到itemNumber为${targetSerial}的节点`);
      }
 
      const {
@@ -85,7 +85,7 @@ function treeDataOperator(treeData, targetSerial, operation, newNodeData = null)
              }
              parentArray.splice(index + 1, 0, {
                  ...newNodeData,
-                 serial: createNewSerial(path)
+                 itemNumber: createNewSerial(path)
              });
              break;
 
@@ -100,7 +100,7 @@ function treeDataOperator(treeData, targetSerial, operation, newNodeData = null)
                  }
                  data[index].children.push({
                      ...newNodeData,
-                     serial: createNewSerial(path)
+                     itemNumber: createNewSerial(path)
                  });
              } else {
                  if (!node.children) {
@@ -108,7 +108,7 @@ function treeDataOperator(treeData, targetSerial, operation, newNodeData = null)
                  }
                  node.children.push({
                      ...newNodeData,
-                     serial: createNewSerial(path)
+                     itemNumber: createNewSerial(path)
                  });
              }
              break;

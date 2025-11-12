@@ -12,7 +12,7 @@
         class="wind-tower-search"
     >
         <a-flex :vertical="false" wrap="wrap">
-            <a-radio-group
+            <!-- <a-radio-group
                 v-model:value="searchKey.modeType"
                 button-style="solid"
                 @change="changeMode"
@@ -38,7 +38,7 @@
                         ><span>列表模式</span>
                     </div>
                 </a-radio-button>
-            </a-radio-group>
+            </a-radio-group> -->
             <select-search
                 :allowClear="false"
                 class="search-item-box"
