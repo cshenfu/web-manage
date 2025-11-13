@@ -117,44 +117,6 @@
                                     !record.children
                                 "
                             >
-                                <!-- <template v-if="record.isEdit">
-                                <template v-if="leftActive == 2">
-                                    <a-input
-                                        v-model:value.trim="record.installUnitFee"
-                                        placeholder="请输入"
-                                        style="width: 100%"
-                                        @blur="record.isEdit = false"
-                                    ></a-input>
-                                </template>
-                                <a-input
-                                    v-else
-                                    v-model:value.trim="record.unitPrice"
-                                    placeholder="请输入"
-                                    style="width: 100%"
-                                    @blur="record.isEdit = false"
-                                ></a-input>
-                            </template>
-                            <template v-else>
-                                <div class="serial-number" @dblclick="dblClickEvent(record, index)">
-                                    <a-tooltip
-                                        :title="`${
-                                            record['itemQuotaReqList'] &&
-                                            record['itemQuotaReqList'].length
-                                                ? '关联定额自动计算，'
-                                                : ''
-                                        }双击可手动调整价格`"
-                                    >
-                                        {{
-                                            record[column.dataIndex]
-                                                ? record[column.dataIndex]
-                                                : record['itemQuotaReqList'] &&
-                                                    record['itemQuotaReqList'].length
-                                                  ? '自动计算'
-                                                  : null
-                                        }}
-                                    </a-tooltip>
-                                </div>
-                            </template> -->
                                 <template
                                     v-if="
                                         record['itemQuotaReqList'] &&
@@ -195,16 +157,16 @@
                                 </template>
                             </template>
                             <template v-else-if="column.dataIndex == 'itemQuotaReqList'">
-                                <template
-                                    v-if="
-                                        record.itemQuotaReqList &&
-                                        Array.isArray(record.itemQuotaReqList)
-                                    "
-                                >
-                                    <a-tooltip title="点击查看关联定额详细信息" placement="top">
-                                        <span
+                                <a-dropdown :trigger="['contextmenu']">
+                                    <!-- <a-tooltip title="点击查看关联定额详细信息" placement="top"> -->
+                                    <div v-if="!record.children" @dblclick.prevent="handleAddPrice(record, index)" style="position: absolute;top:0;width: 100%;height: 100%;display: flex;align-items: center;flex-wrap: wrap;">
+                                        <div
+                                            v-if="
+                                                record.itemQuotaReqList &&
+                                                Array.isArray(record.itemQuotaReqList)
+                                            "
                                             style="cursor: pointer"
-                                            @click="openPriceModal(record)"
+                                            @click.stop="openPriceModal(record)"
                                         >
                                             <i v-for="(item, itemIndex) in record.itemQuotaReqList">
                                                 {{ item['quotaCode']
@@ -214,9 +176,17 @@
                                                         : ''
                                                 }}
                                             </i>
-                                        </span>
-                                    </a-tooltip>
-                                </template>
+                                        </div>
+                                    </div>
+                                    <template #overlay>
+                                        <a-menu>
+                                            <a-menu-item key="copy" @click="handleCopyEvent(record, index)">复制</a-menu-item>
+                                            <a-menu-item key="paste" @click="handlePasteEvent(record, index)">粘贴</a-menu-item>
+                                        </a-menu>
+                                    </template>
+
+                                    <!-- </a-tooltip> -->
+                                </a-dropdown>
                             </template>
                             <template v-else>
                                 <!-- input模块 -->
@@ -348,6 +318,18 @@
                                     "
                                     v-model:value="record[column.dataIndex]"
                                 ></a-input-number>
+                            </template>
+                            <template v-else-if="column.dataIndex == 'quantity'">
+                                <a-input-number
+                                    :controls="false"
+                                    :step="0.001"
+                                    style="color: #036b64; width: 100%"
+                                    @click="
+                                        (e) => {
+                                            e.stopPropagation();
+                                        }
+                                    "
+                                    v-model:value="record[column.dataIndex]"></a-input-number>
                             </template>
                             <template v-else>
                                 <div
@@ -859,6 +841,8 @@
     const tableData = ref([]);
     // 右侧操作数据
     const selectedData = ref(null);
+    // 复制操作数据
+    const copyData = ref(null);
     const computedColumns = computed(() => {
         let result = LEFT_MENU.filter((m) => m.value === leftActive.value);
         return result[0];
@@ -899,6 +883,36 @@
 
         // }
     };
+    // 定额复制
+    const handleCopyEvent = (record) => {
+        if (record.children && record.children.length) {
+            message.warning('请选择最后一级数据进行相关操作！');
+            return false;
+        }
+        selectedData.value = record;
+        if (record.itemQuotaReqList && record.itemQuotaReqList.length > 0) {
+            copyData.value = record;
+            message.success('复制成功！');
+        } else {
+            message.warning('暂无可复制的定额数据');
+        }
+    }
+    // 定额粘贴
+    const handlePasteEvent = (record) => { 
+        if (record.children && record.children.length) {
+            message.warning('请选择最后一级数据进行相关操作！');
+            return false;
+        }
+        if (copyData.value) {
+            console.log(record);
+            console.log(copyData.value);
+            record.itemQuotaReqList = copyData.value.itemQuotaReqList;
+            record.quotaSwapPriceReqList = copyData.value.quotaSwapPriceReqList;
+            message.success('粘贴成功！');
+        } else {
+            message.warning('暂无可粘贴的定额数据');
+        }
+    }
     // 关联定额自动计算
     const handleAssociatedQuota = (record, index) => {
         selectedData.value = record;
@@ -1523,7 +1537,7 @@
                 }
                 scrollHeight.value = window.innerHeight - tableHeadHeight - 50 - 52 - 40 - 50;
                 console.log(scrollHeight.value);
-            })
+            });
         }
         isLoading.value = false;
         console.log(tableData.value);
