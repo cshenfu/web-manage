@@ -304,8 +304,7 @@
                                 v-if="
                                     column.dataIndex == 'manualFactor' ||
                                     column.dataIndex == 'materialFactor' ||
-                                    column.dataIndex == 'machineryFactor' ||
-                                    column.dataIndex == 'quantity'
+                                    column.dataIndex == 'machineryFactor'
                                 "
                             >
                                 <a-input-number
@@ -319,6 +318,18 @@
                                     "
                                     v-model:value="record[column.dataIndex]"
                                 ></a-input-number>
+                            </template>
+                            <template v-else-if="column.dataIndex == 'quantity'">
+                                <a-input-number
+                                    :controls="false"
+                                    :step="0.001"
+                                    style="color: #036b64; width: 100%"
+                                    @click="
+                                        (e) => {
+                                            e.stopPropagation();
+                                        }
+                                    "
+                                    v-model:value="record[column.dataIndex]"></a-input-number>
                             </template>
                             <template v-else>
                                 <div
