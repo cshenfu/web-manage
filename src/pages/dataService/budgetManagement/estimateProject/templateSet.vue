@@ -160,7 +160,19 @@
                             <template v-else-if="column.dataIndex == 'itemQuotaReqList'">
                                 <a-dropdown :trigger="['contextmenu']">
                                     <!-- <a-tooltip title="点击查看关联定额详细信息" placement="top"> -->
-                                    <div v-if="!record.children" @dblclick.prevent="handleAddPrice(record, index)" style="position: absolute;top:0;width: 100%;height: 100%;display: flex;align-items: center;flex-wrap: wrap;">
+                                    <div
+                                        v-if="!record.children"
+                                        @dblclick.prevent="handleAddPrice(record, index)"
+                                        style="
+                                            position: absolute;
+                                            top: 0;
+                                            width: 100%;
+                                            height: 100%;
+                                            display: flex;
+                                            align-items: center;
+                                            flex-wrap: wrap;
+                                        "
+                                    >
                                         <div
                                             v-if="
                                                 record.itemQuotaReqList &&
@@ -181,8 +193,16 @@
                                     </div>
                                     <template #overlay>
                                         <a-menu>
-                                            <a-menu-item key="copy" @click="handleCopyEvent(record, index)">复制</a-menu-item>
-                                            <a-menu-item key="paste" @click="handlePasteEvent(record, index)">粘贴</a-menu-item>
+                                            <a-menu-item
+                                                key="copy"
+                                                @click="handleCopyEvent(record, index)"
+                                                >复制</a-menu-item
+                                            >
+                                            <a-menu-item
+                                                key="paste"
+                                                @click="handlePasteEvent(record, index)"
+                                                >粘贴</a-menu-item
+                                            >
                                         </a-menu>
                                     </template>
 
@@ -330,7 +350,8 @@
                                             e.stopPropagation();
                                         }
                                     "
-                                    v-model:value="record[column.dataIndex]"></a-input-number>
+                                    v-model:value="record[column.dataIndex]"
+                                ></a-input-number>
                             </template>
                             <template v-else>
                                 <div
@@ -401,11 +422,19 @@
             :maskClosable="false"
             v-model:open="addPriceVisible"
             :width="1000"
-            title="添加定额"
+            :wrap-style="{ overflow: 'hidden' }"
         >
+            <template #title>
+                <div ref="modalTitleRef" style="width: 100%; cursor: move">添加定额</div>
+            </template>
             <template #footer>
                 <a-button key="back" @click="addPriceVisible = false">取消</a-button>
                 <a-button key="submit" type="primary" @click="replacehandleOk">确定</a-button>
+            </template>
+            <template #modalRender="{ originVNode }">
+                <div :style="transformStyle">
+                    <component :is="originVNode"></component>
+                </div>
             </template>
             <addPriceVue ref="addPriceRef"></addPriceVue>
         </a-modal>
@@ -423,7 +452,16 @@
 </template>
 
 <script setup>
-    import { ref, onBeforeMount, onMounted, computed, createVNode, watch, nextTick } from 'vue';
+    import {
+        ref,
+        onBeforeMount,
+        onMounted,
+        computed,
+        createVNode,
+        watch,
+        nextTick,
+        watchEffect,
+    } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Modal } from 'ant-design-vue';
     import { treeDataOperator } from '@/utils/handleTreeNodeData';
@@ -444,6 +482,8 @@
     } from '@/api/modules/sourceData/estimateProject.js';
     import { flattenTree, arrayToTree } from '@/utils/treeFormateArray.js';
     import { QuestionCircleOutlined } from '@ant-design/icons-vue';
+    import { useDraggable } from '@vueuse/core';
+
     const scrollHeight = ref(500);
     const route = useRoute();
     const addPriceVisible = ref(false);
@@ -452,6 +492,22 @@
     const addPriceRef = ref(null);
     const replacePriceRef = ref(null);
     const replacePriceData = ref(null); // 替换项数据常量
+    const modalTitleRef = ref(null); // 拖拽元素常量
+    const { x, y, isDragging } = useDraggable(modalTitleRef);
+    const startX = ref(0);
+    const startY = ref(0);
+    const startedDrag = ref(false);
+    const transformX = ref(0);
+    const transformY = ref(0);
+    const preTransformX = ref(0);
+    const preTransformY = ref(0);
+    const dragRect = ref({
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+    });
+
     const getFirstCategoryName = {
         P0001: '人工',
         P0002: '材料',
@@ -469,22 +525,22 @@
                     dataIndex: 'itemNumber',
                     width: 180,
                     fixed: 'left',
-                    resizable: true
+                    resizable: true,
                 },
                 {
                     title: '名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 280,
-                    // fixed: 'left',
-                    resizable: true
+                    width: 320,
+                    fixed: 'left',
+                    resizable: true,
                 },
                 {
                     title: '单位',
                     dataIndex: 'unit',
                     type: 'input',
                     width: 160,
-                    resizable: true
+                    resizable: true,
                 },
                 {
                     title: '数量',
@@ -541,7 +597,7 @@
                     title: '名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 160,
+                    width: 320,
                     fixed: 'left',
                 },
                 {
@@ -655,7 +711,7 @@
                 {
                     title: '名称',
                     dataIndex: 'itemName',
-                    width: 210,
+                    width: 320,
                     type: 'input',
                     fixed: 'left',
                 },
@@ -719,7 +775,7 @@
                     title: '工程或费用名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 210,
+                    width: 320,
                 },
                 {
                     title: '单位',
@@ -902,9 +958,9 @@
         } else {
             message.warning('暂无可复制的定额数据');
         }
-    }
+    };
     // 定额粘贴
-    const handlePasteEvent = (record) => { 
+    const handlePasteEvent = (record) => {
         if (record.children && record.children.length) {
             message.warning('请选择最后一级数据进行相关操作！');
             return false;
@@ -918,7 +974,7 @@
         } else {
             message.warning('暂无可粘贴的定额数据');
         }
-    }
+    };
     // 关联定额自动计算
     const handleAssociatedQuota = (record, index) => {
         selectedData.value = record;
@@ -1000,7 +1056,6 @@
     };
     // 给数据添加序号
     const addSerialNumbers = (nodes, parentSerial = '', parentNodes) => {
-        
         // defaultExpandAllRows.value = false;
         if (!nodes || !nodes.length) return;
 
@@ -1018,7 +1073,7 @@
                 nodes[i].children && delete nodes[i].children;
             }
             if (i == 0) {
-                defaultExpandedRowKeys.value.push(nodes[i].id)
+                defaultExpandedRowKeys.value.push(nodes[i].id);
             }
         }
     };
@@ -1477,7 +1532,7 @@
     // 展开行事件
     const expandedRowsChangeEvent = (rows) => {
         console.log(rows);
-    }
+    };
     // 保存模板
     const saveTemplate = () => {
         checkDataValidate();
@@ -1523,9 +1578,7 @@
                     scrollHeight.value = window.innerHeight - tableHeadHeight - 50 - 52 - 40 - 50;
                     console.log(scrollHeight.value);
                 });
-            } catch (error) {
-                
-            }
+            } catch (error) {}
         }
         isLoading.value = false;
         console.log(tableData.value);
@@ -1566,6 +1619,41 @@
             immediate: true,
         },
     );
+    watch([x, y], () => {
+        if (!startedDrag.value) {
+            startX.value = x.value;
+            startY.value = y.value;
+            const bodyRect = document.body.getBoundingClientRect();
+            const titleRect = modalTitleRef.value.getBoundingClientRect();
+            dragRect.value.right = bodyRect.width - titleRect.width;
+            dragRect.value.bottom = bodyRect.height - titleRect.height;
+            preTransformX.value = transformX.value;
+            preTransformY.value = transformY.value;
+        }
+        startedDrag.value = true;
+    });
+    watch(isDragging, () => {
+        if (!isDragging) {
+            startedDrag.value = false;
+        }
+    });
+    watchEffect(() => {
+        if (startedDrag.value) {
+            transformX.value =
+                preTransformX.value +
+                Math.min(Math.max(dragRect.value.left, x.value), dragRect.value.right) -
+                startX.value;
+            transformY.value =
+                preTransformY.value +
+                Math.min(Math.max(dragRect.value.top, y.value), dragRect.value.bottom) -
+                startY.value;
+        }
+    });
+    const transformStyle = computed(() => {
+        return {
+            transform: `translate(${transformX.value}px, ${transformY.value}px)`,
+        };
+    });
     onBeforeMount(() => {
         leftActive.value = 1;
     });
