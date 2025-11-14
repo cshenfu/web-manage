@@ -401,6 +401,7 @@
             :maskClosable="false"
             v-model:open="addPriceVisible"
             :width="1000"
+            :mask="false"
             title="添加定额"
         >
             <template #footer>
@@ -475,8 +476,8 @@
                     title: '名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 280,
-                    // fixed: 'left',
+                    width: 320,
+                    fixed: 'left',
                     resizable: true
                 },
                 {
@@ -541,7 +542,7 @@
                     title: '名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 160,
+                    width: 320,
                     fixed: 'left',
                 },
                 {
@@ -655,7 +656,7 @@
                 {
                     title: '名称',
                     dataIndex: 'itemName',
-                    width: 210,
+                    width: 320,
                     type: 'input',
                     fixed: 'left',
                 },
@@ -719,7 +720,7 @@
                     title: '工程或费用名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 210,
+                    width: 320,
                 },
                 {
                     title: '单位',
