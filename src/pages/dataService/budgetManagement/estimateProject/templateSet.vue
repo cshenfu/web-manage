@@ -469,19 +469,22 @@
                     dataIndex: 'itemNumber',
                     width: 180,
                     fixed: 'left',
+                    resizable: true
                 },
                 {
                     title: '名称',
                     dataIndex: 'itemName',
                     type: 'input',
-                    width: 210,
-                    fixed: 'left',
+                    width: 280,
+                    // fixed: 'left',
+                    resizable: true
                 },
                 {
                     title: '单位',
                     dataIndex: 'unit',
                     type: 'input',
-                    width: '160px',
+                    width: 160,
+                    resizable: true
                 },
                 {
                     title: '数量',
@@ -894,7 +897,7 @@
         }
         selectedData.value = record;
         if (record.itemQuotaReqList && record.itemQuotaReqList.length > 0) {
-            copyData.value = record;
+            copyData.value = JSON.parse(JSON.stringify(record));
             message.success('复制成功！');
         } else {
             message.warning('暂无可复制的定额数据');
