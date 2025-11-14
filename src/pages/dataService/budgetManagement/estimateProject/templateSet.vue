@@ -356,7 +356,7 @@
                             <template v-else>
                                 <div
                                     class="warning-item"
-                                    @click="handleDelPriceItem(record, index)"
+                                    @click.stop="handleDelPriceItem(record, index)"
                                     v-if="column.dataIndex == 'operation'"
                                 >
                                     <span class="warning-item-span-del">移除</span>
@@ -951,7 +951,7 @@
             message.warning('请选择最后一级数据进行相关操作！');
             return false;
         }
-        selectedData.value = JSON.parse(JSON.stringify(record));
+        // selectedData.value = JSON.parse(JSON.stringify(record));
         if (record.itemQuotaReqList && record.itemQuotaReqList.length > 0) {
             copyData.value = JSON.parse(JSON.stringify(record));
             message.success('复制成功！');
@@ -973,16 +973,6 @@
             message.success('粘贴成功！');
         } else {
             message.warning('暂无可粘贴的定额数据');
-        }
-    };
-    // 关联定额自动计算
-    const handleAssociatedQuota = (record, index) => {
-        selectedData.value = record;
-        console.log(selectedData.value);
-        if (!selectedData.value.itemQuotaReqList) {
-            message.warning('请先添加关联定额！');
-        } else {
-            selectedData.value['unitPrice'] = null;
         }
     };
     // 把选中的数据里面特定字段置空
@@ -1086,15 +1076,20 @@
     // 删除所有定额
     const handleDelPrice = (record, index) => {
         selectedData.value = record;
-        Modal.confirm({
-            title: '提示',
-            content: '确定清除该费用项所有的定额么',
-            okText: '确定',
-            cancelText: '取消',
-            onOk() {
-                selectedData.value.itemQuotaReqList = [];
-            },
-        });
+        if (index || index == 0) {
+            selectedData.value.itemQuotaReqList.splice(index, 1);
+        } else {
+            Modal.confirm({
+                title: '提示',
+                content: '确定清除该费用项所有的定额么',
+                okText: '确定',
+                cancelText: '取消',
+                onOk() {
+                    selectedData.value.itemQuotaReqList = [];
+                },
+            });
+        }
+        
     };
     // 移除定额
     const handleDelPriceItem = (record, index) => {
@@ -1118,10 +1113,12 @@
             }
         }
         quotaPriceTableData.value = [];
-        selectedData.value.itemQuotaReqList &&
-            selectedData.value.itemQuotaReqList.length &&
-            selectedData.value.itemQuotaReqList.splice(index, 1);
 
+        if (selectedData.value.itemQuotaReqList &&
+            selectedData.value.itemQuotaReqList.length) {
+                selectedData.value.itemQuotaReqList = selectedData.value.itemQuotaReqList.filter(item => item.quotaCode !== currentQuotaCode);
+            }
+    
         console.log('selectedData.value', selectedData.value);
     };
     // 打开定额抽屉
