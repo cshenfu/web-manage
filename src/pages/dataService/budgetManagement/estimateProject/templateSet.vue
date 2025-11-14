@@ -951,7 +951,7 @@
             message.warning('请选择最后一级数据进行相关操作！');
             return false;
         }
-        selectedData.value = record;
+        selectedData.value = JSON.parse(JSON.stringify(record));
         if (record.itemQuotaReqList && record.itemQuotaReqList.length > 0) {
             copyData.value = JSON.parse(JSON.stringify(record));
             message.success('复制成功！');
