@@ -24,10 +24,11 @@
                     bordered
                     size="small"
                     style="width: 100%; height: 100%"
-                    :defaultExpandAllRows="true"
                     :pagination="false"
+                    :defaultExpandedRowKeys="defaultExpandedRowKeys"
                     :scroll="{ x: 800, y: scrollHeight }"
                     :rowKey="'id'"
+                    @expandedRowsChange="expandedRowsChangeEvent"
                     :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)"
                 >
                     <template #title>
@@ -828,6 +829,8 @@
             width: 110,
         },
     ];
+    // 默认展开行
+    const defaultExpandedRowKeys = ref([]);
     // 左侧菜单选中
     const leftActive = ref(1);
     // 左侧菜单选择
@@ -994,10 +997,14 @@
     };
     // 给数据添加序号
     const addSerialNumbers = (nodes, parentSerial = '', parentNodes) => {
+        
         // defaultExpandAllRows.value = false;
         if (!nodes || !nodes.length) return;
 
         for (let i = 0; i < nodes.length; i++) {
+            if (i == 0 && defaultExpandedRowKeys.value.length == 0) {
+                defaultExpandedRowKeys.value = [nodes[i].id];
+            }
             const itemNumber = parentSerial ? `${parentSerial}.${i + 1}` : `${i + 1}`;
             nodes[i].itemNumber = itemNumber;
             nodes[i].tier = itemNumber.split('.').length;
@@ -1006,6 +1013,9 @@
                 addSerialNumbers(nodes[i].children, itemNumber, nodes[i]);
             } else {
                 nodes[i].children && delete nodes[i].children;
+            }
+            if (i == 0) {
+                defaultExpandedRowKeys.value.push(nodes[i].id)
             }
         }
     };
@@ -1461,6 +1471,10 @@
             isLoading.value = false;
         }
     };
+    // 展开行事件
+    const expandedRowsChangeEvent = (rows) => {
+        console.log(rows);
+    }
     // 保存模板
     const saveTemplate = () => {
         checkDataValidate();
@@ -1483,61 +1497,32 @@
                 res = await getOtherCostTree(route.query.id);
                 break;
         }
-        // 用来处理回显数据中定额部分和替换费用项部分
-        const formatTableData = (data) => {
-            const arrData = flattenTree(data);
-            console.log(arrData);
-            for (let i = 0; i < arrData.length; i++) {
-                const element = arrData[i];
-                // 存在定额也存在替换费用项的时候需要处理
-                if (
-                    element.itemQuotaReqList &&
-                    element.itemQuotaReqList.length &&
-                    element.quotaSwapPriceReqList &&
-                    element.quotaSwapPriceReqList.length
-                ) {
-                    for (let index = 0; index < element.itemQuotaReqList.length; index++) {
-                        const item = element.itemQuotaReqList[index];
-                        const quotaSwapPrice = element.quotaSwapPriceReqList.filter(
-                            (subItem) => subItem.quotaCode == item.quotaCode,
-                        );
-                        if (quotaSwapPrice.length) {
-                            item['replaceQuotaList'] = [
-                                {
-                                    quotaCode: quotaSwapPrice[0].quotaCode,
-                                    unitPriceFirstCategory:
-                                        quotaSwapPrice[0].unitPriceFirstCategory,
-                                    isNeedReplace: quotaSwapPrice[0].isNeedReplace,
-                                    replaceQuotaList: quotaSwapPrice[0].replaceQuotaList,
-                                },
-                            ];
-                        }
-                    }
-                }
-            }
-            return arrayToTree(arrData);
-        };
 
         if (res.code == 200) {
+            defaultExpandedRowKeys.value = [];
             if (res.data.length) {
                 // tableData.value = formatTableData(res.data[0]['children']) || [];
                 tableData.value = res.data[0]['children'] || [];
                 tableHeadData.value = res.data[0];
             }
-            addSerialNumbers(tableData.value);
-            nextTick(() => {
-                let tableHeadHeight = 40;
-                switch (leftActive.value) {
-                    case 2:
-                        tableHeadHeight = 80;
-                        break;
-                    case 4:
-                        tableHeadHeight = 60;
-                        break;
-                }
-                scrollHeight.value = window.innerHeight - tableHeadHeight - 50 - 52 - 40 - 50;
-                console.log(scrollHeight.value);
-            });
+            try {
+                addSerialNumbers(tableData.value);
+                nextTick(() => {
+                    let tableHeadHeight = 40;
+                    switch (leftActive.value) {
+                        case 2:
+                            tableHeadHeight = 80;
+                            break;
+                        case 4:
+                            tableHeadHeight = 60;
+                            break;
+                    }
+                    scrollHeight.value = window.innerHeight - tableHeadHeight - 50 - 52 - 40 - 50;
+                    console.log(scrollHeight.value);
+                });
+            } catch (error) {
+                
+            }
         }
         isLoading.value = false;
         console.log(tableData.value);
