@@ -195,12 +195,12 @@
                                         <a-menu>
                                             <a-menu-item
                                                 key="copy"
-                                                @click="handleCopyEvent(record, index)"
+                                                @click.stop="handleCopyEvent(record, index)"
                                                 >复制</a-menu-item
                                             >
                                             <a-menu-item
                                                 key="paste"
-                                                @click="handlePasteEvent(record, index)"
+                                                @click.stop="handlePasteEvent(record, index)"
                                                 >粘贴</a-menu-item
                                             >
                                         </a-menu>
@@ -296,7 +296,7 @@
                 :visible="visible"
                 :get-container="false"
                 :style="{ position: 'absolute' }"
-                @close="visible = false"
+                @close="visible = false;selectedData = null;"
             >
                 <template #title>
                     关联定额
@@ -314,7 +314,7 @@
                         :customRow="customRow"
                         :scroll="{ y: 550 }"
                         :columns="PRICECOLUMNS"
-                        :dataSource="selectedData?.itemQuotaReqList || []"
+                        :dataSource="selectedData && selectedData.itemQuotaReqList ? JSON.parse(JSON.stringify(selectedData.itemQuotaReqList)) : []"
                         :pagination="false"
                         :row-class-name="
                             (_record, index) => (_record['selected'] ? 'table-selected' : null)
@@ -337,6 +337,7 @@
                                             e.stopPropagation();
                                         }
                                     "
+                                    @blur.stop="changeValue(record, index, column.dataIndex)"
                                     v-model:value="record[column.dataIndex]"
                                 ></a-input-number>
                             </template>
@@ -428,7 +429,7 @@
                 <div ref="modalTitleRef" style="width: 100%; cursor: move">添加定额</div>
             </template>
             <template #footer>
-                <a-button key="back" @click="addPriceVisible = false">取消</a-button>
+                <a-button key="back" @click="addPriceVisible = false;">取消</a-button>
                 <a-button key="submit" type="primary" @click="replacehandleOk">确定</a-button>
             </template>
             <template #modalRender="{ originVNode }">
@@ -461,6 +462,7 @@
         watch,
         nextTick,
         watchEffect,
+toRef,
     } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Modal } from 'ant-design-vue';
@@ -915,7 +917,7 @@
     // 定额双击
     const dblClickEvent = (record, index) => {
         selectedData.value = record;
-        console.log(record, index);
+        console.log('定额双击', record, index);
         // if (record.price) {
         if (selectedData.value.itemQuotaReqList && selectedData.value.itemQuotaReqList.length) {
             Modal.confirm({
@@ -951,7 +953,6 @@
             message.warning('请选择最后一级数据进行相关操作！');
             return false;
         }
-        // selectedData.value = JSON.parse(JSON.stringify(record));
         if (record.itemQuotaReqList && record.itemQuotaReqList.length > 0) {
             copyData.value = JSON.parse(JSON.stringify(record));
             message.success('复制成功！');
@@ -966,10 +967,9 @@
             return false;
         }
         if (copyData.value) {
-            console.log(record);
-            console.log(copyData.value);
-            record.itemQuotaReqList = copyData.value.itemQuotaReqList;
-            record.quotaSwapPriceReqList = copyData.value.quotaSwapPriceReqList;
+            selectedData.value = record;
+            selectedData.value.itemQuotaReqList = JSON.parse(JSON.stringify(copyData.value.itemQuotaReqList));
+            selectedData.value.quotaSwapPriceReqList = JSON.parse(JSON.stringify(copyData.value.quotaSwapPriceReqList));
             message.success('粘贴成功！');
         } else {
             message.warning('暂无可粘贴的定额数据');
@@ -997,6 +997,11 @@
         }
         console.log(tableData.value);
     };
+
+    const changeValue = (record, index, key) => {
+        console.log(record, index, key)
+        selectedData.value.itemQuotaReqList[index][key] = record[key];
+    }
     // 处理菜单点击
     const handleMenuClick = (key, data, index) => {
         selectedData.value = data;
@@ -1113,7 +1118,6 @@
             }
         }
         quotaPriceTableData.value = [];
-
         if (selectedData.value.itemQuotaReqList &&
             selectedData.value.itemQuotaReqList.length) {
                 selectedData.value.itemQuotaReqList = selectedData.value.itemQuotaReqList.filter(item => item.quotaCode !== currentQuotaCode);
@@ -1124,7 +1128,9 @@
     // 打开定额抽屉
     const openPriceModal = (record) => {
         quotaPriceTableData.value = [];
-        selectedData.value = record;
+        const data = toRef(record);
+        selectedData.value = data.value;
+        console.log(selectedData.value);
         visible.value = true;
     };
     // 获取定额项
@@ -1324,6 +1330,7 @@
     };
 
     const customRow = (record) => {
+        console.log('走进表格点击事件')
         return {
             onClick: () => {
                 quotaPriceTableData.value = [];
