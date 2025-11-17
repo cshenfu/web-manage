@@ -346,6 +346,7 @@
                                     :controls="false"
                                     :step="0.001"
                                     style="color: #036b64; width: 100%"
+                                    @blur.stop="changeValue(record, index, column.dataIndex)"
                                     @click="
                                         (e) => {
                                             e.stopPropagation();
