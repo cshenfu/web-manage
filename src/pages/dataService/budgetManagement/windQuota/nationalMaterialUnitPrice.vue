@@ -8,7 +8,7 @@
             @getChooseSelectKey="getChooseSelectKey" class="price-tree">
         </tree-list>
         <div class="right-content">
-            <budget-list-search-bar ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
+            <budget-list-search-bar :showMoreSearch="true" ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
             </budget-list-search-bar>
             <table-list class="user-table" :loading="loading" :tableData="tableData" :tableColumn="tableColumn"
                 :isShowPage="false" @changePage="changePage" @getRowData="getRowData" :height="560">

@@ -1,32 +1,34 @@
 <template>
     <SearchBar :searchKey="searchKey" @handleSearch="handleSearch" @resetSearch="resetSearch">
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <SelectSearch
-                v-model:value="searchKey.year"
-                style="width: 120px"
-                placeholder="年份"
-                :options="yearOptions"
-            ></SelectSearch>
-            <SelectSearch
-                v-model:value="searchKey.quarter"
-                style="width: 120px"
-                placeholder="季度"
-                :options="quarterOptions"
-            ></SelectSearch>
-            <div class="province-select">
-                <a-select
-                    v-model:value="searchKey.provinceCode"
+            <template v-if="props.showMoreSearch">
+                <SelectSearch
+                    v-model:value="searchKey.year"
                     style="width: 120px"
-                    placeholder="省份"
-                    :fieldNames="{
-                        label: 'regionName',
-                        value: 'regionCode',
-                    }"
-                    @change="changeProvince"
-                    :options="provinceOptions"
-                >
-                </a-select>
-            </div>
+                    placeholder="年份"
+                    :options="yearOptions"
+                ></SelectSearch>
+                <SelectSearch
+                    v-model:value="searchKey.quarter"
+                    style="width: 120px"
+                    placeholder="季度"
+                    :options="quarterOptions"
+                ></SelectSearch>
+                <div class="province-select">
+                    <a-select
+                        v-model:value="searchKey.provinceCode"
+                        style="width: 120px"
+                        placeholder="省份"
+                        :fieldNames="{
+                            label: 'regionName',
+                            value: 'regionCode',
+                        }"
+                        @change="changeProvince"
+                        :options="provinceOptions"
+                    >
+                    </a-select>
+                </div>
+            </template>
             <a-input
                 allowClear
                 v-model:value="searchKey.name"
@@ -57,10 +59,16 @@
     import SelectSearch from '@/components/selectSearch/SelectSearch';
     import { getProvince } from '@/api/modules/public';
     import { ref, reactive, onBeforeMount } from 'vue';
+    import { useRoute } from 'vue-router';
+    const route = useRoute();
     const props = defineProps({
         componentType: {
             type: String,
             default: 'wind',
+        },
+        showMoreSearch: {
+            type: Boolean,
+            default: false,
         },
     });
     const provinceOptions = ref([]);
@@ -128,7 +136,7 @@
         const index = provinceOptions.value.findIndex((item) => item.regionCode == val);
         if (index > -1) {
             searchKey.provinceName = provinceOptions.value[index].regionName;
-            console.log(searchKey)
+            console.log(searchKey);
         }
     };
     // 搜索
