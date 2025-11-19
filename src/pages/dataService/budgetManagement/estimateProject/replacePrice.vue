@@ -216,7 +216,7 @@
                     }
                     res = await getQuotaList({
                         itemTypeCode: itemTypeCode,
-                        quotaCatalogId: route.query.id,
+                        quotaCatalogId: route.query.quotaCatalogId,
                         quotaName: '',
                         quotaCode: '',
                     });
@@ -224,7 +224,7 @@
                     // 材料 固定P0002 （使用单价库-砼配合比）
                     res = await getBasePriceList({
                         itemTypeCode: 'P0004',
-                        quotaCatalogId: route.query.id,
+                        quotaCatalogId: route.query.quotaCatalogId,
                         quotaName: '',
                         quotaCode: '',
                     });
