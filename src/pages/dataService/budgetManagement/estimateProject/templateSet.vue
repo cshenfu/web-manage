@@ -971,6 +971,7 @@ toRef,
             selectedData.value = record;
             selectedData.value.itemQuotaReqList = JSON.parse(JSON.stringify(copyData.value.itemQuotaReqList));
             selectedData.value.quotaSwapPriceReqList = JSON.parse(JSON.stringify(copyData.value.quotaSwapPriceReqList));
+            selectedData.value.unitPrice = null;
             message.success('粘贴成功！');
         } else {
             message.warning('暂无可粘贴的定额数据');
