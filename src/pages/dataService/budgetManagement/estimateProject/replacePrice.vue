@@ -236,7 +236,7 @@
                     selectedRowKeys: [],
                     selectedRowData: [],
                     unitPriceFirstCategory: ele.unitPriceFirstCategory,
-                    rowKey: !res.data[0]['unitPriceCode'] ? 'quotaCode' : 'unitPriceCode',
+                    rowKey: res.data.length && !res.data[0]['unitPriceCode'] ? 'quotaCode' : 'unitPriceCode',
                     isNeedAddQuota: ele.unitPriceFirstCategory == 'P0005',
                 });
             }
