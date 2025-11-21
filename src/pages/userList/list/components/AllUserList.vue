@@ -321,9 +321,9 @@
             okText: '复制',
             content: createVNode('div', {
             style: 'margin: 8px 0',
-            }, '密码文案'),
+            }, `${record.password}`),
             onOk() {
-                copyClipBoard('密码文案');
+                copyClipBoard(record.password);
             },
             onCancel() {
                 console.log('Cancel');

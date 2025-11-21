@@ -5,7 +5,7 @@
         @resetSearch="resetSearchEvent"
     >
         <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-            <a-radio-group
+            <!-- <a-radio-group
                 class="search-item-box"
                 @change="onChangeViewType"
                 v-model:value="viewType"
@@ -29,7 +29,7 @@
                         <span style="margin-left: 5px">列表模式</span>
                     </div>
                 </a-radio-button>
-            </a-radio-group>
+            </a-radio-group> -->
             <select-search
                 :allowClear="false"
                 class="search-item-box"

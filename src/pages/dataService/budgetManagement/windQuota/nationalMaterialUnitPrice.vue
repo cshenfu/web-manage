@@ -8,7 +8,7 @@
             @getChooseSelectKey="getChooseSelectKey" class="price-tree">
         </tree-list>
         <div class="right-content">
-            <budget-list-search-bar ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
+            <budget-list-search-bar :showMoreSearch="true" ref="budgetSearchRef" @handleSearch="handleSearch" @resetSearch="resetSearch">
             </budget-list-search-bar>
             <table-list class="user-table" :loading="loading" :tableData="tableData" :tableColumn="tableColumn"
                 :isShowPage="false" @changePage="changePage" @getRowData="getRowData" :height="560">
@@ -67,6 +67,7 @@ import {
     updateUnitPrice,
     getUpdateDetail,
     deleteUnitPrice,
+    getNationalMaterialPriceList
 } from '@/api/modules/sourceData/budgetManagement';
 import ModifyPriceModal from '../components/ModifyPriceModal.vue';
 import TipsModal from '@/components/tipsDialog/TipsModal.vue';
@@ -95,6 +96,8 @@ let publicData = ref({}) //编辑名称详情
 const deleteClassModal = ref(false)//删除提示框
 const deleteType = ref(null) // 删除类型
 
+const currentData = ref()
+
 
 const page = ref({
     pageNo: 1,
@@ -104,6 +107,7 @@ const page = ref({
 const getChooseSelectKey = (val) => {
     tableData.value = []
     leftSelect.value = { ...val.e };
+    console.log('获取选中的值', val);
     isShowDetail.value = false;
     if (val.isRefresh) {
         getTableData(budgetSearchRef.value.searchKey);
@@ -113,10 +117,11 @@ const getChooseSelectKey = (val) => {
 // 获取左侧树的数据
 const getTreeData = async () => {
     try {
-        let quotaCatalogId = route.query.id || 1;
+        let quotaCatalogId = 2;
         const res = await getBasicUnitPriceTree(quotaCatalogId);
         if (res.code == 200 && res.data?.length > 0) {
-            dataSource.value = res.data;
+            // 过滤材料单价数据
+            dataSource.value = res.data.filter(item => item.itemTypeCode === 'P0002');
         } else {
             dataSource.value = [];
         }
@@ -141,12 +146,15 @@ const changePage = (val) => {
 // 获取表格数据
 const getTableData = (val) => {
     loading.value = true;
-    getBasePriceList({
+    getNationalMaterialPriceList({
         itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
         quotaCatalogId: Number(route.query.id) || 1,
-        // id: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.id,
+        id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,
+        provinceCode: val.provinceCode,
+        quarter: val.quarter,
+        year: val.year,
     })
         .then((res) => {
             if (res.code == 200) {
@@ -204,7 +212,9 @@ const downTempalte = () => {
 };
 // 编辑
 const editBtn = async (val) => {
-    await getDetailData(val.id)
+    currentData.value = val;
+    editDataId.value = { ...val};
+    // await getDetailData(val.id)
     modifyPriceFlag.value = true
 }
 // 编辑时获取详情
@@ -221,6 +231,8 @@ const getDetailData = async (val) => {
 }
 // 获取编辑单价内容 
 const getModifyPriceData = (val) => {
+    console.log('获取详情', val);
+    // return
     submitModifyPriceData(val)
 }
 // 提交编辑单价内容

@@ -470,7 +470,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
                 label: '气象精灵',
                 value: 'weather',
                 children: [
-                    { value: 120000, label: 'ERA5数据下载' },
+                    // { value: 120000, label: 'ERA5数据下载' },
                     { value: 120, label: '气象精灵数据下载' },
                 ],
             },

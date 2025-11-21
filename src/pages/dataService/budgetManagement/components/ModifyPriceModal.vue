@@ -9,7 +9,7 @@
                         <span>{{ formData.selectName }}</span>
                     </a-form-item>
                     <a-form-item label="编号" name="code">
-                        <span>{{ formData.code }}</span>
+                        <span>{{ formData.code || formData.unitPriceCode }}</span>
                     </a-form-item>
                     <!-- 动态生成表单项 -->
                     <a-form-item :label="item.name" :name="item.dataIndex" v-for="item in formItems"
@@ -61,7 +61,7 @@ const formData = ref({ ...props.initialValues });
 const getRules = computed(() => {
     const rules = {
         selectName: [{ required: true, trigger: 'blur' }],
-        code: [{ required: true, trigger: 'blur' }],
+        code: [{ required: props.initialValues?.unitPriceCode ? false : true, trigger: 'blur' }],
     };
     props.formItems.forEach(item => {
         if (item.rules) {
