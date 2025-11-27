@@ -101,7 +101,7 @@
                                                 <a-menu-item
                                                     key="delPrice"
                                                     style="color: red"
-                                                    @click="handleDelPrice(record, index)"
+                                                    @click="handleDelPrice(record)"
                                                 >
                                                     <span class="warning-item">删除定额</span>
                                                 </a-menu-item>
@@ -1093,6 +1093,7 @@ toRef,
                 cancelText: '取消',
                 onOk() {
                     selectedData.value.itemQuotaReqList = [];
+                    selectedData.value.quotaSwapPriceReqList = [];
                 },
             });
         }
@@ -1398,7 +1399,7 @@ toRef,
             };
             // 处理新旧替换费用项数据
             const getQuotaSwapPriceReqList = (element) => {
-                const itemQuotaSwapPriceReqList = [];
+                const itemQuotaSwapPriceReqList = [...element.quotaSwapPriceReqList.filter(ele => !ele.label)];
                 if (element.itemQuotaReqList && element.itemQuotaReqList.length) {
                     for (let index = 0; index < element.itemQuotaReqList.length; index++) {
                         const item = element.itemQuotaReqList[index];
