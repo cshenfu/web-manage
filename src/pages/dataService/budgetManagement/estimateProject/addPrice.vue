@@ -250,6 +250,7 @@
         leftSelect.value = null;
         selectedRowKeys.value = [];
         selectedRowDatas.value = [];
+        tableData.value = [];
     };
     onMounted(() => {
         getData();

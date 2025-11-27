@@ -1131,8 +1131,7 @@ toRef,
     // 打开定额抽屉
     const openPriceModal = (record) => {
         quotaPriceTableData.value = [];
-        const data = toRef(record);
-        selectedData.value = data.value;
+        selectedData.value = record;
         console.log(selectedData.value);
         visible.value = true;
     };
