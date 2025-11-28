@@ -1136,9 +1136,10 @@ toRef,
         visible.value = true;
     };
     // 获取定额项
-    const replacehandleOk = async () => {
-        const quotaData = addPriceRef.value.getSelectionData();
-        console.log(quotaData);
+    const replacehandleOk = async (value, datas) => {
+        console.log(datas, 'datas', value);
+        const quotaData = datas ? datas : addPriceRef.value.getSelectionData();
+        console.log(quotaData, '新的定额');
         if (quotaData.length) {
             const res = await getReplaceItem(
                 quotaData[0]['quotaCatalogId'],
@@ -1200,7 +1201,7 @@ toRef,
         if (getReplacePriceData && getReplacePriceData.length) {
             console.log('getReplacePriceData', getReplacePriceData);
             const quotaData = addPriceRef.value.getSelectionData();
-            getReplacePriceData.forEach((item) => {
+            getReplacePriceData.forEach(async(item) => {
                 if (item['isNeedAddQuota']) {
                     console.log('需要添加定额:', item);
                     console.log(selectedData.value.itemQuotaReqList);
@@ -1212,6 +1213,23 @@ toRef,
                         );
                         if (findQuotaCodeIndex == -1) {
                             quotaData.push(item['selectedRowData'][0]);
+                            console.log(item['selectedRowData'][0]);
+                            const res = await getReplaceItem(
+                                item['selectedRowData'][0]['quotaCatalogId'],
+                                item['selectedRowData'][0]['quotaCode'],
+                            );
+                            if (res.code == 200 && res.data) {
+                                if (
+                                    (res.data.quotaPriceList && res.data.quotaPriceList.length) ||
+                                    (res.data.priceMap && Object.keys(res.data.priceMap).length)
+                                ) {
+                                    // 存在替换项的情况下，展示替换弹窗
+                                    // quotaData.push(item['selectedRowData'][0]);
+                                    replacePriceVisible.value = true;
+                                    replacePriceData.value = res.data;
+                                    // replacehandleOk(item['selectedRowData']);
+                                }
+                            }
                         }
                     }
                 }
@@ -1222,22 +1240,26 @@ toRef,
                 item['machineryFactor'] = 1.0;
             });
             console.log('最后要添加定额的数据', quotaData);
-            quotaData[0]['replaceQuotaList'] = getReplacePriceData;
+            console.log(selectedData.value.itemQuotaReqList);
+            quotaData[quotaData.length - 1]['replaceQuotaList'] = getReplacePriceData;
             // 添加定额
             if (!selectedData.value.itemQuotaReqList) {
                 selectedData.value.itemQuotaReqList = [];
             }
             // 如果本身有该定额数据的情况下，不添加
-            const findQuotaCodeIndex = selectedData.value.itemQuotaReqList.findIndex(
-                (item) => item.quotaCode === quotaData[0].quotaCode,
-            );
-            if (findQuotaCodeIndex === -1) {
-                selectedData.value.itemQuotaReqList = [
+            // const findQuotaCodeIndex = selectedData.value.itemQuotaReqList.findIndex(
+            //     (item) => item.quotaCode === quotaData[0].quotaCode,
+            // );
+            // if (findQuotaCodeIndex === -1) {
+            //     selectedData.value.itemQuotaReqList = [
+            //         ...new Set([...selectedData.value.itemQuotaReqList, ...quotaData]),
+            //     ];
+            // } else {
+            //     message.warning('请勿重复添加定额');
+            // }
+            selectedData.value.itemQuotaReqList = [
                     ...new Set([...selectedData.value.itemQuotaReqList, ...quotaData]),
                 ];
-            } else {
-                message.warning('请勿重复添加定额');
-            }
             // 添加替换费用项数据
             if (!selectedData.value.quotaSwapPriceReqList) {
                 selectedData.value.quotaSwapPriceReqList = [];
