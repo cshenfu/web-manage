@@ -404,8 +404,8 @@
                                         dataIndex: 'unitPrice',
                                     },
                                     {
-                                        title: '定额数量',
-                                        dataIndex: 'quotaQuantity',
+                                        title: '数量',
+                                        dataIndex: 'quantity',
                                     },
                                 ]"
                             >
