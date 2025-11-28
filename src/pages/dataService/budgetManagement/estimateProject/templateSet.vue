@@ -330,7 +330,7 @@
                             >
                                 <a-input-number
                                     :controls="false"
-                                    :step="0.1"
+                                    :step="0.001"
                                     style="color: #036b64; width: 100%"
                                     @click="
                                         (e) => {
