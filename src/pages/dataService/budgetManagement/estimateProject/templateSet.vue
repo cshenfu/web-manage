@@ -1256,6 +1256,7 @@
                 item['manualFactor'] = 1.0;
                 item['materialFactor'] = 1.0;
                 item['machineryFactor'] = 1.0;
+                item['quantity'] = 1.0;
             });
             console.log('最后要添加定额的数据', quotaData);
             console.log(selectedData.value.itemQuotaReqList);
@@ -1299,6 +1300,8 @@
             if (res.code == 200 && res.data) {
                 console.log(res.data);
                 console.log(record);
+                
+// https://testmapi.wh-ge.com/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/1/JZ2036
                 if (selectedData.value.isPaste) {
                     const res = await getQuotaPriceByQuotaCode(
                         quotaCatalogId,
