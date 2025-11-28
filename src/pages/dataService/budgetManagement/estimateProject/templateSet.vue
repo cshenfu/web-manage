@@ -296,7 +296,10 @@
                 :visible="visible"
                 :get-container="false"
                 :style="{ position: 'absolute' }"
-                @close="visible = false;selectedData = null;"
+                @close="
+                    visible = false;
+                    selectedData = null;
+                "
             >
                 <template #title>
                     关联定额
@@ -314,7 +317,11 @@
                         :customRow="customRow"
                         :scroll="{ y: 550 }"
                         :columns="PRICECOLUMNS"
-                        :dataSource="selectedData && selectedData.itemQuotaReqList ? JSON.parse(JSON.stringify(selectedData.itemQuotaReqList)) : []"
+                        :dataSource="
+                            selectedData && selectedData.itemQuotaReqList
+                                ? JSON.parse(JSON.stringify(selectedData.itemQuotaReqList))
+                                : []
+                        "
                         :pagination="false"
                         :row-class-name="
                             (_record, index) => (_record['selected'] ? 'table-selected' : null)
@@ -430,7 +437,7 @@
                 <div ref="modalTitleRef" style="width: 100%; cursor: move">添加定额</div>
             </template>
             <template #footer>
-                <a-button key="back" @click="addPriceVisible = false;">取消</a-button>
+                <a-button key="back" @click="addPriceVisible = false">取消</a-button>
                 <a-button key="submit" type="primary" @click="replacehandleOk">确定</a-button>
             </template>
             <template #modalRender="{ originVNode }">
@@ -463,7 +470,7 @@
         watch,
         nextTick,
         watchEffect,
-toRef,
+        toRef,
     } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { message, Modal } from 'ant-design-vue';
@@ -969,9 +976,16 @@ toRef,
         }
         if (copyData.value) {
             selectedData.value = record;
-            selectedData.value.itemQuotaReqList = JSON.parse(JSON.stringify(copyData.value.itemQuotaReqList));
-            selectedData.value.quotaSwapPriceReqList = JSON.parse(JSON.stringify(copyData.value.quotaSwapPriceReqList));
+            selectedData.value.itemQuotaReqList = JSON.parse(
+                JSON.stringify(copyData.value.itemQuotaReqList),
+            );
+            selectedData.value.quotaSwapPriceReqList = JSON.parse(
+                JSON.stringify(copyData.value.quotaSwapPriceReqList),
+            );
             selectedData.value.unitPrice = null;
+            selectedData.value.isPaste = copyData.value;
+            console.log(copyData.value, '复制源');
+            console.log(selectedData.value, '粘贴目标');
             message.success('粘贴成功！');
         } else {
             message.warning('暂无可粘贴的定额数据');
@@ -1001,9 +1015,9 @@ toRef,
     };
 
     const changeValue = (record, index, key) => {
-        console.log(record, index, key)
+        console.log(record, index, key);
         selectedData.value.itemQuotaReqList[index][key] = record[key];
-    }
+    };
     // 处理菜单点击
     const handleMenuClick = (key, data, index) => {
         selectedData.value = data;
@@ -1097,7 +1111,6 @@ toRef,
                 },
             });
         }
-        
     };
     // 移除定额
     const handleDelPriceItem = (record, index) => {
@@ -1121,11 +1134,12 @@ toRef,
             }
         }
         quotaPriceTableData.value = [];
-        if (selectedData.value.itemQuotaReqList &&
-            selectedData.value.itemQuotaReqList.length) {
-                selectedData.value.itemQuotaReqList = selectedData.value.itemQuotaReqList.filter(item => item.quotaCode !== currentQuotaCode);
-            }
-    
+        if (selectedData.value.itemQuotaReqList && selectedData.value.itemQuotaReqList.length) {
+            selectedData.value.itemQuotaReqList = selectedData.value.itemQuotaReqList.filter(
+                (item) => item.quotaCode !== currentQuotaCode,
+            );
+        }
+
         console.log('selectedData.value', selectedData.value);
     };
     // 打开定额抽屉
@@ -1161,6 +1175,7 @@ toRef,
                         item['manualFactor'] = 1.0;
                         item['materialFactor'] = 1.0;
                         item['machineryFactor'] = 1.0;
+                        item['quantity'] = 1.0;
                     });
                     if (!selectedData.value.itemQuotaReqList) {
                         selectedData.value.itemQuotaReqList = [];
@@ -1195,13 +1210,13 @@ toRef,
     };
     // 获取要替换的定额项
     const handleReplaceOk = async () => {
-        console.log(replacePriceData.value);
+        console.log(replacePriceData.value, '----1212---');
         console.log(selectedData.value);
         const getReplacePriceData = replacePriceRef.value.getSelectionData();
         if (getReplacePriceData && getReplacePriceData.length) {
             console.log('getReplacePriceData', getReplacePriceData);
             const quotaData = addPriceRef.value.getSelectionData();
-            getReplacePriceData.forEach(async(item) => {
+            getReplacePriceData.forEach(async (item) => {
                 if (item['isNeedAddQuota']) {
                     console.log('需要添加定额:', item);
                     console.log(selectedData.value.itemQuotaReqList);
@@ -1212,25 +1227,28 @@ toRef,
                             (ele) => ele.quotaCode === item['selectedRowData'][0]['quotaCode'],
                         );
                         if (findQuotaCodeIndex == -1) {
-                            quotaData.push(item['selectedRowData'][0]);
                             console.log(item['selectedRowData'][0]);
                             const res = await getReplaceItem(
                                 item['selectedRowData'][0]['quotaCatalogId'],
                                 item['selectedRowData'][0]['quotaCode'],
                             );
                             if (res.code == 200 && res.data) {
+                                console.log(selectedData.value, '---1236---');
                                 if (
                                     (res.data.quotaPriceList && res.data.quotaPriceList.length) ||
                                     (res.data.priceMap && Object.keys(res.data.priceMap).length)
                                 ) {
                                     // 存在替换项的情况下，展示替换弹窗
                                     // quotaData.push(item['selectedRowData'][0]);
+                                    console.log(getReplacePriceData, '什么几把玩意');
                                     replacePriceVisible.value = true;
                                     replacePriceData.value = res.data;
-                                    // replacehandleOk(item['selectedRowData']);
+                                    // replacehandleOk(null,item['selectedRowData']);
+                                } else {
                                 }
                             }
                         }
+                        quotaData.push(item['selectedRowData'][0]);
                     }
                 }
             });
@@ -1238,6 +1256,7 @@ toRef,
                 item['manualFactor'] = 1.0;
                 item['materialFactor'] = 1.0;
                 item['machineryFactor'] = 1.0;
+                item['quantity'] = 1.0;
             });
             console.log('最后要添加定额的数据', quotaData);
             console.log(selectedData.value.itemQuotaReqList);
@@ -1246,20 +1265,9 @@ toRef,
             if (!selectedData.value.itemQuotaReqList) {
                 selectedData.value.itemQuotaReqList = [];
             }
-            // 如果本身有该定额数据的情况下，不添加
-            // const findQuotaCodeIndex = selectedData.value.itemQuotaReqList.findIndex(
-            //     (item) => item.quotaCode === quotaData[0].quotaCode,
-            // );
-            // if (findQuotaCodeIndex === -1) {
-            //     selectedData.value.itemQuotaReqList = [
-            //         ...new Set([...selectedData.value.itemQuotaReqList, ...quotaData]),
-            //     ];
-            // } else {
-            //     message.warning('请勿重复添加定额');
-            // }
             selectedData.value.itemQuotaReqList = [
-                    ...new Set([...selectedData.value.itemQuotaReqList, ...quotaData]),
-                ];
+                ...new Set([...selectedData.value.itemQuotaReqList, ...quotaData]),
+            ];
             // 添加替换费用项数据
             if (!selectedData.value.quotaSwapPriceReqList) {
                 selectedData.value.quotaSwapPriceReqList = [];
@@ -1281,64 +1289,93 @@ toRef,
 
     // 请求某个定额中的费用项
     const getQuotaPrice = async (quotaCatalogId, quotaCode, record) => {
-        if ((record.replaceQuotaList && record.replaceQuotaList.length) || !selectedData.value.id) {
+        console.log(quotaCatalogId, quotaCode, record, '-----获取某个定额中的费用项');
+        console.log(selectedData.value, '选中的');
+        if (
+            (record.replaceQuotaList && record.replaceQuotaList.length) ||
+            selectedData.value.isPaste
+        ) {
             // 手动添加的定额存在替换费用项情况，需要处理费用项
             const res = await getQuotaPriceByCode(quotaCatalogId, quotaCode);
             if (res.code == 200 && res.data) {
                 console.log(res.data);
                 console.log(record);
-                if (record.replaceQuotaList && record.replaceQuotaList.length) {
-                    for (let index = 0; index < record.replaceQuotaList.length; index++) {
-                        const element = record.replaceQuotaList[index];
-                        if (element['unitPriceFirstCategory'] === 'P0005') {
-                            if (element['isNeedDelete']) {
-                                // 代表存在重复项，需要删除，只保留替换的那一个
-                                for (let j = res.data.length - 1; j >= 0; j--) {
-                                    if (
-                                        element['label'] == res.data[j]['unitPriceName'] &&
-                                        element['selectedRowKeys'][0] !==
-                                            res.data[j]['unitPriceCode']
-                                    ) {
-                                        res.data.splice(j, 1);
+                
+// https://testmapi.wh-ge.com/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/1/JZ2036
+                if (selectedData.value.isPaste) {
+                    const res = await getQuotaPriceByQuotaCode(
+                        quotaCatalogId,
+                        selectedData.value.isPaste.id,
+                        leftActive.value,
+                        quotaCode,
+                    );
+                    if (res.code == 200 && res.data) {
+                        quotaPriceTableData.value = res.data || [];
+                    }
+                } else {
+                    if (record.replaceQuotaList && record.replaceQuotaList.length) {
+                        for (let index = 0; index < record.replaceQuotaList.length; index++) {
+                            const element = record.replaceQuotaList[index];
+                            if (element['unitPriceFirstCategory'] === 'P0005') {
+                                if (element['isNeedDelete']) {
+                                    // 代表存在重复项，需要删除，只保留替换的那一个
+                                    for (let j = res.data.length - 1; j >= 0; j--) {
+                                        if (
+                                            element['label'] == res.data[j]['unitPriceName'] &&
+                                            element['selectedRowKeys'][0] !==
+                                                res.data[j]['unitPriceCode']
+                                        ) {
+                                            res.data.splice(j, 1);
+                                        }
                                     }
-                                }
-                            } else if (element['isNeedAddQuota']) {
-                                // 代表已经添加新的定额，需要删除费用项
-                                for (let j = res.data.length - 1; j >= 0; j--) {
-                                    if (element['label'] == res.data[j]['unitPriceName']) {
-                                        res.data.splice(j, 1);
+                                } else if (element['isNeedAddQuota']) {
+                                    // 代表已经添加新的定额，需要删除费用项
+                                    for (let j = res.data.length - 1; j >= 0; j--) {
+                                        if (element['label'] == res.data[j]['unitPriceName']) {
+                                            res.data.splice(j, 1);
+                                        }
                                     }
+                                } else if (selectedData.value) {
+                                    console.log(selectedData.value, '代码1318行');
                                 }
-                            }
-                        } else if (element['unitPriceFirstCategory'] === 'P0002') {
-                            // 代表材料，需要直接替换
-                            const index = res.data.findIndex(
-                                (item) => item['unitPriceName'] == element['label'],
-                            );
-                            if (index > -1) {
-                                res.data[index] = {
-                                    unitPriceName: element['selectedRowData'][0]['unitPriceName']
-                                        ? element['selectedRowData'][0]['unitPriceName']
-                                        : element['selectedRowData'][0]['quotaName'],
-                                    unitPriceCode: element['selectedRowData'][0]['unitPriceCode']
-                                        ? element['selectedRowData'][0]['unitPriceCode']
-                                        : element['selectedRowData'][0]['quotaCode'],
-                                    unit: element['selectedRowData'][0]['unit'],
-                                    modal: element['selectedRowData'][0]['modal'],
-                                    unitPrice: element['selectedRowData'][0]['unitPrice'],
-                                    unitQuantity: element['selectedRowData'][0]['unitQuantity'],
-                                    quotaQuantity: element['selectedRowData'][0]['quotaQuantity']
-                                        ? element['selectedRowData'][0]['quotaQuantity']
-                                        : element['selectedRowData'][0]['quantity'],
-                                    unitPriceFirstCategory: element['unitPriceFirstCategory'],
-                                };
+                            } else if (element['unitPriceFirstCategory'] === 'P0002') {
+                                // 代表材料，需要直接替换
+                                const index = res.data.findIndex(
+                                    (item) => item['unitPriceName'] == element['label'],
+                                );
+                                if (index > -1) {
+                                    res.data[index] = {
+                                        unitPriceName: element['selectedRowData'][0][
+                                            'unitPriceName'
+                                        ]
+                                            ? element['selectedRowData'][0]['unitPriceName']
+                                            : element['selectedRowData'][0]['quotaName'],
+                                        unitPriceCode: element['selectedRowData'][0][
+                                            'unitPriceCode'
+                                        ]
+                                            ? element['selectedRowData'][0]['unitPriceCode']
+                                            : element['selectedRowData'][0]['quotaCode'],
+                                        unit: element['selectedRowData'][0]['unit'],
+                                        modal: element['selectedRowData'][0]['modal'],
+                                        unitPrice: element['selectedRowData'][0]['unitPrice'],
+                                        unitQuantity: element['selectedRowData'][0]['unitQuantity'],
+                                        quotaQuantity: element['selectedRowData'][0][
+                                            'quotaQuantity'
+                                        ]
+                                            ? element['selectedRowData'][0]['quotaQuantity']
+                                            : element['selectedRowData'][0]['quantity'],
+                                        unitPriceFirstCategory: element['unitPriceFirstCategory'],
+                                    };
+                                }
                             }
                         }
                     }
+                    quotaPriceTableData.value = res.data || [];
                 }
-                quotaPriceTableData.value = res.data || [];
             }
         } else {
+            // 相当于已经存过的进行回显
+            console.log(selectedData.value, '代码1349行');
             // 存储到数据库中的定额，已经有替换项的
             const res = await getQuotaPriceByQuotaCode(
                 quotaCatalogId,
@@ -1346,7 +1383,6 @@ toRef,
                 leftActive.value,
                 quotaCode,
             );
-            console.log(res);
             if (res.code == 200 && res.data) {
                 quotaPriceTableData.value = res.data || [];
             }
@@ -1354,7 +1390,7 @@ toRef,
     };
 
     const customRow = (record) => {
-        console.log('走进表格点击事件')
+        console.log('走进表格点击事件');
         return {
             onClick: () => {
                 quotaPriceTableData.value = [];
@@ -1420,7 +1456,9 @@ toRef,
             };
             // 处理新旧替换费用项数据
             const getQuotaSwapPriceReqList = (element) => {
-                const itemQuotaSwapPriceReqList = [...element.quotaSwapPriceReqList.filter(ele => !ele.label)];
+                const itemQuotaSwapPriceReqList = [
+                    ...element.quotaSwapPriceReqList.filter((ele) => !ele.label),
+                ];
                 if (element.itemQuotaReqList && element.itemQuotaReqList.length) {
                     for (let index = 0; index < element.itemQuotaReqList.length; index++) {
                         const item = element.itemQuotaReqList[index];
