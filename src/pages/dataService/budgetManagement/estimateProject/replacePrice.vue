@@ -197,6 +197,12 @@
     };
     // 格式化处理
     const formatResourceData = async () => {
+
+        const uniqueObjects = (arr) => {
+          const arrs =  [...new Map(arr.map(item => [item.unitPriceCode, item])).values()]
+          return arrs
+        }
+
         console.log(props.resourceData);
         if (props.resourceData.quotaPriceList && props.resourceData.quotaPriceList.length) {
             for (let i = 0; i < props.resourceData.quotaPriceList.length; i++) {
@@ -229,10 +235,11 @@
                         quotaCode: '',
                     });
                 }
+                console.log(res.data, '请求到的数据------------');
                 replacePriceList.value.push({
                     label: ele.unitPriceName,
                     oldUnitPriceCode: ele.unitPriceCode,
-                    data: res.data || [],
+                    data: uniqueObjects(res.data) || [],
                     selectedRowKeys: [],
                     selectedRowData: [],
                     unitPriceFirstCategory: ele.unitPriceFirstCategory,
@@ -244,9 +251,10 @@
         if (props.resourceData.priceMap && Object.keys(props.resourceData.priceMap).length) {
             for (const key in props.resourceData.priceMap) {
                 if (Object.hasOwnProperty.call(props.resourceData.priceMap, key)) {
+                    console.log(uniqueObjects(props.resourceData.priceMap[key]), '-------------啥啊这是')
                     replacePriceList.value.push({
                         label: key,
-                        data: props.resourceData.priceMap[key],
+                        data: uniqueObjects(props.resourceData.priceMap[key]),
                         oldUnitPriceCode: null,
                         selectedRowKeys: [],
                         selectedRowData: [],

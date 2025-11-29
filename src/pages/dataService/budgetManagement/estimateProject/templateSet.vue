@@ -1456,9 +1456,11 @@
             };
             // 处理新旧替换费用项数据
             const getQuotaSwapPriceReqList = (element) => {
-                const itemQuotaSwapPriceReqList = [
+                console.log('司府寺', element)
+                const itemQuotaSwapPriceReqList = element.quotaSwapPriceReqList && element.quotaSwapPriceReqList.length ? [
                     ...element.quotaSwapPriceReqList.filter((ele) => !ele.label),
-                ];
+                ] : [];
+                
                 if (element.itemQuotaReqList && element.itemQuotaReqList.length) {
                     for (let index = 0; index < element.itemQuotaReqList.length; index++) {
                         const item = element.itemQuotaReqList[index];
