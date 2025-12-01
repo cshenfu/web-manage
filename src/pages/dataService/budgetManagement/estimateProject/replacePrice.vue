@@ -240,6 +240,7 @@
                     label: ele.unitPriceName,
                     oldUnitPriceCode: ele.unitPriceCode,
                     data: uniqueObjects(res.data) || [],
+                    // data: res.data || [],
                     selectedRowKeys: [],
                     selectedRowData: [],
                     unitPriceFirstCategory: ele.unitPriceFirstCategory,
@@ -255,6 +256,7 @@
                     replacePriceList.value.push({
                         label: key,
                         data: uniqueObjects(props.resourceData.priceMap[key]),
+                        // data: props.resourceData.priceMap[key],
                         oldUnitPriceCode: null,
                         selectedRowKeys: [],
                         selectedRowData: [],
