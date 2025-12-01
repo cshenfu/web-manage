@@ -376,7 +376,7 @@
                         <template #footer v-if="quotaPriceTableData.length">
                             <h4 style="margin-bottom: 12px; font-weight: bolder">定额费用项</h4>
                             <a-table
-                                :dataSource="quotaPriceTableData"
+                                :dataSource="quotaPriceTableData.filter(ele => ele.quantity)"
                                 :pagination="false"
                                 :columns="[
                                     {
@@ -1286,7 +1286,8 @@
             }
         }
     };
-
+    const specialQuotaList = ['AZ1011','AZ1012','AZ1013','AZ1014','AZ1015','AZ1016','AZ1017','AZ1018','AZ1019','AZ1020','AZ1039','AZ1040','AZ1041','AZ1042','AZ1043','AZ1044','AZ1045','AZ1046'];
+    const specialModel = ['600t', '800t', '1000t', '1200t'];
     // 请求某个定额中的费用项
     const getQuotaPrice = async (quotaCatalogId, quotaCode, record) => {
         console.log(quotaCatalogId, quotaCode, record, '-----获取某个定额中的费用项');
@@ -1325,14 +1326,19 @@
                                             element['selectedRowKeys'][0] !==
                                                 res.data[j]['unitPriceCode']
                                         ) {
-                                            res.data.splice(j, 1);
+                                            if (specialQuotaList.includes(quotaCode) && specialModel.includes(res.data[j]['model']) || !specialQuotaList.includes(quotaCode)) {
+                                                res.data.splice(j, 1);
+                                            }
+                                            
                                         }
                                     }
                                 } else if (element['isNeedAddQuota']) {
                                     // 代表已经添加新的定额，需要删除费用项
                                     for (let j = res.data.length - 1; j >= 0; j--) {
                                         if (element['label'] == res.data[j]['unitPriceName']) {
-                                            res.data.splice(j, 1);
+                                            if (specialQuotaList.includes(quotaCode) && specialModel.includes(res.data[j]['model']) || !specialQuotaList.includes(quotaCode)) {
+                                                res.data.splice(j, 1);
+                                            }
                                         }
                                     }
                                 } else if (selectedData.value) {
