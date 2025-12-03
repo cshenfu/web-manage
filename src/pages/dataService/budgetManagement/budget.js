@@ -165,6 +165,10 @@ const INV_LISTHEADER = [
         dataIndex: 'unitPriceCode',
     },
     {
+        title: '名称',
+        dataIndex: 'unitPriceName',
+    },
+    {
         title: '费用类型',
         dataIndex: 'priceTypeName',
     },
