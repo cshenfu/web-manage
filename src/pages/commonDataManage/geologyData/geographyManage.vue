@@ -177,7 +177,7 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        // debugger;
+        debugger;
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
@@ -262,8 +262,12 @@
                                 files: formatData,
                             };
                             if (key == 'ExistingRoad' || key == 'AreaOfAvoidance') {
+                                console.log('key', key);
                                 console.log('避让选取的type类型', element[subKey]);
                                 obj['type'] = element[subKey]['type'] || 1;
+                                if (key == 'AreaOfAvoidance') {
+                                    obj['isCalculation'] = element[subKey]['isCalculation'] || 0;
+                                }
                             }
                             console.log('处理完的obj', obj);
                             formatsSubFiles.push(obj);
