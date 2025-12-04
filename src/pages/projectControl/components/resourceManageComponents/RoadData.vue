@@ -145,21 +145,21 @@
         expansionRoadData.unshift(tableColumnData);
         const newRoadObj = {
             isChange: isNewRoadChange.value,
-            dataClassify: 1,
+            dataClassify: 2,
             dataType: 7,
             dataJson: JSON.stringify(newRoadData),
             projectId: props.projectId
         }
         const siteRoadObj = {
             isChange: isSiteRoadChange.value,
-            dataClassify: 1,
+            dataClassify: 2,
             dataType: 8,
             dataJson: JSON.stringify(siteRoadData),
             projectId: props.projectId
         }
         const expansionRoadObj = {
             isChange: isExpansionRoadChange.value,
-            dataClassify: 1,
+            dataClassify: 2,
             dataType: 9,
             dataJson: JSON.stringify(expansionRoadData),
             projectId: props.projectId
