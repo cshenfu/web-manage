@@ -1388,6 +1388,12 @@
                     quotaPriceTableData.value = res.data || [];
                 }
             }
+        } else if (!selectedData.value.quotaCodes) {
+            // 代表本身没有替换项
+            const res = await getQuotaPriceByCode(quotaCatalogId, quotaCode);
+            if (res.code == 200 && res.data) {
+                quotaPriceTableData.value = res.data || [];
+            }
         } else {
             // 相当于已经存过的进行回显
             console.log(selectedData.value, '代码1349行');
