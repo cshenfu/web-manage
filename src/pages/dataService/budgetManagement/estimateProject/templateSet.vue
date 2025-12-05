@@ -1301,9 +1301,9 @@
             if (res.code == 200 && res.data) {
                 console.log(res.data);
                 console.log(record);
-                
+                console.log(selectedData.value.isPaste);
 // https://testmapi.wh-ge.com/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/1/JZ2036
-                if (selectedData.value.isPaste) {
+                if (selectedData.value.isPaste && selectedData.value.isPaste.quotaCodes) {
                     const res = await getQuotaPriceByQuotaCode(
                         quotaCatalogId,
                         selectedData.value.isPaste.id,
