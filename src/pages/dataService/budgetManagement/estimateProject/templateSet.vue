@@ -1299,7 +1299,7 @@
             // 手动添加的定额存在替换费用项情况，需要处理费用项
             const res = await getQuotaPriceByCode(quotaCatalogId, quotaCode);
             if (res.code == 200 && res.data) {
-                console.log(res.data);
+                console.log(res.data, '所有费用项');
                 console.log(record);
                 console.log(selectedData.value.isPaste);
 // https://testmapi.wh-ge.com/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/1/JZ2036
@@ -1387,6 +1387,12 @@
                     }
                     quotaPriceTableData.value = res.data || [];
                 }
+            }
+        } else if (!selectedData.value.quotaCodes) {
+            // 代表本身没有替换项
+            const res = await getQuotaPriceByCode(quotaCatalogId, quotaCode);
+            if (res.code == 200 && res.data) {
+                quotaPriceTableData.value = res.data || [];
             }
         } else {
             // 相当于已经存过的进行回显
