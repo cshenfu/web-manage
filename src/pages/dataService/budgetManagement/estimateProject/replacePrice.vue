@@ -239,8 +239,8 @@
                 replacePriceList.value.push({
                     label: ele.unitPriceName,
                     oldUnitPriceCode: ele.unitPriceCode,
-                    data: uniqueObjects(res.data) || [],
-                    // data: res.data || [],
+                    // data: uniqueObjects(res.data) || [],
+                    data: res.data || [],
                     selectedRowKeys: [],
                     selectedRowData: [],
                     unitPriceFirstCategory: ele.unitPriceFirstCategory,
@@ -255,8 +255,8 @@
                     console.log(uniqueObjects(props.resourceData.priceMap[key]), '-------------啥啊这是')
                     replacePriceList.value.push({
                         label: key,
-                        data: uniqueObjects(props.resourceData.priceMap[key]),
-                        // data: props.resourceData.priceMap[key],
+                        // data: uniqueObjects(props.resourceData.priceMap[key]),
+                        data: props.resourceData.priceMap[key],
                         oldUnitPriceCode: null,
                         selectedRowKeys: [],
                         selectedRowData: [],
