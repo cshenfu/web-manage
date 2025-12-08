@@ -96,7 +96,7 @@
                                 <a class="ant-dropdown-link" @click.prevent>
                                     是否计算：{{
                                         isCalculateTypeData[item.name]
-                                            ? computedIsCalculationType(isCalculateTypeData[item.name]['isCalculation'])
+                                            ? computedisCalculateType(isCalculateTypeData[item.name]['isCalculate'])
                                             : ' '
                                     }}
                                     <iconpark-icon size="10" name="youjianxia"></iconpark-icon>
@@ -106,7 +106,7 @@
                                         <a-menu-item v-for="types in isCalculateType" :key="types.value">
                                             <a
                                                 href="javascript:;"
-                                                @click="changeAvoidanceIsCalculationType(types.value, item)"
+                                                @click="changeAvoidanceisCalculateType(types.value, item)"
                                                 >{{ types.label }}</a
                                             >
                                         </a-menu-item>
@@ -326,22 +326,22 @@
             label: '耕地',
             value: 7,
         },
-        {
-            label: '地貌',
-            value: 8,
-        },
-        {
-            label: '植被',
-            value: 9,
-        },
-        {
-            label: '风机设施',
-            value: 10,
-        },
-        {
-            label: '光伏设施',
-            value: 11,
-        },
+        // {
+        //     label: '地貌',
+        //     value: 8,
+        // },
+        // {
+        //     label: '植被',
+        //     value: 9,
+        // },
+        // {
+        //     label: '风机设施',
+        //     value: 10,
+        // },
+        // {
+        //     label: '光伏设施',
+        //     value: 11,
+        // },
     ]);
     const avoidanceTypeData = ref({});
     const isCalculateTypeData = ref({});
@@ -424,7 +424,6 @@
     };
     const formatFileEvent = () => {
         const originFormatFileData = JSON.parse(JSON.stringify(formatFileData.value));
-        console.log(originFormatFileData, fileList.value);
         formatFileData.value = {};
         if (fileList.value.length > 0) {
             for (let index = 0; index < fileList.value.length; index++) {
@@ -449,7 +448,6 @@
                         }
                     }
                 } else {
-                    console.log('进来');
                     // 如果上传文件组类超过规定数量进行相应拦截
                     if (Object.keys(formatFileData.value).length >= props.maxGroupNum) {
                         overFileLengths.value = true;
@@ -458,7 +456,6 @@
                     } else {
                         overFileLengths.value = false;
                     }
-                    // console.log(formatFileData[fileNameFormat]['type']);
                     formatFileData.value[fileNameFormat] = {
                         name: fileNameFormat,
                         fileList: [],
@@ -483,13 +480,7 @@
                             avoidanceTypeData.value[fileNameFormat]['type'] = 1;
                             formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
                         }
-                        if (!isCalculateTypeData.value[fileNameFormat] == null) {
-                            isCalculateTypeData.value[fileNameFormat] = {};
-                            isCalculateTypeData.value[fileNameFormat]['isCalculation'] = 0;
-                            formatFileData.value[fileNameFormat]['isCalculation'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['isCalculation'] : 0;
-                        }
                     }
-                    console.log(formatFileData.value);
                     formatFileData.value[fileNameFormat]['fileList'].push(
                         ele.originFileObj ? ele.originFileObj : ele,
                     );
@@ -499,8 +490,6 @@
                         formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
                     }
                 }
-                console.log('avoidanceTypeData', avoidanceTypeData.value);
-                console.log('isCalculateTypeData', isCalculateTypeData.value);
                 // 验证缺少的文件类型
                 const checkFilesType = () => {
                     if (props.essentialFileType.length > 0) {
@@ -556,13 +545,17 @@
             formatFileData.value[key]['type'] = avoidanceTypeData.value[key]['type'] ? avoidanceTypeData.value[key]['type'] : 1;
         }
     };
-    const changeAvoidanceIsCalculationType = (key, item) => {
+    const changeAvoidanceisCalculateType = (key, item) => {
         if (!isCalculateTypeData.value[item.name]) {
             isCalculateTypeData.value[item.name] = {};
         }
-        isCalculateTypeData.value[item.name]['isCalculation'] = key;
+        if ('isCalculate' in isCalculateTypeData.value[item.name]) {
+            isCalculateTypeData.value[item.name]['isCalculate'] = null;
+        }
+        isCalculateTypeData.value[item.name]['isCalculate'] = key;
         for (const key in formatFileData.value) {
-            formatFileData.value[key]['isCalculation'] = isCalculateTypeData.value[key]['isCalculation'] !== null ? isCalculateTypeData.value[key]['isCalculation'] : 0;
+            console.log('formatFileData[key]',formatFileData.value[key]);
+            formatFileData.value[key]['isCalculate'] = (isCalculateTypeData.value[key]['isCalculate'] == 0 || isCalculateTypeData.value[key]['isCalculate'] == 1) ? isCalculateTypeData.value[key]['isCalculate'] : 0;
         }
     }
     const computedRoadType = (value) => {
@@ -573,7 +566,7 @@
         const index = avoidanceType.value.findIndex((ele) => ele.value === value);
         return index !== -1 ? avoidanceType.value[index].label : ' ';
     };
-    const computedIsCalculationType = (value) => {
+    const computedisCalculateType = (value) => {
         const index = isCalculateType.value.findIndex((ele) => ele.value === value);
         return index !== -1 ? isCalculateType.value[index].label : ' ';
     };
@@ -582,7 +575,7 @@
         // debugger;
         if (formatFileData.value[item.name]['fileList'].length) {
             formatFileData.value[item.name]['type'] = 1;
-            formatFileData.value[item.name]['isCalculation'] = 0;
+            formatFileData.value[item.name]['isCalculate'] = 0;
             formatFileData.value[item.name]['fileList'].map((ele) => {
                 fileList.value.map((item, index) => {
                     if (item.uid === ele.uid) {
@@ -600,6 +593,7 @@
     };
     // 编辑详情情况下进行文件回显
     const echoFileListData = (data, id, type) => {
+        console.log('echoFileListData', data, id, type);
         geologyId.value = id;
         currentFileType.value = type;
         formatFileData.value = data || null;
@@ -617,13 +611,12 @@
                     isCalculateTypeData.value[key] = {};
                     roadTypeData.value[key]['type'] = element.type;
                     avoidanceTypeData.value[key]['type'] = element.type;
-                    isCalculateTypeData.value[key]['isCalculation'] = element.isCalculation || 0;
+                    isCalculateTypeData.value[key]['isCalculate'] = element.isCalculate;
                 }
             }
         }
         // 重新梳理文件组合
-        formatFileEvent();
-        console.log(isCalculateTypeData);
+        // formatFileEvent();
         // formatFileData.value = data || {};
     };
     // 手动清空文件数据

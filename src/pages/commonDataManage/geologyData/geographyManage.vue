@@ -177,7 +177,7 @@
     // 数据整理好后提交至后台
     const postData = async (data, currentCount) => {
         console.log('最后给后台的数据结构', data, currentCount);
-        debugger;
+        // debugger;
         const res = await submitFileGeology(data);
         if (res.code == 200) {
             // 用户数据待核对状态的数据，需要更改地质数据的状态为已核对待计算
@@ -266,7 +266,7 @@
                                 console.log('避让选取的type类型', element[subKey]);
                                 obj['type'] = element[subKey]['type'] || 1;
                                 if (key == 'AreaOfAvoidance') {
-                                    obj['isCalculation'] = element[subKey]['isCalculation'] || 0;
+                                    obj['isCalculate'] = element[subKey]['isCalculate'] || 0;
                                 }
                             }
                             console.log('处理完的obj', obj);
@@ -471,18 +471,19 @@
                             geologyId: ele.geologyId,
                             id: ele.id || '',
                             fileType: ele.fileType,
+                            isCalculate: item.isCalculate || 0,
                         };
                         if (item.type) {
                             // 道路数据类型回填
                             formatUploadFileData.value[fileItem][item.fileName]['type'] = item.type;
                         }
                     }
-                    console.log(files, 'files');
                 });
             // if (fileType == 7) {
             //     // 代表已有道路数据，需要补充进去道路类型
             //     formatUploadFileData.value[fileItem][ele.fileName]['roadType'] = ele.roadType;
             // }
+            console.log('originFiles++++++++', originFiles);
         });
         nextTick(() => {
             elevationFileGroupRef.value.echoFileListData(
@@ -502,6 +503,7 @@
                 route.query.id,
                 5,
             );
+            console.log('507行-----', formatUploadFileData.value['AreaOfAvoidance'])
 
             roadFileGroupRef.value.echoFileListData(
                 formatUploadFileData.value['ExistingRoad'],
@@ -537,7 +539,6 @@
             // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域 10 彩云地形图
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];
-                console.log(filesData, '文件数据');
                 filesData.length &&
                     filesData.map((ele) => {
                         switch (ele.fileType) {
