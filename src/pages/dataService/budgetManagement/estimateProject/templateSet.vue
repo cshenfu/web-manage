@@ -1301,9 +1301,9 @@
             if (res.code == 200 && res.data) {
                 console.log(res.data);
                 console.log(record);
-                
+                console.log(selectedData.value.isPaste);
 // https://testmapi.wh-ge.com/admin-api/basic/quota-price/getEstimatePriceByQuotaCode/1/JZ2036
-                if (selectedData.value.isPaste) {
+                if (selectedData.value.isPaste && selectedData.value.isPaste.quotaCodes) {
                     const res = await getQuotaPriceByQuotaCode(
                         quotaCatalogId,
                         selectedData.value.isPaste.id,
@@ -1349,6 +1349,7 @@
                                 const index = res.data.findIndex(
                                     (item) => item['unitPriceName'] == element['label'],
                                 );
+                                console.log(index, '找打索引值')
                                 if (index > -1) {
                                     res.data[index] = {
                                         unitPriceName: element['selectedRowData'][0][
@@ -1370,8 +1371,16 @@
                                         ]
                                             ? element['selectedRowData'][0]['quotaQuantity']
                                             : element['selectedRowData'][0]['quantity'],
+                                        quantity: element['selectedRowData'][0][
+                                            'quotaQuantity'
+                                        ]
+                                            ? element['selectedRowData'][0]['quotaQuantity']
+                                            : element['selectedRowData'][0]['quantity'],
                                         unitPriceFirstCategory: element['unitPriceFirstCategory'],
                                     };
+                                } else {
+                                    // 替换
+                                    console.log(element, '代码1337行')
                                 }
                             }
                         }
