@@ -262,8 +262,12 @@
                                 files: formatData,
                             };
                             if (key == 'ExistingRoad' || key == 'AreaOfAvoidance') {
+                                console.log('key', key);
                                 console.log('避让选取的type类型', element[subKey]);
                                 obj['type'] = element[subKey]['type'] || 1;
+                                if (key == 'AreaOfAvoidance') {
+                                    obj['isCalculate'] = element[subKey]['isCalculate'] || 0;
+                                }
                             }
                             console.log('处理完的obj', obj);
                             formatsSubFiles.push(obj);
@@ -451,9 +455,9 @@
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
                             files.push({
-                                name: subFile.fileName.indexOf('.') > -1 ? subFile.fileName : (subFile.fileName + '.' + subFile.fileSuffix),
+                                name: subFile.fileName.indexOf('.') > -1 ? subFile.fileName : (subFile.fileName + (subFile.fileSuffix[0] == '.' ? '' : '.') + subFile.fileSuffix),
                                 filePath: subFile.filePath,
-                                fileSuffix: subFile.fileSuffix ? ('.' + subFile.fileSuffix ) : ('.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1])
+                                fileSuffix: subFile.fileSuffix ? ((subFile.fileSuffix[0] == '.' ? '' : '.') + subFile.fileSuffix ) : ('.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1])
                             });
                             fileTypes.push(subFile.fileType);
                             filePath.push(subFile.filePath);
@@ -467,18 +471,19 @@
                             geologyId: ele.geologyId,
                             id: ele.id || '',
                             fileType: ele.fileType,
+                            isCalculate: item.isCalculate || 0,
                         };
                         if (item.type) {
                             // 道路数据类型回填
                             formatUploadFileData.value[fileItem][item.fileName]['type'] = item.type;
                         }
                     }
-                    console.log(files, 'files');
                 });
             // if (fileType == 7) {
             //     // 代表已有道路数据，需要补充进去道路类型
             //     formatUploadFileData.value[fileItem][ele.fileName]['roadType'] = ele.roadType;
             // }
+            console.log('originFiles++++++++', originFiles);
         });
         nextTick(() => {
             elevationFileGroupRef.value.echoFileListData(
@@ -498,6 +503,7 @@
                 route.query.id,
                 5,
             );
+            console.log('507行-----', formatUploadFileData.value['AreaOfAvoidance'])
 
             roadFileGroupRef.value.echoFileListData(
                 formatUploadFileData.value['ExistingRoad'],
@@ -533,7 +539,6 @@
             // 文件类型 1地形图 2粗糙度 3 地勘报告 4 高程数据 5 避让区域shp文件 6 避让区域坐标文件 7已有道路 8 可布机区域 10 彩云地形图
             if (res.code == 200) {
                 const filesData = res.data.geologyFileRespList || [];
-                console.log(filesData, '文件数据');
                 filesData.length &&
                     filesData.map((ele) => {
                         switch (ele.fileType) {

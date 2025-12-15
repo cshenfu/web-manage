@@ -89,6 +89,30 @@
                                     </a-menu>
                                 </template>
                             </a-dropdown>
+                            <!-- <br />
+                            <br />
+                            <br />
+                            <a-dropdown :trigger="['click']">
+                                <a class="ant-dropdown-link" @click.prevent>
+                                    是否计算：{{
+                                        isCalculateTypeData[item.name]
+                                            ? computedisCalculateType(isCalculateTypeData[item.name]['isCalculate'])
+                                            : ' '
+                                    }}
+                                    <iconpark-icon size="10" name="youjianxia"></iconpark-icon>
+                                </a>
+                                <template #overlay>
+                                    <a-menu>
+                                        <a-menu-item v-for="types in isCalculateType" :key="types.value">
+                                            <a
+                                                href="javascript:;"
+                                                @click="changeAvoidanceisCalculateType(types.value, item)"
+                                                >{{ types.label }}</a
+                                            >
+                                        </a-menu-item>
+                                    </a-menu>
+                                </template>
+                            </a-dropdown> -->
                         </div>
                         <div class="close" @click="delFile(item)">
                             <iconpark-icon name="quxiao"></iconpark-icon>
@@ -263,6 +287,16 @@
     // 上传的文件验证是否不缺少必要文件
     const fileAllCheckKey = ref(true);
     const formatFileData = ref(null);
+    const isCalculateType = ref([
+        {
+            label: '是',
+            value: 1,
+        },
+        {
+            label: '否',
+            value: 0,
+        },
+    ]);
     const avoidanceType = ref([
         {
             label: '不可用',
@@ -292,8 +326,25 @@
             label: '耕地',
             value: 7,
         },
+        // {
+        //     label: '地貌',
+        //     value: 8,
+        // },
+        // {
+        //     label: '植被',
+        //     value: 9,
+        // },
+        // {
+        //     label: '风机设施',
+        //     value: 10,
+        // },
+        // {
+        //     label: '光伏设施',
+        //     value: 11,
+        // },
     ]);
     const avoidanceTypeData = ref({});
+    const isCalculateTypeData = ref({});
     const roadType = ref([
         {
             label: '高速',
@@ -373,7 +424,6 @@
     };
     const formatFileEvent = () => {
         const originFormatFileData = JSON.parse(JSON.stringify(formatFileData.value));
-        console.log(originFormatFileData, fileList.value);
         formatFileData.value = {};
         if (fileList.value.length > 0) {
             for (let index = 0; index < fileList.value.length; index++) {
@@ -398,7 +448,6 @@
                         }
                     }
                 } else {
-                    console.log('进来');
                     // 如果上传文件组类超过规定数量进行相应拦截
                     if (Object.keys(formatFileData.value).length >= props.maxGroupNum) {
                         overFileLengths.value = true;
@@ -407,7 +456,6 @@
                     } else {
                         overFileLengths.value = false;
                     }
-                    // console.log(formatFileData[fileNameFormat]['type']);
                     formatFileData.value[fileNameFormat] = {
                         name: fileNameFormat,
                         fileList: [],
@@ -433,7 +481,6 @@
                             formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
                         }
                     }
-                    console.log(formatFileData.value);
                     formatFileData.value[fileNameFormat]['fileList'].push(
                         ele.originFileObj ? ele.originFileObj : ele,
                     );
@@ -443,7 +490,6 @@
                         formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
                     }
                 }
-                console.log('avoidanceTypeData', avoidanceTypeData.value);
                 // 验证缺少的文件类型
                 const checkFilesType = () => {
                     if (props.essentialFileType.length > 0) {
@@ -462,90 +508,6 @@
                 };
                 checkFilesType();
             }
-            // fileList.value.map((ele) => {
-            //     const fileNameFormat = ele.name.split('.')[0];
-            //     const fileTypeFormat = '.' + ele.name.split('.')[ele.name.split('.').length - 1];
-            //     console.log(fileNameFormat,fileTypeFormat);
-            //     if (formatFileData.value[fileNameFormat]) {
-            //         const index = formatFileData.value[fileNameFormat]['fileList'].findIndex(
-            //             (item) => {
-            //                 return item.name === ele.name;
-            //             },
-            //         );
-            //         if (index === -1) {
-            //             formatFileData.value[fileNameFormat]['fileList'].push(
-            //                 ele.originFileObj ? ele.originFileObj : ele,
-            //             );
-            //             formatFileData.value[fileNameFormat]['fileTypes'].push(fileTypeFormat);
-            //             // 防止回显的文件重复上传OBS
-            //             if (ele.filePath) {
-            //                 formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
-            //             }
-            //         }
-            //     } else {
-            //         console.log('进来');
-            //         // 如果上传文件组类超过规定数量进行相应拦截
-            //         if (Object.keys(formatFileData.value).length >= props.maxGroupNum) {
-            //             overFileLengths.value = true;
-            //             message.error('最多上传' + props.maxGroupNum + '个文件组');
-            //             return false;
-            //         } else {
-            //             overFileLengths.value = false;
-            //         }
-            //         // console.log(formatFileData[fileNameFormat]['type']);
-            //         formatFileData.value[fileNameFormat] = {
-            //             name: fileNameFormat,
-            //             fileList: [],
-            //             fileTypes: [],
-            //             filePath: [],
-            //             geologyId: geologyId.value,
-            //             fileType: currentFileType.value,
-            //             // type: originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1
-            //         };
-            //         if (props.showRoadType) {
-            //             // 在不存在文件组路型数据时进行初始化
-            //             if (!roadTypeData.value[fileNameFormat] || !roadTypeData.value[fileNameFormat]['type']) {
-            //                 roadTypeData.value[fileNameFormat] = {};
-            //                 roadTypeData.value[fileNameFormat]['type'] = 1;
-            //                 formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
-            //             }
-            //         }
-            //         if (props.showAvoidanceType) {
-            //             // 在不存在文件组路型数据时进行初始化
-            //             if (!avoidanceTypeData.value[fileNameFormat] || !avoidanceTypeData.value[fileNameFormat]['type']) {
-            //                 avoidanceTypeData.value[fileNameFormat] = {};
-            //                 avoidanceTypeData.value[fileNameFormat]['type'] = 1;
-            //                 formatFileData.value[fileNameFormat]['type'] = originFormatFileData[fileNameFormat] ? originFormatFileData[fileNameFormat]['type'] : 1;
-            //             }
-            //         }
-            //         console.log(formatFileData.value);
-            //         formatFileData.value[fileNameFormat]['fileList'].push(
-            //             ele.originFileObj ? ele.originFileObj : ele,
-            //         );
-            //         formatFileData.value[fileNameFormat]['fileTypes'].push(fileTypeFormat);
-            //         // 防止回显的文件重复上传OBS
-            //         if (ele.filePath) {
-            //             formatFileData.value[fileNameFormat]['filePath'].push(ele.filePath)
-            //         }
-            //     }
-            //     // 验证缺少的文件类型
-            //     const checkFilesType = () => {
-            //         if (props.essentialFileType.length > 0) {
-            //             formatFileData.value[fileNameFormat]['lackfileTypes'] = [];
-            //             props.essentialFileType.map((ele) => {
-            //                 if (
-            //                     formatFileData.value[fileNameFormat]['fileTypes'].indexOf(ele) ===
-            //                     -1
-            //                 ) {
-            //                     formatFileData.value[fileNameFormat]['lackfileTypes'].push(ele);
-            //                 }
-            //             });
-            //         } else {
-            //             formatFileData.value[fileNameFormat]['lackfileTypes'] = [];
-            //         }
-            //     };
-            //     checkFilesType();
-            // });
         } else {
             formatFileData.value = null;
         }
@@ -583,6 +545,19 @@
             formatFileData.value[key]['type'] = avoidanceTypeData.value[key]['type'] ? avoidanceTypeData.value[key]['type'] : 1;
         }
     };
+    const changeAvoidanceisCalculateType = (key, item) => {
+        if (!isCalculateTypeData.value[item.name]) {
+            isCalculateTypeData.value[item.name] = {};
+        }
+        if ('isCalculate' in isCalculateTypeData.value[item.name]) {
+            isCalculateTypeData.value[item.name]['isCalculate'] = null;
+        }
+        isCalculateTypeData.value[item.name]['isCalculate'] = key;
+        for (const key in formatFileData.value) {
+            console.log('formatFileData[key]',formatFileData.value[key]);
+            formatFileData.value[key]['isCalculate'] = (isCalculateTypeData.value[key]['isCalculate'] == 0 || isCalculateTypeData.value[key]['isCalculate'] == 1) ? isCalculateTypeData.value[key]['isCalculate'] : 0;
+        }
+    }
     const computedRoadType = (value) => {
         const index = roadType.value.findIndex((ele) => ele.value === value);
         return index !== -1 ? roadType.value[index].label : ' ';
@@ -591,11 +566,16 @@
         const index = avoidanceType.value.findIndex((ele) => ele.value === value);
         return index !== -1 ? avoidanceType.value[index].label : ' ';
     };
+    const computedisCalculateType = (value) => {
+        const index = isCalculateType.value.findIndex((ele) => ele.value === value);
+        return index !== -1 ? isCalculateType.value[index].label : ' ';
+    };
     const delFile = (item) => {
         // console.log(formatFileData, roadTypeData);
         // debugger;
         if (formatFileData.value[item.name]['fileList'].length) {
             formatFileData.value[item.name]['type'] = 1;
+            formatFileData.value[item.name]['isCalculate'] = 0;
             formatFileData.value[item.name]['fileList'].map((ele) => {
                 fileList.value.map((item, index) => {
                     if (item.uid === ele.uid) {
@@ -605,6 +585,7 @@
             });
         }
         delete avoidanceTypeData.value[item.name];
+        delete isCalculateTypeData.value[item.name];
         delete formatFileData.value[item.name];
         delete roadTypeData.value[item.name];
         console.log(formatFileData, roadTypeData);
@@ -612,12 +593,14 @@
     };
     // 编辑详情情况下进行文件回显
     const echoFileListData = (data, id, type) => {
+        console.log('echoFileListData', data, id, type);
         geologyId.value = id;
         currentFileType.value = type;
         formatFileData.value = data || null;
         fileList.value = [];
         roadTypeData.value = {};
         avoidanceTypeData.value = {};
+        isCalculateTypeData.value = {};
         if (data && Object.keys(data).length) {
             for (const key in data) {
                 if (Object.hasOwnProperty.call(data, key)) {
@@ -625,13 +608,15 @@
                     fileList.value = fileList.value.concat(element.fileList);
                     roadTypeData.value[key] = {};
                     avoidanceTypeData.value[key] = {};
+                    isCalculateTypeData.value[key] = {};
                     roadTypeData.value[key]['type'] = element.type;
                     avoidanceTypeData.value[key]['type'] = element.type;
+                    isCalculateTypeData.value[key]['isCalculate'] = element.isCalculate;
                 }
             }
         }
         // 重新梳理文件组合
-        formatFileEvent();
+        // formatFileEvent();
         // formatFileData.value = data || {};
     };
     // 手动清空文件数据

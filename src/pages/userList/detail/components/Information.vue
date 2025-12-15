@@ -10,6 +10,10 @@
                     <span>{{
                        dataInfoDetail.companyName ? dataInfoDetail.companyName : '--'
                     }}</span>
+                    <!-- 个人账户 -->
+                    <span v-if="dataInfoDetail.companyType == 4">
+                        {{ dataInfoDetail?.companyEnName }}
+                    </span>
                     <div>
                         <p>
                             <iconpark-icon size="20" name="kehujingli"></iconpark-icon>
