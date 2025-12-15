@@ -89,7 +89,7 @@
                                     </a-menu>
                                 </template>
                             </a-dropdown>
-                            <br />
+                            <!-- <br />
                             <br />
                             <br />
                             <a-dropdown :trigger="['click']">
@@ -112,7 +112,7 @@
                                         </a-menu-item>
                                     </a-menu>
                                 </template>
-                            </a-dropdown>
+                            </a-dropdown> -->
                         </div>
                         <div class="close" @click="delFile(item)">
                             <iconpark-icon name="quxiao"></iconpark-icon>

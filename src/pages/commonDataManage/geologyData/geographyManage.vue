@@ -455,9 +455,9 @@
                     if (item.files && item.files.length) {
                         item.files.map((subFile) => {
                             files.push({
-                                name: subFile.fileName.indexOf('.') > -1 ? subFile.fileName : (subFile.fileName + '.' + subFile.fileSuffix),
+                                name: subFile.fileName.indexOf('.') > -1 ? subFile.fileName : (subFile.fileName + (subFile.fileSuffix[0] == '.' ? '' : '.') + subFile.fileSuffix),
                                 filePath: subFile.filePath,
-                                fileSuffix: subFile.fileSuffix ? ('.' + subFile.fileSuffix ) : ('.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1])
+                                fileSuffix: subFile.fileSuffix ? ((subFile.fileSuffix[0] == '.' ? '' : '.') + subFile.fileSuffix ) : ('.' + subFile.fileName.split('.')[subFile.fileName.split('.').length - 1])
                             });
                             fileTypes.push(subFile.fileType);
                             filePath.push(subFile.filePath);
