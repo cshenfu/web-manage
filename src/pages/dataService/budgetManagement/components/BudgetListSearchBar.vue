@@ -10,14 +10,14 @@
                 ></SelectSearch>
                 <SelectSearch
                     v-model:value="searchKey.quarter"
-                    style="width: 120px"
+                    style="width: 120px;margin-left: 8px"
                     placeholder="季度"
                     :options="quarterOptions"
                 ></SelectSearch>
                 <div class="province-select">
                     <a-select
                         v-model:value="searchKey.provinceCode"
-                        style="width: 120px"
+                        style="width: 120px;"
                         placeholder="省份"
                         :fieldNames="{
                             label: 'regionName',
