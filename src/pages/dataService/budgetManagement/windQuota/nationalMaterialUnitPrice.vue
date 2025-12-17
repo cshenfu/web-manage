@@ -148,7 +148,7 @@ const getTableData = (val) => {
     loading.value = true;
     getNationalMaterialPriceList({
         itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
-        quotaCatalogId: Number(route.query.id) || 9999, // 9999为了后端去查最新的单价数据
+        quotaCatalogId: 9999, // 9999为了后端去查最新的单价数据
         id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,
