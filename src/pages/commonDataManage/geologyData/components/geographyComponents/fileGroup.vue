@@ -30,7 +30,7 @@
                     >
                         <p v-for="(subItem, subIndex) in item['fileList']" @click.stop="downLoadFileEvent(item['filePath'][subIndex])">
                             <iconpark-icon size="18" name="qitawenjian"></iconpark-icon>
-                            {{ subItem.name }}
+                            <span>{{ subItem.name }}</span> 
                         </p>
                         <p v-if="item['lackfileTypes'].length">
                             <iconpark-icon
@@ -642,7 +642,10 @@
     };
     // 下载文件
     const downLoadFileEvent = (file) => {
-        if (file && file.filePath) {
+        console.log('下载文件', file);
+        if (file && file.indexOf('.com') > -1) {
+            window.open(file);
+        } else if (file && file.filePath) {
             if (file.filePath.indexOf('.com') > -1) {
                 window.open(file.filePath)
             } else {

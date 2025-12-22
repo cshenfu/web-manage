@@ -21,13 +21,12 @@ const WIND_BUDGET_HEADER = [
 const FEE_MANAGEMENT_HEADER = [
     {
         title: '取费列表',
-        dataIndex: 'quotaCatalog',
+        dataIndex: 'feeVersion',
     },
     {
         title: '年份',
         dataIndex: 'year',
     },
-
     {
         title: '操作',
         scopedSlots: 'operation',
@@ -39,50 +38,42 @@ const FEE_MANAGEMENT_HEADER = [
 const FEE_MANAGEMENT_LIST = [
     {
         title: '名称',
-        dataIndex: 'name',
+        dataIndex: 'feeDataName',
     },
     {
         title: '人工系数',
-        dataIndex: 'name',
+        dataIndex: 'manualFactor',
     },
     {
         title: '材料系数',
-        dataIndex: 'name',
+        dataIndex: 'materialFactor',
     },
     {
         title: '机械系数',
-        dataIndex: 'name',
+        dataIndex: 'machineryFactor',
     },
 ];
 // 全国材料单价库
 const NATION_MATERUAL_PRICE = [
     {
-        title: '通用编码',
-        dataIndex: 'name',
-    },
-    {
         title: '平台编码',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceCode',
     },
     {
         title: '名称',
-        dataIndex: 'name',
+        dataIndex: 'unitPriceName',
     },
     {
         title: '型号',
-        dataIndex: 'name',
+        dataIndex: 'model',
     },
     {
         title: '单位',
-        dataIndex: 'name',
+        dataIndex: 'unit',
     },
     {
         title: '单价（元）',
-        dataIndex: 'name',
-    },
-    {
-        title: '来源',
-        dataIndex: 'name',
+        dataIndex: 'unitPrice',
     },
     {
         title: '操作',
@@ -93,19 +84,20 @@ const NATION_MATERUAL_PRICE = [
 const FEE_MANAGEMENT_DETAIL = [
     {
         title: '编号',
-        dataIndex: 'name',
+        dataIndex: 'detailCode',
+        width: 100
     },
     {
         title: '名称',
-        dataIndex: 'name',
+        dataIndex: 'detailName',
     },
     {
         title: '计算基数',
-        dataIndex: 'name',
+        dataIndex: 'manualFactor',
     },
     {
         title: '费率',
-        dataIndex: 'name',
+        dataIndex: 'rate',
     },
 ];
 // 人员定额表头
@@ -171,6 +163,10 @@ const INV_LISTHEADER = [
     {
         title: '编号',
         dataIndex: 'unitPriceCode',
+    },
+    {
+        title: '名称',
+        dataIndex: 'unitPriceName',
     },
     {
         title: '费用类型',
@@ -649,29 +645,28 @@ const SETTINGS_TABLE_COLUMN = [
 const TEMPLATE_LIST_HEADER = [
     {
         title: '项目类型',
-        dataIndex: 'quotaCatalog',
+        scopedSlots: 'projectType',
     },
     {
         title: '项目名称',
-        dataIndex: 'year',
+        dataIndex: 'projectName',
     },
     {
         title: '使用定额',
-        dataIndex: 'year',
+        dataIndex: 'quotaCatalog',
     },
     {
         title: '取费标准',
-        dataIndex: 'year',
+        dataIndex: 'feeVersion',
     },
     {
         title: '标记',
-        dataIndex: 'year',
+        dataIndex: 'tag',
     },
     {
         title: '更新时间',
-        dataIndex: 'year',
+        scopedSlots: 'updateTime',
     },
-
     {
         title: '操作',
         scopedSlots: 'operation',
@@ -684,22 +679,22 @@ const EDIT_TEMPLATE_LIST_FORM = [
     {
         type: 'a-radio-group',
         name: '模板类型',
-        dataIndex: 'type',
-        options: [{ label: '风电', value: 1 }],
+        dataIndex: 'projectType',
+        options: [{ label: '风电', value: 1 }, { label: '光伏', value: 2 }],
         placeholder: '请选择模板类型',
         rules: [{ required: true, message: '请选择模板类型', trigger: 'blur' }],
     },
     {
         type: 'a-input',
         name: '模板名称',
-        dataIndex: 'name',
+        dataIndex: 'projectName',
         placeholder: '请输入模板名称',
         rules: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
     },
     {
         type: 'a-select',
         name: '定额库',
-        dataIndex: 'quatonLib',
+        dataIndex: 'quotaCatalogId',
         options: [],
         placeholder: '请选择定额库',
         rules: [{ required: true, message: '请选择定额库', trigger: 'blur' }],
@@ -707,7 +702,7 @@ const EDIT_TEMPLATE_LIST_FORM = [
     {
         type: 'a-select',
         name: '取费',
-        dataIndex: 'feeManagement',
+        dataIndex: 'feeManageId',
         options: [],
         placeholder: '请选择取费',
         rules: [{ required: true, message: '请选择取费', trigger: 'blur' }],
@@ -715,7 +710,7 @@ const EDIT_TEMPLATE_LIST_FORM = [
     {
         type: 'a-input',
         name: '标记',
-        dataIndex: 'mark',
+        dataIndex: 'tag',
         placeholder: '请输入标记',
         rules: [{ required: false, message: '请选择取费', trigger: 'blur' }],
     },
@@ -725,14 +720,14 @@ const COPY_TEMPLATE_LIST_FORM = [
     {
         type: 'a-input',
         name: '模板名称',
-        dataIndex: 'name',
+        dataIndex: 'projectName',
         placeholder: '请输入模板名称',
         rules: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
     },
     {
         type: 'a-input',
         name: '标记',
-        dataIndex: 'mark',
+        dataIndex: 'tag',
         placeholder: '请输入标记',
         rules: [{ required: false, message: '请选择取费', trigger: 'blur' }],
     },

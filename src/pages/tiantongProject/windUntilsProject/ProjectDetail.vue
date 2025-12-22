@@ -80,12 +80,22 @@
                                     </template>
                                 </div>
                             </a-col>
-                            <a-col :span="24">
-                                <span>推算轮毂高度</span>
+                            <a-col :span="8">
+                                <span>选定轮毂高度</span>
                                 <p>
                                     {{
                                         projectBuildCondition.preferHubHeight
                                             ? projectBuildCondition.preferHubHeight
+                                            : '--'
+                                    }}</p
+                                >
+                            </a-col>
+                            <a-col :span="8">
+                                <span>推算轮毂高度</span>
+                                <p>
+                                    {{
+                                        projectBuildCondition.calculatePreferHubHeight
+                                            ? projectBuildCondition.calculatePreferHubHeight
                                             : '--'
                                     }}</p
                                 >

@@ -27,12 +27,12 @@
             <div class="loading-template" v-if="tableLoading">
                 <a-spin />
             </div>
-            <budget-list-search-bar
+            <add-budget-list-search-bar
                 ref="budgetSearchRef"
                 @handleSearch="handleSearch"
                 @resetSearch="resetSearch"
             >
-            </budget-list-search-bar>
+            </add-budget-list-search-bar>
             <a-table
                 :rowKey="'id'"
                 :customRow="customRow"
@@ -41,7 +41,9 @@
                     selectedRowKeys: selectedRowKeys,
                     onSelect: onSelectChange,
                     onSelectAll: onSelectAllChange,
+                    type: 'radio'
                 }"
+                
                 :pagination="false"
                 :columns="QUOTA_DETAIL_CLOUMN"
                 :data-source="tableData"
@@ -68,9 +70,11 @@
         updateQuota,
         getQuotaCoefficient,
     } from '@/api/modules/sourceData/budgetManagement';
-    import BudgetListSearchBar from '../components/BudgetListSearchBar.vue';
+    import AddBudgetListSearchBar from '../components/AddBudgetListSearchBar.vue';
     import TreeList from '../components/TreeList.vue';
     import { message } from 'ant-design-vue';
+    import { useRoute } from 'vue-router';
+    const route = useRoute();
     const refs = ref({});
     const budgetSearchRef = ref(null);
     // 定额详细列表
@@ -129,7 +133,7 @@
         try {
             const res = await getQuotaCatalogList(data);
             if (res.code == 200 && res.data?.list) {
-                dataList.value = res.data.list;
+                dataList.value = route.query.quotaCatalogId ? res.data.list.filter(item => item.id == route.query.quotaCatalogId) : res.data.list;
                 getDetail();
             } else {
                 dataList.value = [];
@@ -190,13 +194,18 @@
         }
     };
     const onSelectChange = (record) => {
+        
         if (selectedRowKeys.value.includes(record.id)) {
-            const i = selectedRowKeys.value.indexOf(record.id);
-            selectedRowKeys.value.splice(i, 1);
-            selectedRowDatas.value.splice(i, 1);
+            selectedRowKeys.value = [];
+            selectedRowDatas.value = [];
+            // const i = selectedRowKeys.value.indexOf(record.id);
+            // selectedRowKeys.value.splice(i, 1);
+            // selectedRowDatas.value.splice(i, 1);
         } else {
-            selectedRowKeys.value.push(record.id);
-            selectedRowDatas.value.push(record);
+            // selectedRowKeys.value.push(record.id);
+            // selectedRowDatas.value.push(record);
+            selectedRowKeys.value = [record.id];
+            selectedRowDatas.value = [record];
         }
     };
     const customRow = (record) => {
@@ -222,6 +231,7 @@
         }
     };
     const getSelectionData = () => {
+        console.log('获取选中数据', selectedRowKeys.value);
         if (selectedRowKeys.value.length) {
             return selectedRowDatas.value;
         } else {
@@ -240,6 +250,7 @@
         leftSelect.value = null;
         selectedRowKeys.value = [];
         selectedRowDatas.value = [];
+        tableData.value = [];
     };
     onMounted(() => {
         getData();
