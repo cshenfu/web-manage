@@ -130,6 +130,11 @@ const operationCenterData = [
                 url: '/tools',
                 key: 'addWatermark',
             },
+            {
+                title: '暂停运行',
+                url: '/tools/controlWithInRangeDate',
+                key: 'controlWithInRangeDate',
+            },
         ],
     },
     // {

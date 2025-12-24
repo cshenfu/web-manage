@@ -7,3 +7,11 @@ export const generateWaterMark = async(params) => {
 export const getWaterMark = async(params) => {
     return await publicService.get('/admin-api/basic/tool/watermark/get', params);
 }
+// 暂停运营设置
+export const pauseOperation = async(params) => {
+    return await publicService.post('/admin-api/basic/tool/setErpStop', params);
+}
+// 获取暂停运营设置
+export const getPauseOperation = async(params) => {
+    return await publicService.get('/admin-api/basic/tool/getErpStopForAdmin');
+}

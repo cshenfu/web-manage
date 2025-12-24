@@ -400,6 +400,17 @@ export const routes = [{
                             menuKey: 'toolsManagement',
                             activeKey: 'addWatermark',
                         },
+                    },{
+                        path: '/tools/controlWithInRangeDate',
+                        name: 'controlWithInRangeDate',
+                        component: () => import('@/pages/operationManage/assistantTools/controlWithInRangeDate.vue'),
+                        meta: {
+                            title: '暂停运行',
+                            showBreadcrumb: true,
+                            headerKey: 'operationCenterData',
+                            menuKey: 'toolsManagement',
+                            activeKey: 'controlWithInRangeDate',
+                        },
                     }, ]
                 },
                 {
