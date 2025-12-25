@@ -177,6 +177,10 @@ const columnTableColumn = {
         'table': MATERIALS_UNIT_PRICE,
         'form': [...EDIT_MATERIAL_UNIT_PRICE]
     },
+    'P0003': {
+        'table': MATERIALS_UNIT_PRICE,
+        'form': [...EDIT_MATERIAL_UNIT_PRICE]
+    },
 }
 // 右键菜单相关
 const contextMenuStyle = ref({
