@@ -575,7 +575,7 @@ const submitAddMechanicalData = async (val) => {
         geneCodeType: val.geneCodeType,
         relatePricelist,
         isRelatePrice  : val.isRelatePrice  ,
-        isMachinery: 1
+        isMachinery: val.isMachinery || 1
     }
     try {
         let res = !editDataId.value ? await createUnitPrice(data) : await updateUnitPrice(data)
