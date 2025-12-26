@@ -139,7 +139,7 @@ const validatorNumber = (rule, value, callback) => {
         }
     });
 }
-const RELATED_EXPENSES = [
+let RELATED_EXPENSES = [
     { type: '第一类费用', priceCode: 'JXQT0001', name: '折旧费', unit: '元', priceType: 1, },
     { type: '第一类费用', priceCode: 'JXQT0002', name: '设备修理费', unit: '元', priceType: 1 },
     { type: '第一类费用', priceCode: 'JXQT0003', name: '安装拆卸费', unit: '元', priceType: 1 },
@@ -250,6 +250,27 @@ onBeforeMount(() => {
         nextTick(() => {
             openFormData.value.unitPrice = props.editDataId.unitPrice || '';
         })
+        // 根据后台返回结果重新构建表头结构
+        if (props.editDataId?.relatePricelist?.length) {
+            const priceTypeName = {
+                1: '第一类费用',
+                2: '第二类费用',
+                3: '第三类费用',
+                4: '其他费用',
+            } 
+            RELATED_EXPENSES = [];
+            const relatePricelist = JSON.parse(JSON.stringify(props.editDataId.relatePricelist));
+            relatePricelist.sort((a, b) => a.priceType - b.priceType);
+            relatePricelist.forEach(item => { 
+                const obj = { type: priceTypeName[item.priceType], priceCode: item['priceCode'], name: item['unitPriceName'], unit: item['unit'], priceType: item['priceType'] }
+                RELATED_EXPENSES.push(obj);
+            });
+            openFormData.value.relatePricelist = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '' }));
+            nameRowSpan.value = computedRowSpan(
+                openFormData.value.relatePricelist,
+                'type',
+            );
+        }
         //  赋值表单数据
         let arr = RELATED_EXPENSES.map(item => ({ ...item, priceQuantity: '', id: null }))
         if (props.editDataId?.relatePricelist?.length) {

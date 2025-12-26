@@ -478,7 +478,7 @@ const editBtn = async (val) => {
     editDataId.value.selectName = selectPricetName.value
     if (result && result.length > 0) {
         let code = result[0]['itemTypeCode']
-        if (code === 'P0005') {
+        if (code === 'P0005' || code === 'P0003') {
             addMechanicalUnitPriceFlg.value = true
         } else {
             formItems = columnTableColumn[result[0]['itemTypeCode']]['form']
