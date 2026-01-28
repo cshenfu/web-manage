@@ -117,7 +117,7 @@ const getChooseSelectKey = (val) => {
 // 获取左侧树的数据
 const getTreeData = async () => {
     try {
-        let quotaCatalogId = 2;
+        let quotaCatalogId = 9999; // 9999为了后端去查最新的单价数据
         const res = await getBasicUnitPriceTree(quotaCatalogId);
         if (res.code == 200 && res.data?.length > 0) {
             // 过滤材料单价数据
@@ -148,7 +148,7 @@ const getTableData = (val) => {
     loading.value = true;
     getNationalMaterialPriceList({
         itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
-        quotaCatalogId: Number(route.query.id) || 1,
+        quotaCatalogId: 9999, // 9999为了后端去查最新的单价数据
         id: leftSelect.value?.node ? leftSelect.value.node.id : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,

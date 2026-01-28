@@ -417,12 +417,6 @@ const menumData = {
     dataServiceData,
     systemSettingsData,
 };
-// const obsClientInfo = {
-//   'ak': 'YGSPIDOSBOOSQOT8HKBV',
-//   'sk': 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx',
-//   'bucketname': 'henry-test1',
-//   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
-// }
 // 天地图Key
 const tdKey = '429657aadca28e2e467243852a0b388d';
 console.log(process.env.NODE_ENV, '----环境');

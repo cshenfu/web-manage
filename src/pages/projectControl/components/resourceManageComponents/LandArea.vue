@@ -47,6 +47,7 @@
     @import './ResourceManage.scss';
 </style>
 <script setup>
+
     import { ref, watch } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import {
