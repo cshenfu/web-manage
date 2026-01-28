@@ -42,7 +42,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -52,7 +52,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -70,7 +70,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -80,7 +80,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -98,7 +98,7 @@
                     >
                         <template #quantity="{ record }">
                             <a-input-number
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['quantity']"
                                 :controls="false"
@@ -108,7 +108,7 @@
                         </template>
                         <template #remark="{ record }">
                             <a-input
-                                v-if="!isNaN(Number(record['serialNumber']))"
+                                v-if="isLeafNode(record['serialNumber'], boosterDataList)"
                                 placeholder="请输入"
                                 v-model:value="record['remark']"
                                 style="width: 100%; font-size: 12px"
@@ -168,6 +168,35 @@
     const fanDataList = ref([]);
     const boxDataList = ref([]);
     const boosterDataList = ref([]);
+
+    // 判断是否是最下一级
+    const isLeafNode = (serialNumber, list) => {
+  // 1. 过滤非数字序号（中文一二三四/空值），直接不显示输入框
+  if (!serialNumber || isNaN(Number(serialNumber.replace(/\./g, '')))) {
+    return false;
+  }
+
+  // 2. 提取列表中所有有效数字序号（排除中文/空值）
+  const validSerialNumbers = list
+    .map(item => item.serialNumber)
+    .filter(sn => sn && !isNaN(Number(sn.replace(/\./g, ''))));
+
+  // 3. 边界条件：无有效序号 或 只有当前序号自己 → 显示输入框
+  if (validSerialNumbers.length === 0) return false;
+  if (validSerialNumbers.length === 1) return true;
+
+  // 4. 核心逻辑：判断当前序号是否有子节点（是否是其他序号的前缀）
+  // 例如：判断1.1是否有子节点 → 检查是否存在1.1.xxx的序号
+  const hasChildNode = validSerialNumbers.some(sn => {
+    // 排除自己，且sn以当前序号为前缀，且层级比当前序号深
+    return sn !== serialNumber && 
+           sn.startsWith(`${serialNumber}.`) && 
+           sn.split('.').length > serialNumber.split('.').length;
+  });
+
+  // 5. 没有子节点 → 就是叶子节点（显示输入框）
+  return !hasChildNode;
+};
     // 提取字符串中的数字
     const extractDecimalFromString = (str) => {
         // 正则表达式匹配数字（包括小数）
