@@ -289,11 +289,37 @@
         })
         console.log(fileList.value);
     };
+    // 默认下载，不加判断是否是华为云
+    // const downLoadFile = (item) => {
+    //     console.log(item);
+    //     if(item.filePath && item.filePath.includes('https')) {
+    //         window.open(item.filePath);
+    //     } 
+    // }
+
+    // 将华为云替换成阿里云
     const downLoadFile = (item) => {
         console.log(item);
-        if(item.filePath && item.filePath.includes('https')) {
-            window.open(item.filePath);
-        } 
+        if (item.filePath && item.filePath.includes('https')) {
+            // 定义需要替换的旧域名前缀列表
+            const oldDomains = [
+                'https://whln-public.obs.cn-north-4.myhuaweicloud.com',
+                'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
+            ];
+            // 目标阿里云域名前缀
+            const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
+            
+            let newFilePath = item.filePath;
+            // 遍历旧域名列表，匹配到则替换前缀
+            oldDomains.forEach(oldDomain => {
+                if (newFilePath.startsWith(oldDomain)) {
+                    newFilePath = newFilePath.replace(oldDomain, newDomain);
+                }
+            });
+            
+            // 打开替换后的新路径
+            window.open(newFilePath);
+        }
     }
     defineExpose({
         deleteItem,
