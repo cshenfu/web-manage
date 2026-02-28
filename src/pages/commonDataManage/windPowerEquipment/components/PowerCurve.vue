@@ -125,6 +125,7 @@
                             :min="1"
                             :max="100000"
                             :precision="2"
+                            @blur="col.power = truncateToTwoDecimals(col.power)"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
@@ -191,6 +192,12 @@
             dynamicColumns.value = [];
         }
     };
+
+    // 截断到2位小数，不四舍五入
+    const truncateToTwoDecimals = (value) => {
+    if (value == null || value === '') return ''
+    return Math.floor(parseFloat(value) * 100) / 100
+    }
 
     // 表格相关
     const dynamicColumns = ref([]);

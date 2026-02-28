@@ -134,6 +134,14 @@ const getTableData = async(val) => {
             beginTime: val.dateTime ? val.dateTime[0] : '',
             endTime: val.dateTime ? val.dateTime[1] : '',
         }
+        const oldDomains = [
+                'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com',
+                'https://whln-prod-public.oss-cn-beijing.aliyuncs.com',
+                'https://whln-public.obs.cn-north-4.myhuaweicloud.com',
+                'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
+            ];
+            // 目标阿里云域名前缀
+        const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
         delete data.dateTime
         let res = await getPotentialList(data)
         if(res.code == 200) {
@@ -143,7 +151,15 @@ const getTableData = async(val) => {
                 let imgResult = item.businessLicensePath;
                 if (item.businessLicensePath && item.businessLicensePath.indexOf('http') == -1) {
                     imgResult = await useOss.getFileUrl(item.businessLicensePath)
+                    
                 }
+                oldDomains.forEach(oldDomain => {
+                    if (imgResult.startsWith(oldDomain)) {
+                        imgResult = imgResult.replace(oldDomain, newDomain);
+                        }
+                });
+                console.log(imgResult)
+
                 item.businessLicensePath = imgResult;
                 item.createTime = dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss');
             }
