@@ -124,7 +124,7 @@
                             placeholder="请输入"
                             :min="1"
                             :max="100000"
-                            :precision="1"
+                            :precision="2"
                             v-model:value="col.power"
                             @paste="(e) => handlePaste(e, index, 'power')"
                             @focus="setActiveCell(index, 'power')"
