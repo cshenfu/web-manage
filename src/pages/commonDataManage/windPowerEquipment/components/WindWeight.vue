@@ -608,8 +608,8 @@
         });
     };
 
-    // 初始化是否禁用
-    const changeDisabled = (column, record, index, partent, parentIndex) => {
+      // 初始化是否禁用
+      const changeDisabled = (column, record, index, partent, parentIndex) => {
         if (column.dataIndex == 'weight' && index !== 0) {
             return true;
         }
@@ -624,7 +624,7 @@
         }
         
         if (partent.hubHeight <= 140) {
-            if (column.dataIndex == 'tmm' || column.dataIndex == 'material') {
+            if ((column.dataIndex == 'material')||(column.dataIndex == 'tmm' && index == 0)) {
                 return true;
             }
         }
