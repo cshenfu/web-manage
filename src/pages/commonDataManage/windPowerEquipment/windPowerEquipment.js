@@ -464,7 +464,7 @@ const WIND_WEIGHT = [
         title: '塔筒壁厚度（mm）',
         dataIndex: 'tmm',
         placeholder: '请输入塔筒壁厚度',
-        required: false,
+        required: true,
         formTypes: 'input',
         width: 200,
     },
