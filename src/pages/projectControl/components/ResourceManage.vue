@@ -29,8 +29,8 @@
                 </a-tab-pane>
             </a-tabs>
             <p class="desc-tip" v-if="activeKey !== '0'">注：保存操作仅限于当前页面数据</p>
-            <div class="footer-content" v-if="activeKey !== '0'">
-                <a-button @click="getAllPostDataEvent">保存</a-button>
+            <div class="footer-content">
+                <a-button @click="getAllPostDataEvent" v-if="activeKey !== '0'">保存</a-button>
                 <a-button
                     type="primary"
                     class="footer-btn"
@@ -146,6 +146,7 @@ import { message } from 'ant-design-vue';
     }
     // 切换tab
     const changeTabEvent = (val) => {
+        
         // console.log(activeKey.value)
         // console.log(val);
         if (activeKey.value !== '0') {
