@@ -575,6 +575,7 @@
                 downloadModalList.value = formatReportFiles(res.data);
             } else {
                 message.error('暂无可下载的资源！');
+                loadingTemplate.value = false;
             }
         });
     };
