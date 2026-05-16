@@ -13,6 +13,7 @@
                 <li class="user-tabs-li" @click="chooseTabs(101)" :class="itemType == 101 ? 'active' : ''">测风塔分析</li>
                 <li class="user-tabs-li" @click="chooseTabs(10)" :class="itemType == 10 ? 'active' : ''">光伏一键可研</li>
                 <li class="user-tabs-li" @click="chooseTabs(11)" :class="itemType == 11 ? 'active' : ''">光伏项目建议书</li>
+                <li class="user-tabs-li" @click="chooseTabs(127)" :class="itemType == 127 ? 'active' : ''">用地策划</li>
             </ul>
         </div>
         <searchBar
