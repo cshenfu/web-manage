@@ -570,6 +570,8 @@
         downloadReportFile(val.id).then((res) => {
             // downloadReportFile(158).then((res) => {
             if (res.code == 200 && res.data.length) {
+                console.log('原始接口文件数据', res.data[0])
+                console.log('FILE_MAP_TYPE完整对象', FILE_MAP_TYPE)
                 loadingTemplate.value = false;
                 visibleDownloadModal.value = true;
                 downloadModalList.value = formatReportFiles(res.data);

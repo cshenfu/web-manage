@@ -505,6 +505,7 @@ const FILE_MAP_TYPE= {
         'word报告': ['doc', 'docx'],
         'PDF报告': ['pdf'],
     },
+    2: ["pdf"],
     3: ['xls', 'xlsx'],
     4: {
         '财务评价xlsx': ['xls', 'xlsx'],

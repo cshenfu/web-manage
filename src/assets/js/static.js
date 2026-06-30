@@ -1,6 +1,6 @@
 import { icons } from 'ant-design-vue/es/image/PreviewGroup';
 import { key } from 'localforage';
-
+console.log(process.env.NODE_ENV, '当前环境');
 const fileIconList = {
     ppt: 'ppt',
     pdf: 'pdf',
