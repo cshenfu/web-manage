@@ -7,6 +7,12 @@
 #
 # 部署目录：/opt/web/wh-ge-web-manage
 # 容器端口：80（容器内），宿主机端口：30005
+#
+# GitLab CI/CD > Variables 中必须配置：
+#   TEST_SSH_USER      测试服务器 SSH 用户名
+#   TEST_SSH_PASSWORD  测试服务器 SSH 密码
+#   PROD_SSH_USER      生产服务器 SSH 用户名
+#   PROD_SSH_PASSWORD  生产服务器 SSH 密码
 # =============================================================================
 
 variables:
@@ -61,7 +67,7 @@ docker-build:
     - npm install terser --legacy-peer-deps
     - echo "=== [3] 构建前端项目 ==="
     - export NODE_OPTIONS="--max-old-space-size=8192"
-    - cross-env NODE_ENV=${NODE_ENV_VAL} npx vite build --config vite.config.build.js --mode ${VITE_MODE}
+    - NODE_ENV=${NODE_ENV_VAL} npx vite build --config vite.config.build.js --mode ${VITE_MODE}
     - echo "=== [4] 移除测试环境不兼容的 CSP 头（如有）==="
     - sed -i 's|<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">||g' dist/index.html
     - echo "=== [5] 检查构建产物 ==="
@@ -72,7 +78,6 @@ docker-build:
     - printf 'FROM docker.wh-ge.com/nginx:1.25-alpine\nLABEL app="%s"\nCOPY dist /usr/share/nginx/html\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nEXPOSE 80\nCMD ["nginx", "-g", "daemon off;"]\n' "${APP_NAME}" > build-context/Dockerfile
     - printf 'server {\n    listen 80;\n    server_name localhost;\n    root /usr/share/nginx/html;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n}\n' > build-context/nginx.conf
     - ls -la build-context/
-
   artifacts:
     paths:
       - build-context/
