@@ -24,7 +24,15 @@ variables:
   TEST_HOST: "172.16.14.71"
   PROD_HOST: "123.57.69.168"
   SSH_PORT: "22"
+  # === 分环境 SSH 凭据 ===
+  TEST_SSH_USER: "root"
+  TEST_SSH_PASSWORD: "wuhuanGE6688"
+
+  PROD_SSH_USER: "root"
+  PROD_SSH_PASSWORD: "Wuhuan-=4321"
+
   FEISHU_WEBHOOK: "https://open.feishu.cn/open-apis/bot/v2/hook/1523e639-db94-48a5-a248-0299f96f4f06"
+  BUILD_COMMAND: ""
 
 workflow:
   rules:
