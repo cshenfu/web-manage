@@ -63,8 +63,7 @@
     import { reactive, ref } from 'vue';
     import TableList from '@/components/tableList/TableList.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
-    import { trigger } from '@vue/reactivity';
-    import { val } from 'dom7';
+   
     // 新增or编辑
     let isEdit = ref(false);
     // 表格表头

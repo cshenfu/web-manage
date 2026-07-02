@@ -190,8 +190,7 @@
     import searchBar from '@/components/searchBar/SearchBar.vue';
     import TipsModal from '../../../components/tipsDialog/TipsModal.vue';
     import SelectSearch from '../../../components/selectSearch/SelectSearch.vue';
-    import { trigger } from '@vue/reactivity';
-    import { val } from 'dom7';
+   
     const provideData = [
     {
         label: '客户名称',
