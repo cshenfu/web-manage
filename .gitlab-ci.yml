@@ -63,7 +63,7 @@ docker-build:
     - node -v && npm -v
     - echo "=== [2] 安装依赖 ==="
     - npm config set registry https://registry.npmmirror.com
-    - npm install --legacy-peer-deps
+    - npm ci --legacy-peer-deps
     - npm install terser --legacy-peer-deps
     - echo "=== [3] 构建前端项目 ==="
     - export NODE_OPTIONS="--max-old-space-size=8192"
