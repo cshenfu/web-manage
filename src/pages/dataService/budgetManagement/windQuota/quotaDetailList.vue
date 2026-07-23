@@ -247,6 +247,7 @@ const getTableData = (val) => {
         itemTypeCode: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.itemTypeCode,
         quotaCode: val.code,
         quotaName: val.name,
+        platformType:1
     })
         .then((res) => {
             if (res.code == 200) {
@@ -413,6 +414,7 @@ const submitAddQuotaData = async (val) => {
         quotaFactorReqList: isSetFactor ? quotaFactorReqList : [],
         quotaPriceReqList,
         isSetFactor,
+        platformType:1
     }
 
     try {

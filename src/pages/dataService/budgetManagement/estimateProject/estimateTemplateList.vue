@@ -123,6 +123,7 @@
         let data = {
             pageNo,
             pageSize,
+            platformType:1
         };
         try {
             const res = await getEstimateProjectList(data);

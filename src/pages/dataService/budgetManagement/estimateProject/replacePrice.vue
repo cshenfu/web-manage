@@ -225,6 +225,7 @@
                         quotaCatalogId: route.query.quotaCatalogId,
                         quotaName: '',
                         quotaCode: '',
+                        platformType:1
                     });
                 } else if (ele.unitPriceFirstCategory == 'P0002') {
                     // 材料 固定P0002 （使用单价库-砼配合比）
@@ -233,6 +234,7 @@
                         quotaCatalogId: route.query.quotaCatalogId,
                         quotaName: '',
                         quotaCode: '',
+                        platformType:1
                     });
                 }
                 console.log(res.data, '请求到的数据------------');

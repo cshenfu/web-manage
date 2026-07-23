@@ -339,6 +339,7 @@ const getTableData = (val) => {
         // id: leftSelect.value?.node ? leftSelect.value.node.itemTypeCode : leftSelect.value.id,
         unitPriceCode: val.code,
         unitPriceName: val.name,
+        platformType:1
     })
         .then((res) => {
             if (res.code == 200) {
@@ -450,6 +451,7 @@ const submitAddPriceData = async (val) => {
         buplist: buplist,
         geneCodeType: val.geneCodeType,
         isMachinery: 2,
+        platformType:1
     }
     try {
         let res = await createUnitPrice(data)
@@ -512,7 +514,8 @@ const submitModifyPriceData = async (val) => {
                 categoryId, id, model, unit, unitPrice, unitPriceCode, unitPriceName
             }
         ],
-        isMachinery: 2
+        isMachinery: 2,
+        platformType:1
     }
     try {
         let res = await updateUnitPrice(data)
@@ -575,7 +578,8 @@ const submitAddMechanicalData = async (val) => {
         geneCodeType: val.geneCodeType,
         relatePricelist,
         isRelatePrice  : val.isRelatePrice  ,
-        isMachinery: val.isMachinery || 1
+        isMachinery: val.isMachinery || 1,
+        platformType:1
     }
     try {
         let res = !editDataId.value ? await createUnitPrice(data) : await updateUnitPrice(data)
@@ -625,6 +629,7 @@ const submitCreateCategory = async (val) => {
         itemTypeCode: publicData.value.itemTypeCode,
         level: publicData.value.level,
         parentId: publicData.value.id,
+        platformType:1,
         quotaCatalogId: Number(route.query.id),
         unitPriceCategoryName: val.className,
         unitPriceParentCode: val.unitPriceParentCode,

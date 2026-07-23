@@ -463,7 +463,7 @@ const ALL_SERVICE_TYPE_OPTIONS = [
             {
                 label: '风电工具',
                 value: 'windUntils',
-                children: [{ value: 101, label: '测风塔分析' }],
+                children: [{ value: 101, label: '测风塔分析' },{ value: 102, label: '计经概算' },{ value: 105, label: '财务' }],
             },
             {
                 label: '气象精灵',
