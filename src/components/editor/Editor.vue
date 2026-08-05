@@ -50,13 +50,13 @@
             default: 1001,
         },
     });
+    let isInternalUpdate = false;
+    // ✅ 修复后
     watch(
         () => props.dataHtml,
-        (newVal, oldVal) => {
-            console.log('原始数据：', newVal)
-            // 处理数据
+        (newVal) => {
+            if (isInternalUpdate) return;  // ← 内部更新触发的，跳过，避免循环
             const formattedHtml = formatHtmlContent(newVal)
-            console.log('处理后数据：', formattedHtml)
             valueHtml.value = formattedHtml
         },
     );
@@ -149,15 +149,17 @@ const formatHtmlContent = (html) => {
         },
     });
 
-    const uploadImage = async (file) => {
-        return new Promise(async (resolve, reject) => {
-            let aa = useOssUpload();
-            let result = await aa.uploadFile(file);
-            console.log('上传结果', result);
-            resolve(result.obsPath);
-        });
-
-        // return path
+    const ossUploadInstance = useOssUpload();  // ← 只创建一次
+        const uploadImage = async (file) => {
+        const aa = useOssUpload();
+        
+        // 生成唯一文件名，避免同名文件互相覆盖
+        const ext = file.name.split('.').pop() || 'png';
+        const uniqueFileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const uniqueFile = new File([file], uniqueFileName, { type: file.type });
+        
+        const result = await aa.uploadFile(uniqueFile);
+        return result.obsPath;
     };
     onMounted(() => {
         nextTick(() => {
@@ -174,22 +176,28 @@ const formatHtmlContent = (html) => {
     const handleCreated = (editor) => {
         editorRef.value = editor; // 记录 editor 实例，重要！
     };
+    // change 和 blur 里 emit 前先设标志，nextTick 后复位
     const change = () => {
         const text = editorRef.value.getText();
         const isEmpty = editorRef.value.isEmpty();
+        isInternalUpdate = true;
         if (text || !isEmpty) {
             emit('update:dataHtml', escape2Html(valueHtml.value));
         } else {
             emit('update:dataHtml', '');
         }
+        nextTick(() => { isInternalUpdate = false; });
     };
+
     const blur = () => {
         const isEmpty = editorRef.value.isEmpty();
+        isInternalUpdate = true;
         if (!isEmpty) {
             emit('blur', escape2Html(valueHtml.value));
         } else {
             emit('blur', '');
         }
+        nextTick(() => { isInternalUpdate = false; });
     };
     const escape2Html = (str) => {
         let arrEntities = { lt: '<', gt: '>', nbsp: ' ', amp: '&', quot: '"' };
