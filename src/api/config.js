@@ -2,16 +2,16 @@
 
 const requestConfig = {
     development: {
-        publicServiceUrl: 'https://testmapi.wh-ge.com/',
+        publicServiceUrl: 'https://i-testmapi.wh-ge.com/',
         // publicServiceUrl: 'https://mapi-ali.wh-ge.com/',
         // publicServiceUrl: 'http://120.46.205.206:10004/',
     },
     test: {
-        publicServiceUrl: 'https://testmapi.wh-ge.com/',
+        publicServiceUrl: 'https://i-testmapi.wh-ge.com/',
         // publicServiceUrl: ' http://120.46.205.206:10004/',
     },
     production: {
-        publicServiceUrl: 'https://mapi-ali.wh-ge.com/',
+        publicServiceUrl: 'https://i-mapi-ali.wh-ge.com/',
     },
     'k8s-test': {
         publicServiceUrl: 'https://devk8sapi.enableai.cn',
