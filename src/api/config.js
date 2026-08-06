@@ -11,7 +11,7 @@ const requestConfig = {
         // publicServiceUrl: ' http://120.46.205.206:10004/',
     },
     production: {
-        publicServiceUrl: 'https://i-api.wh-ge.com/',
+        publicServiceUrl: 'https://i-mapi.wh-ge.com/',
     },
     'k8s-test': {
         publicServiceUrl: 'https://devk8sapi.enableai.cn',
