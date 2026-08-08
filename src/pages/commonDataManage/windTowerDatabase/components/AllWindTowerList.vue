@@ -380,13 +380,20 @@ const editFile = (val) => {
 
 // 获取核对详情数据
 const getCheckDetail = async (val) => {
-    let res = await checkWindTowerDetail(val)
-    if(res?.code === 200){
+    let res = await checkWindTowerDetail(val);
+    if (res?.code === 200) {
+        // 转换 rawFile：如果是对象且有 objectKey，转为数组；否则空数组
+        const rawFile = res.data.rawFile && typeof res.data.rawFile === 'object' && !Array.isArray(res.data.rawFile) 
+            ? [{ filePath: res.data.rawFile.objectKey, fileName: res.data.rawFile.filename }] 
+            : [];
+        // 类似处理 repairFile（如果后端返回的是对象，同样处理；目前看是数组）
+        const repairFile = Array.isArray(res.data.repairFile) ? res.data.repairFile : [];
         checkFormData.value = {
-            ...res.data
-        }
+            ...res.data,
+            rawFile: rawFile,
+            repairFile: repairFile
+        };
     }
-    console.log('核对详情',res);
 }
 // 校验海拔高度
 const checkAltitude = (rule, value, callback) => {
@@ -418,34 +425,44 @@ const getUploadFile = (val, type) => {
     checkFormRef.value.validateFields([type])
 }
 // 校验数据的格式
+
+
 const handleChangeCheckModal = (val) => {
-    console.log('-----',val)
-    if (val) {
-        checkFormRef.value
-            .validateFields()
-            .then(() => {
-                submitCheckFile();
-            })
-            .catch((error) => {
-                console.log('错误', error);
-            });
-    } else {
-        checkFormRef.value.resetFields();
-        checkTipsOpenModal.value = !checkTipsOpenModal.value;
+  if (val) {
+    checkFormRef.value
+      .validateFields()
+      .then(() => {
+        submitCheckFile();
+      })
+      .catch((error) => {
+        console.log('错误', error);
+      });
+  } else {
+    // 安全重置，防止表单未渲染报错
+    if (checkFormRef.value) {
+      checkFormRef.value.resetFields();
     }
-    console.log('核对、编辑', val);
+    checkTipsOpenModal.value = false; // ✅ 直接关闭
+  }
 };
-const submitCheckFile = () => {
+
+
+
+const submitCheckFile = async () => {
     let data  = {
         ...checkFormData.value,
         rawFile: checkFormData.value.rawFile.length > 0 ? checkFormData.value.rawFile[0]['filePath']:'',
         repairFile: checkFormData.value.repairFile.length > 0 ? checkFormData.value.repairFile[0]['filePath']: ''
+    }  
+    let res = await submitCheckWindTower(data); // 注意加上 await
+  if (res?.code === 200) {
+    if (checkFormRef.value) {
+      checkFormRef.value.resetFields();
     }
-    let res = submitCheckWindTower(data)
-    if(res?.code === 200){
-        checkFormRef.value.resetFields();
-        checkTipsOpenModal.value = !checkTipsOpenModal.value;   
-    }
+    checkTipsOpenModal.value = false; // ✅ 直接关闭
+    // 可能还需要刷新列表，您可自行添加
+    handleSearch(searchKey.value);
+  }
 };
 // 转化公共
 const getCommon = (val) => {
@@ -502,21 +519,24 @@ const fetchUser = debounce(value => {
         });
 }, 300);
 const handleChangeRecalculateModal = (val) => {
-    if (val) {
-        recalculateFormRef.value
-            .validateFields()
-            .then(() => {
-                submitRecalculateFile();
-            })
-            .catch((error) => {
-                console.log('错误', error);
-            });
-    } else {
-        recalculateFormRef.value.resetFields();
-        recalculateTipsOpenModal.value = false;
+  if (val) {
+    recalculateFormRef.value
+      .validateFields()
+      .then(() => {
+        submitRecalculateFile();
+        // 在 submitRecalculateFile 内关闭
+      })
+      .catch((error) => {
+        console.log('错误', error);
+      });
+  } else {
+    // 取消
+    if (recalculateFormRef.value) {
+      recalculateFormRef.value.resetFields();
     }
-    console.log('核对、编辑', val);
-}
+    recalculateTipsOpenModal.value = false;
+  }
+};
 const submitRecalculateFile = () => {
     console.log('提交', recalculateFormData.value);
     recalculateFormRef.value.resetFields();
@@ -532,8 +552,10 @@ const deleteFile = (val) => {
 };
 // 关闭弹窗
 const handleChangeClose = (val) => {
-    confirmDelete();
-    openTipsPowerModal.value = !openTipsPowerModal.value;
+  if (val) {
+    confirmDelete(); // 执行删除操作
+  }
+  openTipsPowerModal.value = false; // ✅ 直接关闭
 };
 // 确认删除
 const confirmDelete = () => {
@@ -573,26 +595,32 @@ const openFile = (val) => {
 };
 // 关闭
 const handleChangeOpenModal = (val) => {
-    if (val) {
-        openFormRef.value
-            .validateFields()
-            .then(() => {
-                submitOpenFile(tipModalType.value);
-                console.log('检验成功', openFormData.value);
-            })
-            .catch((error) => {
-                console.log('错误', error);
-            });
-    } else {
-        openFormRef.value.resetFields();
-        openTipsOpenModal.value = !openTipsOpenModal.value;
+  if (val) {
+    openFormRef.value
+      .validateFields()
+      .then(() => {
+        submitOpenFile(tipModalType.value);
+      })
+      .catch((error) => {
+        console.log('错误', error);
+      });
+  } else {
+    if (openFormRef.value) {
+      openFormRef.value.resetFields();
     }
+    openTipsOpenModal.value = false; // ✅
+  }
 };
 // 提交状态修改
+
 const submitOpenFile = (type) => {
+  // 执行提交逻辑（这里只是模拟）
+  console.log('submitOpenFile', type);
+  // 成功后关闭
+  if (openFormRef.value) {
     openFormRef.value.resetFields();
-    openTipsOpenModal.value = !openTipsOpenModal.value;
-    console.log('submitOpenFile', type);
+  }
+  openTipsOpenModal.value = false; // ✅
 };
 defineExpose({
 })
