@@ -72,6 +72,8 @@ const createStoredPath = (bucket, objectKey) => {
 
     const cleanObjectKey = String(objectKey || '')
         .replace(/^\/+/g, '');
+    
+    console.log(cleanBucket)
 
     return `${cleanObjectKey}`;
 };
