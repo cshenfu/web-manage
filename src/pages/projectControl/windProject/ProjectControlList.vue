@@ -11,6 +11,7 @@
     import AllProjectList from '../components/AllProjectList.vue';
     const activeKey = ref(null);
     const chooseTabs = (index) => {
+        console.log(index,"index")
         activeKey.value = index;
     };
 </script>
