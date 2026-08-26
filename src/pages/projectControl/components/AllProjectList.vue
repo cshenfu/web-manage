@@ -145,6 +145,16 @@
 
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
+                    <template v-if="record.projectStatus == 9">
+                        
+                        <span class="operation-btn-item" @click.stop="adjustEstimate(record)">
+                            调整概算
+                        </span>
+
+                        <span class="operation-btn-item" @click.stop="adjustFinance(record)">
+                            调整财务
+                        </span>
+                    </template>
                     <span class="operation-btn-item" @click.stop="getRowData(record)"
                         >查看详情</span
                     >
@@ -691,6 +701,31 @@
         tipTitle.value = '删除提示';
         okText.value = '确定删除';
         openTipsProjectModal.value = !openTipsProjectModal.value;
+    };
+
+
+    // 调整概算
+    const adjustEstimate = (record) => {
+        sessionStorage.setItem('currentProject', JSON.stringify(record));
+
+        router.push({
+            name: 'projectAdjustEstimate',
+            query: {
+                id: record.id,
+            },
+        });
+    };
+
+    // 调整财务
+    const adjustFinance = (record) => {
+        sessionStorage.setItem('currentProject', JSON.stringify(record));
+
+        router.push({
+            name: 'projectAdjustFinance',
+            query: {
+                id: record.id,
+            },
+        });
     };
     // 调整--AI找风资源以及一键风电
     const openAdjustDataModal = ref(false);

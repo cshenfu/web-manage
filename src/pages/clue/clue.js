@@ -139,7 +139,16 @@ const  INFO_SOURCE_DATA= [
     {
         label:'气象精灵',
         value: 3
+    },
+    {
+        label:'技经概算',
+        value: 4
+    },
+    {
+        label:'财务评价',
+        value: 5
     }
+
   ];
 export {
     CLUE_TABLE_LIST_CLOUMN,

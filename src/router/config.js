@@ -146,7 +146,34 @@ export const routes = [{
                         title: '项目管理',
                         showBreadcrumb: true,
                     },
-                    children: [{
+                    children: [
+                        // 新增概算财务
+                        {
+                            path: '/projectContro/adjustEstimate',
+                            name: 'projectAdjustEstimate',
+                            component: () =>
+                                import('@/pages/estimateProject/estimateList/estimateTemplateList.vue'),
+                            meta: {
+                                title: '调整概算',
+                                showBreadcrumb: true,
+                                headerKey: 'operationCenterData',
+                                menuKey: 'project',
+                                activeKey: 'projectList',
+                            },
+                        },
+                        {
+                            path: '/projectContro/adjustFinance',
+                            name: 'projectAdjustFinance',
+                            component: () =>
+                                import('@/pages/financeEval/create/Create.vue'),
+                            meta: {
+                                title: '调整财务',
+                                showBreadcrumb: true,
+                                headerKey: 'operationCenterData',
+                                menuKey: 'project',
+                                activeKey: 'projectList',
+                            },
+                        },{
                             path: '/projectContro/list',
                             // name: 'projectControList',
                             component: () => import('@/pages/projectControl/windProject/ProjectControlList.vue'),
@@ -243,6 +270,7 @@ export const routes = [{
                                 keepAlive: true
                             },
                         },
+                        
                     ]
                 },
                 // 光伏项目

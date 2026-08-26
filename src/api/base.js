@@ -23,6 +23,7 @@ console.log('base.ts:22 ==> envUrl-->', envUrl);
  * 公共服务
  */
 export const publicService = new ServiceModule(envUrl.publicServiceUrl);
+export const publicService3 = new ServiceModule(envUrl.publicServiceUrl3);
 
 export const get = publicService.get.bind(publicService);
 
