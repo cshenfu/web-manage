@@ -126,53 +126,55 @@ const changePage =(val)=>{
     getTableData(clueListRef.value.searchKey)
 }
 const getTableData = async(val) => {
-        let data = {
-            ...val,
-            pageNo: page.value.pageNo,
-            pageSize: page.value.pageSize,
-            infoStatus: infoStatus.value,
-            beginTime: val.dateTime ? val.dateTime[0] : '',
-            endTime: val.dateTime ? val.dateTime[1] : '',
-        }
-        const oldDomains = [
-                'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com',
-                'https://whln-prod-public.oss-cn-beijing.aliyuncs.com',
-                'https://whln-public.obs.cn-north-4.myhuaweicloud.com',
-                'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
-            ];
-            // 目标阿里云域名前缀
-        const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
-        delete data.dateTime
-        let res = await getPotentialList(data)
-        if(res.code == 200) {
-            const formatData = JSON.parse(JSON.stringify(res.data?.list));
-            for (let index = 0; index < formatData.length; index++) {
-                const item = formatData[index];
-                let imgResult = item.businessLicensePath;
-                if (item.businessLicensePath && item.businessLicensePath.indexOf('http') == -1) {
-                    imgResult = await useOss.getFileUrl(item.businessLicensePath)
-                    
-                }
+    let data = {
+        ...val,
+        pageNo: page.value.pageNo,
+        pageSize: page.value.pageSize,
+        infoStatus: infoStatus.value,
+        beginTime: val.dateTime ? val.dateTime[0] : '',
+        endTime: val.dateTime ? val.dateTime[1] : '',
+    }
+    const oldDomains = [
+        'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com',
+        'https://whln-prod-public.oss-cn-beijing.aliyuncs.com',
+        'https://whln-public.obs.cn-north-4.myhuaweicloud.com',
+        'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
+    ];
+    const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
+    delete data.dateTime;
+    let res = await getPotentialList(data);
+    if (res.code == 200) {
+        const formatData = JSON.parse(JSON.stringify(res.data?.list || []));
+        for (let index = 0; index < formatData.length; index++) {
+            const item = formatData[index];
+            let imgResult = item.businessLicensePath;
+            // 如果存在且不是以http开头，则通过OSS获取URL
+            if (imgResult && imgResult.indexOf('http') == -1) {
+                const decodedPath = safeDecodeURIComponent(imgResult);
+                const cleanPath = decodedPath.split('?')[0];
+                imgResult = await useOss.getFileUrl(cleanPath);
+            }
+            // 防御：确保 imgResult 是有效的字符串，再进行域名替换
+            if (imgResult && typeof imgResult === 'string') {
                 oldDomains.forEach(oldDomain => {
                     if (imgResult.startsWith(oldDomain)) {
                         imgResult = imgResult.replace(oldDomain, newDomain);
-                        }
+                    }
                 });
-                console.log(imgResult)
-
-                item.businessLicensePath = imgResult;
-                item.createTime = dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss');
             }
-            dataList.value = JSON.parse(JSON.stringify(formatData));
-            page.value.total = res.data?.total;
-            // console.log('获取数据',res.data);
-        }else {
-            dataList.value = []
-            page.value.total = 0
-
+            // 即使 imgResult 为 null/undefined，也赋值（保留原值或null）
+            item.businessLicensePath = imgResult;
+            item.createTime = dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss');
         }
-        loading.value = false
+        dataList.value = JSON.parse(JSON.stringify(formatData));
+        page.value.total = res.data?.total || 0;
+    } else {
+        dataList.value = [];
+        page.value.total = 0;
+    }
+    loading.value = false;
 }
+
 const chooseTabs = (index)=>{
     infoStatus.value = index;
     page.value.pageNo = 1;
