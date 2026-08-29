@@ -7,6 +7,11 @@
             <span class="ts-title">技经概算</span>
             <div class="ts-actions">
                 <a-button
+                    v-if="hasProjectId"
+                    type="primary"
+                    @click="agaiGeneReport"
+                >重新生成报告</a-button>
+                <a-button
                     v-if="leftActive === 0"
                     type="primary"
                     @click="saveTemplate"
@@ -856,7 +861,8 @@
         comprehensiveEstimateData,
         getOtherPrice,
         editQuota,
-        clearQuota
+        clearQuota,
+        againGeneReport
     } from '@/api/modules/sourceData/estimateProject.js';
     import { getDefaultPricValue } from '@/api/modules/pric.js';
     import { getProvince } from '@/api/modules/base';
@@ -890,6 +896,9 @@
     const dragRect = ref({ left: 0, right: 0, top: 0, bottom: 0 });
     const calculateLoading = ref(false);
     const completedTabs = ref(new Set());
+
+    // 判断是否有科研项目id
+    const hasProjectId = ref(false)
 
     const getMenuIcon = (value) => {
         return MENU_ICON_SVGS[value] || '';
@@ -2313,6 +2322,16 @@
         checkDataValidate();
     };
 
+    // 重新生成报告
+    const agaiGeneReport = async() => {
+        try{
+            const id = route.query.id
+            const res = await againGeneReport(id)
+            console.log(res)
+        }catch(err){
+            console.log(err)
+        }
+    }
     // ─── 从树数组中提取并渲染表格 ──────────────────────────────
     const renderTreeData = (treeArr) => {
         defaultExpandedRowKeys.value = [];
@@ -2856,6 +2875,12 @@ const patchTableRow = (rowData) => {
                 ]);
                 if (detailRes && detailRes.code === 200) {
                     fillFormFromDetail(detailRes.data);
+
+                    if (detailRes.data.channel == 0) {
+                        hasProjectId.value = false
+                    }else{
+                        hasProjectId.value = true
+                    }
                     // resultParam 非空 → 解析并缓存，直接显示工程总概算 tab
                     if (detailRes.data.resultParam) {
                         try {

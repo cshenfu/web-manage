@@ -14,6 +14,7 @@
           <template #icon><span v-html="downloadIconSvg" class="btn-icon" /></template>
           预览下载
         </a-button> -->
+        <a-button type="primary" v-if="hasProjectId" :loading="saving" @click="aginreport">重新生成报告</a-button>
         <a-button type="primary" v-if="activeTab !== 'calculation'" :loading="saving" @click="handleSave">创建项目</a-button>
       </div>
     </div>
@@ -124,11 +125,14 @@ import CalculationTab  from './tabs/CalculationTab.vue'
 
 import { TOTAL_YEARS, PARAM_CODE, initTableRow } from './types.js'
 import { MENU_ICON_SVGS, STATUS_ACTIVE_SVG, STATUS_DONE_SVG } from './icons.js'
-import { saveFinanceProject, getProjectIfnoById, comprehensiveFinanceData, getDefaultPricValue } from '@/api/modules/pric.js'
+import { saveFinanceProject, getProjectIfnoById, comprehensiveFinanceData, getDefaultPricValue,againGeneReport } from '@/api/modules/pric.js'
 
 const router = useRouter()
 const route  = useRoute()
 const projectId = ref(null)
+
+// 重新生成报告
+const hasProjectId = ref(false)
 
 // ── 预览下载按钮图标 ──────────────────────────────────────────
 const downloadIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -467,6 +471,19 @@ async function handleSave() {
   }
 }
 
+
+const aginreport = async () => {
+    try{
+        const id = route.query.projectId
+        const res = await againGeneReport(id)
+        if(res.code == 200){
+            message.success('报告重新生成成功');
+        }
+    }catch(err){
+        console.log(err);
+    }
+}
+
 const calculating = ref(false)
 
 function handlePreview() {
@@ -589,6 +606,11 @@ onMounted(async () => {
     try {
       const res = await getProjectIfnoById(id)
       if (res && res.code === 200 && res.data) {
+        if (res.data.channel == 0) {
+              hasProjectId.value = false
+          }else{
+              hasProjectId.value = true
+          }
         loadProjectData(res.data)
       } else {
         message.error(res?.msg || '加载项目数据失败')

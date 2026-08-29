@@ -152,7 +152,7 @@ export const routes = [{
                             path: '/projectContro/adjustEstimate',
                             name: 'projectAdjustEstimate',
                             component: () =>
-                                import('@/pages/estimateProject/estimateList/estimateTemplateList.vue'),
+                                import('@/pages/estimateProject/estimateList/index2.vue'),
                             meta: {
                                 title: '调整概算',
                                 showBreadcrumb: true,

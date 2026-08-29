@@ -42,6 +42,11 @@ export async function createProjectByProjectId(data) {
 
 
 
+// 重新生成报告
+export async function againGeneReport(estProjectId) {
+    return await publicService.post(`/admin-api/fin/finance-project/againFinGeneReport/${estProjectId}`);
+}
+
 
 
 

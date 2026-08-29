@@ -126,3 +126,9 @@ export function getTakeFeeItemAllList(feeManageId) {
 export function getTakeFeeDetailTree(feeDataId) { 
     return publicService.get(`/admin-api/est/feeDetail/list/tree/${feeDataId}`);
 }
+
+
+// 可研概算调整创建项目
+export function reportEstAdjust(params) { 
+    return publicService.post('/admin-api/est/estimate-project/reportEstAdjust', params);
+}

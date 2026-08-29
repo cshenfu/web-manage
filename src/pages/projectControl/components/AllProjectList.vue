@@ -351,6 +351,8 @@
         replaceReport,
         replaceReportFileAgain,
     } from '@/api/modules/projectManage';
+    import { reportEstAdjust } from '@/api/modules/sourceData/budgetManagement.js';
+    import { createProjectByProjectId } from '@/api/modules/pric.js';
     import AdjustDataModal from './AdjustDataModal.vue';
     import { FILE_MAP_TYPE } from '../projectList.js';
     import DownResourceManagement from './DownResourceManagement.vue';
@@ -705,28 +707,65 @@
 
 
     // 调整概算
-    const adjustEstimate = (record) => {
-        sessionStorage.setItem('currentProject', JSON.stringify(record));
-
-        router.push({
-            name: 'projectAdjustEstimate',
-            query: {
-                id: record.id,
-            },
+// 调整概算
+const adjustEstimate = async (record) => {
+    try {
+        const res = await reportEstAdjust({
+            portalType: 'admin',
+            projectId: record.id,
         });
-    };
+        if (res.code === 200) {
+            const data = res.data;
+            // 兼容两种返回格式：直接返回 ID 或返回 { businessId, id }
+            const idParam = data
+            sessionStorage.setItem('currentProject', JSON.stringify(record));
+            router.push({
+                name: 'projectAdjustEstimate', // 或使用 name: 'projectAdjustEstimate'
+                query: {
+                    id: idParam,
+                    projectId: record.id,
+                    fromType: 'admin'
+                },
+            });
+        } else {
+            message.error(res.msg || '调整概算失败');
+        }
+    } catch (err) {
+        console.error('调整概算失败：', err);
+        message.error('调整概算异常，请稍后重试');
+    }
+};
 
     // 调整财务
-    const adjustFinance = (record) => {
-        sessionStorage.setItem('currentProject', JSON.stringify(record));
-
-        router.push({
-            name: 'projectAdjustFinance',
-            query: {
-                id: record.id,
-            },
+    // 调整财务
+const adjustFinance = async (record) => {
+    try {
+        const res = await createProjectByProjectId({
+            portalType: 'admin',
+            projectId: record.id,
+            projectName: record.projectName,
         });
-    };
+        if (res.code === 200) {
+            const data = res.data;
+            // 财务接口返回格式：{ businessId, id, ... }
+            const idParam = data.id;
+            sessionStorage.setItem('currentProject', JSON.stringify(record));
+            router.push({
+                name: 'projectAdjustFinance', // 或使用 name: 'projectAdjustFinance'
+                query: {
+                    id: record.id,
+                    projectId: idParam,
+                    fromType: 'admin'
+                },
+            });
+        } else {
+            message.error(res.msg || '调整财务失败');
+        }
+    } catch (err) {
+        console.error('调整财务失败：', err);
+        message.error('调整财务异常，请稍后重试');
+    }
+};
     // 调整--AI找风资源以及一键风电
     const openAdjustDataModal = ref(false);
     const adjustDataBtn = (record) => {
