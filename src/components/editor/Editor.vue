@@ -27,6 +27,7 @@
     import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
     import { ref, shallowRef, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
     import { useOssUpload } from '@/components/ossClient/index';
+
     const props = defineProps({
         id: {
             type: String,
@@ -50,59 +51,142 @@
             default: 1001,
         },
     });
+
+    // 全组件共用一个上传/签名实例
+    const obsUpload = useOssUpload();
+
     let isInternalUpdate = false;
-    // ✅ 修复后
+
+    // ✅ 回显：外部 dataHtml 变化时，需要把里面的裸 key 换成当次可用的签名 URL 再显示
+    // 注意：这里是异步的，因为签名 URL 是网络请求
     watch(
         () => props.dataHtml,
-        (newVal) => {
-            if (isInternalUpdate) return;  // ← 内部更新触发的，跳过，避免循环
-            const formattedHtml = formatHtmlContent(newVal)
-            valueHtml.value = formattedHtml
+        async (newVal) => {
+            if (isInternalUpdate) return; // 内部更新触发的，跳过，避免循环
+            const formattedHtml = formatHtmlContent(newVal);
+            valueHtml.value = await resolveSignedUrlsForDisplay(formattedHtml);
         },
+        { immediate: true }, // 首次挂载也要处理回显数据
     );
 
-// 数据处理核心函数：只清理 p 标签内的 span，保留 img / 其他所有内容
-const formatHtmlContent = (html) => {
-  if (!html) return ''
-  
-  let processedHtml = html
-  
-  // ========== 清理 ${} 中的多余标签（保留原有功能）==========
-  processedHtml = processedHtml.replace(
-    /\$\{([\s\S]*?)\}/g, 
-    (match, content) => {
-      const pureVarName = content.replace(/<[^>]*>/g, '').trim()
-      return `\${${pureVarName}}`
-    }
-  )
+    // 数据处理核心函数：只清理 p 标签内的 span，保留 img / 其他所有内容
+    const formatHtmlContent = (html) => {
+        if (!html) return '';
 
-  // ========== 只移除 <p> 内的 <span> 标签，保留内容 + 保留 img ==========
-  const tempDiv = document.createElement('div')
-  tempDiv.innerHTML = processedHtml
+        let processedHtml = html;
 
-  const pTags = tempDiv.querySelectorAll('p')
-  pTags.forEach(p => {
-    // 找到 p 里面所有 span
-    const spans = p.querySelectorAll('span')
-    
-    // 倒序删除，避免 DOM 遍历异常
-    Array.from(spans).reverse().forEach(span => {
-      // 删除 span 标签，但把里面的内容留在原地
-      span.replaceWith(...span.childNodes)
-    })
-  })
+        // ========== 清理 ${} 中的多余标签（保留原有功能）==========
+        processedHtml = processedHtml.replace(
+            /\$\{([\s\S]*?)\}/g,
+            (match, content) => {
+                const pureVarName = content.replace(/<[^>]*>/g, '').trim();
+                return `\${${pureVarName}}`;
+            },
+        );
 
-  // 获取处理完的 HTML
-  processedHtml = tempDiv.innerHTML
+        // ========== 只移除 <p> 内的 <span> 标签，保留内容 + 保留 img ==========
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = processedHtml;
 
-  // 额外优化
-  processedHtml = processedHtml
-    .replace(/\n+/g, '\n')
-    .replace(/\s+/g, ' ')
-    .trim()
+        const pTags = tempDiv.querySelectorAll('p');
+        pTags.forEach((p) => {
+            // 找到 p 里面所有 span
+            const spans = p.querySelectorAll('span');
 
-  return processedHtml
-}
+            // 倒序删除，避免 DOM 遍历异常
+            Array.from(spans)
+                .reverse()
+                .forEach((span) => {
+                    // 删除 span 标签，但把里面的内容留在原地
+                    span.replaceWith(...span.childNodes);
+                });
+        });
+
+        // 获取处理完的 HTML
+        processedHtml = tempDiv.innerHTML;
+
+        // 额外优化
+        processedHtml = processedHtml
+            .replace(/\n+/g, '\n')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        return processedHtml;
+    };
+
+    // 判断一个 src 是不是我们自己存储服务上的图片（避免误伤用户粘贴的外部图片链接）
+    const isOwnStorageUrl = (src) => {
+        if (!src) return false;
+        return (
+            src.includes('rustfs.wh-ge.com') ||
+            src.includes('myhuaweicloud.com') ||
+            src.includes('aliyuncs.com')
+        );
+    };
+
+    // 从完整 URL（带签名参数）中提取出对象 key，用于存库
+    // 兼容 path-style（如 rustfs：endpoint/bucket/key）
+    const extractKeyFromUrl = (url) => {
+        try {
+            const u = new URL(url);
+            let path = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+            const parts = path.split('/');
+            if (parts.length > 1) {
+                parts.shift(); // 去掉桶名（path-style 的第一段）
+            }
+            return parts.join('/');
+        } catch {
+            return '';
+        }
+    };
+
+    // 存库前：把 html 里我们自己存储服务的 img（无论当前是签名 URL 还是裸 key）
+    // 统一转换成裸 key，避免把带有效期的签名参数存进数据库
+    const stripSignedUrlsForStorage = (html) => {
+        if (!html) return html;
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+
+        const imgs = tempDiv.querySelectorAll('img');
+        imgs.forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!isOwnStorageUrl(src)) return;
+
+            const key = extractKeyFromUrl(src);
+            if (key) {
+                img.setAttribute('src', key);
+            }
+        });
+
+        return tempDiv.innerHTML;
+    };
+
+    // 展示前：把 html 里所有裸 key 的 img，批量换成当次有效的签名 URL
+    const resolveSignedUrlsForDisplay = async (html) => {
+        if (!html) return html;
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+
+        const imgs = Array.from(tempDiv.querySelectorAll('img'));
+        await Promise.all(
+            imgs.map(async (img) => {
+                const src = img.getAttribute('src') || '';
+                if (!src) return;
+                // 已经是完整 http(s) 链接（外部图片，或已经带签名），不重复处理
+                if (/^https?:\/\//i.test(src)) return;
+
+                const signedUrl = await obsUpload.getFileUrl(src);
+                if (signedUrl) {
+                    img.setAttribute('src', signedUrl);
+                }
+            }),
+        );
+
+        return tempDiv.innerHTML;
+    };
+
     const handleFullscreen = (event) => {
         console.log('进入了全屏模式', event);
         // 在这里可以执行你需要的操作
@@ -149,18 +233,28 @@ const formatHtmlContent = (html) => {
         },
     });
 
-    const ossUploadInstance = useOssUpload();  // ← 只创建一次
-        const uploadImage = async (file) => {
-        const aa = useOssUpload();
-        
+    // 上传图片：私有桶上传 + 立即取一个签名 URL 用于编辑器内展示
+    // 存库时会由 stripSignedUrlsForStorage 统一转换回裸 key，避免签名过期后失效
+    const uploadImage = async (file) => {
         // 生成唯一文件名，避免同名文件互相覆盖
         const ext = file.name.split('.').pop() || 'png';
         const uniqueFileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const uniqueFile = new File([file], uniqueFileName, { type: file.type });
-        
-        const result = await aa.uploadFile(uniqueFile);
-        return result.obsPath;
+
+        const result = await obsUpload.uploadFile(uniqueFile);
+        if (!result || !result.obsPath) {
+            throw new Error('图片上传失败');
+        }
+
+        // 私有桶，需要签名 URL 才能立即在编辑器里显示
+        const signedUrl = await obsUpload.getFileUrl(result.obsPath);
+        if (!signedUrl) {
+            throw new Error('获取图片访问地址失败');
+        }
+
+        return signedUrl;
     };
+
     onMounted(() => {
         nextTick(() => {
             // console.log('editor.getAllMenuKeys()',editorRef.value.getEditableContainer());
@@ -177,27 +271,34 @@ const formatHtmlContent = (html) => {
         editorRef.value = editor; // 记录 editor 实例，重要！
     };
     // change 和 blur 里 emit 前先设标志，nextTick 后复位
+    // emit 之前先把签名 URL 还原成裸 key，避免存库内容里带有效期的签名参数
     const change = () => {
         const text = editorRef.value.getText();
         const isEmpty = editorRef.value.isEmpty();
         isInternalUpdate = true;
         if (text || !isEmpty) {
-            emit('update:dataHtml', escape2Html(valueHtml.value));
+            const cleanHtml = stripSignedUrlsForStorage(escape2Html(valueHtml.value));
+            emit('update:dataHtml', cleanHtml);
         } else {
             emit('update:dataHtml', '');
         }
-        nextTick(() => { isInternalUpdate = false; });
+        nextTick(() => {
+            isInternalUpdate = false;
+        });
     };
 
     const blur = () => {
         const isEmpty = editorRef.value.isEmpty();
         isInternalUpdate = true;
         if (!isEmpty) {
-            emit('blur', escape2Html(valueHtml.value));
+            const cleanHtml = stripSignedUrlsForStorage(escape2Html(valueHtml.value));
+            emit('blur', cleanHtml);
         } else {
             emit('blur', '');
         }
-        nextTick(() => { isInternalUpdate = false; });
+        nextTick(() => {
+            isInternalUpdate = false;
+        });
     };
     const escape2Html = (str) => {
         let arrEntities = { lt: '<', gt: '>', nbsp: ' ', amp: '&', quot: '"' };

@@ -145,7 +145,7 @@
 
                         <span class="operation-btn-item" @click.stop="del(record)">项目删除</span>
                     </template>
-                    <template v-if="record.projectStatus == 9">
+                    <template v-if="record.projectStatus == 9||record.projectStatus == 7">
                         
                         <span class="operation-btn-item" @click.stop="adjustEstimate(record)">
                             调整概算

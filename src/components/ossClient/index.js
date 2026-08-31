@@ -72,7 +72,7 @@ const createStoredPath = (bucket, objectKey) => {
 
     const cleanObjectKey = String(objectKey || '')
         .replace(/^\/+/g, '');
-    
+
     console.log(cleanBucket)
 
     return `${cleanObjectKey}`;
@@ -154,6 +154,21 @@ const createObjectKey = (file, storePath, bucket) => {
 };
 
 
+// ★ 新增：根据 credentials + usePublicBucket 决定实际使用的桶名
+// usePublicBucket 默认 false，即所有旧调用不传该参数时行为完全不变（私有桶）
+const resolveBucket = (credentials, usePublicBucket) => {
+    if (!usePublicBucket) {
+        return credentials.privateBucket;
+    }
+
+    if (!credentials.publicBucket) {
+        throw new Error('后端未返回 publicBucket，无法使用公有桶');
+    }
+
+    return credentials.publicBucket;
+};
+
+
 export function useOssUpload() {
     const processSize = ref(0);
     const urlPath = ref('');
@@ -214,16 +229,18 @@ export function useOssUpload() {
 
     /**
      * 创建阿里云 OSS 客户端
+     * ★ usePublicBucket 默认 false，不传即为原来的私有桶逻辑
      */
-    const createAliOssClient = (credentials) => {
+    const createAliOssClient = (credentials, usePublicBucket = false) => {
         const {
             access,
             secret,
             securityToken,
             region,
-            privateBucket,
             expiresAt,
         } = credentials;
+
+        const bucket = resolveBucket(credentials, usePublicBucket); // ★
 
         const ossRegion = normalizeAliRegion(region);
 
@@ -232,7 +249,7 @@ export function useOssUpload() {
             accessKeySecret: secret,
             stsToken: securityToken || undefined,
             region: ossRegion,
-            bucket: privateBucket,
+            bucket,
             secure: true,
 
             // 阿里云 SDK 需要刷新凭证时，直接重新调用后端
@@ -256,8 +273,9 @@ export function useOssUpload() {
         return {
             type: 'ali_oss',
             client,
-            bucket: privateBucket,
+            bucket,
             region: ossRegion,
+            isPublic: usePublicBucket, // ★
             expireAt: Number(expiresAt || 0),
         };
     };
@@ -265,16 +283,18 @@ export function useOssUpload() {
 
     /**
      * 创建 RustFS S3 客户端
+     * ★ usePublicBucket 默认 false，不传即为原来的私有桶逻辑
      */
-    const createRustfsClient = (credentials) => {
+    const createRustfsClient = (credentials, usePublicBucket = false) => {
         const {
             access,
             secret,
             securityToken,
             region,
-            privateBucket,
             expiresAt,
         } = credentials;
+
+        const bucket = resolveBucket(credentials, usePublicBucket); // ★
 
         const client = new S3Client({
             region: region || 'us-east-1',
@@ -296,8 +316,9 @@ export function useOssUpload() {
         return {
             type: 'rust_fs',
             client,
-            bucket: privateBucket,
+            bucket,
             endpoint: RUSTFS_ENDPOINT,
+            isPublic: usePublicBucket, // ★
             expireAt: Number(expiresAt || 0),
         };
     };
@@ -305,16 +326,18 @@ export function useOssUpload() {
 
     /**
      * 创建华为云 OBS 客户端
+     * ★ usePublicBucket 默认 false，不传即为原来的私有桶逻辑
      */
-    const createHuaweiObsClient = (credentials) => {
+    const createHuaweiObsClient = (credentials, usePublicBucket = false) => {
         const {
             access,
             secret,
             securityToken,
             region,
-            privateBucket,
             expiresAt,
         } = credentials;
+
+        const bucket = resolveBucket(credentials, usePublicBucket); // ★
 
         if (!region) {
             throw new Error('华为云 OBS region 为空');
@@ -332,8 +355,9 @@ export function useOssUpload() {
         return {
             type: 'huawei_obs',
             client,
-            bucket: privateBucket,
+            bucket,
             endpoint,
+            isPublic: usePublicBucket, // ★
             expireAt: Number(expiresAt || 0),
         };
     };
@@ -341,17 +365,18 @@ export function useOssUpload() {
 
     /**
      * 根据后端 fileManager 创建对应客户端
+     * ★ 透传 usePublicBucket，默认 false
      */
-    const buildClient = (credentials) => {
+    const buildClient = (credentials, usePublicBucket = false) => {
         switch (credentials.fileManager) {
             case 'ali_oss':
-                return createAliOssClient(credentials);
+                return createAliOssClient(credentials, usePublicBucket);
 
             case 'rust_fs':
-                return createRustfsClient(credentials);
+                return createRustfsClient(credentials, usePublicBucket);
 
             case 'huawei_obs':
-                return createHuaweiObsClient(credentials);
+                return createHuaweiObsClient(credentials, usePublicBucket);
 
             default:
                 throw new Error(
@@ -363,10 +388,12 @@ export function useOssUpload() {
 
     /**
      * 每次操作都重新获取凭证并创建客户端。
+     * ★ usePublicBucket 默认 false —— 所有旧代码里 getClient() 不传参，
+     *   行为与原来完全一致（私有桶）。
      */
-    const getClient = async () => {
+    const getClient = async (usePublicBucket = false) => {
         const credentials = await requestCredentials();
-        const clientInfo = buildClient(credentials);
+        const clientInfo = buildClient(credentials, usePublicBucket);
 
         return {
             ...clientInfo,
@@ -386,6 +413,33 @@ export function useOssUpload() {
         return {
             obsPath: path,
         };
+    };
+
+
+    // ★ 新增：拼公有桶的永久直链（不带签名，公开可访问）
+    const buildPublicUrl = (clientInfo, objectKey) => {
+        const { type, bucket, endpoint, credentials } = clientInfo;
+        const encodedKey = String(objectKey || '')
+            .split('/')
+            .map((seg) => encodeURIComponent(seg))
+            .join('/');
+
+        if (type === 'rust_fs') {
+            // path-style: endpoint/bucket/key
+            return `${endpoint}/${bucket}/${encodedKey}`;
+        }
+
+        if (type === 'ali_oss') {
+            const region = normalizeAliRegion(credentials.region);
+            return `https://${bucket}.${region}.aliyuncs.com/${encodedKey}`;
+        }
+
+        if (type === 'huawei_obs') {
+            const region = credentials.region;
+            return `https://${bucket}.obs.${region}.myhuaweicloud.com/${encodedKey}`;
+        }
+
+        return '';
     };
 
 
@@ -730,17 +784,28 @@ export function useOssUpload() {
     /**
      * 上传文件
      *
-     * 当前组件可以直接这样调用：
+     * 原有调用方式完全不变（私有桶，行为与之前一致）：
      *
      * const result = await ossUpload.uploadFile(
      *     file,
      *     sessionStorage.getItem('obsFilePath') || '',
      * );
+     * // result = { obsPath: 'xxx.jpg' }
+     *
+     * ★ 新增：需要公有桶（例如富文本插图，需要永久直链）时，
+     *   第三个参数传 { isPublic: true }：
+     *
+     * const result = await ossUpload.uploadFile(file, 'editor-images/', { isPublic: true });
+     * // result = { obsPath: 'editor-images/xxx.jpg', url: 'https://.../editor-images/xxx.jpg' }
+     * // url 字段仅在 isPublic 为 true 时才会返回
      */
     const uploadFile = async (
         file,
         storePath = '',
+        options = {}, // ★ 新增参数，默认空对象，不传等于原来的行为
     ) => {
+        const { isPublic = false } = options; // ★ 默认 false = 私有桶
+
         processSize.value = 0;
 
         try {
@@ -749,7 +814,7 @@ export function useOssUpload() {
             }
 
             // 每次上传前重新获取凭证
-            const clientInfo = await getClient();
+            const clientInfo = await getClient(isPublic); // ★
 
             const objectKey = createObjectKey(
                 file,
@@ -757,33 +822,46 @@ export function useOssUpload() {
                 clientInfo.bucket,
             );
 
+            let result;
+
             switch (clientInfo.type) {
                 case 'ali_oss':
-                    return await uploadWithAliOss(
+                    result = await uploadWithAliOss(
                         clientInfo,
                         file,
                         objectKey,
                     );
+                    break;
 
                 case 'rust_fs':
-                    return await uploadWithRustfs(
+                    result = await uploadWithRustfs(
                         clientInfo,
                         file,
                         objectKey,
                     );
+                    break;
 
                 case 'huawei_obs':
-                    return await uploadWithHuaweiObs(
+                    result = await uploadWithHuaweiObs(
                         clientInfo,
                         file,
                         objectKey,
                     );
+                    break;
 
                 default:
                     throw new Error(
                         `未知文件管理类型: ${clientInfo.type}`,
                     );
             }
+
+            // ★ 只有显式要求公有桶时，才额外附加永久直链 url 字段
+            // 不影响原有只读 obsPath 的调用方
+            if (isPublic) {
+                result.url = buildPublicUrl(clientInfo, objectKey);
+            }
+
+            return result;
         } catch (error) {
             handleUploadError(error);
 
@@ -798,7 +876,7 @@ export function useOssUpload() {
     /**
      * 获取文件签名 URL
      *
-     * 使用方式：
+     * 使用方式（行为不变，仍然只用私有桶凭证签名）：
      *
      * const url = await ossUpload.getFileUrl(
      *     record.pdfReportPath,
