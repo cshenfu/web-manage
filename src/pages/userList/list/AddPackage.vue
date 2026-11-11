@@ -131,17 +131,13 @@
                         label="服务期限"
                         :rules="[{ required: true, message: '请选择服务期限' }]"
                     >
-                        <a-range-picker
-                            format="YYYY-MM-DD"
-                            valueFormat="YYYY-MM-DD"
-                            :locale="locale"
-                            style="width: 100%"
-                            :disabled-date="disabledDate"
-                            v-model:value="formState.rangeDate"
-                            @openChange="handleDatePickerOpen"
-                            @calendarChange="handleCalendarChange"
-                            @change="handleDateChange"
-                            />
+                        <CustomRangePicker
+                        v-model:value="formState.rangeDate"
+                        :disabled-date="disabledDate"
+                        @openChange="handleDatePickerOpen"
+                        @calendarChange="handleCalendarChange"
+                        @change="handleDateChange"
+                        />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -427,7 +423,7 @@ import {
 
 import { ALL_SERVICE_TYPE_OPTIONS } from '@/assets/js/static';
 import { memoize } from 'lodash';
-
+import CustomRangePicker from './CustomRangePicker.vue';
 dayjs.locale('zh-cn');
 
 const router = useRouter();
@@ -795,82 +791,15 @@ const rangeRejectionHandler = (event) => {
 // ============================================================
 
 onMounted(async () => {
-    console.log('document:', typeof document);
-    console.log('document.body:', document?.body);
-    console.log('当前页面地址:', window.location.href);
-    console.log('Ant Design Vue 日期组件版本:', '4.0.7');
-
-    if (sessionStorage.getItem('companyDetail')) {
-        detailInfo.value = JSON.parse(
-            sessionStorage.getItem('companyDetail')
-        );
-    }
-
-    if (route.query.id) {
-        getAllPackage();
-    }
-
-    if (!RANGE_DEBUG) return;
-
-    await nextTick();
-
-    rangeDebugPicker = document.querySelector(
-        '.ant-picker-range'
+  if (sessionStorage.getItem('companyDetail')) {
+    detailInfo.value = JSON.parse(
+      sessionStorage.getItem('companyDetail')
     );
+  }
 
-    rangeDebugLog('日期选择器调试初始化', {
-        pageUrl: location.href,
-        pickerFound: !!rangeDebugPicker,
-        initialOpen: datePickerOpen.value,
-    });
-
-    if (!rangeDebugPicker) {
-        rangeDebugLog('没有找到日期选择器 DOM');
-        return;
-    }
-
-    installRangeDebugEvents();
-    installRangeDebugObserver();
-
-    window.addEventListener(
-        'error',
-        rangeErrorHandler,
-        true
-    );
-
-    window.addEventListener(
-        'unhandledrejection',
-        rangeRejectionHandler,
-        true
-    );
-
-    rangeDebugListeners.push(
-        {
-            target: window,
-            type: 'error',
-            handler: rangeErrorHandler,
-            capture: true,
-        },
-        {
-            target: window,
-            type: 'unhandledrejection',
-            handler: rangeRejectionHandler,
-            capture: true,
-        }
-    );
-
-    inspectRangePicker('初始化');
-
-    await nextTick();
-
-    rangeDebugLog('初始化后检查', {
-        pickerStillExists: !!document.querySelector(
-            '.ant-picker-range'
-        ),
-        samePickerElement:
-            document.querySelector('.ant-picker-range') ===
-            rangeDebugPicker,
-    });
+  if (route.query.id) {
+    getAllPackage();
+  }
 });
 
 // 组件卸载清理
