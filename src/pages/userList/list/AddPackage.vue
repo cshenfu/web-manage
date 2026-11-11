@@ -136,9 +136,14 @@
                             valueFormat="YYYY-MM-DD"
                             :locale="locale"
                             style="width: 100%"
-                            :getPopupContainer="(trigger) => trigger.parentNode"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
+                            @openChange="(open) => console.log('面板状态：', open)"
+                            @calendarChange="(dates) => console.log('当前选择：', dates)"
+                            @change="(dates, dateStrings) => {
+                                console.log('最终日期：', dates)
+                                console.log('日期字符串：', dateStrings)
+                            }"
                         />
                     </a-form-item>
                 </a-col>
