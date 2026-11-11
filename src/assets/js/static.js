@@ -427,7 +427,7 @@ const ossClientInfo = {
     bucketname: process.env.NODE_ENV == 'production' ? 'whln-prod-public' : 'whln-test-public',
     privateBucketname:
         process.env.NODE_ENV == 'production' ? 'whln-prod-private' : 'whln-test-private',
-    endPointShort: 'oss-cn-beijing.aliyuncs.com',
+    endPointShort: 'rustfs.wh-ge.com',
 };
 // 所有的套餐服务
 const ALL_SERVICE_TYPE_OPTIONS = [
@@ -478,10 +478,10 @@ const ALL_SERVICE_TYPE_OPTIONS = [
 ];
 // 模板地址源
 const templatePath = {
-    'geologyRegion': 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx'
+    'geologyRegion': 'https://rustfs.wh-ge.com/whln-prod-public/template/%E5%9C%BA%E5%8C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx'
 }
 // pdfview插件配置文件
-const pdfViewConfigurationPath = `https://whln-prod-public.${ossClientInfo.endPointShort}/configuration/viewer.properties`;
+const pdfViewConfigurationPath = `https://rustfs.wh-ge.com/${ossClientInfo.endPointShort}/configuration/viewer.properties`;
 export {
     fileIconList,
     menumData,

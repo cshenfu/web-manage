@@ -140,7 +140,7 @@ const getTableData = async(val) => {
         'https://whln-public.obs.cn-north-4.myhuaweicloud.com',
         'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
     ];
-    const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
+    const newDomain = 'https://rustfs.wh-ge.com/whln-prod-public';
     delete data.dateTime;
     let res = await getPotentialList(data);
     if (res.code == 200) {
