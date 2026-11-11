@@ -138,12 +138,11 @@
                             style="width: 100%"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
-                            @openChange="(open) => console.log('面板状态：', open)"
-                            @calendarChange="(dates) => console.log('当前选择：', dates)"
-                            @change="(dates, dateStrings) => {
-                                console.log('最终日期：', dates)
-                                console.log('日期字符串：', dateStrings)
-                            }"
+                            :getPopupContainer="() => document.body"
+                            :open="datePickerOpen"
+                            @openChange="handleDatePickerOpen"
+                            @calendarChange="handleCalendarChange"
+                            @change="handleDateChange"
                         />
                     </a-form-item>
                 </a-col>
@@ -496,6 +495,24 @@
             value: 1,
         },
     ]);
+
+
+
+    const datePickerOpen = ref(false);
+
+const handleDatePickerOpen = (open) => {
+    console.log('日期面板状态：', open);
+    datePickerOpen.value = open;
+};
+
+const handleCalendarChange = (dates) => {
+    console.log('日期选择过程：', dates);
+};
+
+const handleDateChange = (dates, dateStrings) => {
+    console.log('日期最终结果：', dates);
+    console.log('日期字符串：', dateStrings);
+};
     // 筛选出服务lable名称
     // const featureOptionsLabel = memoize((type) => {
     //     for (const key in serviceListOptions) {
