@@ -399,303 +399,715 @@
 <style scoped lang="scss">
     @import './AddPackage.scss';
 </style>
+
 <script setup>
-    import { reactive, ref, onMounted, computed } from 'vue';
-    import { useRouter, useRoute } from 'vue-router';
-    import dayjs from 'dayjs';
-    import 'dayjs/locale/zh-cn';
-    import { Modal, message } from 'ant-design-vue';
-    import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
-    import UploadEle from '@/components/upload/Upload.vue';
-    import TipsModal from './components/TipsModal.vue';
-    import {
-        createPackage,
-        packageComboCreate,
-        packageDetail,
-        packageList,
-    } from '@/api/modules/package';
-    import { ALL_SERVICE_TYPE_OPTIONS} from '@/assets/js/static'
-    import { memoize } from 'lodash';
-    dayjs.locale('zh-cn');
-    const router = useRouter();
-    const route = useRoute();
-    console.log('新增服务', route.query);
-    const detailInfo = ref(null);
-    const packageInfo = ref([]);
-    const companyLevel = {
-        1: '总公司',
-        2: '二级公司',
-        3: '三级公司',
-        4: '四级公司',
+import {
+    reactive,
+    ref,
+    onMounted,
+    onBeforeUnmount,
+    computed,
+    watch,
+    nextTick
+} from 'vue';
+
+import { useRouter, useRoute } from 'vue-router';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+import { Modal, message } from 'ant-design-vue';
+import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
+import UploadEle from '@/components/upload/Upload.vue';
+import TipsModal from './components/TipsModal.vue';
+
+import {
+    createPackage,
+    packageComboCreate,
+    packageDetail,
+    packageList,
+} from '@/api/modules/package';
+
+import { ALL_SERVICE_TYPE_OPTIONS } from '@/assets/js/static';
+import { memoize } from 'lodash';
+
+dayjs.locale('zh-cn');
+
+const router = useRouter();
+const route = useRoute();
+
+console.log('新增服务', route.query);
+
+// ============================================================
+// 一、页面基础数据
+// ============================================================
+
+const detailInfo = ref(null);
+const packageInfo = ref([]);
+
+const companyLevel = {
+    1: '总公司',
+    2: '二级公司',
+    3: '三级公司',
+    4: '四级公司',
+};
+
+const companyType = {
+    1: '国企',
+    2: '私企',
+    3: '央企',
+    4: '个人',
+};
+
+// ============================================================
+// 二、包含功能常量
+// ============================================================
+
+const featureOptions = reactive([
+    {
+        label: '一键风电可研（集中式）',
+        value: 1,
+    },
+    {
+        label: '一键风电可研（分散式）',
+        value: 4,
+    },
+    {
+        label: '一键风电可研（基地项目）',
+        value: 5,
+    },
+    {
+        label: '风电场项目建议书',
+        value: 3,
+    },
+    {
+        label: 'AI找风资源',
+        value: 2,
+    },
+    {
+        label: '一键光伏可研',
+        value: 10,
+    },
+    {
+        label: '光伏项目建议书',
+        value: 11,
+    },
+]);
+
+const serviceListOptions = [...ALL_SERVICE_TYPE_OPTIONS];
+
+// ============================================================
+// 三、服务类型常量
+// ============================================================
+
+const packageTypeOptions = ref([
+    {
+        label: '按次付费',
+        value: 2,
+    },
+    {
+        label: '试用服务',
+        value: 1,
+    },
+]);
+
+// ============================================================
+// 四、表单数据
+// ============================================================
+
+const formRef = ref();
+
+const formState = ref({
+    feature: [],
+    companyContactList: [],
+    allFeature: {},
+});
+
+// ============================================================
+// 五、日期选择器控制及调试
+// ============================================================
+
+const datePickerOpen = ref(false);
+
+// 调试开关
+const RANGE_DEBUG = true;
+
+const rangeDebugId = `RangePicker-${Date.now()}`;
+
+let rangeDebugListeners = [];
+let rangeDebugObserver = null;
+let rangeDebugPicker = null;
+
+const rangeDebugLog = (type, detail = {}) => {
+    if (!RANGE_DEBUG) return;
+
+    console.log(
+        `%c[${rangeDebugId}] ${type}`,
+        'color:#1677ff;font-weight:bold;',
+        {
+            time: Number(performance.now().toFixed(2)),
+            dateValue: formState.value.rangeDate,
+            activeElement: {
+                tagName: document.activeElement?.tagName,
+                id: document.activeElement?.id,
+                className: document.activeElement?.className,
+            },
+            ...detail,
+        }
+    );
+};
+
+// 获取 DOM 元素信息
+const getRangeTargetInfo = (target) => {
+    if (!(target instanceof Element)) return null;
+
+    return {
+        tagName: target.tagName,
+        id: target.id,
+        className:
+            typeof target.className === 'string'
+                ? target.className
+                : '',
+        placeholder: target.getAttribute('placeholder'),
+        readOnly: target.hasAttribute('readonly'),
+        disabled: target.hasAttribute('disabled'),
     };
-    const companyType = {
-        1: '国企',
-        2: '私企',
-        3: '央企',
-        4: '个人'
-    };
-    // 包含功能常量
-    const featureOptions = reactive([
-        {
-            label: '一键风电可研（集中式）',
-            value: 1,
-        },
-        {
-            label: '一键风电可研（分散式）',
-            value: 4,
-        },
-        {
-            label: '一键风电可研（基地项目）',
-            value: 5,
-        },
-        {
-            label: '风电场项目建议书',
-            value: 3,
-        },
-        {
-            label: 'AI找风资源',
-            value: 2,
-        },
-        {
-            label: '一键光伏可研',
-            value: 10,
-        },
-        {
-            label: '光伏项目建议书',
-            value: 11,
-        },
-        // {
-        //     label: '风电场经济评价',
-        //     value: 4,
-        // },
-        // {
-        //     label: '一键集中式光伏可研',
-        //     value: 5,
-        // },
-        // {
-        //     label: '一键分布式光伏可研',
-        //     value: 6,
-        // },
-        // {
-        //     label: '光伏项目建议书',
-        //     value: 7,
-        // },
-    ]);
-    // 包含功能列表
-    const serviceListOptions = [...ALL_SERVICE_TYPE_OPTIONS];
-    // 服务类型常量
-    const packageTypeOptions = ref([
-        {
-            label: '按次付费',
-            value: 2,
-        },
-        {
-            label: '试用服务',
-            value: 1,
-        },
-    ]);
+};
 
+// 检查日期选择器当前 DOM 状态
+const inspectRangePicker = (reason) => {
+    const picker = document.querySelector('.ant-picker-range');
+    const dropdown = document.querySelector('.ant-picker-dropdown');
 
+    rangeDebugLog(`DOM 状态检查：${reason}`, {
+        pickerExists: !!picker,
+        pickerConnected: picker?.isConnected,
+        pickerClass: picker?.className,
 
-    const datePickerOpen = ref(false);
+        inputs: picker
+            ? [...picker.querySelectorAll('input')].map((input) => ({
+                id: input.id,
+                value: input.value,
+                placeholder: input.placeholder,
+                readOnly: input.readOnly,
+                focused: input === document.activeElement,
+            }))
+            : [],
 
+        dropdownExists: !!dropdown,
+        dropdownConnected: dropdown?.isConnected,
+        dropdownClass: dropdown?.className,
+        dropdownStyle: dropdown?.getAttribute('style'),
+    });
+};
+
+// 日期面板打开、关闭事件
 const handleDatePickerOpen = (open) => {
     console.log('日期面板状态：', open);
+
+    // 关键修正：受控模式必须同步 open 状态
     datePickerOpen.value = open;
+
+    rangeDebugLog('Ant Design Vue openChange', {
+        open,
+        controlledOpenValue: datePickerOpen.value,
+    });
+
+    if (open === false) {
+        console.group(
+            '[RangePicker] 日期面板关闭调用栈'
+        );
+
+        console.trace('openChange(false)');
+
+        console.groupEnd();
+
+        inspectRangePicker('面板关闭时');
+    }
+
+    if (open === true) {
+        inspectRangePicker('面板打开时');
+    }
 };
 
+// 日期选择过程
 const handleCalendarChange = (dates) => {
     console.log('日期选择过程：', dates);
+
+    rangeDebugLog('calendarChange', {
+        dates,
+    });
 };
 
+// 日期最终选择结果
 const handleDateChange = (dates, dateStrings) => {
     console.log('日期最终结果：', dates);
     console.log('日期字符串：', dateStrings);
+
+    rangeDebugLog('change', {
+        dates,
+        dateStrings,
+    });
 };
-    // 筛选出服务lable名称
-    // const featureOptionsLabel = memoize((type) => {
-    //     for (const key in serviceListOptions) {
-    //         const option = serviceListOptions[key];
-    //         const result = option.value.find((item) => item.value === type);
-    //         if (result) {
-    //             return result['label'];
-    //         }
-    //     }
-    //     return '';
-    // });
-    // 筛选出服务label名称
-    const featureOptionsLabel = memoize((type) => {
-        // 递归查找标签名称
-        const findLabel = (options, targetType) => {
-            for (const option of options) {
-                // 如果当前选项有value且匹配目标值
-                if (option.value !== undefined && option.value === targetType) {
-                    return option.label;
-                }
-                // 如果当前选项有children，递归查找
-                if (option.children && option.children.length > 0) {
-                    const foundLabel = findLabel(option.children, targetType);
-                    if (foundLabel) {
-                        return foundLabel;
-                    }
-                }
-            }
-            return '';
+
+// 当前日期之前不允许选择
+const disabledDate = (current) => {
+    return current &&
+        current <= dayjs().subtract(1, 'day').endOf('day');
+};
+
+// 监听日期数据变化
+const stopRangeDateDebug = watch(
+    () => formState.value.rangeDate,
+    (newValue, oldValue) => {
+        rangeDebugLog('日期数据发生变化', {
+            newValue,
+            oldValue,
+        });
+    },
+    {
+        deep: true,
+        flush: 'sync',
+    }
+);
+
+// 浏览器事件监听
+const rangeDebugEventTypes = [
+    'pointerdown',
+    'pointerup',
+    'mousedown',
+    'mouseup',
+    'click',
+    'focusin',
+    'focusout',
+    'change',
+    'keydown',
+];
+
+// 安装浏览器事件监听
+const installRangeDebugEvents = () => {
+    rangeDebugEventTypes.forEach((type) => {
+        const handler = (event) => {
+            const target = event.target;
+
+            if (!(target instanceof Element)) return;
+
+            const isPicker =
+                rangeDebugPicker?.contains(target);
+
+            const isDropdown =
+                !!target.closest('.ant-picker-dropdown');
+
+            if (!isPicker && !isDropdown) return;
+
+            rangeDebugLog(`浏览器事件：${type}`, {
+                target: getRangeTargetInfo(target),
+                relatedTarget: getRangeTargetInfo(event.relatedTarget),
+                isTrusted: event.isTrusted,
+                eventPhase: event.eventPhase,
+                bubbles: event.bubbles,
+                defaultPrevented: event.defaultPrevented,
+                button: event.button,
+                buttons: event.buttons,
+                key: event.key || null,
+            });
         };
 
-        return findLabel(ALL_SERVICE_TYPE_OPTIONS, type);
+        document.addEventListener(type, handler, true);
+
+        rangeDebugListeners.push({
+            target: document,
+            type,
+            handler,
+            capture: true,
+        });
     });
 
-    onMounted(() => {
-        console.log('document:', typeof document);
-        console.log('document.body:', document?.body);
-        console.log('当前页面地址:', window.location.href);
-        console.log('Ant Design Vue 日期组件版本:', '4.0.7');
+    rangeDebugLog('浏览器事件监听安装完成');
+};
 
-        if (sessionStorage.getItem('companyDetail')) {
-            detailInfo.value = JSON.parse(sessionStorage.getItem('companyDetail'));
-        }
+// 监听日期面板 DOM 变化
+const installRangeDebugObserver = () => {
+    if (rangeDebugObserver) {
+        rangeDebugObserver.disconnect();
+    }
 
-        if (route.query.id) {
-            getAllPackage();
-        }
-    });
-    // 获取所有的套餐
+    rangeDebugObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            const target = mutation.target;
 
-    const getAllPackage = async () => {
-        try {
-            let res = await packageList(route.query.id);
-            if (res.data && res.data.length) {
-                res.data.forEach((item) => {
-                    packageInfo.value.push(item);
-                    currentPackageData.value.push({
-                        type: item.itemType,
-                        rangeDateStart: dayjs(item.startTime).format('YYYY-MM-DD'),
-                        rangeDateEnd: dayjs(item.endTime).format('YYYY-MM-DD'),
-                        count: item.residueNum,
+            if (!(target instanceof Element)) return;
+
+            const dropdown = target.matches('.ant-picker-dropdown')
+                ? target
+                : target.closest('.ant-picker-dropdown');
+
+            const picker = target.matches('.ant-picker-range')
+                ? target
+                : target.closest('.ant-picker-range');
+
+            if (!dropdown && !picker) {
+                if (mutation.type === 'childList') {
+                    const addedDropdown = [
+                        ...mutation.addedNodes,
+                    ].some((node) => {
+                        return node instanceof Element &&
+                            (
+                                node.matches('.ant-picker-dropdown') ||
+                                !!node.querySelector('.ant-picker-dropdown')
+                            );
                     });
-                });
+
+                    if (addedDropdown) {
+                        rangeDebugLog('日期面板 DOM 被创建或插入');
+                    }
+                }
+
+                return;
             }
-        } catch (error) {
-            console.log('出错了', error);
-        }
-    };
-    const currentPackageData = ref([
-        //     {
-        //     type: 1,
-        //     rangeDateStart: '2023-09-09',
-        //     rangeDateEnd: '2024-06-01',
-        //     count: 30
-        // }
-    ]);
-    // 当前日期之前不允许选择
-    const disabledDate = (current) => {
-        return current && current <= dayjs().subtract(1, 'day').endOf('day');
-    };
 
-    // 弹窗变量集合
-    const openTipsModal = ref(false);
-    const modalTitleMsg = ref('服务保存提示');
-    const modalContMsg = ref('确定保存新增的服务信息吗？');
-    const cancelKey = ref(true);
-    const modalType = ref('success');
-    const okText = ref('我知道了');
-    const modalUlData = ref(false);
-
-    const goBack = () => {
-        router.go(-1);
-    };
-    // 服务表单常量
-    const formRef = ref();
-    const formState = ref({
-        feature: [],
-        companyContactList: [],
-        allFeature: {},
+            rangeDebugLog('日期组件 DOM 属性变化', {
+                mutationType: mutation.type,
+                attributeName: mutation.attributeName,
+                oldValue: mutation.oldValue,
+                className: target.className,
+                style: target.getAttribute('style'),
+                dropdownClass: dropdown?.className,
+                dropdownStyle: dropdown?.getAttribute('style'),
+                isConnected: target.isConnected,
+            });
+        });
     });
-    const onFinish = (value) => {
-        console.log(value);
-        modalTitleMsg.value = '服务保存提示';
-        modalContMsg.value = '';
-        okText.value = '确定保存';
-        modalType.value = 'success';
-        cancelKey.value = true;
-        modalUlData.value = true;
-        openTipsModal.value = true;
+
+    rangeDebugObserver.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeOldValue: true,
+        attributeFilter: [
+            'class',
+            'style',
+            'aria-hidden',
+        ],
+    });
+
+    rangeDebugLog('日期面板 DOM 监听安装完成');
+};
+
+// 页面 JavaScript 错误监听
+const rangeErrorHandler = (event) => {
+    rangeDebugLog('页面 JavaScript 错误', {
+        message: event.message,
+        filename: event.filename,
+        line: event.lineno,
+        column: event.colno,
+        stack: event.error?.stack,
+    });
+};
+
+// Promise 异常监听
+const rangeRejectionHandler = (event) => {
+    rangeDebugLog('Promise 异常', {
+        reason:
+            event.reason?.stack ||
+            String(event.reason),
+    });
+};
+
+// ============================================================
+// 六、页面调试监听初始化
+// ============================================================
+
+onMounted(async () => {
+    console.log('document:', typeof document);
+    console.log('document.body:', document?.body);
+    console.log('当前页面地址:', window.location.href);
+    console.log('Ant Design Vue 日期组件版本:', '4.0.7');
+
+    if (sessionStorage.getItem('companyDetail')) {
+        detailInfo.value = JSON.parse(
+            sessionStorage.getItem('companyDetail')
+        );
+    }
+
+    if (route.query.id) {
+        getAllPackage();
+    }
+
+    if (!RANGE_DEBUG) return;
+
+    await nextTick();
+
+    rangeDebugPicker = document.querySelector(
+        '.ant-picker-range'
+    );
+
+    rangeDebugLog('日期选择器调试初始化', {
+        pageUrl: location.href,
+        pickerFound: !!rangeDebugPicker,
+        initialOpen: datePickerOpen.value,
+    });
+
+    if (!rangeDebugPicker) {
+        rangeDebugLog('没有找到日期选择器 DOM');
+        return;
+    }
+
+    installRangeDebugEvents();
+    installRangeDebugObserver();
+
+    window.addEventListener(
+        'error',
+        rangeErrorHandler,
+        true
+    );
+
+    window.addEventListener(
+        'unhandledrejection',
+        rangeRejectionHandler,
+        true
+    );
+
+    rangeDebugListeners.push(
+        {
+            target: window,
+            type: 'error',
+            handler: rangeErrorHandler,
+            capture: true,
+        },
+        {
+            target: window,
+            type: 'unhandledrejection',
+            handler: rangeRejectionHandler,
+            capture: true,
+        }
+    );
+
+    inspectRangePicker('初始化');
+
+    await nextTick();
+
+    rangeDebugLog('初始化后检查', {
+        pickerStillExists: !!document.querySelector(
+            '.ant-picker-range'
+        ),
+        samePickerElement:
+            document.querySelector('.ant-picker-range') ===
+            rangeDebugPicker,
+    });
+});
+
+// 组件卸载清理
+onBeforeUnmount(() => {
+    stopRangeDateDebug();
+
+    rangeDebugListeners.forEach((item) => {
+        item.target.removeEventListener(
+            item.type,
+            item.handler,
+            item.capture
+        );
+    });
+
+    rangeDebugListeners = [];
+
+    if (rangeDebugObserver) {
+        rangeDebugObserver.disconnect();
+        rangeDebugObserver = null;
+    }
+
+    rangeDebugLog('调试监听全部清理');
+
+    rangeDebugPicker = null;
+});
+
+// ============================================================
+// 七、筛选服务 label 名称
+// ============================================================
+
+const featureOptionsLabel = memoize((type) => {
+    const findLabel = (options, targetType) => {
+        for (const option of options) {
+            if (
+                option.value !== undefined &&
+                option.value === targetType
+            ) {
+                return option.label;
+            }
+
+            if (
+                option.children &&
+                option.children.length > 0
+            ) {
+                const foundLabel = findLabel(
+                    option.children,
+                    targetType
+                );
+
+                if (foundLabel) {
+                    return foundLabel;
+                }
+            }
+        }
+
+        return '';
     };
 
-    // 重置表单事件
-    const resetForm = () => {
-        formRef.value.resetFields();
-        router.go(-1);
-    };
-    // 切换服务类型事件
-    const changePackageType = (value) => {
-        // 验证用户是否可以选择这个套餐
-        // if (value == 1) {
-        //     formState.value.packageType = null;
-        //     modalTitleMsg.value = '服务信息异常提示';
-        //     modalContMsg.value =
-        //         '所选功能已开通正式/试用服务，不能再次开通试用服务';
-        //     modalType.value = 'danger';
-        //     cancelKey.value = false;
-        //     okText.value = '我知道了';
-        //     modalUlData.value = false;
-        //     openTipsModal.value = true;
-        // }
-        if (value == 1) {
-            let currentDate = dayjs();
-            let endOfMonth = currentDate.add(1, 'month');
-            let endOfMonthInclusive = endOfMonth.subtract(1, 'day');
-            formState.value.rangeDate = [
-                currentDate.format('YYYY-MM-DD'),
-                endOfMonthInclusive.format('YYYY-MM-DD'),
-            ];
-            formState.value.feature.length &&
-                formState.value.feature.forEach((ele, eleIndex) => {
-                    formState.value.companyContactList[eleIndex] = {
-                        type: ele,
-                        price: 0,
-                        count: 1,
-                        isPresent: true,
-                    };
+    return findLabel(ALL_SERVICE_TYPE_OPTIONS, type);
+});
+
+// ============================================================
+// 八、获取所有套餐
+// ============================================================
+
+const currentPackageData = ref([]);
+
+const getAllPackage = async () => {
+    try {
+        let res = await packageList(route.query.id);
+
+        if (res.data && res.data.length) {
+            res.data.forEach((item) => {
+                packageInfo.value.push(item);
+
+                currentPackageData.value.push({
+                    type: item.itemType,
+                    rangeDateStart: dayjs(item.startTime).format(
+                        'YYYY-MM-DD'
+                    ),
+                    rangeDateEnd: dayjs(item.endTime).format(
+                        'YYYY-MM-DD'
+                    ),
+                    count: item.residueNum,
                 });
-            formRef.value.validateFields();
-        } else {
-            formState.value.rangeDate = [];
+            });
+        }
+    } catch (error) {
+        console.log('出错了', error);
+    }
+};
+
+// ============================================================
+// 九、弹窗变量
+// ============================================================
+
+const openTipsModal = ref(false);
+const modalTitleMsg = ref('服务保存提示');
+const modalContMsg = ref('确定保存新增的服务信息吗？');
+const cancelKey = ref(true);
+const modalType = ref('success');
+const okText = ref('我知道了');
+const modalUlData = ref(false);
+
+// ============================================================
+// 十、返回
+// ============================================================
+
+const goBack = () => {
+    router.go(-1);
+};
+
+// ============================================================
+// 十一、提交表单
+// ============================================================
+
+const onFinish = (value) => {
+    console.log(value);
+
+    modalTitleMsg.value = '服务保存提示';
+    modalContMsg.value = '';
+    okText.value = '确定保存';
+    modalType.value = 'success';
+    cancelKey.value = true;
+    modalUlData.value = true;
+    openTipsModal.value = true;
+};
+
+// ============================================================
+// 十二、重置表单
+// ============================================================
+
+const resetForm = () => {
+    formRef.value.resetFields();
+    router.go(-1);
+};
+
+// ============================================================
+// 十三、切换服务类型
+// ============================================================
+
+const changePackageType = (value) => {
+    if (value == 1) {
+        let currentDate = dayjs();
+        let endOfMonth = currentDate.add(1, 'month');
+        let endOfMonthInclusive = endOfMonth.subtract(1, 'day');
+
+        formState.value.rangeDate = [
+            currentDate.format('YYYY-MM-DD'),
+            endOfMonthInclusive.format('YYYY-MM-DD'),
+        ];
+
+        formState.value.feature.length &&
             formState.value.feature.forEach((ele, eleIndex) => {
                 formState.value.companyContactList[eleIndex] = {
                     type: ele,
-                    price: null,
-                    count: null,
-                    isPresent: false,
+                    price: 0,
+                    count: 1,
+                    isPresent: true,
                 };
             });
-        }
-    };
-    // 服务有误事件
-    const errorPackage = () => {
-        modalTitleMsg.value = '服务信息异常提示';
-        modalContMsg.value =
-            '系统检测到当前服务中的【xxx】功能项时间周期与已有服务的时间有重叠，请核对服务信息进行时间调整并重新保存。';
-        modalType.value = 'danger';
-        cancelKey.value = false;
-        okText.value = '我知道了';
-        modalUlData.value = false;
-        openTipsModal.value = true;
-    };
-    // 弹窗内容反馈
-    const handleChangeModal = async (value) => {
-        console.log(value);
-        console.log(formState.value.file);
-        if (value) {
-            // openTipsModal.value = false;
-            console.log('点击了确定按钮！！！');
-            if (modalUlData.value) {
-                // 请求接口去保存套餐
-                const formatParams = [];
-                formState.value.companyContactList.forEach((ele, eleIndex) => {
+
+        formRef.value.validateFields();
+    } else {
+        formState.value.rangeDate = [];
+
+        formState.value.feature.forEach((ele, eleIndex) => {
+            formState.value.companyContactList[eleIndex] = {
+                type: ele,
+                price: null,
+                count: null,
+                isPresent: false,
+            };
+        });
+    }
+};
+
+// ============================================================
+// 十四、服务有误事件
+// ============================================================
+
+const errorPackage = () => {
+    modalTitleMsg.value = '服务信息异常提示';
+
+    modalContMsg.value =
+        '系统检测到当前服务中的【xxx】功能项时间周期与已有服务的时间有重叠，请核对服务信息进行时间调整并重新保存。';
+
+    modalType.value = 'danger';
+    cancelKey.value = false;
+    okText.value = '我知道了';
+    modalUlData.value = false;
+    openTipsModal.value = true;
+};
+
+// ============================================================
+// 十五、弹窗内容反馈
+// ============================================================
+
+const handleChangeModal = async (value) => {
+    console.log(value);
+    console.log(formState.value.file);
+
+    if (value) {
+        console.log('点击了确定按钮！！！');
+
+        if (modalUlData.value) {
+            const formatParams = [];
+
+            formState.value.companyContactList.forEach(
+                (ele, eleIndex) => {
                     let startTime = null;
-                    let currentType = formState.value.feature[eleIndex];
+
+                    let currentType =
+                        formState.value.feature[eleIndex];
+
                     // 开始时间逻辑
                     if (
                         formatCurrentPackage(currentType) &&
@@ -703,36 +1115,48 @@ const handleDateChange = (dates, dateStrings) => {
                         formatCurrentPackage(currentType)['rangeDateEnd'] >=
                             dayjs().format('YYYY-MM-DD')
                     ) {
-                        // if (formatCurrentPackage(currentType)['rangeDateEnd'] && formatCurrentPackage(currentType)['rangeDateStart'] >= dayjs().format('YYYY-MM-DD')) {
-                        //     startTime = dayjs(formatCurrentPackage(currentType)['rangeDateStart']).format('YYYY-MM-DD 00:00:00')
-                        // } else {
-                        //     startTime = dayjs().format('YYYY-MM-DD 00:00:00')
-                        // }
-                        startTime = dayjs().format('YYYY-MM-DD 00:00:00');
-                    } else {
-                        startTime = dayjs(formState.value.rangeDate[0]).format(
-                            'YYYY-MM-DD 00:00:00',
+                        startTime = dayjs().format(
+                            'YYYY-MM-DD 00:00:00'
                         );
+                    } else {
+                        startTime = dayjs(
+                            formState.value.rangeDate[0]
+                        ).format('YYYY-MM-DD 00:00:00');
                     }
+
                     // 结束时间逻辑
                     let endTime = null;
+
                     if (
                         formatCurrentPackage(currentType) &&
                         formatCurrentPackage(currentType)['rangeDateEnd'] &&
                         formatCurrentPackage(currentType)['rangeDateEnd'] >=
-                            dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD')
+                            dayjs(
+                                formState.value.rangeDate[1]
+                            ).format('YYYY-MM-DD')
                     ) {
-                        endTime = dayjs(formatCurrentPackage(currentType)['rangeDateEnd']).format(
-                            'YYYY-MM-DD 23:59:59',
-                        );
+                        endTime = dayjs(
+                            formatCurrentPackage(currentType)['rangeDateEnd']
+                        ).format('YYYY-MM-DD 23:59:59');
                     } else {
-                        endTime = dayjs(formState.value.rangeDate[1]).format('YYYY-MM-DD 23:59:59');
+                        endTime = dayjs(
+                            formState.value.rangeDate[1]
+                        ).format('YYYY-MM-DD 23:59:59');
                     }
+
                     let attachment = {};
-                    if (formState.value.file && formState.value.file.length) {
-                        attachment.filename = formState.value.file[0]['fileName'];
-                        attachment.objectKey = formState.value.file[0]['filePath'];
+
+                    if (
+                        formState.value.file &&
+                        formState.value.file.length
+                    ) {
+                        attachment.filename =
+                            formState.value.file[0]['fileName'];
+
+                        attachment.objectKey =
+                            formState.value.file[0]['filePath'];
                     }
+
                     formatParams.push({
                         attachment: attachment,
                         companyId: route.query.id,
@@ -742,60 +1166,94 @@ const handleDateChange = (dates, dateStrings) => {
                         payNum: ele.count,
                         payPrice: ele.price,
                         payWay: formState.value.packageType,
-                        remark: formState.value.remark ? formState.value.remark : '',
+                        remark: formState.value.remark
+                            ? formState.value.remark
+                            : '',
                         startTime: startTime,
                     });
+
                     if (!formatParams[eleIndex].attachment?.objectKey) {
                         delete formatParams[eleIndex].attachment;
                     }
-                });
-                const res = await packageComboCreate(formatParams);
-                if (res.code === 200) {
-                    message.success('服务添加成功', 3);
-                    // getAllPackage()
-                    openTipsModal.value = false;
-                    resetForm();
                 }
-            } else {
+            );
+
+            const res = await packageComboCreate(formatParams);
+
+            if (res.code === 200) {
+                message.success('服务添加成功', 3);
                 openTipsModal.value = false;
+                resetForm();
             }
         } else {
             openTipsModal.value = false;
         }
-    };
-    const getUploadFile = (value) => {
-        formState.value.file = [value];
-    };
-    const getFeatureValue = (e, type) => {
-        formState.value.feature = Object.values(formState.value.allFeature).flat();
-        console.log('选择数据', formState.value.feature);
-        formState.value.feature.length &&
-            formState.value.feature.forEach((ele, eleIndex) => {
-                formState.value.companyContactList[eleIndex] = {
-                    type: ele,
-                    price: formState.value.packageType == 1 ? 0 : null,
-                    count: formState.value.packageType == 1 ? 1 : null,
-                    isPresent: formState.value.packageType == 1 ? true : false,
-                };
-            });
-    };
-    // 过滤得到原服务信息
-    const formatCurrentPackage = (type) => {
-        const index = currentPackageData.value.findIndex((item) => item.type == type);
-        if (index > -1) {
-            if (currentPackageData.value[index]['rangeDateStart']) {
-                return currentPackageData.value[index];
-            } else {
-                return null;
-            }
+    } else {
+        openTipsModal.value = false;
+    }
+};
+
+// ============================================================
+// 十六、上传附件
+// ============================================================
+
+const getUploadFile = (value) => {
+    formState.value.file = [value];
+};
+
+// ============================================================
+// 十七、选择功能
+// ============================================================
+
+const getFeatureValue = (e, type) => {
+    formState.value.feature = Object.values(
+        formState.value.allFeature
+    ).flat();
+
+    console.log('选择数据', formState.value.feature);
+
+    formState.value.feature.length &&
+        formState.value.feature.forEach((ele, eleIndex) => {
+            formState.value.companyContactList[eleIndex] = {
+                type: ele,
+                price: formState.value.packageType == 1 ? 0 : null,
+                count: formState.value.packageType == 1 ? 1 : null,
+                isPresent: formState.value.packageType == 1
+                    ? true
+                    : false,
+            };
+        });
+};
+
+// ============================================================
+// 十八、过滤得到原服务信息
+// ============================================================
+
+const formatCurrentPackage = (type) => {
+    const index = currentPackageData.value.findIndex(
+        (item) => item.type == type
+    );
+
+    if (index > -1) {
+        if (currentPackageData.value[index]['rangeDateStart']) {
+            return currentPackageData.value[index];
         } else {
             return null;
         }
-    };
-    const changeFreeState = (index) => {
-        formState.value.companyContactList[index].price = 0;
-    };
+    } else {
+        return null;
+    }
+};
+
+// ============================================================
+// 十九、赠送状态
+// ============================================================
+
+const changeFreeState = (index) => {
+    formState.value.companyContactList[index].price = 0;
+};
 </script>
+
 <style scoped lang="scss">
     .custom-form-item-title {
         position: absolute;
