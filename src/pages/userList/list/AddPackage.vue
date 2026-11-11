@@ -138,7 +138,6 @@
                             style="width: 100%"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
-                            :getPopupContainer="() => document.body"
                             :open="datePickerOpen"
                             @openChange="handleDatePickerOpen"
                             @calendarChange="handleCalendarChange"
@@ -548,15 +547,18 @@ const handleDateChange = (dates, dateStrings) => {
     });
 
     onMounted(() => {
+        console.log('document:', typeof document);
+        console.log('document.body:', document?.body);
+        console.log('当前页面地址:', window.location.href);
+        console.log('Ant Design Vue 日期组件版本:', '4.0.7');
+
         if (sessionStorage.getItem('companyDetail')) {
-            // 用户详情
             detailInfo.value = JSON.parse(sessionStorage.getItem('companyDetail'));
         }
+
         if (route.query.id) {
-            // 当前套餐信息
             getAllPackage();
         }
-        // errorPackage();
     });
     // 获取所有的套餐
 
