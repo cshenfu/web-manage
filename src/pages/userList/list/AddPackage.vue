@@ -138,11 +138,10 @@
                             style="width: 100%"
                             :disabled-date="disabledDate"
                             v-model:value="formState.rangeDate"
-                            :open="datePickerOpen"
                             @openChange="handleDatePickerOpen"
                             @calendarChange="handleCalendarChange"
                             @change="handleDateChange"
-                        />
+                            />
                     </a-form-item>
                 </a-col>
             </a-row>
@@ -601,31 +600,10 @@ const inspectRangePicker = (reason) => {
 
 // 日期面板打开、关闭事件
 const handleDatePickerOpen = (open) => {
-    console.log('日期面板状态：', open);
-
-    // 关键修正：受控模式必须同步 open 状态
-    datePickerOpen.value = open;
-
-    rangeDebugLog('Ant Design Vue openChange', {
-        open,
-        controlledOpenValue: datePickerOpen.value,
-    });
-
-    if (open === false) {
-        console.group(
-            '[RangePicker] 日期面板关闭调用栈'
-        );
-
-        console.trace('openChange(false)');
-
-        console.groupEnd();
-
-        inspectRangePicker('面板关闭时');
-    }
-
-    if (open === true) {
-        inspectRangePicker('面板打开时');
-    }
+  console.log('[RangePicker] openChange:', open);
+  if (open === false) {
+    console.trace('[RangePicker] 日期面板关闭调用栈');
+  }
 };
 
 // 日期选择过程
