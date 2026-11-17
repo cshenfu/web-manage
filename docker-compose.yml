@@ -1,0 +1,9 @@
+services:
+  wh-ge-web-manage:
+    image: ${APP_IMAGE}
+    container_name: wh-ge-web-manage
+    ports:
+      - "${HOST_PORT}:80"
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped

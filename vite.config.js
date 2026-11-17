@@ -1,15 +1,13 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import viteCompression from 'vite-plugin-compression';
-import visualizer from 'rollup-plugin-visualizer';
 import * as path from 'path';
-import vitePluginRequire from 'vite-plugin-require';
-import VueJsx from '@vitejs/plugin-vue-jsx'
+import VueJsx from '@vitejs/plugin-vue-jsx';
 
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
+const dropConsole = env === 'production';
 
-module.exports = defineConfig({
+export default defineConfig({
     base: './',
     server: {
         // open: 'http://localhost:3201',
@@ -31,6 +29,9 @@ module.exports = defineConfig({
                 javascriptEnabled: true,
                 // additionalData: '@root-entry-name: default;',
             },
+            scss: {
+                silenceDeprecations: ['import'],
+            },
             sass: {},
         },
     },
@@ -39,7 +40,7 @@ module.exports = defineConfig({
         alias: [
             {
                 find: '@',
-                replacement: path.resolve(__dirname, './src'),
+                replacement: path.resolve(import.meta.dirname, './src'),
             },
         ],
     },
@@ -51,33 +52,15 @@ module.exports = defineConfig({
                     isCustomElement: (tag) => tag.startsWith('iconpark-'),
                 },
             },
-            jsx: true,
-        }),
-        visualizer({
-            open: false,
-            gzipSize: true,
-            brotliSize: true,
-            filename: 'stats.html',
-        }),
-        viteCompression({
-            threshold: 50e3,
-            deleteOriginFile: false,
-        }),
-        vitePluginRequire({
-            filters: '/.js$|.jsx$|.vue$',
         }),
     ],
     build: {
+        cssMinify: 'esbuild',
         chunkSizeWarningLimit: 3000,
-        sourcemap: env !== 'production',
-        minify: 'terser',
+        sourcemap: false,
+        // Vite 8 默认用 oxc 压缩。生产构建去掉 console / debugger，和原来的 terser 一致。
+        minify: 'oxc',
         manifest: false,
-        terserOptions: {
-            compress: {
-                drop_console: env === 'production',
-                drop_debugger: env === 'production',
-            },
-        },
         rollupOptions: {
             onwarn(warning, warn) {
                 if (
@@ -88,6 +71,10 @@ module.exports = defineConfig({
                 warn(warning);
             },
             output: {
+                hashCharacters: 'hex',
+                minify: dropConsole
+                    ? { compress: { dropConsole: true, dropDebugger: true } }
+                    : undefined,
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
                         return id.toString().split('node_modules/')[1].split('/')[0].toString();

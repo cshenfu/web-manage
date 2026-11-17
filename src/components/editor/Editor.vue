@@ -198,7 +198,7 @@
     const toolbarConfig = {
         excludeKeys: ['insertVideo', 'uploadVideo', 'editVideoSize', 'emotion'],
     };
-    const defaultContent = [
+    let defaultContent = [
         {
             type: 'paragraph',
             lineHeight: '1.5',

@@ -1,9 +1,7 @@
-const { defineConfig, mergeConfig } = require('vite');
-const baseConfig = require('./vite.config');
+import { defineConfig, mergeConfig } from 'vite';
+import baseConfig from './vite.config.js';
 
-// https://vitejs.dev/config/
-module.exports = mergeConfig(baseConfig, {
-    // base: './whln-admin/',
+export default mergeConfig(baseConfig, {
     base: '/',
     build: {
         outDir: './dist',
