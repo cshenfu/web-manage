@@ -20,7 +20,7 @@ const requestConfig = {
 };
 
 export function getEnvUrl() {
-    const env = process.env.NODE_ENV;
+    const env = import.meta.env.MODE;
 
     console.log('config.ts:28 ==> env-->', env);
 

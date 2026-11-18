@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import * as path from 'path';
 import VueJsx from '@vitejs/plugin-vue-jsx';
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 // https://vitejs.dev/config/
 const env = process.env.NODE_ENV;
@@ -10,15 +11,12 @@ const dropConsole = env === 'production';
 export default defineConfig({
     base: './',
     server: {
-        // open: 'http://localhost:3201',
         port: 3201,
         host: true,
-        // https: true,
         proxy: {
             '/api': {
                 target: 'https://testmapi.wh-ge.com',
                 changeOrigin: true,
-                // secure: true, // 是否是https接口
                 rewrite: (path) => path.replace(/^\/api/, ''),
             },
         },
@@ -27,7 +25,6 @@ export default defineConfig({
         preprocessorOptions: {
             less: {
                 javascriptEnabled: true,
-                // additionalData: '@root-entry-name: default;',
             },
             scss: {
                 silenceDeprecations: ['import'],
@@ -53,12 +50,23 @@ export default defineConfig({
                 },
             },
         }),
+        // ============ 新增：Node Polyfill ============
+        // 修复 @aws-sdk/lib-storage / s3-request-presigner / ali-oss / esdk-obs-browserjs
+        // 引用了 Node 内置模块 buffer / stream / crypto 的问题
+        nodePolyfills({
+            globals: {
+                Buffer: true,
+                global: true,
+                process: true,
+            },
+            include: ['buffer', 'stream', 'crypto', 'util', 'process', 'events'],
+            protocolImports: true,
+        }),
     ],
     build: {
         cssMinify: 'esbuild',
         chunkSizeWarningLimit: 3000,
         sourcemap: false,
-        // Vite 8 默认用 oxc 压缩。生产构建去掉 console / debugger，和原来的 terser 一致。
         minify: 'oxc',
         manifest: false,
         rollupOptions: {
@@ -76,17 +84,26 @@ export default defineConfig({
                     ? { compress: { dropConsole: true, dropDebugger: true } }
                     : undefined,
                 manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        return id.toString().split('node_modules/')[1].split('/')[0].toString();
+                    if (!id.includes('node_modules')) return;
+
+                    // 1. AWS SDK + smithy 必须整体切出，否则会碎成几十个 chunk 并循环引用
+                    if (id.includes('@aws-sdk') || id.includes('@smithy')) {
+                        return 'aws-sdk';
                     }
+                    // 2. 其他云存储 SDK 独立切，方便定位问题
+                    if (id.includes('ali-oss')) return 'ali-oss';
+                    if (id.includes('esdk-obs-browserjs')) return 'esdk-obs';
+
+                    // 3. 其他依赖按包名切（scoped 包取 @scope/name）
+                    const rest = id.toString().split('node_modules/')[1];
+                    if (!rest) return;
+                    const parts = rest.split('/');
+                    if (parts[0].startsWith('@')) {
+                        return `${parts[0]}/${parts[1]}`.replace(/\//g, '_');
+                    }
+                    return parts[0];
                 },
-                chunkFileNames: (chunkInfo) => {
-                    const facadeModuleId = chunkInfo.facadeModuleId
-                        ? chunkInfo.facadeModuleId.split('/')
-                        : [];
-                    const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
-                    return `js/${fileName1}/[name].[hash].js`;
-                },
+                chunkFileNames: 'js/[name].[hash].js',
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
             },
