@@ -196,7 +196,7 @@
     const downloadFile = (path) => {
         let url = path
             ? path
-            : `https://whln-prod-public.${ossClientInfo.endPointShort}/template/%E5%85%89%E4%BC%8F%E7%BB%84%E4%BB%B6%E6%A8%A1%E7%89%88.xlsx`;
+            : `https://${ossClientInfo.endPointShort}/whln-prod-public/template/%E5%85%89%E4%BC%8F%E7%BB%84%E4%BB%B6%E6%A8%A1%E7%89%88.xlsx`;
         url && window.open(url);
     };
 
